@@ -1,6 +1,7 @@
 # Cross Skills
 
 Custom planning and grilling skills. These terms are the language the skills (starting with `/cross-plan`) use for plans and their parts.
+They also cover research: `/cross-research` uses the research terms below for its requests and findings.
 
 ## Language
 
