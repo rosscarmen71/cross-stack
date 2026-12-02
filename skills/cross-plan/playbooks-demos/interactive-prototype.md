@@ -3,7 +3,7 @@
 ## When To Use
 * The request adds or changes something the user interacts with: a UI, a page, a form, a flow, a tool.
 * The user needs to click through the behavior to judge whether it is right.
-* Not for back-end-only or non-visual behavior. Use `spec.md` for that.
+* Not for back-end-only or non-visual behavior. Use `spec.md` for that. If the logic branches (if this, then that, otherwise something else), use `decision-tree.md` instead.
 
 ## Output
 - **Files:** one self-contained `.html` file, plus its spec file.

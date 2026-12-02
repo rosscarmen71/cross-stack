@@ -1,7 +1,7 @@
 # Demo Playbook: Slides
 
 ## When To Use
-* The final state is best explained as a sequence: before and after, a structure or architecture, a process, or a set of options.
+* The final state is best explained as a sequence: before and after, a structure or architecture, a process, or a set of options. If the logic branches (if this, then that, otherwise something else), use `decision-tree.md` instead.
 * Parts of the request are about organization or design rather than interaction.
 * Not for behavior the user needs to click through. Use `interactive-prototype.md` for that.
 
