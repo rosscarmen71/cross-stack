@@ -256,6 +256,7 @@ def agents():
     d.n("you", 0.4, 0, "you", "You")
     d.n("chat", 1.6, 0, "step", "Claude in your session")
     d.n("ea", 2.8, 0, "step", "Execution Agent\ncoordinates the run")
+    d.n("ra", 4, 0, "step", "Research Agent\nanswers a Research Request", w=180)
     d.n("vh", 0, 1, "file", "Verification Handler\nbuilds the Checks")
     d.n("s1", 1.25, 1, "step", "Execution Sub-agent\nbuilds Task 7.1")
     d.n("s2", 2.8, 1, "step", "Execution Sub-agent\nbuilds Task 7.2")
@@ -263,7 +264,7 @@ def agents():
     d.n("j1", 0.75, 2, "judge", "Judge\nverifies Task 7.1")
     d.n("rn", 1.75, 2, "muted", "Runner\none arena attempt")
     d.n("j2", 2.8, 2, "judge", "Judge\nverifies Task 7.2")
-    d.e("you", "chat", both=True).e("chat", "ea", both=True)
+    d.e("you", "chat", both=True).e("chat", "ea", both=True).e("chat", "ra", route="over", both=True)
     for k in ("vh", "s1", "fj"):
         d.e("ea", k, route="vhv")
     d.e("ea", "s2", route="v")
