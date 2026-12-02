@@ -1,7 +1,7 @@
 # Demo Playbook: Spec
 
 ## When To Use
-* **As a demo on its own:** only when every visual playbook is impractical, such as for back-end behavior, data rules, APIs, configuration, or internal refactors with no visible change.
+* **As a demo on its own:** only when every visual playbook is impractical, such as for back-end behavior, data rules, APIs, configuration, or internal refactors with no visible change. If the logic branches (if this, then that, otherwise something else), use `decision-tree.md` instead.
 * **As an attached spec file:** always. Every demo from every other playbook has a `<nn>-<slug>.spec.md` that follows the structure below.
 
 ## Output
