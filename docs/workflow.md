@@ -34,7 +34,7 @@ It decides **what** you want first. Nothing about **how** is decided until you h
 
 | Step | What happens | What you do |
 |---|---|---|
-| 0. Setup | A new plan file is created | Give the plan a title |
+| 0. Setup | A new plan file is created and opens in the Plan View, a browser page that shows the plan rendered and refreshes as it fills in | Give the plan a title |
 | 1. What | An interview, then one or more demos of the finished result | Answer, then say what is wrong with the demos until nothing is |
 | 2. Delta | Claude reads the code and writes down the gap between today and the demos | Nothing |
 | 3. How | An interview about how it should be built, then about what must hold no matter what | Answer. Each non-negotiable gets a way to verify it |

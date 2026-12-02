@@ -148,6 +148,26 @@ _Avoid_: feature branch, integration branch, run branch
 The branch one `Task` is built on, started from the `Plan Branch` and merged back into it only after that `Task`'s own verification has passed.
 _Avoid_: entry branch, work branch
 
+**Context**:
+The section of a plan or `Sub-plan` that holds facts the user gave which fit no other field but could affect decisions, one tagged line per fact.
+_Avoid_: notes, background, scratch pad
+
+**Plan View**:
+A plan or `Sub-plan` shown rendered, as GitHub would show it, beside the planning conversation from its first step, refreshing as the plan fills in.
+_Avoid_: preview, rendered plan, plan viewer
+
+**Accepted As Given**:
+An answer the user let stand ("ok", "fine", "good enough") without making it specific or measurable. It is kept as the user gave it and marked 🟡 wherever it is recorded.
+_Avoid_: waived, approved, signed off
+
+**Demo Menu**:
+The list of at least three ideas for a `Demo`, each with the `Demo Playbook` that would make it, shown before any `Demo` is built and offered again with new ideas after each approved `Demo`, until the user says "enough".
+_Avoid_: demo list, demo options
+
+**Sketch**:
+A quick drawing of the options of one interview question, shown to help the user choose between them. It is never a `Demo` and never listed in `Final Verification`.
+_Avoid_: mockup, wireframe, demo
+
 ## Relationships
 
 Which work is merged where:
