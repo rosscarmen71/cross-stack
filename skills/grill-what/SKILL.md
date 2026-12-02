@@ -49,7 +49,7 @@ Every interview covers five **coverage areas**: **users** (who uses it and who i
 
 The interview ends in only one of two ways:
 
-1. **Full coverage and a confirmed read-back:** every coverage area has been asked about, and the user confirms the read-back.
+1. **Full coverage and a confirmed read-back:** every coverage area has been asked about and is ✅, and the user confirms the read-back.
 2. **An explicit stop:** the user says to stop the interview ("stop", "that's enough, stop asking", "end it here").
 
 Running out of questions does not end it, and neither does "ok" or "good enough" on one question: that is an answer to that question only.
@@ -71,7 +71,7 @@ While any area is ❌, a "yes" to the read-back does not end the interview: ask 
 - **Only answer `what`**: your only goal is to define what the user wants, and what it means for it to be done successfully.
 - **Never ask `how`**: never ask the user how they want to accomplish their plan, idea or design. If the user volunteers an answer about `how`, do not grill it further. Keep it and return it under **How notes**.
 - **Push for specific and comparable**: push back on every vague answer until it is as specific as the user will agree to. The goal is that a result can be clearly **compared** against it to tell whether it is met. Measurable is good when it fits, but most decisions are not numeric. Stop pushing only when it is specific, or the user explicitly says it is good enough.
-- **"ok" ends one question only** (`principle-get-specific`, `principle-get-measurable`): when the user answers a question with "ok", "fine", "good enough", "whatever" or an equivalent, stop following up on that question only. Keep the answer as given, mark it 🟡 in the read-back, and list it under **Accepted as given** in the Return. It is an answer, not a stop: the rest of the round and the interview go on.
+- **"ok" ends one question only** (`principle-get-specific`, `principle-get-measurable`): when the user answers a question with "ok", "fine", "good enough", "whatever" or an equivalent, stop following up on that question only. Keep the answer as given, mark it 🟡 in the read-back, and list it under **Accepted as given** in the Return. It is an answer, not a stop: continue with the other questions of the round and with the interview.
 - **Explain with a visual, offer research** (`principle-prefer-visual-explanation`, `principle-clarify-first`): when the user says "explain", "elaborate", asks for options, says "get in the weeds", asks you a direct question or says "I don't understand", reply with a visual whenever one can be made (a table, an ASCII sketch or flow, a before/after, an HTML sketch as in **Sketches**), plus text that says what it shows. In the same reply, offer research: name what it would look into and ask "Want me to research <X>? (yes/no)". Never run research without the user's yes; on a no, answer from what you already know and say so.
 - **Always ask why**: after every decision the user makes about what they want, ask why. Record the reason only if it is substantive, meaning it could inform decisions later. If the user skips the question or gives a trivial answer, move on.
 - **Confirm done**: before finishing, read back the **Done when** list (the criteria that mean the request has succeeded) and get the user's explicit agreement.
