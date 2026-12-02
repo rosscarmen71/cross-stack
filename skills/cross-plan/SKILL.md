@@ -20,6 +20,9 @@ Turn the user's request into a plan that an Execution Agent with no other contex
 * **The user approves.** The user approves every demo, the `Task` breakdown, every `Task`, and the final plan. Ask the user whenever a decision about `what` or `how` needs to be made.
 * **Never execute.** This skill ends at an approved plan. It never starts carrying the plan out.
 * **No Run Settings in the plan.** How work is shipped (commits, branches, pushing, PRs) and how a run behaves in general (how often it retries, when it contacts the user, how it decides an open choice) are Run Settings. They belong to the Execution Agent and are set when the plan is executed (ADRs 0002 and 0004). If the user brings one up, tell them so and leave it out of the plan.
+* **Read and announce every principle.** Before a step's work, read `skills/principle-<name>/SKILL.md` in full for every principle the step names, and print `📖 Applying principle-<name>` in chat for each one. Then do the step's work as the principle asks.
+* **Show the extraction table.** After any user message with more than one point, show a table with one row per point and the plan field it went to (point → plan field). Write every point that fits no field to the plan's `context` section as a one-line, tagged entry (`- [tag] text`), and ask the user about every point that cannot be placed. No point is dropped silently.
+* **Explain with a visual, and offer research.** Whenever the user asks you to explain, elaborate, give options or "get in the weeds", asks a direct question or says "I don't understand", apply `principle-clarify-first` and `principle-prefer-visual-explanation`: the reply has a visual whenever one can be made, plus text, and offers research in the same reply. Research never runs without the user's yes. Until `/cross-research` exists, research is a `general-purpose` sub-agent doing web research.
 
 ## Output
 
@@ -29,6 +32,7 @@ project_root_folder/plan/
 └── plan-<id>/
     ├── demos/                        ← global demos
     │   ├── <nn>-<slug>.<ext>
+    │   ├── sketch-<nn>-<slug>.html   ← a sketch of options from /grill-what, never in `final verification`
     │   └── <nn>-<slug>.spec.md
     ├── task-<n>.md                   ← one Sub-plan per Task (from ./templates/sub-plan.md)
     └── task-<n>-demos/               ← that Task's demos
@@ -37,6 +41,8 @@ project_root_folder/plan/
 `<nn>` is a two-digit number starting at `01`, counted separately in each demos folder.
 
 ## 0. Setup
+
+Principles: `principle-clarify-first`, `principle-get-sharp`, `principle-prefer-visual-explanation`.
 
 GOALS:
 * Create a new plan file in the project and fill in the generic fields.
@@ -49,8 +55,12 @@ STEPS:
 4. **Ask the user for the title of the plan.** Fill in the `title` field of the plan file.
 5. Fill in the `date` field of the new plan with the current date.
 6. Fill in the `status` field of the new plan with `writing in progress`.
+7. **Open the Plan View.** Start the Plan View server in the background with `python3 <skill-dir>/tools/serve-plan.py <project-root>`, where `<skill-dir>` is this skill's folder. The first line it prints is the URL. Run `open <printed-url>?plan=plan/plan-<id>.md`, so the user sees the plan rendered beside the chat from now on; it refreshes as the plan fills in. If a server for this project is already running, the command prints its URL and exits, so run it every time.
+8. **Show the extraction table for the request.** If the request has more than one point, show where each point will go (point → plan field), write the points that fit no field to `context`, and ask about every point that cannot be placed, as the Non-Negotiables say.
 
 ## 1. Define The `What`
+
+Principles: `principle-get-specific`, `principle-get-sharp`, `principle-get-measurable`, `principle-clarify-first`, `principle-prefer-visual-explanation`, `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`.
 
 GOALS:
 * Come to an agreed understanding with the user about exactly `what` the user wants to accomplish.
@@ -61,9 +71,12 @@ STEPS:
 
 ### 1.1. Get Specific
 
+Principles: `principle-get-specific`, `principle-get-sharp`, `principle-get-measurable`, `principle-clarify-first`, `principle-prefer-visual-explanation`.
+
 GOALS:
 * Resolve a vague definition of `what` the user wants for the request.
 * Fill in the `goal` field and the "why the user wants this" part of the `why` field of the plan created in step 0.
+* Fill in the `context` section of the plan created in step 0 with every point the user made that fits no other field.
 * Optional: Add any scope restrictions identified in this section to the `out of scope` field in the plan created in step 0.
 * Optional: Add any explicit permissions, or restrictions of permissions, that the user mentions about how the code may be edited to the `permissions` field in the plan created in step 0.
 
@@ -72,14 +85,18 @@ STEPS:
 1. Copy any parts of the request that only discuss `how` into the `how` field of the plan created in step 0, each marked `(from initial request)`. They are used in step 3.
 2. Input the rest of the request to the **`/grill-what`** skill.
 3. Based on the output of `/grill-what`, fill in the `goal` field and the "why the user wants this" part of the `why` field of the plan created in step 0. Additionally, if the user **explicitly** mentioned anything that should go into the `permissions` or `out of scope` sections, add that information to those fields as well. Copy every item in the returned **How notes** into the `how` field, each marked `(from initial request)`.
+4. **Extract into `context`.** Go through the request and every answer the user gave, and show the extraction table: one row per point, with the plan field it went to in steps 1–3. Write every point that fits no other field to the `context` section of the plan created in step 0, as `- [tag] text`, where the tag is the part of the plan it could affect. Ask the user about every point that cannot be placed, and place it from their answer.
 
 ### 1.2. Create Global Demo
+
+Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-prefer-visual-explanation`.
 
 GOALS:
 * Create one or more demos that show the intended behavior of the code base once it is in the final state that meets the request.
 * Create a spec file to go along with each demo, for any specifications that cannot be shown in the selected demo format.
 
 STEPS:
+0. **Show the demo menu first.** Before building any demo, show the user a menu of at least 3 demo ideas, each with the demo playbook that would make it, and tell the user which it will start with. Ask which of the others they want too. Build the one it starts with in steps 1–3, then every other idea the user picked. After each approved demo, the 1.3 revision loop offers new ideas and asks "another, or enough?".
 1. **Demonstrate understanding.** Match the description of `what` needs to be done from `/grill-what` in step 1.1 to one or more demo playbooks, and open each one at `./playbooks-demos/<title>.md`, with the title in kebab case. **You should have a very strong preference for visual playbooks. Only select the `spec.md` playbook if all other playbooks are impractical.**
 2. Copy the selected playbook's `Creation Steps` into the to-do list tool. Run each of those steps now to create the demo. Store global demos in `project_root_folder/plan/plan-<id>/demos/`, named as the playbook's `Output` section says.
 3. Run the `Show User Steps` in the playbook to show the user the demo.
@@ -88,9 +105,13 @@ STEPS:
 
 ### 1.3. Revision Loop
 
+Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-get-specific`, `principle-clarify-first`.
+
 GOALS:
 * Revise the demos that represent the intended behavior after the request is met, until the user is satisfied with each.
 * Fill in the "why this result" part of the `why` field of the plan created in step 0.
+* Keep offering new demos until the user explicitly says "enough".
+* Add every point the user makes that fits no other field to the `context` section of the plan created in step 0.
 * Optional: Add any scope restrictions identified in this section to the `out of scope` field in the plan created in step 0.
 * Optional: Add any explicit permissions, or restrictions of permissions, that the user mentions about how the code may be edited to the `permissions` field in the plan created in step 0.
 
@@ -99,10 +120,15 @@ STEPS:
 2. If the user is satisfied, skip to step 1.4. **If the user is not satisfied, explicitly ask the user what they want changed about the demo. Explicitly ask the user what about the demo does not reflect the intended final state or functionality that should be present once the request is done.**
 3. Sharpen the definition of the final state, and how the demo needs to change, by inputting the answers to the last 2 questions into the **`/grill-what`** skill. Add any reasons the user gives for the result they want to the "why this result" part of the `why` field.
 4. Update the demo with the requested changes. Then show the updated demo to the user.
+5. **Offer new demos.** Each time the user approves a demo, offer at least 2 new demo ideas, each with its playbook, based on what the demos so far have shown. Then ask "another, or enough?", for example "Want another demo, or is that enough?". Build each new idea the user picks with steps 1–3 of 1.2, show it, and revise it with steps 1–4 above.
+6. **Only "enough" ends the loop.** The demo loop ends only when the user explicitly says "enough" or an explicit equivalent, such as "no more demos". Approving one demo, "ok", "yeah" or "looks good" do not end it: answer with step 5.
 
 Repeat steps 1–4 of 1.3 until the user says they are satisfied with the demo. Then move on to step 1.4.
+Being satisfied with a demo is not the end of the loop: keep running step 5, and move on to step 1.4 only when the user explicitly says "enough", as step 6 says.
 
 ### 1.4. Build Out The Final Verification
+
+Principles: `principle-get-measurable`, `principle-get-specific`, `principle-prefer-visual-verification`, `principle-test-behavior-not-implementation`.
 
 GOALS:
 * Create a robust, detailed `final verification` list that will be used to determine when the request is completed.
@@ -119,8 +145,11 @@ STEPS:
 1. Add the path to every demo finalized in step 1.3 to the `final verification` list in the plan created in step 0. With each path, include a 1 to 2 sentence description of what the demo shows and the name of the demo playbook that made it.
 2. Add all rules and specifications known so far that must be met for the request to be completed to the `final verification` list.
 3. Fill in the `final state` field of the plan created in step 0 with a description.
+4. **Never add a sketch.** Sketches saved as `plan/plan-<id>/demos/sketch-<nn>-<slug>.html` show the options of one question; they are not demos of the final state. Never add one to the `final verification` list.
 
 ## 2. Identify The Delta
+
+Principles: `principle-get-specific`, `principle-prefer-visual-explanation`.
 
 GOALS:
 * Fill in the `current delta` field of the plan created in step 0.
@@ -135,6 +164,8 @@ STEPS:
 
 ## 3. Scope The `How`
 
+Principles: `principle-clarify-first`, `principle-get-specific`, `principle-get-measurable`, `principle-exhaust-the-design-space`, `principle-experience-first`.
+
 GOALS:
 * Fill in the `how` field and the "why this approach" part of the `why` field of the plan created in step 0.
 * Create a clear definition of how the user wants to close the delta between the current state and the intended state. It should mainly consist of any specific requirements, directions or methods the user wants.
@@ -146,6 +177,8 @@ STEPS:
 
 ### 3.1. Grill The `How`
 
+Principles: `principle-clarify-first`, `principle-exhaust-the-design-space`, `principle-experience-first`, `principle-prefer-visual-explanation`.
+
 GOALS:
 * Fill in the `how` field and the "why this approach" part of the `why` field of the plan created in step 0.
 
@@ -155,6 +188,8 @@ STEPS:
 2. If the returned list has any **What changes**, go back to section 1 (Define The `What`) and apply them through `/grill-what` and the 1.3 revision loop. Then redo section 2 (Identify The Delta) for anything the change affects, before continuing.
 
 ### 3.2. Interrogate For Non-Negotiables
+
+Principles: `principle-get-specific`, `principle-get-measurable`.
 
 GOALS:
 * Every non-negotiable for `what` and `how` is found, made as specific and measurable as the user will agree to, and recorded in the plan created in step 0.
@@ -168,6 +203,8 @@ STEPS:
 
 ## 4. Create The Roadmap
 
+Principles: `principle-decompose-tasks`, `principle-demonstrate-understanding`, `principle-test-behavior-not-implementation`.
+
 GOALS:
 * Break the plan down into modular `Tasks` that can each be worked on and tested separately.
 * Create a `Sub-plan` file for every `Task`, with its own demos, `final verification` and task scope. A `Task`'s file scope is recorded only in the plan's `road map`.
@@ -180,6 +217,8 @@ GOALS:
 STEPS:
 
 ### 4.1. Break Down Into Tasks
+
+Principles: `principle-decompose-tasks`.
 
 GOALS:
 * Propose a list of `Tasks` that together close the full `current delta` and meet the full `final verification`.
@@ -195,6 +234,8 @@ STEPS:
 
 ### 4.2. Identify Dependencies
 
+Principles: `principle-decompose-tasks`.
+
 GOALS:
 * Know, for every `Task`, which other `Tasks` must finish before it can start.
 
@@ -205,6 +246,8 @@ STEPS:
 
 ### 4.3. Approve The Breakdown
 
+Principles: `principle-prefer-visual-explanation`.
+
 GOALS:
 * The user approves the list of `Tasks` before any `Sub-plan` is written.
 
@@ -213,6 +256,8 @@ STEPS:
 2. **Explicitly ask the user if they approve the breakdown.** If not, ask what should change, update the `Task` list (repeating 4.1 and 4.2 as needed), and show it again. Repeat until the user approves.
 
 ### 4.4. Write The Sub-plans
+
+Principles: `principle-demonstrate-understanding`, `principle-get-specific`, `principle-get-measurable`, `principle-test-behavior-not-implementation`.
 
 GOALS:
 * Every `Task` has a complete `Sub-plan` and demos that the user is satisfied with.
@@ -234,6 +279,8 @@ For each `Task`, in id order:
 
 ### 4.5. Fill In The Road Map
 
+Principles: `principle-decompose-tasks`.
+
 GOALS:
 * The `road map` field of the plan created in step 0 is a complete index of every `Task`.
 * Nothing in the plan is left uncovered by the `Tasks`.
@@ -244,6 +291,8 @@ STEPS:
 3. Leave `road map evolution` empty. It is a log that the Execution Agent adds to if the road map changes during execution.
 
 ## 5. Define The Permissions
+
+Principles: `principle-clarify-first`, `principle-get-specific`.
 
 GOALS:
 * Complete the `permissions` field of the plan created in step 0.
@@ -256,6 +305,8 @@ STEPS:
 
 ### 5.1. Find Risk Areas
 
+Principles: `principle-clarify-first`.
+
 GOALS:
 * Know which parts of the plan are most likely to cause problems, so the right questions get asked.
 
@@ -265,6 +316,8 @@ STEPS:
 2. Turn each risk area into a question for step 5.2, with a suggested rule. For example: "`Task` 7.3 runs a data migration. Should the Execution Sub-agent always stop and ask before running it?" **Do not record the risks themselves in the plan.** They only shape the questions.
 
 ### 5.2. Interrogate For Rules
+
+Principles: `principle-clarify-first`, `principle-get-specific`.
 
 GOALS:
 * Get the user's rule for each risk area from step 5.1.
@@ -276,6 +329,8 @@ STEPS:
 
 ### 5.3. Record The Permissions
 
+Principles: `principle-get-sharp`.
+
 GOALS:
 * The `permissions` field is complete and readable by an Execution Sub-agent with no other context.
 
@@ -284,6 +339,8 @@ STEPS:
 2. Start any rule that applies to only one `Task` with that `Task`'s id, and add it to that `Task`'s `Sub-plan` as well. For example: `Task 7.2: always stop and ask before changing billing code.`
 
 ## 6. Finalize
+
+Principles: `principle-get-sharp`, `principle-prefer-visual-explanation`, `principle-demonstrate-understanding`.
 
 GOALS:
 * Every field in the plan and in every `Sub-plan` is complete, consistent and answered.
@@ -295,6 +352,8 @@ GOALS:
 STEPS:
 
 ### 6.1. Sweep For Loose Ends
+
+Principles: `principle-get-specific`, `principle-get-measurable`.
 
 GOALS:
 * No empty fields, placeholders, contradictions or unanswered decisions are left before the user reviews the plan.
@@ -309,6 +368,8 @@ STEPS:
 
 ### 6.2. Review The Global Plan
 
+Principles: `principle-prefer-visual-explanation`, `principle-demonstrate-understanding`.
+
 GOALS:
 * The user has reviewed and accepted the plan created in step 0 and its global demos.
 
@@ -318,6 +379,8 @@ STEPS:
 3. **Explicitly ask the user if they want any changes.** If they do, follow step 6.4, then continue from here.
 
 ### 6.3. Review Each Task
+
+Principles: `principle-demonstrate-understanding`.
 
 GOALS:
 * The user has reviewed and approved every `Task`.
@@ -329,6 +392,8 @@ For each `Task`, in id order:
 3. **Explicitly ask the user if they approve this `Task`.** If they want changes, follow step 6.4, then show the `Task` again. Move to the next `Task` only once the user approves this one.
 
 ### 6.4. Apply Changes
+
+Principles: `principle-clarify-first`.
 
 GOALS:
 * Every change requested during review goes through the same questions and checks as the original.
@@ -344,6 +409,8 @@ STEPS:
 
 ### 6.5. Final Approval
 
+Principles: `principle-prefer-visual-explanation`.
+
 GOALS:
 * The user has explicitly approved the whole plan, and the Execution Agent can start from it.
 
@@ -351,3 +418,19 @@ STEPS:
 1. **Explicitly ask the user if they approve the whole plan.** If not, ask what should change and follow step 6.4.
 2. Once the user approves, set the `status` of the plan created in step 0 and of every `Sub-plan` to `approved`.
 3. Tell the user the path to the plan, and that it is ready for `/cross-execute`. **Do not start executing the plan.**
+
+## Principles
+
+Read the leaf skill in full whenever you apply one, and print `📖 Applying principle-<name>` before the step's work. Each entry says when it applies.
+
+* **`principle-get-specific`**: steps 1, 1.1, 1.3, 1.4, 2, 3, 3.2, 4.4, 5, 5.2 and 6.1. Whenever the user states a want, a result or a rule with a vague word, push for the number, example or named thing behind it, and mark what the user accepts as given with 🟡.
+* **`principle-get-sharp`**: steps 0, 1, 1.1, 5.3 and 6. When the user's wording is long, jumbled or muddled, offer precise rewordings and cut needless complexity, and keep the plan's own wording sharp.
+* **`principle-get-measurable`**: steps 1, 1.1, 1.4, 3, 3.2, 4.4 and 6.1. Every want, rule and non-negotiable gets a way to check it, or is marked 🟡 as judged by eye.
+* **`principle-clarify-first`**: steps 0, 1, 1.1, 1.3, 3, 3.1, 5, 5.1, 5.2 and 6.4, and at any step when the user asks to explain, elaborate, give options or "get in the weeds", asks a direct question or says "I don't understand". Ask the follow-up rather than guess, and offer research before recommending; research runs only on the user's yes.
+* **`principle-prefer-visual-explanation`**: steps 0, 1, 1.1, 1.2, 2, 3.1, 4.3, 6, 6.2 and 6.5, and at any step when the user asks to explain, elaborate, give options or "get in the weeds", asks a direct question or says "I don't understand". Explain, compare and show with a visual plus text whenever a visual can be made, starting with the Plan View opened in step 0.
+* **`principle-demonstrate-understanding`**: steps 1, 1.2, 1.3, 4, 4.4, 6, 6.2 and 6.3. Show demos of the result, for the plan and for each `Task`, and get the user's feedback before anything is built.
+* **`principle-exhaust-the-design-space`**: steps 1, 1.2, 1.3, 3 and 3.1. Offer several candidates side by side: the demo menu of at least 3 ideas, at least 2 new ideas after each approved demo, and the options for `how`.
+* **`principle-experience-first`**: steps 3 and 3.1. When a `how` choice trades the user's experience against implementation convenience, recommend the user's experience.
+* **`principle-prefer-visual-verification`**: step 1.4. Write `final verification` items that drive the real surface the user sees, so a Judge can capture it.
+* **`principle-test-behavior-not-implementation`**: steps 1.4, 4 and 4.4. Every `final verification` item, for the plan and for each `Task`, describes what the user can observe, not how the code does it.
+* **`principle-decompose-tasks`**: steps 4, 4.1, 4.2 and 4.5. Break the plan into modular `Tasks` that verify on their own, and mark which run in sequence and which in parallel.
