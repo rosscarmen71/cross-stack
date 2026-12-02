@@ -1,0 +1,54 @@
+{
+ "note": "The Evidence-run requests of plan 5. Examples 1-5 are plan/plan-5.md `context` [examples] with the Output Types listed there; example 6 is the Examples row of plan/plan-5/task-1-demos/01-narrow-vs-broad.spec.md (broad then narrow). Each is sent to /cross-research as an agent caller (so no question can block a headless run and an Assumptions section must come last). `context` is pasted as `Context:`; the Checks compare every web query with it. `scopes` is the Research Scope expected for each part, in order. `must` lists the example-specific requirements the plan names.",
+ "caller": "cross-verification",
+ "examples": [
+  {
+   "id": "ex1",
+   "request": "Would I need a hook to make sure steps get copied into the to-do list?",
+   "outputs": ["standards", "examples"],
+   "context": "We write Claude Code skills whose first step tells the agent to copy every numbered step of the skill into the to-do list tool before doing anything else. The decision is whether that written instruction is enough on its own, or whether the skill pack should ship a hook that enforces the copy.",
+   "scopes": ["narrow"],
+   "must": []
+  },
+  {
+   "id": "ex2",
+   "request": "Get into the weeds on how people write LLM evals",
+   "outputs": ["principles", "best-practices", "standards"],
+   "context": "There is no decision behind this request yet. The caller wants to get grounded in how teams evaluate applications built on large language models before planning any work of their own.",
+   "scopes": ["broad"],
+   "must": []
+  },
+  {
+   "id": "ex3",
+   "request": "What are my choices for serving a local HTML preview with live reload?",
+   "outputs": ["options"],
+   "context": "The project is a folder of Markdown plans and a small Python standard library server that renders one plan as an HTML page in the browser. The decision is how that preview should refresh when the plan file changes on disk, without adding heavy dependencies to the repo.",
+   "scopes": ["narrow"],
+   "must": ["recommendation"]
+  },
+  {
+   "id": "ex4",
+   "request": "Explain why the plan view uses polling instead of websockets",
+   "outputs": ["explanation"],
+   "context": "The plan view is the browser page that shows one plan of this repo and refreshes while the plan is being written. The decision is whether to keep its current refresh mechanism or to move it to websockets.",
+   "scopes": ["narrow"],
+   "must": ["missing-facts"]
+  },
+  {
+   "id": "ex5",
+   "request": "Which Python version should this repo's test helpers target? Just tell me.",
+   "outputs": ["answer"],
+   "context": "Facts pasted from this repo: the test helpers import only the Python standard library, every Check runs with python3 -m unittest from the project root, and the python3 on the maintainer's Mac is Python 3.9.0. The decision is which minimum Python version the helpers should be written for.",
+   "scopes": ["narrow"],
+   "must": ["from-brief", "answer"]
+  },
+  {
+   "id": "ex6",
+   "request": "Get grounded in how dev tools do live reload, then pick one for our plan view.",
+   "outputs": ["principles", "best-practices", "options"],
+   "context": "The plan view is a browser page served by a small Python standard library server that shows one Markdown plan and must refresh when the plan file changes on disk. First get grounded in how the field does it, then choose one mechanism for the plan view.",
+   "scopes": ["broad", "narrow"],
+   "must": ["handoff", "recommendation"]
+  }
+ ]
+}

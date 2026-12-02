@@ -7,6 +7,7 @@ import unittest
 from test.helpers.base import ROOT, Check, path
 from test.plan_1 import AGENT, PLAYBOOKS, sha, snapshot
 from test.plan_3 import CROSS_PLAN_DELTA, NEW_FILES as PLAN_3_NEW_FILES
+from test.plan_5 import NEW_CONTENT as PLAN_5_PLAYBOOKS
 
 
 def ignored(rel):
@@ -34,19 +35,23 @@ class PlanLevel(Check):
     GROUP = "plan"
 
     def test_guard_the_ten_playbooks_stay_byte_for_byte_unchanged(self):
-        """`git diff --stat -- skills/cross-research/playbooks/` is empty: the 10 files exist, unchanged (empty),
-        and no other file is added there."""
+        """`git diff --stat -- skills/cross-research/playbooks/` shows only plan 5's 9 playbooks: the 10 files
+        exist, no other file is added there, and every playbook other than plan 5's 9 (that is,
+        `conjure-prototypes.md`, owned by plan 4) stays byte-for-byte unchanged and empty. The content of the 9 is
+        held by test/plan_5. Altered for plan 5 (plan/plan-5.md Permissions)."""
         before = snapshot()["playbooks_sha256"]
         self.assertEqual(sorted(os.path.basename(k) for k in before), sorted(PLAYBOOKS))
         folder = path("skills/cross-research/playbooks")
         now = sorted(f for f in os.listdir(folder) if not ignored(f)) if os.path.isdir(folder) else []
-        changed = sorted(k for k, d in before.items() if sha(k) != d)
-        self.note("files now: %r\nchanged or missing: %r" % (now, changed))
-        self.assertEqual(changed, [], "playbooks changed or deleted")
+        guarded = {k: d for k, d in before.items() if os.path.basename(k) not in PLAN_5_PLAYBOOKS}
+        self.assertEqual(sorted(os.path.basename(k) for k in guarded), ["conjure-prototypes.md"])
+        changed = sorted(k for k, d in guarded.items() if sha(k) != d)
+        self.note("files now: %r\nguarded: %r\nchanged or missing: %r" % (now, sorted(guarded), changed))
+        self.assertEqual(changed, [], "playbooks outside plan 5 changed or deleted")
         self.assertEqual(now, sorted(PLAYBOOKS), "playbooks/ gained or lost files")
-        sizes = {f: os.path.getsize(os.path.join(folder, f)) for f in now}
+        sizes = {os.path.basename(k): os.path.getsize(path(k)) for k in guarded}
         self.note("sizes: %r" % sizes)
-        self.assertEqual(set(sizes.values()), {0}, "a playbook is no longer empty")
+        self.assertEqual(set(sizes.values()), {0}, "conjure-prototypes.md is no longer empty")
 
     def test_guard_cross_plan_and_the_grill_skills_unchanged(self):
         """`git diff --stat -- skills/cross-plan skills/grill-what skills/grill-how skills/grill-non-negotiables`
