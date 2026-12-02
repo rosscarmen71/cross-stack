@@ -70,23 +70,48 @@
     </section>
   </aside>
 </main>
+<!--
+  HOW TO FILL IN THIS TEMPLATE
+  Copy this file and edit ONLY the tree-data script block right below this comment (and this
+  comment). Never change the HTML, CSS or JavaScript around it. The block must stay valid JSON.
+
+  Fields of the data block:
+  - title: the name of the tree, shown as the page heading and above the tree.
+  - style: "decision" (one pass from the root to one outcome) or "behavior" (a tree that is ticked,
+    built from control nodes).
+  - onFailure: optional, behavior trees only. The text shown as the outcome when the whole tree
+    returns failure, such as "Loop stops: nothing to do.".
+  - tree: the root node. Every node has:
+    - id: unique and short, such as q1.
+    - type: one of the node types below.
+    - label: the text in the node. Use | for a line break, such as "Is the|ticket urgent?".
+    - children: a list of nodes, left to right. Leave it out on a leaf.
+    - answer: on a child of a decision-tree question only. The answer to its parent question that
+      leads to it. It is shown on the branch.
+  - Decision-tree node types:
+    - question: a branch point. Each of its children has an "answer".
+    - action: a step that is done, with one child.
+    - outcome: a leaf, with no children.
+  - Behavior-tree node types:
+    - sequence (label "→ Sequence"): runs its children in order, stops at the first failure.
+    - fallback (label "? Fallback"): tries its children in order, stops at the first success.
+    - parallel (label "⇉ Parallel"): ticks all of its children, succeeds only if all succeed.
+    - repeat (label "↺ Repeat"): one child, ticked again until it fails.
+    - condition: a leaf the walker answers yes (success) or no (failure).
+    - action: a leaf that always succeeds.
+  - paths: exactly one entry per root-to-leaf path, and none without a path. Each has:
+    - answers: the answers that walk this path, as { "<question or condition id>": "<answer>" }.
+      A decision tree uses the question's answer labels. A behavior tree uses "yes" or "no" for
+      each condition the walk reaches, and only for those.
+    - text: the Given/When/Then behavior of this path, with <b>Given</b>, <b>when</b> and <b>then</b>
+      in bold. Copy it word for word into the Behaviors section of the attached .spec.md.
+
+  Check: the page counts the real paths from the tree itself. Its counter must read
+  "N root-to-leaf paths · N behaviors · 1 behavior per path ✓". A red counter names the paths
+  without a behavior, the behaviors without a path, and the duplicates.
+-->
 <script type="application/json" id="tree-data">
 {
-  "//": [
-    "HOW TO FILL IN THIS TEMPLATE. Copy this file and edit ONLY this <script id=\"tree-data\"> block. Never change the HTML, CSS or JavaScript around it.",
-    "The block must stay valid JSON. This \"//\" list is the field guide: the page ignores it, and you may keep or delete it.",
-    "title: the name of the tree, shown as the page heading and above the tree.",
-    "style: \"decision\" (one pass from the root to one outcome) or \"behavior\" (a tree that is ticked, built from control nodes).",
-    "onFailure: optional, behavior trees only. The text shown as the outcome when the whole tree returns failure, such as \"Loop stops: nothing to do.\".",
-    "tree: the root node. Every node has: id (unique, short, such as q1), type, label (use | for a line break, such as \"Is the|ticket urgent?\"), and children (a list of nodes, left to right; leave it out on a leaf).",
-    "Decision-tree types: question (a branch point; each of its children has an \"answer\" field, the label of the branch leading to it), action (a step that is done; one child), outcome (a leaf; no children).",
-    "Behavior-tree types: sequence (label \"→ Sequence\"; runs its children in order, stops at the first failure), fallback (label \"? Fallback\"; tries its children in order, stops at the first success), parallel (label \"⇉ Parallel\"; ticks all of its children, succeeds only if all succeed), repeat (label \"↺ Repeat\"; one child, ticked again until it fails), condition (a leaf the walker answers yes = success or no = failure), action (a leaf that always succeeds).",
-    "answer: on a decision-tree child only. The answer to its parent question that leads to it. It is shown on the branch.",
-    "paths: one entry per root-to-leaf path, no more and no fewer. Each has answers and text.",
-    "answers: the answers that walk this path, as { \"<question or condition id>\": \"<answer>\" }. A decision tree uses the question's answer labels. A behavior tree uses \"yes\" or \"no\" for each condition the walk reaches, and only for those.",
-    "text: the Given/When/Then behavior of this path, with <b>Given</b>, <b>when</b> and <b>then</b> in bold. Copy it word for word into the Behaviors section of the attached .spec.md.",
-    "Check: the page counts the real paths from the tree itself. Its counter must read \"N root-to-leaf paths · N behaviors · 1 behavior per path ✓\". A red counter names the paths without a behavior, the behaviors without a path, and the duplicates."
-  ],
   "title": "Placeholder tree: replace with your own",
   "style": "decision",
   "tree": {
