@@ -31,7 +31,7 @@ A call is a few labelled lines. Only these five labels exist:
 * `Caller:` the name of the calling skill, for agents only, and always the first line. No `Caller:` line means a human caller.
 * `Request:` the Research Request: the question or topic to research. Required.
 * `Context:` the caller's context, pasted in as text: the plan goal, the question being discussed, decisions so far. Never paths to explore. Optional.
-* `Outputs:` the wanted Output Types, comma-separated. Optional; inferred in step 3 when absent.
+* `Outputs:` the wanted Output Types, comma-separated. Optional; inferred in step 3 when absent, and never dropped when given: every given type is kept.
 * `Save:` `no` (the default when absent), `yes` (save to the default folder `research/`), or a folder to save to. Optional.
 
 Example of an agent caller:
@@ -53,7 +53,7 @@ project_root_folder/research/           ← or the folder given in `Save:`
 └── <nn>-<slug>.md                      ← frontmatter: date, request, output-types, scope, caller
 ```
 
-`<nn>` is the next free two-digit number in that folder, starting at `01`. `<slug>` is the first few words of the request, lowercase, joined by `-`.
+The default path is `research/<nn>-<slug>.md`. `<nn>` is the next free two-digit number in that folder, starting at `01`. `<slug>` is the first few words of the request, lowercase, joined by `-`.
 
 ## 1. Take The Input
 
