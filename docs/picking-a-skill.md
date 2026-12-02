@@ -17,8 +17,10 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 | `/grill-how` | What you want is settled and the approach is not | A list of directions for building it |
 | `/grill-non-negotiables` | You want to find the requirements you will not trade away | Each one made specific, with a way to verify it |
 | `/grill-with-docs` | You want a general interview that also updates `GLOSSARY.md` and decision records | Decisions, plus the updated files |
+| `/cross-research` | You want a question answered or options compared with sources, not from memory | Findings as Output Types, in chat |
 
 `/cross-plan`, `/arena` and `/create-verification-skill` can only be started by you typing them. Claude will not start them on its own.
+`/cross-research` can also be started by another skill, with a `Caller:` line.
 
 ## What the two main skills call for you
 

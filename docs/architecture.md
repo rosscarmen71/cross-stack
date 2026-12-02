@@ -23,6 +23,9 @@ An agent that writes the code, writes the tests and decides whether the tests pa
 | **Runner** | One attempt or one adversary when a Sub-agent uses `arena` or `interrogate` | writes only in a scratch folder | blocked, cannot even read them | reads the plan |
 | **Judge** | Runs the Checks, finds the cause of every failure, returns a verdict | reads it | reads and runs them | reads them |
 | **Verification Handler** | Writes the Checks, and repairs one when a verdict or you say so | blocked | writes them, never weakening one | reads the plan |
+| **Research Agent** | Carries out one Research Request from a fixed brief, for `/cross-research` | never writes it | never | never |
+
+The Research Agent reads only its brief and the playbooks the brief lists, never the project on its own ([ADR 0008](adr/0008-research-runs-in-a-background-agent-with-a-fixed-brief.md)).
 
 Every Judge is new. It knows nothing of the reasoning of the agent whose work it examines, and is given facts and paths only.
 
