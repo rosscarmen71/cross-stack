@@ -30,11 +30,13 @@ You are involved at the start (planning) and at the end (approving). In between,
 
 It decides **what** you want first. Nothing about **how** is decided until you have approved a demo of the result.
 
+From step 0, `/cross-plan` opens the plan in the **Plan View**, a page in your browser that shows the plan rendered and refreshes as it fills in.
+
 ![The seven steps of /cross-plan and the loops back to earlier steps](images/plan-steps.svg)
 
 | Step | What happens | What you do |
 |---|---|---|
-| 0. Setup | A new plan file is created and opens in the Plan View, a browser page that shows the plan rendered and refreshes as it fills in | Give the plan a title |
+| 0. Setup | A new plan file is created | Give the plan a title |
 | 1. What | An interview, then one or more demos of the finished result | Answer, then say what is wrong with the demos until nothing is |
 | 2. Delta | Claude reads the code and writes down the gap between today and the demos | Nothing |
 | 3. How | An interview about how it should be built, then about what must hold no matter what | Answer. Each non-negotiable gets a way to verify it |
