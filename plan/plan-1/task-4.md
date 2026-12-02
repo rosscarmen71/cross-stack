@@ -1,6 +1,6 @@
 # Sub-plan: Diagrams
 
-**plan-id:** 1  ·  **task-id:** 1.4  ·  **Date:** 2026-12-01  ·  **Status:** approved
+**plan-id:** 1  ·  **task-id:** 1.4  ·  **Date:** 2026-12-01  ·  **Status:** done
 
 **depends-on:** none
 

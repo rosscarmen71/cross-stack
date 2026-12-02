@@ -1,6 +1,6 @@
 # Sub-plan: The skill file
 
-**plan-id:** 1  ·  **task-id:** 1.2  ·  **Date:** 2026-12-01  ·  **Status:** approved
+**plan-id:** 1  ·  **task-id:** 1.2  ·  **Date:** 2026-12-01  ·  **Status:** done
 
 **depends-on:** 1.1
 
