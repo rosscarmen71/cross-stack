@@ -85,7 +85,8 @@ STEPS:
 1. Copy any parts of the request that only discuss `how` into the `how` field of the plan created in step 0, each marked `(from initial request)`. They are used in step 3.
 2. Input the rest of the request to the **`/grill-what`** skill.
 3. Based on the output of `/grill-what`, fill in the `goal` field and the "why the user wants this" part of the `why` field of the plan created in step 0. Additionally, if the user **explicitly** mentioned anything that should go into the `permissions` or `out of scope` sections, add that information to those fields as well. Copy every item in the returned **How notes** into the `how` field, each marked `(from initial request)`.
-4. **Extract into `context`.** Go through the request and every answer the user gave, and show the extraction table: one row per point, with the plan field it went to in steps 1–3. Write every point that fits no other field to the `context` section of the plan created in step 0, as `- [tag] text`, where the tag is the part of the plan it could affect. Ask the user about every point that cannot be placed, and place it from their answer.
+4. **Keep what was accepted as given.** Write every item in the returned **Accepted as given** list into the plan field it belongs to, marked 🟡, so the plan shows each answer the user waved through with "ok", "fine" or "good enough" rather than made specific.
+5. **Extract into `context`.** Go through the request and every answer the user gave, and show the extraction table: one row per point, with the plan field it went to in steps 1–3. Write every point that fits no other field to the `context` section of the plan created in step 0, as `- [tag] text`, where the tag is the part of the plan it could affect. Ask the user about every point that cannot be placed, and place it from their answer.
 
 ### 1.2. Create Global Demo
 
@@ -96,7 +97,7 @@ GOALS:
 * Create a spec file to go along with each demo, for any specifications that cannot be shown in the selected demo format.
 
 STEPS:
-0. **Show the demo menu first.** Before building any demo, show the user a menu of at least 3 demo ideas, each with the demo playbook that would make it, and tell the user which it will start with. Ask which of the others they want too. Build the one it starts with in steps 1–3, then every other idea the user picked. After each approved demo, the 1.3 revision loop offers new ideas and asks "another, or enough?".
+0. **Show the demo menu first.** Before building any demo, show the user a menu of at least 3 demo ideas, each with the demo playbook that would make it, and tell the user which it will start with. Ask which other ideas they want too. Build the one it starts with in steps 1–3, then every other idea the user picked. After each approved demo, the 1.3 revision loop offers new ideas and asks "another, or enough?".
 1. **Demonstrate understanding.** Match the description of `what` needs to be done from `/grill-what` in step 1.1 to one or more demo playbooks, and open each one at `./playbooks-demos/<title>.md`, with the title in kebab case. **You should have a very strong preference for visual playbooks. Only select the `spec.md` playbook if all other playbooks are impractical.**
 2. Copy the selected playbook's `Creation Steps` into the to-do list tool. Run each of those steps now to create the demo. Store global demos in `project_root_folder/plan/plan-<id>/demos/`, named as the playbook's `Output` section says.
 3. Run the `Show User Steps` in the playbook to show the user the demo.
@@ -421,7 +422,7 @@ STEPS:
 
 ## Principles
 
-Read the leaf skill in full whenever you apply one, and print `📖 Applying principle-<name>` before the step's work. Each entry says when it applies.
+Read the leaf skill in full whenever you apply one. Each entry says when it applies. Print `📖 Applying principle-<name>` before the step's work.
 
 * **`principle-get-specific`**: steps 1, 1.1, 1.3, 1.4, 2, 3, 3.2, 4.4, 5, 5.2 and 6.1. Whenever the user states a want, a result or a rule with a vague word, push for the number, example or named thing behind it, and mark what the user accepts as given with 🟡.
 * **`principle-get-sharp`**: steps 0, 1, 1.1, 5.3 and 6. When the user's wording is long, jumbled or muddled, offer precise rewordings and cut needless complexity, and keep the plan's own wording sharp.
