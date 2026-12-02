@@ -527,7 +527,167 @@ def branches():
     return d
 
 
+# ---- principles (docs/principles.md) ----
+
+def p_get_specific():
+    d = Diagram("principle-get-specific", cw=170, ch=86, nw=146, nh=52, size=11.5)
+    d.n("w", 0, 0, "you", "The user states a want: “the page should load faster”")
+    d.n("q", 1, 0, "judge", "A vague word in it?")
+    d.n("a", 2, 0, "step", "Name the word, ask with a guess: “faster than what? under 2 s?”")
+    d.n("r", 3, 0, "judge", "The user’s answer")
+    d.n("ok", 1, 1, "end", "Concrete: “under 2 s on a 4G phone”")
+    d.n("g", 3, 1, "you", "“It’s fine”: kept as given, marked 🟡")
+    d.e("w", "q").e("q", "a", "yes").e("a", "r")
+    d.e("r", "q", "still vague: push again on the same statement", route="over", off=18)
+    d.e("q", "ok", "no").e("r", "g", "“it’s fine”")
+    return d
+
+
+def p_get_sharp():
+    d = Diagram("principle-get-sharp", cw=164, ch=90, nw=142, nh=66, size=11.5)
+    d.n("w", 0, 0, "you", "Long, jumbled wording, maybe two wants in one")
+    d.n("c", 1, 0, "step", "Cut what changes nothing, split two wants, name a contradiction")
+    d.n("o", 2, 0, "step", "Offer 2–3 one-line rewordings, each a different reading")
+    d.n("p", 3, 0, "you", "The user picks the one they meant")
+    d.n("s", 4, 0, "end", "One sharp statement")
+    d.n("n", 2, 1, "muted", "Never asks for more content: that is get-specific and get-measurable", w=200)
+    d.e("w", "c").e("c", "o").e("o", "p").e("p", "s")
+    d.e("o", "n", dash=True)
+    return d
+
+
+def p_get_measurable():
+    d = Diagram("principle-get-measurable", cw=170, ch=86, nw=146, nh=52, size=11.5)
+    d.n("w", 0, 0, "you", "The user states a want: “the docs should be clear”")
+    d.n("q", 1, 0, "judge", "A way to check it?")
+    d.n("a", 2, 0, "step", "Ask, offering a check: “a newcomer sets up in 10 min?”")
+    d.n("r", 3, 0, "judge", "The user’s answer")
+    d.n("ok", 1, 1, "file", "A check: a threshold, a count, a test, a yes or no")
+    d.n("g", 3, 1, "you", "“No measurable way”: marked 🟡, judged by eye")
+    d.e("w", "q").e("q", "a", "no").e("a", "r")
+    d.e("r", "q", "a check offered or accepted", route="over", off=18)
+    d.e("q", "ok", "yes").e("r", "g", "“none exists”")
+    return d
+
+
+def p_clarify_first():
+    d = Diagram("principle-clarify-first", cw=164, ch=78, nw=142, nh=56, size=11.5)
+    d.n("t", 0, 0.5, "you", "explain · elaborate · options · get in the weeds · a direct question · “I don’t understand” · not sharp yet", w=150, h=104)
+    d.n("f", 1, 0.5, "step", "Ask the follow-up rather than guess")
+    d.n("o", 2, 0.5, "step", "Offer research: “Want me to research X? (yes/no)”")
+    d.n("q", 3, 0.5, "judge", "The user says")
+    d.n("y", 4, 0, "step", "Yes: research runs, then recommend")
+    d.n("n", 4, 1, "step", "No, or no answer: answer from what you know, and say so")
+    d.e("t", "f").e("f", "o").e("o", "q")
+    d.e("q", "y", route="hvh").e("q", "n", route="hvh")
+    return d
+
+
+def p_prefer_visual_explanation():
+    d = Diagram("principle-prefer-visual-explanation", cw=176, ch=62, nw=156, nh=46, size=11.5)
+    d.n("s", 0, 1.5, "step", "About to explain, compare or propose")
+    d.n("q", 1, 1.5, "judge", "Can it be drawn? Yes: pick the lightest form")
+    for i, t in enumerate(["Options → a table", "A flow or structure → ASCII or a diagram",
+                           "A change → a before and after", "Layout, color, motion → an HTML mockup"]):
+        d.n(f"k{i}", 2, i, "step", t)
+        d.e("q", f"k{i}", route="hvh")
+    d.n("e", 3, 1.5, "end", "The visual, plus text on what to notice")
+    for i in range(4):
+        d.e(f"k{i}", "e", route="hvh")
+    d.n("x", 1, 3.2, "muted", "Text only: a yes or no, a single fact")
+    d.e("s", "q").e("q", "x", "no")
+    return d
+
+
+def p_demonstrate_understanding():
+    d = Diagram("principle-demonstrate-understanding", cw=164, ch=100, nw=124, nh=64, size=11.5)
+    d.n("r", 0, 0, "you", "The request is defined")
+    d.n("m", 1, 0, "step", "Demo menu: at least 3 ideas")
+    d.n("b", 2, 0, "step", "Build it: a mockup, a transcript, a sample")
+    d.n("f", 3, 0, "judge", "The user looks at it")
+    d.n("a", 4, 0, "judge", "Another, or enough?")
+    d.n("e", 5, 0, "end", "Building starts from a result the user has seen")
+    d.e("r", "m").e("m", "b").e("b", "f").e("f", "a", "“yes, that”")
+    d.e("f", "b", "“no, not that”: fix the definition and the demo", route="under", off=18)
+    d.e("a", "m", "another", route="over", off=18).e("a", "e", "enough")
+    return d
+
+
+def p_exhaust_the_design_space():
+    d = Diagram("principle-exhaust-the-design-space", cw=170, ch=66, nw=146, nh=50, size=11.5)
+    d.n("d", 0, 1, "you", "A new decision with no precedent")
+    for i, t in enumerate(["Candidate A, built as a prototype", "Candidate B, built as a prototype",
+                           "Candidate C, built as a prototype"]):
+        d.n(f"c{i}", 1, i, "step", t)
+        d.e("d", f"c{i}", route="hvh")
+    d.n("j", 2, 1, "judge", "Compare side by side")
+    for i in range(3):
+        d.e(f"c{i}", "j", route="hvh")
+    d.n("e", 3, 1, "end", "Commit to one, keep the best parts of the others")
+    d.e("j", "e")
+    return d
+
+
+def p_experience_first():
+    d = Diagram("principle-experience-first", cw=184, ch=70, nw=160, nh=52, size=11.5)
+    d.n("q", 0, 0.5, "judge", "The user’s experience against what is easier to build")
+    d.n("x", 1, 0, "muted", "Not this: easier to build, rougher to use, ten rough features")
+    d.n("e", 1, 1, "end", "Choose this: better to use, three polished features")
+    d.n("u", 2, 1, "you", "Explain the impact from the user’s side")
+    d.n("w", 3, 1, "muted", "The user: whoever consumes the work, also a colleague or the next maintainer", w=210, h=60)
+    d.e("q", "x", route="hvh", dash=True).e("q", "e", route="hvh")
+    d.e("e", "u").e("u", "w", dash=True)
+    return d
+
+
+def p_prefer_visual_verification():
+    d = Diagram("principle-prefer-visual-verification", cw=164, ch=84, nw=142, nh=52, size=11.5)
+    d.n("s", 0, 0, "step", "User-facing behavior to verify")
+    d.n("q", 1, 0, "judge", "Can the real surface be driven?")
+    d.n("d", 2, 0, "step", "Drive it like a user: click, type, run")
+    d.n("c", 3, 0, "file", "Capture what the user sees: screenshot, recording, transcript")
+    d.n("e", 4, 0, "end", "Evidence anyone can review without re-running")
+    d.n("n", 1, 1, "muted", "An internal Check, the weaker proof")
+    d.n("r", 2, 1, "file", "The reason written in the Coverage Map")
+    d.e("s", "q").e("q", "d", "yes").e("d", "c").e("c", "e")
+    d.e("q", "n", "no").e("n", "r")
+    return d
+
+
+def p_test_behavior_not_implementation():
+    d = Diagram("principle-test-behavior-not-implementation", cw=176, ch=88, nw=152, nh=56, size=11.5)
+    d.n("t", 0, 0, "file", "A test")
+    d.n("q1", 1, 0, "judge", "Imagine the behavior breaks: does the test fail?")
+    d.n("q2", 2, 0, "judge", "Imagine only the internals change: does it still pass?")
+    d.n("k", 3, 0, "end", "Keep the test")
+    d.n("s1", 1, 1, "stop", "It proves nothing: rewrite or delete it")
+    d.n("s2", 2, 1, "stop", "It is pinned to the code: rewrite or delete it")
+    d.e("t", "q1").e("q1", "q2", "yes").e("q2", "k", "yes")
+    d.e("q1", "s1", "no").e("q2", "s2", "no")
+    return d
+
+
+def p_decompose_tasks():
+    d = Diagram("principle-decompose-tasks", cw=184, ch=68, nw=160, nh=50, size=11.5)
+    d.n("w", 0, 1, "you", "Work too large to verify in one pass")
+    d.n("a", 1, 0, "step", "Piece A: its own done, files and Check")
+    d.n("b", 1, 1, "step", "Piece B: its own done, files and Check")
+    d.n("c", 1, 2, "step", "Piece C: uses what B makes")
+    for k in "abc":
+        d.e("w", k, route="hvh")
+    d.n("p", 2, 0.5, "end", "A and B share nothing: parallel-safe")
+    d.n("s", 2, 2, "step", "C waits for B: sequential")
+    d.e("a", "p", route="hvh").e("b", "p", route="hvh").e("c", "s")
+    d.e("b", "c", "needs B’s output", dash=True)
+    return d
+
+
+PRINCIPLES = (p_get_specific, p_get_sharp, p_get_measurable, p_clarify_first, p_prefer_visual_explanation,
+              p_demonstrate_understanding, p_exhaust_the_design_space, p_experience_first,
+              p_prefer_visual_verification, p_test_behavior_not_implementation, p_decompose_tasks)
+
+
 if __name__ == "__main__":
     for make in (overview, agents, journey, plan_steps, plan_status, run, asks_when, answers, task_pr,
-                 requirement, entry_status, pick, calls, idea, task_life, verdict, branches):
+                 requirement, entry_status, pick, calls, idea, task_life, verdict, branches) + PRINCIPLES:
         print(*make().render())
