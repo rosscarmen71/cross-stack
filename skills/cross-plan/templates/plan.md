@@ -68,6 +68,13 @@
 
 
 
+## Context
+- [<tag>] <text>
+
+> Note: the `context` field holds one-line, tagged facts the user gave that fit no other field but could affect decisions. Write one tagged line per entry, in the form `- [tag] text`. The tag is the part of the plan the fact could affect, such as `[scope]`, `[demos]` or `[how]`. Entries come from the extraction table shown after every user message with more than one point. It is not a scratch pad: never put notes, open questions or the agent's own ideas here.
+
+
+
 ## Road Map
 
 | id | Title | Sub-plan | File scope | depends-on | Parallel |
