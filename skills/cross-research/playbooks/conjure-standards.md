@@ -10,7 +10,7 @@ This file is read by the researcher sub-agent for one part's `standards` section
 ## Steps
 1. **Read the part's question and its Research Scope.** Note the case the standards must cover: the request's task, choice or problem for a `narrow` part, or the field for a `broad` part.
 2. **Look first at standards bodies (IETF, W3C, ISO, ECMA) and official vendor specs.** Search with `WebSearch` in standard mode, using your own search terms. Switch to extended mode only when the results are thin, niche or recent. Open every page you would cite with `WebFetch`, and read the requirement in the standard itself. Never use the `deep-research` skill.
-3. **Then look at the docs of the dominant tools**, as de facto standards, when no formal standard covers the case or when the tools go beyond one.
+3. **Then look at the dominant tools' docs, as de facto standards**, when no formal standard covers the case or when the tools go beyond one.
 4. **For each standard, note** its name, its version or the body that publishes it, whether it is formal or de facto, and what it requires. Keep its own words: MUST is a requirement, SHOULD is a recommendation, and the two are never merged.
 5. **Decide whether the request's case is covered**: fully, partly (say which part is not) or not at all.
 6. **Write the section** in the Output Shape below, then run the Checks.

@@ -27,7 +27,7 @@ This file is read by the researcher sub-agent for one part's `examples` section.
 Pattern: <what the cases share, and where they differ, by Finding id>
 ```
 
-* **Count:** 3–6 cases in a `broad` part. In a `narrow` part, at least 1 and at most 6.
+* **Count:** 3–6 real cases in a `broad` part. In a `narrow` part, at least 1 case and at most 6.
 * **Each case:** what they did, its link, and how it relates to the request.
 * **Ends with:** the pattern across the cases.
 * **Closest fit:** when the brief marks `examples` as the closest fit, the heading reads `### examples (closest fit)`.

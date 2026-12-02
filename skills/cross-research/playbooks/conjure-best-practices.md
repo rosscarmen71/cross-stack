@@ -26,7 +26,7 @@ This file is read by the researcher sub-agent for one part's `best-practices` se
 Common vs. contested: <what is common, and what is contested, by Finding id>
 ```
 
-* **Count:** 3–7 practices in a `broad` part. In a `narrow` part, at least 1 and at most 7.
+* **Count:** 3–7 practices in a `broad` part. In a `narrow` part, at least 1 practice and at most 7.
 * **Each practice:** who does it (named), why, and the trade-off.
 * **Ends with:** what is common and what is contested.
 * **Closest fit:** when the brief marks `best-practices` as the closest fit, the heading reads `### best-practices (closest fit)`.

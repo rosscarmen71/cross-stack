@@ -30,7 +30,7 @@ Finding: <the finding being explained, in one line>
 So what: <one line on what this means for the request>
 ```
 
-* **Count:** one finding, explained by a causal chain of at least 1 step, in any part.
+* **Count:** one finding, then a causal chain with every step sourced, of at least 1 step, in any part.
 * **Each step:** one line that follows from the step before, naming the Finding it rests on.
 * **Ends with:** a one-line "so what".
 * **Closest fit:** when the brief marks `explanation` as the closest fit, the heading reads `### explanation (closest fit)`.
