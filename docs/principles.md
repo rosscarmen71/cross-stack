@@ -1,0 +1,289 @@
+# Principles
+
+Principles are short rules the cross skills cite by name. Each one lives in its own `skills/principle-<name>/SKILL.md`. A step of a skill names the principles it applies; before the step's work, the agent reads each named file in full and says so in chat (`📖 Applying principle-<name>`).
+
+This page covers every principle `/cross-plan` applies, as listed in the `## Principles` section of [its skill](../skills/cross-plan/SKILL.md). Each entry gives the principle's rule, what it does, why it matters, what it asks of the agent, a diagram with a bad and a good example, and the principles it works with. The full list of principles is in the [skill catalogue](skill-catalogue.md).
+
+**Index**
+
+| Principle | One line | Used by |
+|---|---|---|
+| [`get-specific`](#principle-get-specific) | Push until every want holds a number, an example or a named thing; back off only on "it's fine". | cross-plan, grill-what |
+| [`get-sharp`](#principle-get-sharp) | Turn long, jumbled wording into precise one-line rewordings, and cut needless complexity. | cross-plan, grill-what |
+| [`get-measurable`](#principle-get-measurable) | Push until every want has a way to check it; back off only when none exists. | cross-plan, grill-what |
+| [`clarify-first`](#principle-clarify-first) | When in doubt, ask the follow-up and offer research before recommending. | cross-plan, grill-what |
+| [`prefer-visual-explanation`](#principle-prefer-visual-explanation) | Explain with a visual plus text whenever a visual can be made. | cross-plan, grill-what |
+| [`demonstrate-understanding`](#principle-demonstrate-understanding) | Show a demo of the result and get feedback before building it. | cross-plan |
+| [`exhaust-the-design-space`](#principle-exhaust-the-design-space) | Build several candidates and compare them side by side before committing to one. | cross-plan |
+| [`experience-first`](#principle-experience-first) | Choose the user's experience over what is easier to build. | cross-plan |
+| [`prefer-visual-verification`](#principle-prefer-visual-verification) | Verify user-facing behavior by driving the real surface and capturing what the user sees. | cross-plan, cross-verification |
+| [`test-behavior-not-implementation`](#principle-test-behavior-not-implementation) | A Check asserts what users can observe, not how the code does it. | cross-plan, cross-verification |
+| [`decompose-tasks`](#principle-decompose-tasks) | Break large work into pieces that verify on their own, and mark what can run in parallel. | cross-plan, cross-execute, cross-verification |
+
+## principle-get-specific
+
+> Apply when the user states a want with a vague word (better, faster, clean, enough, nice, soon, some) and you are about to accept it as the definition of what they want.
+
+### What it does
+Whenever the user says what they want, the agent looks for words that could mean many things, such as *better*, *faster*, *clean* or *enough*. It names the word and asks what it means here: a number, an example or a named thing, offering a guess the user can accept or correct. It keeps asking about that statement until it is concrete, or until the user says "it's fine". Then it stops on that statement only, keeps the answer as given and marks it 🟡.
+
+### Why it matters
+A vague word looks clear to the person who said it, because they can see the picture in their head. The agent cannot. It fills the gap with a guess, builds the guess, and the user finds out at review time. One more question during planning costs far less than a round of "that's not what I meant" after the work is built.
+
+### What it asks of the agent
+- Check each statement for vague words before accepting it, and name the word you are asking about.
+- Ask with a concrete guess ready: "Faster than what? Under 2 s on a 4G phone?"
+- Keep asking on the same statement until it is concrete.
+- Back off only when the user says "it's fine" (or "ok", "good enough", "move on"), and only on that statement. Mark the answer 🟡 in the read-back and the plan.
+
+### How it gets that across
+![The loop one statement goes through: a vague word leads to a question with a guess; a still-vague answer loops back; the only exits are a concrete answer or the user's "it's fine", kept and marked 🟡](images/principle-get-specific.svg)
+
+- **Bad:** "The page should load faster." "Got it." Nothing in that can be built to or checked.
+- **Good:** "The page should load faster." "Faster than what? Today it takes about 4 s on a laptop. Under 2 s? Under 1 s?" "Under 2 s on a 4G phone."
+
+### Related
+`get-measurable` picks up where this one stops: a concrete statement still needs a way to check it. `get-sharp` works on the wording, not the content, and never pushes the user.
+
+## principle-get-sharp
+
+> Apply when the user's wording is long, jumbled, logically muddled or more complex than the idea it carries, and you are about to restate it or act on it.
+
+### What it does
+When the user's wording is long or tangled, the agent does not guess what it means. It offers 2 or 3 short rewordings, each a different reading, and asks which one the user meant. Along the way it drops clauses that change nothing, splits a sentence that holds two wants, and points out a contradiction instead of smoothing it over.
+
+### Why it matters
+A tangled sentence can hold two wants, a contradiction or a condition that changes nothing. Acting on it means acting on one reading of it, picked silently. Short rewordings put the readings side by side, so the user picks the right one in seconds.
+
+### What it asks of the agent
+- Offer 2 or 3 one-line rewordings, each a different reading, and ask which one is meant.
+- Cut what changes nothing, split what holds two wants, name a contradiction.
+- Keep the plan's own wording sharp the same way.
+- Never ask for more content. Numbers, examples and ways to check belong to `get-specific` and `get-measurable`.
+
+### How it gets that across
+![Long, jumbled wording is trimmed and split, then offered back as 2 or 3 one-line rewordings; the user picks one and a single sharp statement remains. The principle never asks for more content](images/principle-get-sharp.svg)
+
+- **Bad:** "I want it to be quick but also thorough, unless it's a big one, then whatever makes sense." The agent replies "Understood" and picks one reading.
+- **Good:** "Did you mean: (a) small requests get a short interview, large ones a full one; (b) every request gets a full interview, done quickly; or (c) you decide the depth each time?"
+
+### Related
+`get-specific` and `get-measurable` ask for what is missing; this one only reshapes what is already there. `clarify-first` asks the follow-up when even the readings are unclear.
+
+## principle-get-measurable
+
+> Apply when the user states a want, a success criterion or a failure, and nothing in it says how anyone could check that it was met.
+
+### What it does
+For every want, success or failure the user names, the agent asks how anyone could check it was met: a threshold, a count, a test a person or a script can run, a yes or no someone can observe. It offers a candidate check the user can accept or correct. If the user says no measurable way exists, it keeps the statement as given, marks it 🟡 and says plainly that it will be judged by eye.
+
+### Why it matters
+A want nobody can check is argued about at the end instead of settled at the start. In the cross skills every requirement becomes a Check that a Judge runs, so a want with no way to check it either gets a weak Check or none at all.
+
+### What it asks of the agent
+- For each want, ask how it could be checked, with a candidate ready.
+- Keep asking until there is a check, or the user says none exists.
+- When none exists, mark the statement 🟡 and say it will be judged by eye.
+
+### How it gets that across
+![A want with no way to check it leads to a question offering a check; the exits are a named check (a threshold, a count, a test, a yes or no) or the user's "no measurable way", marked 🟡 and judged by eye](images/principle-get-measurable.svg)
+
+- **Bad:** "The docs should be clear." Written into the plan as is; nobody can say when it is met.
+- **Good:** "How would we know the docs are clear? A new contributor sets up the project in under 10 minutes using only the README?" "Yes, that."
+
+### Related
+`get-specific` makes a statement concrete first; this one makes it checkable. `prefer-visual-verification` and `test-behavior-not-implementation` shape the Check that comes out of it.
+
+## principle-clarify-first
+
+> Apply when the request is not yet sharp, or when the user says explain, elaborate, give options, "get in the weeds", asks a direct question or says "I don't understand", and you are about to answer, recommend or move on.
+
+### What it does
+When in doubt, the agent asks rather than guesses. And whenever the user asks it to explain, elaborate, give options or "get in the weeds", asks a direct question, says "I don't understand", or the request is still not sharp, the reply also offers research: it names what the research would look into and asks "Want me to research X? (yes/no)". Research runs only on a yes.
+
+### Why it matters
+A follow-up costs one message. A wrong assumption costs a rebuilt plan and a user who has to repeat themselves to be understood. Options and recommendations that nothing backs are guesses, so the offer of research comes before the recommendation.
+
+### What it asks of the agent
+- Ask the follow-up whenever the request is not yet sharp.
+- On the trigger words, offer research in the same reply, naming what it would look into.
+- Never run research without the user's yes. On a no, or no answer, answer from what you know and say so.
+
+### How it gets that across
+![The triggers (explain, elaborate, options, get in the weeds, a direct question, "I don't understand", a request not yet sharp) lead to a follow-up and an offer of research; a yes runs the research before recommending, a no means answering from what is known and saying so](images/principle-clarify-first.svg)
+
+- **Bad:** "Give me options for storing the settings." The agent lists three options and recommends one at once.
+- **Good:** The agent asks who edits the settings, shows the three options, and asks "Want me to research how similar tools store settings? (yes/no)" before recommending.
+
+### Related
+`prefer-visual-explanation` sets the form of the reply; this one sets what it must ask and offer. `get-sharp` is the tool for a request that is unclear because of its wording.
+
+## principle-prefer-visual-explanation
+
+> Apply whenever you explain, compare or propose something to the user that can be drawn: options, a flow, a before and after, a structure or a layout.
+
+### What it does
+Whenever something the agent explains, compares or proposes can be drawn, the reply contains a visual plus text that says what it shows. It picks the lightest form that carries the idea: a table to compare options, ASCII or a diagram for a flow or a structure, a before and after for a change, an HTML mockup when layout, color or motion matter. A visual is left out only when none makes sense, such as a yes or no or a single fact.
+
+### Why it matters
+Most people understand a picture with an example faster than a paragraph. Prose makes the reader build the picture in their head, and they often build the wrong one. A visual lets them see the difference at a glance and point at what is wrong. In cross-plan it starts at step 0, with the Plan View that shows the plan rendered as it fills in.
+
+### What it asks of the agent
+- Ask "can this be drawn?" before every explanation, comparison or proposal.
+- If yes, include the lightest visual that carries it, plus text on what to notice. The two say the same thing.
+- Skip the visual only when none makes sense, never because text was quicker.
+
+### How it gets that across
+![About to explain, compare or propose: if it can be drawn, options become a table, a flow or structure an ASCII sketch or diagram, a change a before and after, and layout, color or motion an HTML mockup, each shown with text on what to notice; if not, text only](images/principle-prefer-visual-explanation.svg)
+
+- **Bad:** Three ways to lay out a settings page, described in three paragraphs.
+- **Good:** The same three layouts as ASCII sketches side by side, with one line under each on what to notice.
+
+### Related
+`prefer-visual-verification` is the same idea for Checks: proving what the user sees, rather than explaining to the user. `clarify-first` adds the offer of research to the same replies.
+
+## principle-demonstrate-understanding
+
+> Apply when a request has been defined and you are about to plan or build it, before any work on the real result begins.
+
+### What it does
+Once a request is defined, the agent shows a demo of the result before building it: a mockup, a mock transcript, a sample output, a clickable prototype. The user says "yes, that" or "no, not that". Corrections go back into the definition and the demo, and the real work starts only from a result the user has already seen. In cross-plan this is the demo menu: at least 3 ideas first, then after each approved demo, "another, or enough?".
+
+### Why it matters
+Agreeing on words is not agreeing on a result. Two people can accept the same sentence and picture different screens. The gap shows only once the thing is built, unless a demo shows it first, when changing course costs almost nothing.
+
+### What it asks of the agent
+- Show a demo of the result before any work on the real result begins.
+- Make it concrete enough that the user can point at it.
+- Feed every correction back into the definition, and rebuild the demo.
+- In cross-plan, offer the demo menu, and end the loop only on the user's "enough".
+
+### How it gets that across
+![A defined request leads to a demo menu, then one demo; "no, not that" fixes the definition and the demo; "yes, that" asks "another, or enough?"; "another" returns to the menu, and "enough" starts the build from a result the user has seen](images/principle-demonstrate-understanding.svg)
+
+- **Bad:** "Add a week view." The agent builds the week view, and the user sees it for the first time in the pull request.
+- **Good:** The agent offers three demos (a mockup, an empty-week state, a mobile layout), builds the mockup, the user says "weeks start on Monday", the demo is fixed, and the user says "enough".
+
+### Related
+`exhaust-the-design-space` puts several candidates side by side inside one demo or decision. `prefer-visual-explanation` covers explaining along the way.
+
+## principle-exhaust-the-design-space
+
+> Apply when facing a novel UI interaction or architectural decision with no precedent in the codebase. Build 2-3 competing prototypes and compare side by side before committing.
+
+### What it does
+When a decision has no precedent in the project, the agent does not take the first idea. It builds 2 or 3 competing candidates as quick prototypes, compares them side by side, and only then commits to one, keeping the best parts of the others. It applies to product decisions that depend on feel as much as to architecture. In cross-plan it is the demo menu of at least 3 ideas, at least 2 new ideas after each approved demo, and the options offered for `how`.
+
+### Why it matters
+The first idea is rarely the best, and with nothing to compare it to, nobody can tell. Prototypes are cheap; a wrong choice built into the real code is not.
+
+### What it asks of the agent
+- For a new decision, prepare 2 or 3 real candidates, not one candidate and two straw men.
+- Show them side by side, so the differences are visible.
+- Commit to one only after the comparison.
+
+### How it gets that across
+![A new decision with no precedent branches into three candidates, each built as a prototype; they are compared side by side, and one is committed to, keeping the best parts of the others](images/principle-exhaust-the-design-space.svg)
+
+- **Bad:** "Here is the layout for the new dashboard." One option, so there is nothing to compare.
+- **Good:** "Here are three layouts as small prototypes: cards, a table, a timeline. The timeline shows the order best; the cards read best on a phone."
+
+### Related
+`demonstrate-understanding` shows the chosen result before it is built. `experience-first` decides between candidates when ease of building pulls the other way.
+
+## principle-experience-first
+
+> Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones.
+
+### What it does
+When a choice trades the user's experience against what is easier to build, the agent recommends the user's experience. It prefers fewer features, each polished, to more rough ones, and explains the impact from the user's side. "The user" is whoever consumes the work: the end user of a screen, the colleague who imports a library, the engineer who maintains the code next.
+
+### Why it matters
+Convenience for the builder is paid for by every user, every time they use the result. A polished core that does three things well is used; a rough tool that does ten things is worked around.
+
+### What it asks of the agent
+- When a `how` choice trades experience against convenience, recommend the experience.
+- Justify every feature, control and option; cut what does not serve the core use.
+- Get the details right: feedback, error states, alignment.
+- Explain each trade-off in terms of what the user will notice.
+
+### How it gets that across
+![A trade-off between the user's experience and what is easier to build: not ten rough features, but three polished ones, explained from the user's side, where the user is whoever consumes the work](images/principle-experience-first.svg)
+
+- **Bad:** "The error just prints the stack trace; a friendly message would take another file."
+- **Good:** "The error says which setting is wrong and how to fix it. It takes one more file, and every user who mistypes a setting sees the difference."
+
+### Related
+`exhaust-the-design-space` produces the candidates this principle chooses between. `demonstrate-understanding` lets the user feel the experience before it is built.
+
+## principle-prefer-visual-verification
+
+> Apply when choosing how to verify user-facing behavior (a UI, a CLI, an API response a person reads). Drive the real surface and capture what the user would see; fall back to internal Checks only when the surface cannot be driven, and say why.
+
+### What it does
+When behavior is something a user sees, the strongest proof drives the real surface the way the user would (clicks, typing, running the command) and captures what they see: a screenshot, a recording, a terminal transcript. That capture is stored as Evidence anyone can review without running it again. A Check on internals is used only when the surface cannot be driven, and the reason is written in the Coverage Map. In cross-plan it shapes the `final verification` items written in step 1.4.
+
+### Why it matters
+A Check on internals can pass while the screen is blank. Only a Check that looks where the user looks proves what the user gets, and its capture can be compared side by side with the approved demo.
+
+### What it asks of the agent
+- For user-facing behavior, write `final verification` items a Judge can check by driving the real surface.
+- Capture the action and the state that follows it, not only the final screen.
+- Fall back to internal Checks only when the surface cannot be driven, and record why.
+
+### How it gets that across
+![User-facing behavior to verify: if the real surface can be driven, drive it like a user and capture what they see as Evidence anyone can review; if not, an internal Check, the weaker proof, with the reason written in the Coverage Map](images/principle-prefer-visual-verification.svg)
+
+- **Bad:** "The empty week shows the message" is checked by calling the function that returns the message.
+- **Good:** The Check opens the week view on an empty week in a browser, takes a screenshot, and confirms "Nothing planned this week" is visible.
+
+### Related
+`prefer-visual-explanation` is the same idea when explaining to the user. `test-behavior-not-implementation` decides what any Check asserts.
+
+## principle-test-behavior-not-implementation
+
+> Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change.
+
+### What it does
+A test is a claim about what users of the code can observe: what it returns, the errors it raises, state they can read back, effects on outside systems. Each test is judged against two imagined edits. If the behavior breaks, the test must fail. If only the internals change, it must still pass. A test that fails either is rewritten or deleted. In cross-plan, every `final verification` item, for the plan and for each Task, describes what the user can observe, not how the code does it.
+
+### Why it matters
+A test pinned to the internals breaks on every harmless refactor, and people learn to ignore it. A test with a loose assertion passes while the behavior is broken. Either way it proves nothing about what users get.
+
+### What it asks of the agent
+- Write requirements and Checks in terms of what the user can observe.
+- Drive the code through its public interface, with the expected value taken from the requirement.
+- Judge each test against the two imagined edits, and rewrite or delete the ones that fail either.
+
+### How it gets that across
+![A test is asked two questions: imagine the behavior breaks, does it fail? Imagine only the internals change, does it still pass? Two yeses keep it; a no on either means it proves nothing or is pinned to the code, and it is rewritten or deleted](images/principle-test-behavior-not-implementation.svg)
+
+- **Bad:** "The save button calls `writeSettings()` once." Renaming the helper breaks the test; saving the wrong value does not.
+- **Good:** "After the user changes the theme and reloads, the theme is still dark."
+
+### Related
+`prefer-visual-verification` says where a user-facing Check should look. `get-measurable` makes sure there is something observable to assert.
+
+## principle-decompose-tasks
+
+> Apply when a unit of work is large enough that one pass would be hard to verify or review (a whole verification layer, a plan, a sweep). Break it into modular sub-tasks and mark which can run in parallel and which must run in sequence. The breakdown is not a decision to spawn sub-agents.
+
+### What it does
+Before starting large work, the agent breaks it into modular pieces, each with its own definition of done, its own files and its own Check. Then it marks how they relate: two pieces are sequential when they touch the same files or one needs what the other makes; every other pair is parallel-safe. In cross-plan, step 4 breaks the plan into Tasks this way, and the Road Map records which wait for which.
+
+### Why it matters
+Large work done in one pass is hard to verify, hard to review and easy to drift. Small pieces are each finished and verified on their own, and marking which are independent lets an executor work on several at once without them stepping on each other. Whether anything actually runs in parallel is decided later, by the run.
+
+### What it asks of the agent
+- Split large work into pieces that each have their own done, files and Check.
+- Mark every dependency: shared files or one piece needing another's output means sequential.
+- Where two pieces would share a file, split the file or the piece first.
+
+### How it gets that across
+![Work too large to verify in one pass splits into pieces A, B and C, each with its own done, files and Check; A and B share nothing and are parallel-safe, while C needs B's output and waits for it](images/principle-decompose-tasks.svg)
+
+- **Bad:** One Task, "add the week view", that touches every file and can only be checked once everything is done.
+- **Good:** Task 7.1 (the data), Task 7.2 (the layout), both parallel-safe, and Task 7.3 (the empty-week message), which waits for 7.2 because it changes the same file.
+
+### Related
+`test-behavior-not-implementation` shapes each piece's Check. `separate-before-serializing-shared-state`, in the [catalogue](skill-catalogue.md), says how to split a piece that would share a file.
