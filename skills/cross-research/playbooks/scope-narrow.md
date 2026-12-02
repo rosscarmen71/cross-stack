@@ -16,7 +16,7 @@ Run the parts in the order of the brief. A broad part runs before the narrow par
 
 3. **Write the part's question in your own words.** It must not repeat ≥ 8 consecutive words of the brief's `Context:`. This rewritten question is the only form of the request a sub-agent ever sees. Pasted context never leaves the machine verbatim, in a prompt or in a web query.
 
-4. **Start one researcher per Output Type.** Spawn one `general-purpose` sub-agent per Output Type of the part, all at once in the background, on your own model. Never use the `deep-research` skill. Each researcher's whole prompt is the template below, filled in. It gets only the part's question, its Output Type, its Research Scope and the text of `conjure-<type>.md`, never the brief's raw `Context:`, the caller's answers or any other part.
+4. **Start one researcher per Output Type.** Spawn one `general-purpose` sub-agent per Output Type of the part, all at once in the background, on the Research Agent's own model. Never use the `deep-research` skill. Each researcher's whole prompt is the template below, filled in. It gets only the part's question, its Output Type, its Research Scope and the text of `conjure-<type>.md`, never the brief's raw `Context:`, the caller's answers or any other part.
 
    ```md
    You are a researcher for one part of a /cross-research run. You read no project file and write no file.
@@ -47,7 +47,7 @@ Run the parts in the order of the brief. A broad part runs before the narrow par
 
 5. **Number the Findings.** Turn the researchers' claims into Findings with ids `F1…Fn`, numbered through the whole part across all its Output Type sections, in run order. Findings from the brief (step 2) are numbered with them. Merge two claims that say the same thing into one Finding with all their sources.
 
-6. **Start one fresh Link Checker.** Spawn one more `general-purpose` sub-agent, on your own model, after every researcher of the part has returned. It did not write the claims, and it gets only the claims and their links, never the question, the brief or any researcher's notes. Its whole prompt is the template below, filled in. Findings cited `from brief` and Findings passed in from a broad part are not sent to it.
+6. **Start one fresh Link Checker.** Spawn one more `general-purpose` sub-agent, on the Research Agent's own model, after every researcher of the part has returned. It did not write the claims, and it gets only the claims and their links, never the question, the brief or any researcher's notes. Its whole prompt is the template below, filled in. Findings cited `from brief` and Findings passed in from a broad part are not sent to it.
 
    ```md
    You are the Link Checker for one /cross-research part. You read no project file and write no file.
@@ -78,7 +78,7 @@ Run the parts in the order of the brief. A broad part runs before the narrow par
 
 9. **Set the sources and confidence of each Finding.**
    * **Sources.** Every Finding has at least 1 linked source, or a `from brief` citation. "Independent" means a different author or organisation: two pages from the same author, organisation or docs site count as one.
-   * **Kind.** `primary`: the standard, spec, official docs, source code, paper or the maker's own statement. `practitioner`: a named person's or team's account of their own practice, such as an engineering blog, a talk, a book, a tutorial or a case study. `forum`: Q&A sites, discussion threads, comments and social posts. Within a Finding, list primary sources first, then practitioner, then forum, newest first within a kind.
+   * **Kind.** `primary`: the standard, spec, official docs, source code, paper or the maker's own statement. `practitioner`: a named person's or team's account of their own practice, such as an engineering blog, a talk, a book, a tutorial or a case study. `forum`: Q&A sites, discussion threads, comments and social posts. Within a Finding, list sources primary first, then practitioner, then forum, newest first within a kind.
    * **Date.** Every source shows its date as `YYYY-MM`, or `YYYY` when only the year is known. A source dated more than 36 months before the run date is marked `⚠ stale` after its date.
    * **Confidence.** Every Finding has a label, `high`, `medium` or `low`, and a one-line reason. `high`: ≥ 2 independent sources agree, at least one primary, none stale. `medium`: one primary source, practitioner sources only, or an inference from the sources. `low`: forum sources only, stale sources only, or unsourced reasoning. A stale source on a fast-moving topic lowers the label one step.
 
@@ -178,7 +178,7 @@ Before returning the part, check every line below. Fix the part until each holds
 - [ ] The part opens with its own `**TL;DR**` of 2–3 sentences, and the report has no overall TL;DR.
 - [ ] Finding ids run `F1…Fn` through the whole part, with no gap.
 - [ ] Every Finding has at least 1 linked source or a `from brief` citation quoting or naming the pasted fact, and none is presented as fact without one.
-- [ ] Every source shows its kind (`primary`, `practitioner` or `forum`) and its date (`YYYY-MM` or `YYYY`), in the order primary, practitioner, forum.
+- [ ] Every source shows its kind (`primary`, `practitioner` or `forum`) and its date (`YYYY-MM` or `YYYY`), listed primary first, then practitioner, then forum.
 - [ ] Every source more than 36 months before the run date is marked `⚠ stale`, and on a fast-moving topic its Finding's confidence is lowered one step.
 - [ ] Every Finding has a confidence label (`high`, `medium` or `low`) and a one-line reason.
 - [ ] Every cited link was opened by the Link Checker and says what its Finding claims. No citation is made up.
