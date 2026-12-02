@@ -8,6 +8,7 @@
 | [`cross-plan`](../skills/cross-plan/SKILL.md) | Turns a request into an approved, verifiable plan with demos and Tasks. Never executes. |
 | [`cross-verification`](../skills/cross-verification/SKILL.md) | Creates or extends a project's Verification Layer so it passes only when the plan's final state is reached. |
 | [`cross-execute`](../skills/cross-execute/SKILL.md) | Executes a plan or selected Tasks with the cross agents. |
+| [`cross-research`](../skills/cross-research/SKILL.md) | Answers a Research Request with sourced findings: standards, best practices, options, examples. Runs in a background Research Agent. |
 
 **Interview skills**
 
