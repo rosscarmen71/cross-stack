@@ -25,6 +25,7 @@ The repo also holds the supporting skills this relies on: interview ("grilling")
 | [`/cross-plan`](skills/cross-plan/SKILL.md) | Answer questions, approve demos, the Task breakdown and the plan | `plan/plan-<id>.md`, plus one **Sub-plan** and its demos for each **Task** (a separately testable unit of work) |
 | [`/cross-verification`](skills/cross-verification/SKILL.md) | Nothing; `/cross-execute` runs it | The **Verification Layer**: every Check, and a **Coverage Map** listing which Checks prove which requirement |
 | [`/cross-execute`](skills/cross-execute/SKILL.md) | Choose the settings, answer if an agent gets stuck, approve the result | A **Plan Branch** holding all the work, and one pull request |
+| [`/cross-research`](skills/cross-research/SKILL.md) | Answer a few questions; read the findings | Findings as one or more **Output Types**, in chat; saved to `research/` on request |
 
 ## A walk-through
 
@@ -54,6 +55,7 @@ The request: *"add a week view to the calendar."*
 | An `arena` or `interrogate` agent a Sub-agent starts | [`cross-runner-chef`](agents/cross-runner-chef/AGENT.md) | only in a scratch folder | never, and never reads them | never |
 | **Judge** | [`cross-judge-chef`](agents/cross-judge-chef/AGENT.md) | never | yes | never |
 | **Verification Handler** | [`cross-verification-chef`](agents/cross-verification-chef/AGENT.md) | never | yes | yes, never by weakening one |
+| **Research Agent** | [`cross-research-chef`](agents/cross-research-chef/AGENT.md) | never | never | never |
 
 These limits are enforced by a hook, [`guard-verification-layer.py`](agents/hooks/guard-verification-layer.py), and not only by instructions. It refuses a sub-agent's attempts to open the Verification Layer, to run Checks, or to edit a file outside its Task's file list.
 
@@ -85,6 +87,7 @@ The Execution Agent first writes down everything the run will do and what each e
 │   ├── cross-runner-chef/          arena and interrogate agents a Sub-agent starts
 │   ├── cross-judge-chef/           Judge
 │   ├── cross-verification-chef/    Verification Handler
+│   ├── cross-research-chef/        Research Agent
 │   └── hooks/
 │       └── guard-verification-layer.py   keeps each agent inside its role
 ├── docs/                           the guides and diagrams, starting at workflow.md
@@ -97,6 +100,8 @@ The Execution Agent first writes down everything the run will do and what each e
     │   └── playbooks/              from scratch, or from existing tests
     ├── cross-execute/              run a plan
     │   └── playbooks/              one file per kind of work (see below)
+    ├── cross-research/             answer a Research Request with sourced findings
+    │   └── playbooks/              one per Research Scope and per Output Type
     ├── grill-*/  domain-modeling/  interview skills, and glossary and ADR upkeep
     ├── principle-*/                working principles the other skills cite
     ├── architect/  arena/  interrogate/  why/  tdd/  ...   adapted from pstack
@@ -132,6 +137,7 @@ mkdir -p ~/.claude/agents ~/.claude/hooks
 for a in cross-execute-chef cross-execute-sub-chef cross-runner-chef cross-judge-chef cross-verification-chef; do
   ln -sf "$PWD/agents/$a/AGENT.md" ~/.claude/agents/$a.md
 done
+ln -sf "$PWD/agents/cross-research-chef/AGENT.md" ~/.claude/agents/cross-research-chef.md
 ln -sf "$PWD/agents/hooks/guard-verification-layer.py" ~/.claude/hooks/cross-guard-verification-layer.py
 ```
 
@@ -197,3 +203,4 @@ docs/
 | [0005](docs/adr/0005-only-a-verification-handler-changes-the-verification-layer.md) | Only a Verification Handler changes the Verification Layer. |
 | [0006](docs/adr/0006-problem-handling-belongs-to-the-execution-agent.md) | How a run handles problems belongs to the Execution Agent, never to the plan. |
 | [0007](docs/adr/0007-decision-tree-playbook-ships-a-tested-template.md) | The Decision Tree playbook ships a tested template instead of being hand-built each time. |
+| [0008](docs/adr/0008-research-runs-in-a-background-agent-with-a-fixed-brief.md) | Research runs in a background Research Agent with a fixed brief. |
