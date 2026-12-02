@@ -149,7 +149,7 @@ The branch one `Task` is built on, started from the `Plan Branch` and merged bac
 _Avoid_: entry branch, work branch
 
 **Context**:
-The section of a plan or `Sub-plan` that holds facts the user gave which fit no other field but could affect decisions, one tagged line per fact.
+The section of a plan or Sub-plan that holds facts the user gave which fit no other field but could affect decisions, one tagged line per fact.
 _Avoid_: notes, background, scratch pad
 
 **Plan View**:
