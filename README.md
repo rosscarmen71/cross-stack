@@ -31,6 +31,7 @@ The repo also holds the supporting skills this relies on: interview ("grilling")
 The request: *"add a week view to the calendar."*
 
 1. **`/cross-plan`** interviews you about what a week view must do, builds an interactive HTML prototype, and revises it until you approve.
+   From its first step it opens the **Plan View**, a page in your browser that shows the plan rendered and refreshes as it fills in.
 2. It reads the code to find the gap between now and the demo, interviews you about how you want it built, and records anything you forbid or allow under `Permissions`.
 3. It splits the work into Tasks, for example `7.1` week grid, `7.2` view switcher, `7.3` empty-week message, each with its own demo, the exact files it may touch, and which Tasks it must wait for. You approve each one, then the whole plan.
 4. **`/cross-execute plan 7`** shows you the run's settings and asks how many Tasks may run at once. From here it works in the background.

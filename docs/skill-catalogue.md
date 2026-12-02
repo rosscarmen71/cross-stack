@@ -22,6 +22,8 @@
 
 **Principles**
 
+Every principle `/cross-plan` applies has a full entry, with a diagram and a bad and a good example, in [Principles](principles.md).
+
 Short rules the other skills cite by name. Five are mine:
 
 | Principle | Apply when |
