@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan View</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--quote:#59636e;--code:#eff1f3;--hl:#fff8c5;--warn:#9a6700}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--quote:#8d96a0;--code:#262c36;--hl:#3a3000;--warn:#d29922}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px;color:var(--mute)}
+.bar code{color:var(--ink);background:none;padding:0;font-size:100%;word-break:break-all}
+.bar .st{margin-left:auto}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#aaa;margin-right:6px;vertical-align:middle}
+.dot.live{background:#1a7f37}
+.dot.warn{background:var(--warn)}
+article{max-width:900px;margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:32px 40px;overflow-wrap:break-word}
+@media (max-width:700px){article{padding:20px 16px;margin:12px}}
+article>:first-child{margin-top:0}
+h1,h2,h3,h4,h5,h6{font-weight:600;line-height:1.25;margin:24px 0 16px}
+h1{font-size:2em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.5em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h3{font-size:1.25em}
+h4{font-size:1em}
+h5{font-size:.875em}
+h6{font-size:.85em;color:var(--mute)}
+p,.p,ul,ol,table,blockquote,pre{margin:0 0 16px}
+ul,ol{padding-left:2em}
+li>ul,li>ol{margin:0}
+li+li{margin-top:.25em}
+code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:85%;background:var(--code);padding:.2em .4em;border-radius:6px}
+pre{background:var(--code);padding:16px;border-radius:6px;overflow:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:85%}
+blockquote{padding:0 1em;color:var(--quote);border-left:.25em solid var(--line)}
+blockquote>:last-child{margin-bottom:0}
+table{border-collapse:collapse;display:block;overflow:auto;width:max-content;max-width:100%}
+th,td{border:1px solid var(--line);padding:6px 13px}
+th{font-weight:600}
+tbody tr:nth-child(2n){background:var(--bg)}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+img{max-width:100%}
+.ph{color:var(--mute);font-style:italic}
+.changed{background:var(--hl)}
+.fade{transition:background 2s}
+.demo{border:1px solid var(--line);border-radius:6px;margin:8px 0 16px;overflow:hidden}
+.demo .cap{font-size:12px;color:var(--mute);padding:4px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.demo iframe{width:100%;height:360px;border:0;display:block;background:#fff}
+.demo img,.demo video{display:block;max-width:100%;margin:0 auto}
+.demo video{width:100%}
+hr{height:.25em;padding:0;margin:24px 0;background:var(--line);border:0}
+.notice{color:var(--mute)}
+.notice pre{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="bar"><span>Plan View of</span><code id="path">no plan chosen</code><span class="st"><span class="dot" id="dot"></span><span id="status">loading</span></span></div>
+<article id="out"></article>
+
+<script>
+// Plan View: renders one plan or Sub-plan file GitHub-style and re-renders it when it changes.
+// The file is named by ?plan=<path relative to the project root>, and served by serve-plan.py.
+// Read-only: the view never writes to the plan file.
+
+const POLL_MS = 2000;
+const START_CMD = 'python3 skills/cross-plan/tools/serve-plan.py <project-root>';
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+// Paths in a plan are relative to the project root, which is the server's root.
+function resolve(src){
+  if(/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(src)) return src;
+  return '/'+src.replace(/^\.\//,'');
+}
+
+// A linked demo is shown inline: pages in a frame, images and videos as themselves.
+function demoEmbed(src,label,alt){
+  const url=esc(resolve(src));
+  const cap=`<div class="cap">${/\.html?(?:[?#].*)?$/i.test(src)?'▶ ':''}${label} · <a href="${url}" target="_blank" rel="noopener">open</a></div>`;
+  if(/\.html?(?:[?#].*)?$/i.test(src)) return `<div class="demo">${cap}<iframe src="${url}" loading="lazy"></iframe></div>`;
+  if(/\.(png|jpe?g|gif|svg|webp)(?:[?#].*)?$/i.test(src)) return `<div class="demo">${cap}<img src="${url}" alt="${esc(alt)}"></div>`;
+  if(/\.(webm|mp4)(?:[?#].*)?$/i.test(src)) return `<div class="demo">${cap}<video src="${url}" controls></video></div>`;
+  return null;
+}
+
+// Inline Markdown: code spans, images, links, bold, italic, <br>, and greyed <placeholders>.
+// Finished HTML pieces are stashed as \0<n>\0 tokens so later rules never touch them.
+function inline(s){
+  const keep=[];
+  let out=format(s.replace(/[\u0000-\u0002]/g,''),keep);
+  for(let n=0;n<8&&out.includes('\u0000');n++) out=out.replace(/\u0000(\d+)\u0000/g,(m,k)=>keep[k]);
+  return out;
+}
+function format(s,keep){
+  const stash=html=>'\u0000'+(keep.push(html)-1)+'\u0000';
+  s=s.replace(/(`+)([\s\S]*?[^`])\1(?!`)/g,(m,t,c)=>stash('<code>'+esc(/^ .* $/.test(c)?c.slice(1,-1):c)+'</code>'));
+  s=s.replace(/\\([\\`*_{}\[\]()#+\-.!|<>])/g,(m,c)=>stash(esc(c)));
+  s=s.replace(/<br\s*\/?>/gi,()=>stash('<br>'));
+  s=s.replace(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g,(m,alt,src)=>
+    stash(demoEmbed(src,format(alt||src,keep),alt)||`<img src="${esc(resolve(src))}" alt="${esc(alt)}">`));
+  s=s.replace(/\[([^\]]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g,(m,t,href)=>{
+    const text=format(t,keep);
+    return stash(demoEmbed(href,text,t)||`<a href="${esc(resolve(href))}">${text}</a>`)});
+  s=esc(s);
+  s=s.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g,'<strong>$1</strong>').replace(/__(?=\S)([\s\S]*?\S)__/g,'<strong>$1</strong>');
+  s=s.replace(/(^|[^*\w])\*(?=\S)([^*]*?\S)\*(?!\*)/g,'$1<em>$2</em>').replace(/(^|[^_\w])_(?=\S)([^_]*?\S)_(?![_\w])/g,'$1<em>$2</em>');
+  s=s.replace(/&lt;([A-Za-z][\w .,:/\u0000-]*)&gt;/g,'<span class="ph">&lt;$1&gt;</span>');
+  return s;
+}
+
+// Block Markdown: headings, paragraphs, lists (nested), blockquotes, pipe tables, fenced code, hr.
+const LIST=/^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+function render(md){
+  const lines=md.replace(/\r/g,'').replace(/\t/g,'    ').split('\n');
+  const out=[];let i=0;const para=[];
+  const flush=()=>{if(para.length){const h=inline(para.join('\n').trim()).replace(/\n/g,' ');
+    // A paragraph holding a demo frame is a div, since a <p> cannot contain one.
+    out.push(h.includes('<div class="demo">')?'<div class="p">'+h+'</div>':'<p>'+h+'</p>');para.length=0}};
+  while(i<lines.length){
+    const l=lines[i];let m;
+    if(/^\s*$/.test(l)){flush();i++;continue}
+    if(m=l.match(/^\s{0,3}(`{3,}|~{3,})\s*(\S*)/)){flush();const fence=m[1];const body=[];i++;
+      while(i<lines.length&&!lines[i].trim().startsWith(fence)){body.push(lines[i]);i++}
+      i++;out.push(`<pre><code>${esc(body.join('\n'))}</code></pre>`);continue}
+    if(m=l.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/)){flush();out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`);i++;continue}
+    if(/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(l)){flush();out.push('<hr>');i++;continue}
+    if(/^\s{0,3}>/.test(l)){flush();const q=[];
+      while(i<lines.length&&/^\s{0,3}>/.test(lines[i])){q.push(lines[i].replace(/^\s{0,3}>\s?/,''));i++}
+      out.push('<blockquote>'+render(q.join('\n'))+'</blockquote>');continue}
+    if(/^\s*\|/.test(l)&&i+1<lines.length&&/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[i+1])){flush();
+      const cells=r=>r.trim().replace(/\\\|/g,'\u0002').replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim().replace(/\u0002/g,'\\|'));
+      const aligns=cells(lines[i+1]).map(c=>/^:-+:$/.test(c)?'center':/-:$/.test(c)?'right':/^:/.test(c)?'left':'');
+      const cell=(tag,c,k)=>`<${tag}${aligns[k]?` style="text-align:${aligns[k]}"`:''}>${inline(c)}</${tag}>`;
+      const head=cells(l);i+=2;const rows=[];
+      while(i<lines.length&&/^\s*\|/.test(lines[i])){rows.push(cells(lines[i]));i++}
+      out.push('<table><thead><tr>'+head.map((c,k)=>cell('th',c,k)).join('')+'</tr></thead><tbody>'+
+        rows.map(r=>'<tr>'+head.map((h,k)=>cell('td',r[k]||'',k)).join('')+'</tr>').join('')+'</tbody></table>');continue}
+    if(LIST.test(l)){flush();const r=list(lines,i);out.push(r.html);i=r.next;continue}
+    para.push(l);i++;
+  }
+  flush();return out.join('\n');
+}
+
+// A list and everything indented under its items (continuation lines and nested lists).
+function list(lines,i){
+  const first=lines[i].match(LIST);const indent=first[1].length;const ordered=/\d/.test(first[2]);
+  const items=[];
+  while(i<lines.length){
+    const m=lines[i].match(LIST);
+    if(!m||m[1].length!==indent||/\d/.test(m[2])!==ordered) break;
+    const body=[m[3]];i++;
+    while(i<lines.length){
+      const l=lines[i];
+      if(/^\s*$/.test(l)){
+        if(i+1<lines.length&&lines[i+1].search(/\S/)>indent){body.push('');i++;continue}
+        break}
+      const lm=l.match(LIST);
+      if(lm&&lm[1].length<=indent) break;
+      if(!lm&&l.search(/\S/)<=indent&&(/^\s*(#|>|\||```|~~~)/.test(l))) break;
+      body.push(l.replace(new RegExp('^\\s{0,'+(indent+4)+'}'),''));i++;
+    }
+    const sub=body.slice(1).join('\n');
+    const nested=/^\s*$/.test(sub)?'':render(sub);
+    let head=inline(body[0]);
+    let rest=nested;
+    // Lazy continuation: plain lines right after the item text belong to its paragraph.
+    if(nested.startsWith('<p>')){const end=nested.indexOf('</p>');head+=' '+nested.slice(3,end);rest=nested.slice(end+4)}
+    items.push(`<li>${head}${rest}</li>`);
+  }
+  const start=ordered?parseInt(first[2],10):1;
+  const tag=ordered?'ol':'ul';
+  return {html:`<${tag}${ordered&&start!==1?` start="${start}"`:''}>${items.join('')}</${tag}>`,next:i};
+}
+
+const out=document.getElementById('out');
+const statusEl=document.getElementById('status');
+const dotEl=document.getElementById('dot');
+function setStatus(text,kind){statusEl.textContent=text;dotEl.className='dot'+(kind?' '+kind:'')}
+function notice(html){out.innerHTML='<div class="notice">'+html+'</div>';last=null}
+
+// Replace only the top-level blocks that changed, so unchanged demos keep their state.
+let last=null;
+function show(md){
+  if(md===last) return;
+  const first=last===null;last=md;
+  const tpl=document.createElement('template');tpl.innerHTML=render(md);
+  const fresh=Array.from(tpl.content.children);
+  if(out.querySelector('.notice')) out.innerHTML='';
+  fresh.forEach(node=>{node.planSrc=node.outerHTML});
+  const old=Array.from(out.children);
+  // Keep the unchanged blocks at the start and at the end; swap only the ones in between.
+  let head=0,tail=0;
+  while(head<old.length&&head<fresh.length&&old[head].planSrc===fresh[head].planSrc) head++;
+  while(tail<old.length-head&&tail<fresh.length-head&&old[old.length-1-tail].planSrc===fresh[fresh.length-1-tail].planSrc) tail++;
+  const anchor=old[old.length-tail]||null;
+  old.slice(head,old.length-tail).forEach(node=>out.removeChild(node));
+  fresh.slice(head,fresh.length-tail).forEach(node=>{
+    out.insertBefore(node,anchor);
+    if(!first){
+      node.classList.add('changed');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{node.classList.add('fade');node.classList.remove('changed')}));
+    }
+  });
+}
+
+const planPath=(new URLSearchParams(location.search).get('plan')||'').trim().replace(/^\.?\//,'');
+document.getElementById('path').textContent=planPath||'no plan chosen';
+if(planPath) document.title='Plan View · '+planPath.split('/').pop();
+
+async function poll(){
+  try{
+    const r=await fetch('/'+planPath,{cache:'no-store'});
+    if(r.ok){show(await r.text());setStatus('live · refreshes every 2 s','live');return}
+    if(last===null) notice(`<p><strong>${r.status}</strong>: <code>${esc(planPath)}</code> could not be found. The server only serves files under the project's <code>plan/</code> folder.</p>`);
+    setStatus(r.status+': plan not found','warn');
+  }catch(e){
+    setStatus(last===null?'server not reachable':'server not reachable · showing the last version','warn');
+    if(last===null) notice(`<p>The Plan View server is not reachable. Start it from the project root:</p><pre><code>${esc(START_CMD.replace('<project-root>','.'))}</code></pre>`);
+  }
+}
+
+if(location.protocol==='file:'){
+  setStatus('needs the server','warn');
+  notice(`<p>This view needs its server to read the plan file. Start it, then open the URL it prints with <code>?plan=plan/plan-&lt;id&gt;.md</code> added:</p><pre><code>${esc(START_CMD)}</code></pre>`);
+}else if(!planPath){
+  setStatus('no plan chosen','warn');
+  notice('<p>Add the plan to show to the URL, as a path from the project root, for example <code>?plan=plan/plan-2.md</code> or <code>?plan=plan/plan-2/task-1.md</code>.</p>');
+}else{
+  poll();setInterval(poll,POLL_MS);
+}
+</script>
+</body>
+</html>
