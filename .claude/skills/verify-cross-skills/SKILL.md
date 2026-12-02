@@ -54,4 +54,5 @@ Stop the servers you started and delete the scratch project folders you created 
 
 * `test/helpers/cdp.py` - headless Chrome over the DevTools protocol (standard library only).
 * `test/helpers/plan_view.py` - `scratch_project()` and `Server(root, port).start()/.stop()` for serve-plan.py.
-* Whole layer: `python3 -m unittest discover -s test -t .` (see `test/plan-2-coverage.md`).
+* `test/helpers/svg.py` - reads a drawn diagram back into nodes and arrows (see `features/docs-diagrams.md`).
+* Whole layer: `python3 -m unittest discover -s test -t .` (see `test/plan-2-coverage.md` and `test/plan-1-coverage.md`).

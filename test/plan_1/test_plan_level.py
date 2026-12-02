@@ -1,0 +1,78 @@
+"""Plan-level items of plan/plan-1.md that no single Task owns: what must stay untouched, and the
+no-new-files rule."""
+import os
+import subprocess
+import unittest
+
+from test.helpers.base import ROOT, Check, path
+from test.plan_1 import AGENT, PLAYBOOKS, sha, snapshot
+
+
+def ignored(rel):
+    return "__pycache__" in rel or rel.endswith(".pyc") or os.path.basename(rel) == ".DS_Store"
+
+
+def project_files():
+    """Every file a `git status` would show or track (ignored files excluded), relative to the project root."""
+    out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, universal_newlines=True)
+    if out.returncode == 0:
+        return sorted(f for f in out.stdout.splitlines() if f and not ignored(f))
+    found = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d != ".git"]
+        for f in filenames:
+            rel = os.path.relpath(os.path.join(dirpath, f), ROOT).replace(os.sep, "/")
+            if not ignored(rel):
+                found.append(rel)
+    return sorted(found)
+
+
+class PlanLevel(Check):
+    PLAN = "1"
+    GROUP = "plan"
+
+    def test_guard_the_ten_playbooks_stay_byte_for_byte_unchanged(self):
+        """`git diff --stat -- skills/cross-research/playbooks/` is empty: the 10 files exist, unchanged (empty),
+        and no other file is added there."""
+        before = snapshot()["playbooks_sha256"]
+        self.assertEqual(sorted(os.path.basename(k) for k in before), sorted(PLAYBOOKS))
+        folder = path("skills/cross-research/playbooks")
+        now = sorted(f for f in os.listdir(folder) if not ignored(f)) if os.path.isdir(folder) else []
+        changed = sorted(k for k, d in before.items() if sha(k) != d)
+        self.note("files now: %r\nchanged or missing: %r" % (now, changed))
+        self.assertEqual(changed, [], "playbooks changed or deleted")
+        self.assertEqual(now, sorted(PLAYBOOKS), "playbooks/ gained or lost files")
+        sizes = {f: os.path.getsize(os.path.join(folder, f)) for f in now}
+        self.note("sizes: %r" % sizes)
+        self.assertEqual(set(sizes.values()), {0}, "a playbook is no longer empty")
+
+    def test_guard_cross_plan_and_the_grill_skills_unchanged(self):
+        """`git diff --stat -- skills/cross-plan skills/grill-what skills/grill-how skills/grill-non-negotiables`
+        is empty."""
+        before = snapshot()["protected_skills_sha256"]
+        now = {}
+        for top in ("skills/cross-plan", "skills/grill-what", "skills/grill-how", "skills/grill-non-negotiables"):
+            for dirpath, dirnames, filenames in os.walk(path(top)):
+                for f in filenames:
+                    rel = os.path.relpath(os.path.join(dirpath, f), ROOT).replace(os.sep, "/")
+                    if not ignored(rel):
+                        now[rel] = sha(rel)
+        changed = sorted(k for k in set(before) | set(now) if before.get(k) != now.get(k))
+        self.note("files checked: %d\nchanged, added or removed: %r" % (len(now), changed))
+        self.assertEqual(changed, [], "protected skills changed: %r" % changed)
+
+    def test_guard_no_new_file_outside_the_research_agent_definition(self):
+        """How non-negotiable: no new dependency, package or script; no new file outside SKILL.md, AGENT.md and the
+        two redrawn SVGs (of which only AGENT.md is new). The run's own plan/ files and the Verification Layer
+        (test/, the verify skill) are not product files."""
+        before = set(snapshot()["files"])
+        layer = ("plan/", "test/", ".claude/skills/verify-cross-skills/", ".cross-worktrees/")
+        now = [f for f in project_files() if not f.startswith(layer)]
+        added = sorted(set(now) - before)
+        self.note("files now: %d, added: %r" % (len(now), added))
+        self.assertEqual([f for f in added if f != AGENT], [], "new files outside %s: %r" % (AGENT, added))
+
+
+if __name__ == "__main__":
+    unittest.main()
