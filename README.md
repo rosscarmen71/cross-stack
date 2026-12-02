@@ -134,10 +134,12 @@ done
 
 ```sh
 mkdir -p ~/.claude/agents ~/.claude/hooks
+for a in cross-research-chef; do
+  ln -sf "$PWD/agents/$a/AGENT.md" ~/.claude/agents/$a.md
+done
 for a in cross-execute-chef cross-execute-sub-chef cross-runner-chef cross-judge-chef cross-verification-chef; do
   ln -sf "$PWD/agents/$a/AGENT.md" ~/.claude/agents/$a.md
 done
-ln -sf "$PWD/agents/cross-research-chef/AGENT.md" ~/.claude/agents/cross-research-chef.md
 ln -sf "$PWD/agents/hooks/guard-verification-layer.py" ~/.claude/hooks/cross-guard-verification-layer.py
 ```
 
