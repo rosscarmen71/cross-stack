@@ -7,15 +7,15 @@
 * Not for linear flows with no branches. Use `slides.md` or `video.md` for those.
 
 ## Output
-- **Files:** one self-contained `.html` file, plus its spec file. One tree per file.
+- **Files:** one self-contained `.html` file (all CSS and JavaScript inline, no external requests), plus its spec file. One tree per file.
 - **Naming:** `<nn>-<slug>.html` and `<nn>-<slug>.spec.md`
 - **Location:** `plan/plan-<id>/demos/` for global demos, `plan/plan-<id>/task-<n>-demos/` for a `Task`'s demos
 
 ## Creation Steps
 1. List the branch points, answers and outcomes of the tree, based on `what` has been defined so far. For a behavior tree, list the control nodes (sequence, fallback, parallel, repeat), conditions and actions instead.
 2. If the tree has more than 12 leaves, split it into smaller sub-trees, each its own demo (`01-…`, `02-…`) with its own spec file.
-3. Copy the template `./templates/decision-tree-demo.html` to the demo's path. Never build the walk or tick logic by hand.
-4. Fill in only the `tree-data` block, following the field guide in the comment above it. Write each behavior once, as Given/When/Then, in the `paths` entry next to its path. Never change the HTML, CSS or JavaScript around the block. If the template itself has a bug, stop and report it instead of patching the demo.
+3. Copy the template `skills/cross-plan/templates/decision-tree-demo.html` to the demo's path. Never build the walk or tick logic by hand.
+4. Fill in only the `tree-data` block, following the field guide in the comment above it. Write each behavior once, as Given/When/Then, in the `paths` entry next to its path. Never change the HTML, CSS or JavaScript around the block. Never edit the template itself. If it has a bug, stop and report it instead of patching the demo.
 5. Open the file and check that the counter shows `✓`: "N root-to-leaf paths · N behaviors · 1 behavior per path ✓".
 6. Walk every path. If Playwright is available, write a short script that clicks through each path; otherwise walk each one by hand. Each path must land on its outcome, with no page errors.
 7. Write the spec file, following the `Spec File` section below, copying the behaviors word for word from the `tree-data` block. Check that the two lists match exactly.
