@@ -7,6 +7,7 @@ The user-facing surfaces of this repo, one file per feature. Read `../SKILL.md` 
 | Plan View | `plan-view.md` | `python3 skills/cross-plan/tools/serve-plan.py <root>` then `plan-view.html?plan=<path>` |
 | Docs diagrams | `docs-diagrams.md` | `python3 docs/images/build.py`, then each `docs/images/*.svg` in Chrome |
 | Skill text | `skill-text.md` | the `SKILL.md` files an agent reads |
+| Tree demos | `tree-demos.md` | a decision-tree demo `.html` opened from disk (`file://`) |
 
 ## Baseline preconditions
 

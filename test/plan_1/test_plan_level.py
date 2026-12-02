@@ -6,6 +6,7 @@ import unittest
 
 from test.helpers.base import ROOT, Check, path
 from test.plan_1 import AGENT, PLAYBOOKS, sha, snapshot
+from test.plan_3 import CROSS_PLAN_DELTA, NEW_FILES as PLAN_3_NEW_FILES
 
 
 def ignored(rel):
@@ -49,7 +50,8 @@ class PlanLevel(Check):
 
     def test_guard_cross_plan_and_the_grill_skills_unchanged(self):
         """`git diff --stat -- skills/cross-plan skills/grill-what skills/grill-how skills/grill-non-negotiables`
-        is empty."""
+        shows only plan 3's delta: the three pointer playbooks it changes and the two files it adds (plan/plan-3.md
+        Current Delta and Road Map). Their exact content is held by test/plan_3. Altered for plan 3."""
         before = snapshot()["protected_skills_sha256"]
         now = {}
         for top in ("skills/cross-plan", "skills/grill-what", "skills/grill-how", "skills/grill-non-negotiables"):
@@ -60,18 +62,21 @@ class PlanLevel(Check):
                         now[rel] = sha(rel)
         changed = sorted(k for k in set(before) | set(now) if before.get(k) != now.get(k))
         self.note("files checked: %d\nchanged, added or removed: %r" % (len(now), changed))
-        self.assertEqual(changed, [], "protected skills changed: %r" % changed)
+        self.assertEqual(changed, CROSS_PLAN_DELTA,
+                         "protected skills changed other than plan 3's delta %r: %r" % (CROSS_PLAN_DELTA, changed))
 
     def test_guard_no_new_file_outside_the_research_agent_definition(self):
         """How non-negotiable: no new dependency, package or script; no new file outside SKILL.md, AGENT.md and the
         two redrawn SVGs (of which only AGENT.md is new). The run's own plan/ files and the Verification Layer
-        (test/, the verify skill) are not product files."""
+        (test/, the verify skill) are not product files. Plan 3 adds exactly two files (its Road Map file scopes),
+        so those must be the only other new files. Altered for plan 3."""
         before = set(snapshot()["files"])
         layer = ("plan/", "test/", ".claude/skills/verify-cross-skills/", ".cross-worktrees/")
         now = [f for f in project_files() if not f.startswith(layer)]
         added = sorted(set(now) - before)
         self.note("files now: %d, added: %r" % (len(now), added))
-        self.assertEqual([f for f in added if f != AGENT], [], "new files outside %s: %r" % (AGENT, added))
+        self.assertEqual([f for f in added if f != AGENT], sorted(PLAN_3_NEW_FILES),
+                         "new files other than %s and plan 3's %r: %r" % (AGENT, PLAN_3_NEW_FILES, added))
 
 
 if __name__ == "__main__":
