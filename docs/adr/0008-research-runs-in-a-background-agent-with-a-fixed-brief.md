@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Research runs in a background Research Agent with a fixed brief
