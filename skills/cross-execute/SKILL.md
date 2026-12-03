@@ -204,7 +204,7 @@ STEPS, for the main agent:
 6. **Set the statuses.**
    * Approved: set every Task of the run that is fully done to `done`, and the plan to `done` if every one of its Tasks is now `done`. Otherwise the plan stays `in progress`.
    * Not approved: leave everything `in progress` and add the user's reasons to `road map evolution` as a dated line.
-   * Commit the plan and Sub-plan files and `plan/plan-<id>/verdicts/`, never the queue file or `file-scopes/`, and never switch the project root's branch. If the plan's PR is not merged (`gh pr view <link> --json state`), or no PR was opened, copy them from the project root into the Plan Branch's worktree, commit them there, and push them if the PR is open. If the PR is already merged, commit them in the project root, on the branch the run started from, as one commit. If the project root is no longer on that branch, ask the user where they go.
+   * Commit the plan and Sub-plan files and `plan/plan-<id>/verdicts/`, never the queue file or `file-scopes/`, and never switch the project root's branch. If the plan's PR is not merged (`gh pr view <link> --json state`), or no PR was opened, copy them from the project root into the Plan Branch's worktree, commit them there, and push them if the PR is open. Then restore those files in the project root (`git -C <project root> restore` for the plan and Sub-plan files, and delete its copy of `verdicts/`), so the user can pull the merged PR. If the PR is already merged, commit them in the project root, on the branch the run started from, as one commit. If the project root is no longer on that branch, ask the user where they go.
 
 
 ## Handle An Unlabeled Entry
