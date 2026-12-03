@@ -5,10 +5,10 @@
 * **Whole layer:** `python3 -m unittest discover -s test -t .` (from the project root; plans 1, 2, 3 and 5).
 * **Plan 5 only:** `python3 -m unittest discover -s test/plan_5 -t .`
 * **Per Task:**
-  * Task 5.1: `python3 -m unittest test.plan_5.test_task_1_scope test.plan_5.test_research_run.Task1Demo`
-  * Task 5.2: `python3 -m unittest test.plan_5.test_task_2_conjure test.plan_5.test_research_run.Task2Demo`
+  * Task 5.1: `python3 -m unittest test.plan_5.test_task_1_scope test.plan_5.research_run_checks.Task1Demo`
+  * Task 5.2: `python3 -m unittest test.plan_5.test_task_2_conjure test.plan_5.research_run_checks.Task2Demo`
   * Plan level (static): `python3 -m unittest test.plan_5.test_plan_level test.plan_1.test_plan_level.PlanLevel.test_guard_the_ten_playbooks_stay_byte_for_byte_unchanged`
-  * Plan level (Evidence run): `python3 -m unittest test.plan_5.test_research_run` (one class per example: `Example_ex1` ... `Example_ex6`, plus `Visual`)
+  * Plan level (Evidence run): `python3 -m unittest test.plan_5.research_run_checks` (one class per example: `Example_ex1` ... `Example_ex6`, plus `Visual`). Its own command, not part of the whole layer or `discover` (the module is not named `test*.py`): its 105 Checks read git-ignored Evidence, so run it only after the research run is redone (see Evidence run below).
 * **Evidence run (must run before the Evidence-run Checks; starts real models, several minutes per example):** `python3 -m test.plan_5.research_run all` (or `run` then `judge`, optionally naming examples, e.g. `all ex4`). It sends each request of `test/fixtures/plan-5/requests.json` through the real `/cross-research` with headless `claude -p` as an agent caller (`Caller: cross-verification`, `Save: no`, allowed tools: Skill, Agent, Task, Read, Glob, Grep, WebSearch, WebFetch, TodoWrite, ToolSearch; no Write, Edit or Bash), saves the report verbatim with the stream, the sub-agent transcripts, `git status` before and after and the hashes of the playbooks used, then has a fresh `cross-judge-chef` (`claude -p --agent cross-judge-chef`, model `opus` unless `CROSS_JUDGE_MODEL`) grade each report and open every link, saving `verdict.json`. The run stops at once if `~/.claude/skills/cross-research` is not installed from this checkout (its playbooks differ). The Checks never start a model: they read `test/evidence/plan-5/plan/research-run/<id>/` and fail when it is missing or was made with other playbooks, SKILL.md or AGENT.md than the checkout's (so run it again after any playbook edit).
 * **Verify skill:** `.claude/skills/verify-cross-skills/SKILL.md`, research-report recipe in `features/research-reports.md`. Visual Checks need Google Chrome (or `CHROME_PATH`).
 * **Evidence:** `test/evidence/plan-5/<task-n or plan>/<check>/` (git-ignored): `log.txt` with everything the Check observed, a copy of the report it read (`report.md`), fetched pages (link Check), `queries.json`, `verdict.json`, and screenshots for the visual Checks (`exN-demo.png` beside `exN-real.png`, `slide-N.png` beside `conjure-<type>.png`).
@@ -20,16 +20,16 @@
 
 Statuses: `new` (red now), `guard` (true now, must stay true), `altered` (an existing Check changed as the plan's Permissions allow), `existing-cited`, `uncovered` (with the reason).
 
-Evidence-run Checks are named `test_<ex>_<aspect>` in class `Example_<ex>` of `test/plan_5/test_research_run.py`, run with `python3 -m unittest test.plan_5.test_research_run.Example_<ex>.test_<ex>_<aspect>`, Evidence in `test/evidence/plan-5/plan/test_<ex>_<aspect>/`. Below, `<ex>` means all of ex1-ex6 (ex1-ex5 are plan `context` [examples] 1-5; ex6 is the Examples row of the Task 5.1 spec).
+Evidence-run Checks are named `test_<ex>_<aspect>` in class `Example_<ex>` of `test/plan_5/research_run_checks.py`, run with `python3 -m unittest test.plan_5.research_run_checks.Example_<ex>.test_<ex>_<aspect>`, Evidence in `test/evidence/plan-5/plan/test_<ex>_<aspect>/`. Below, `<ex>` means all of ex1-ex6 (ex1-ex5 are plan `context` [examples] 1-5; ex6 is the Examples row of the Task 5.1 spec).
 
 ## Plan
 
 | item | check | run command | evidence | status |
 |---|---|---|---|---|
-| Demo 01-sample-reports (visual): tabs 1-4 vs real reports | `Visual.test_visual_demo_01_tabs_beside_the_real_reports` | `python3 -m unittest test.plan_5.test_research_run.Visual` | `test/evidence/plan-5/plan/test_visual_demo_01_tabs_beside_the_real_reports/` | new |
+| Demo 01-sample-reports (visual): tabs 1-4 vs real reports | `Visual.test_visual_demo_01_tabs_beside_the_real_reports` | `python3 -m unittest test.plan_5.research_run_checks.Visual` | `test/evidence/plan-5/plan/test_visual_demo_01_tabs_beside_the_real_reports/` | new |
 | Demo 01 spec Behaviors 1-10 and Rules (TL;DR, sources, kinds/dates, ids, confidence, stale, conflict, no source, missing facts, endings, shapes, caps, notices, source counts, independence, Never) | the `<ex>` aspects listed in the rows below | as above | as above | new |
-| Demo 01 spec Examples rows 1-4 | `Example_ex1` ... `Example_ex4` (all aspects) | `python3 -m unittest test.plan_5.test_research_run.Example_ex1` (ex2, ex3, ex4 alike) | `test/evidence/plan-5/plan/test_ex1_*/` ... | new |
-| Demo 01 "Not shown": `answer` follows its Rule (example 5) | `Example_ex5` (`section_shapes`, `example_specific`) | `python3 -m unittest test.plan_5.test_research_run.Example_ex5` | `test/evidence/plan-5/plan/test_ex5_*/` | new |
+| Demo 01 spec Examples rows 1-4 | `Example_ex1` ... `Example_ex4` (all aspects) | `python3 -m unittest test.plan_5.research_run_checks.Example_ex1` (ex2, ex3, ex4 alike) | `test/evidence/plan-5/plan/test_ex1_*/` ... | new |
+| Demo 01 "Not shown": `answer` follows its Rule (example 5) | `Example_ex5` (`section_shapes`, `example_specific`) | `python3 -m unittest test.plan_5.research_run_checks.Example_ex5` | `test/evidence/plan-5/plan/test_ex5_*/` | new |
 | Demo 02-research-flow (visual decision tree of the 8 outcomes of one point) | none as a visual | — | — | uncovered as a visual: the real surface is the report, not a tree; there is nothing real to walk beside the demo. Each of its 8 Behaviors is an automated row below |
 | Demo 02 Behaviors: from brief (cited `from brief`, quoting the fact) | `test_ex5_example_specific`, `test_<ex>_finding_format` | see header | see header | new |
 | Demo 02 Behaviors: missing facts named | `test_ex4_notices_use_exact_strings` (must carry the notice and name what is missing) | see header | see header | new |
@@ -96,8 +96,8 @@ All in `test/plan_5/test_task_1_scope.py` class `ScopeFiles` unless named; run o
 | Trimming order; never cut a Finding a recommendation rests on | text: `test_shared_rule_words_and_trimming_in_both`; behaviour: `test_<ex>_word_caps`, `test_<ex>_recommendations_rest_on_two_independent_sources` | see above | see above | new |
 | Each part its own TL;DR and ending, no overall TL;DR; `Assumptions` last for an agent caller | text: `test_shared_rule_tldr_in_both`, `test_shared_rule_assumptions_last_in_both`; behaviour: `test_<ex>_parts_and_tldr`, `test_<ex>_assumptions_last` | see above | see above | new |
 | Behaviour: plan 5's Evidence run passes every shared rule | all `Example_ex1` ... `Example_ex6` aspects (plan table) | plan header | plan header | new (cited) |
-| Demo 01-narrow-vs-broad (visual) | `test.plan_5.test_research_run.Task1Demo.test_visual_narrow_vs_broad_demo_beside_the_real_two_part_report` | `python3 -m unittest test.plan_5.test_research_run.Task1Demo` | `test/evidence/plan-5/task-1/test_visual_narrow_vs_broad_demo_beside_the_real_two_part_report/` | new |
-| Demo spec Examples row (broad then narrow live reload) | `Example_ex6` (all aspects) | `python3 -m unittest test.plan_5.test_research_run.Example_ex6` | `test/evidence/plan-5/plan/test_ex6_*/` | new |
+| Demo 01-narrow-vs-broad (visual) | `test.plan_5.research_run_checks.Task1Demo.test_visual_narrow_vs_broad_demo_beside_the_real_two_part_report` | `python3 -m unittest test.plan_5.research_run_checks.Task1Demo` | `test/evidence/plan-5/task-1/test_visual_narrow_vs_broad_demo_beside_the_real_two_part_report/` | new |
+| Demo spec Examples row (broad then narrow live reload) | `Example_ex6` (all aspects) | `python3 -m unittest test.plan_5.research_run_checks.Example_ex6` | `test/evidence/plan-5/plan/test_ex6_*/` | new |
 | Demo spec "Not shown": the sub-agent run (researchers in parallel, then the Link Checker) | `test_<ex>_researchers_then_a_fresh_link_checker` | plan header | plan header | new |
 | Plan demos 01 and 02 show the target behaviour | plan table | — | — | existing-cited (plan rows) |
 
@@ -115,7 +115,7 @@ All in `test/plan_5/test_task_2_conjure.py` class `ConjureFiles`; run one with `
 | Closest-fit heading `### <type> (closest fit)` | `test_closest_fit_heading_reads_type_closest_fit` | see above | see above | new |
 | No shared rule of Task 5.1 restated in any conjure file | `test_<type>_restates_no_shared_rule` | see above | see above | new |
 | Behaviour: the Evidence run shows each used type in its shape; `answer` by example 5 | `test_<ex>_section_shapes` (plan table) | plan header | plan header | new (cited) |
-| Demo 01-section-shapes (slides, visual) | `test.plan_5.test_research_run.Task2Demo.test_visual_section_shapes_slides_beside_the_playbooks_and_real_sections` | `python3 -m unittest test.plan_5.test_research_run.Task2Demo` | `test/evidence/plan-5/task-2/test_visual_section_shapes_slides_beside_the_playbooks_and_real_sections/` | new |
+| Demo 01-section-shapes (slides, visual) | `test.plan_5.research_run_checks.Task2Demo.test_visual_section_shapes_slides_beside_the_playbooks_and_real_sections` | `python3 -m unittest test.plan_5.research_run_checks.Task2Demo` | `test/evidence/plan-5/task-2/test_visual_section_shapes_slides_beside_the_playbooks_and_real_sections/` | new |
 | Demo spec Behaviors: the researcher searches look-first before then sources | text: `test_<type>_steps_look_first_then`; live order of a researcher's queries | — | — | new (text) / uncovered live: whether a query targets a "look first" source is a judgement; queries are saved in the run folder for the judge |
 | Demo spec Examples (options table + `**Recommendation: X**`; `**Answer:**` <= 2 sentences; broad ex2 >= 3 principles, >= 3 practices, >= 1 standard) | `test_ex3_section_shapes`, `test_ex5_section_shapes`, `test_ex2_section_shapes` | plan header | plan header | new |
 | Demo spec "Not shown": `## Checks` checks the Output Shape before handing back | `test_<type>_four_sections_in_order` (non-empty `## Checks`) | see above | see above | new |

@@ -4,7 +4,10 @@ example of plan/plan-5/task-1-demos/01-narrow-vs-broad.spec.md).
 
 These Checks start no model. They read what `python3 -m test.plan_5.research_run all` saved under
 test/evidence/plan-5/plan/research-run/<id>/ and fail when that run is missing or was made with other playbooks
-than the ones in the checkout. Every Check copies the report it read into its own Evidence folder."""
+than the ones in the checkout. Every Check copies the report it read into its own Evidence folder.
+
+This module is not named test*.py, so `unittest discover` skips it: its Evidence is git-ignored, so it fails in every fresh
+checkout. Run it on its own, after the research run is redone: `python3 -m unittest test.plan_5.research_run_checks`."""
 import datetime
 import glob
 import json

@@ -1,6 +1,6 @@
 """Plan-level items of plan/plan-5.md that no single Task owns: the 9 playbooks are written and reachable from the
 brief, and nothing else outside the Verification Layer changes. The Evidence-run Checks (the 6 live
-/cross-research runs) are in test_research_run.py."""
+/cross-research runs) are in research_run_checks.py."""
 import os
 import re
 import subprocess
