@@ -160,6 +160,16 @@ class SampleRun(Check):
                 problems.append("%s: no lines / files size" % d)
         self.assertEqual(problems, [], "; ".join(problems))
 
+    def test_every_built_option_is_kept_the_unpicked_ones_too(self):
+        """Plan rule Saved folder / demo 02 and 03 Rules: every option built is kept, the unpicked ones too: the option
+        folders are as many as the approaches marked built in ## Approaches considered, and each folder other than the
+        picked one is still there."""
+        rows = table_rows(body_under(self.readme(), r"^Approaches considered$", 2))
+        built = [r for r in rows[1:] if len(r) > 2 and re.match(r"(?i)^\W*(yes|y|built|✓|✔)", flat(r[2]).strip())]
+        dirs = self.option_dirs()
+        self.note("approaches marked built %d: %r\noption folders %r" % (len(built), built, dirs))
+        self.assertEqual(len(dirs), len(built), "%d option folders, but %d approaches marked built" % (len(dirs), len(built)))
+
     def test_n7_each_option_at_most_300_non_blank_code_lines_and_5_files(self):
         """Spec behavior 3 / N7: each option's size is at most 300 non-blank code lines and at most 5 files, counted
         across its code files without README.md and sample data (how Q16)."""
@@ -203,9 +213,11 @@ class SampleRun(Check):
                             problems.append("%s: its page %s shows nothing or has page errors %r" % (d, url, errors))
                 attempts = []
                 for cwd in (os.path.join(copy, SAMPLE), copy, os.path.join(copy, SAMPLE, d)):
-                    before = po.hashes(copy)
+                    before, real_before = po.hashes(copy), po.hashes(ROOT)
                     result = po.run(command, cwd, tmp, on_running=look)
                     wrote = po.writes(before, po.hashes(copy))
+                    # An option that writes by absolute path would miss the copy: the real checkout is hashed too.
+                    wrote += ["(real checkout) " + f for f in po.writes(real_before, po.hashes(ROOT))]
                     attempts.append((result, wrote))
                     self.note("%s: %r\n  output: %s\n  wrote: %r" % (d, result, result.output[-1500:], wrote))
                     if result.ok:
