@@ -200,11 +200,11 @@ STEPS, for the Execution Agent:
 
 STEPS, for the main agent:
 
-5. **Ask for approval.** Show the user the report, point them to the demos and the PR, and ask whether they approve the result.
+5. **Ask for approval.** Show the user the report, point them to the demos and the PR, and ask whether they approve the result. If the PR is still open, ask them to answer before they merge it, so the `done` statuses go into the PR with the work.
 6. **Set the statuses.**
    * Approved: set every Task of the run that is fully done to `done`, and the plan to `done` if every one of its Tasks is now `done`. Otherwise the plan stays `in progress`.
    * Not approved: leave everything `in progress` and add the user's reasons to `road map evolution` as a dated line.
-   * Commit the plan and Sub-plan files and `plan/plan-<id>/verdicts/` on the plan branch, never the queue file or `file-scopes/`. If the plan branch has a PR that is still open, push them.
+   * Commit the plan and Sub-plan files and `plan/plan-<id>/verdicts/`, never the queue file or `file-scopes/`, and never switch the project root's branch. If the plan's PR is not merged (`gh pr view <link> --json state`), or no PR was opened, copy them from the project root into the Plan Branch's worktree, commit them there, and push them if the PR is open. If the PR is already merged, commit them in the project root, on the branch the run started from, as one commit. If the project root is no longer on that branch, ask the user where they go.
 
 
 ## Handle An Unlabeled Entry
