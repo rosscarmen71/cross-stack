@@ -8,9 +8,7 @@ disable-model-invocation: false
 
 Put this file's absolute path in every prompt to an agent that you want to use this stack. The agent definitions live at `../../agents/<name>/AGENT.md` from this file's real location, and are installed in `~/.claude/agents/`. The playbooks live at `./playbooks/` and the README template at `./templates/prototype-readme.md`, beside this file.
 
-**Principles:** `principle-clarify-first`, `principle-exhaust-the-design-space`, `principle-prefer-visual-explanation`, `principle-demonstrate-understanding`, `principle-laziness-protocol`.
-
-Before step 1, read each principle named above in full (`../principle-<name>/SKILL.md`) and print one line for each: `📖 Applying principle-<name>`. They hold in every step.
+**Principles:** `principle-clarify-first`, `principle-exhaust-the-design-space`, `principle-prefer-visual-explanation`, `principle-demonstrate-understanding`, `principle-laziness-protocol`. Before step 1, read each of these five in full (`../principle-<name>/SKILL.md`) and print one line for each: `📖 Applying principle-clarify-first`, `📖 Applying principle-exhaust-the-design-space`, `📖 Applying principle-prefer-visual-explanation`, `📖 Applying principle-demonstrate-understanding`, `📖 Applying principle-laziness-protocol`. They hold in every step.
 
 ## Goal
 
@@ -89,7 +87,7 @@ STEPS:
 ## 3. Propose
 
 GOALS:
-* Have the Prototype Agent look up how this is usually built and propose options, without building anything.
+* Have the Prototype Agent propose options, without building anything. When the person asks for options, or when the usual way is unknown, it first looks up how this is typically built, so the options are good recommendations.
 
 STEPS:
 1. **Build the brief**, inline, with exactly five items in this order:
