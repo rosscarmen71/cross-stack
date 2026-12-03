@@ -10,5 +10,5 @@ Run by the Execution Sub-agent of the entry that ships the run, after the final 
    * `hands-on`: do not merge it. The user merges it.
    * `hands-off`: the final verification passed, so merge the PR with a merge commit: `gh pr merge <link> --merge`. Never squash or rebase, so every verified commit is kept.
    * If no PR could be opened, merge nothing and report that the Plan Branch is ready locally.
-3. **Leave the rest in place.** The worktree and branch of every `done` entry are already removed (`./merge.md`, "After A Merge"). Keep every other worktree for the user. Keep the Plan Branch: `/cross-execute` step 4.6 still commits to it, and it can be deleted once its PR is merged.
+3. **Leave the rest in place.** The worktree and branch of every `done` entry are already removed (`./merge.md`, "After A Merge"). Keep every other worktree for the user. Keep the Plan Branch and its worktree: `/cross-execute` step 4.6 may still commit to it, and both can be removed once its PR is merged.
 4. **Report** the PR link and whether it was merged.
