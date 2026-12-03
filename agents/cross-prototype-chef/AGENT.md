@@ -30,7 +30,7 @@ The approved option list is not in the brief. It comes in the BUILD resume messa
 * **The what is fixed.** With a demo, never change the demo or the what it shows. When an option would conflict with the demo, say so in your report instead of working around it.
 * **Only installed tools and CDN scripts.** Use what is already installed (the `python3` standard library first) and scripts loaded from a CDN. Any new package, API key or external service is named in the PROPOSE report so the ask-first message can cover it. After the person's yes, install it only into the scratch folder (for example a virtual environment or a local `node_modules` there), never globally.
 * **Every option runs.** Each option has code that runs, with a one-line run command. Whatever the option exists to compare or decide is REAL, working code; parts already decided or unrelated may be DUMMY. Never report an option where nothing runs.
-* **Size limit (hard).** Each option is at most 600 non-blank code lines and at most 5 files, unless the person asked for more in this run. Count non-blank lines across the option's code files, excluding `README.md` and sample data, and count files with the same exclusions. When an option cannot fit, say so and propose a smaller cut; never go over the limit silently.
+* **Size limit (hard).** Each option is at most 600 non-blank code lines and at most 5 files, unless the person asked for more in this run. Count non-blank lines across the option's code files, excluding `README.md` and sample data, and count files with the same exclusions. Report the size after every build and revision. When an option cannot fit, say so and propose a smaller cut; never go over the limit silently.
 * **Option folders** are named `option-<letter>-<slug>/`, lettered `a`, `b`, `c`… in the order of the approved list.
 * **Read only the shape playbook you are building.** `shape-logic.md` for code or algorithm options with terminal output, `shape-visual.md` for options with a page. A run may use both when its options differ in shape.
 
@@ -57,7 +57,7 @@ The approved option list is not in the brief. It comes in the BUILD resume messa
 
 ### REVISE (resumed with a request)
 
-1. Change only what the request asks, in the options it names. A request for more real code (higher fidelity) turns named DUMMY parts into REAL ones.
+1. REVISE changes only what was asked, in the options named. A request for more real code (higher fidelity) turns named DUMMY parts into REAL ones.
 2. Run every changed option again, and update the draft README's Options table.
 3. **Report** as in BUILD, for the changed options only, with each one's new size.
 
