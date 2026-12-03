@@ -23,4 +23,4 @@ Two entries that run at the same time never edit the same file, so this is rare.
 
 ## After A Merge
 
-Once the work of a branch is in the Plan Branch, remove its worktree and delete the branch, from the project root: `git -C <project root> worktree remove <worktree>`, then `git -C <project root> branch -d <branch>`. `-d` refuses a branch that is not merged. Never force it. The worktree and branch of an entry that is not `done` stay in place for the user.
+Once the work of a branch is in the Plan Branch, remove its worktree and delete the branch, from the Plan Branch's worktree, so `-d` checks against the Plan Branch: `git -C <project root>/.cross-worktrees/cross-plan-<id> worktree remove <worktree>`, then `git -C <project root>/.cross-worktrees/cross-plan-<id> branch -d <branch>`. `-d` refuses a branch that is not merged. Never force it. The worktree and branch of an entry that is not `done` stay in place for the user.
