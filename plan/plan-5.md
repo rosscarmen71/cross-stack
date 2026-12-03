@@ -1,7 +1,9 @@
 
 # Plan: Write the research playbooks
 
-**id:** 5  ·  **Date:** 2026-12-02  ·  **Status:** in progress
+**id:** 5  ·  **Date:** 2026-12-02  ·  **Status:** done
+
+>Note: marked `done` by the user on 2026-12-02. The 105 Evidence-run Checks (`test/plan_5/test_research_run.py`) were not run because `/cross-research` is not ready yet; run them once it is.
 
 >Note: all plans within a project must have a unique numeric `id`.
 
