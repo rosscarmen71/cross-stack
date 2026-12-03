@@ -13,7 +13,8 @@ cross-runner-chef       an agent an Execution Sub-agent starts for arena or inte
                         an agent's hook to the agents it starts, so these carry their own.
 cross-execute-chef      may not edit the Verification Layer and may not run Checks.
 cross-verification-chef inside a worktree under .cross-worktrees/, may edit only the
-                        Verification Layer. Elsewhere it is not limited, since it builds
+                        Verification Layer. In the Plan Branch's worktree (cross-plan-<id>)
+                        and elsewhere it is not limited, since it builds
                         the layer before the layer's paths are recorded.
 
 Plan files are everything under plan/plan-*. Any other folder named plan is product code.
@@ -213,7 +214,9 @@ def main():
         target = tool_input.get("file_path") or tool_input.get("notebook_path") or ""
         if tool in WRITE_TOOLS and target and layer:
             target = absolute(target, cwd)
-            if target.startswith(os.path.join(root, WORKTREES) + os.sep) and not in_layer(target, layer):
+            worktrees = os.path.join(root, WORKTREES) + os.sep
+            plan_worktree = re.match(r"cross-plan-\d+$", target[len(worktrees):].split(os.sep, 1)[0])
+            if target.startswith(worktrees) and not plan_worktree and not in_layer(target, layer):
                 deny(refused + "a Verification Handler changes only the Verification Layer, never product code.")
         return
 
