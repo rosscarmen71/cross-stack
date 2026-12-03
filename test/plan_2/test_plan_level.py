@@ -4,7 +4,7 @@ import os
 import re
 import unittest
 
-from test.helpers.base import FIXTURES, Check, added_lines, baseline, missing_in_order, path, read, section
+from test.helpers.base import FIXTURES, Check, added_lines, baseline, missing_in_order, path, read, section, run_scoped
 
 PRINCIPLES_LINE = re.compile(r"^\s*(\*\*Principles:\*\*|\*\*Principles\*\*:|Principles:)\s*(.*)$")
 
@@ -33,6 +33,7 @@ class PlanLevel(Check):
             self.note("%s: %r" % (rel, lines))
         self.assertTrue(any(hits.values()), "no skill says research is done by a web-research sub-agent until /cross-research exists")
 
+    @run_scoped
     def test_guard_grill_how_files_gain_only_principles_lines(self):
         """Guard (non-negotiable): grill-how and grill-how-with-docs unchanged except added Principles: lines."""
         for rel in ("skills/grill-how/SKILL.md", "skills/grill-how-with-docs/SKILL.md"):
@@ -44,6 +45,7 @@ class PlanLevel(Check):
             self.assertEqual(missing, [], "%s lost or changed lines" % rel)
             self.assertEqual(extra, [], "%s gained lines other than Principles: lines" % rel)
 
+    @run_scoped
     def test_guard_no_step_checklist_or_hook_machinery_added(self):
         """Guard: no step checklist, to-do requirement or hook that proves steps ran is added."""
         with open(os.path.join(FIXTURES, "plan-2", "baseline", "snapshot.json")) as handle:

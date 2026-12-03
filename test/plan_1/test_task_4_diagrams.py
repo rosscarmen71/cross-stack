@@ -12,7 +12,7 @@ import sys
 import tempfile
 import unittest
 
-from test.helpers.base import FIXTURES, Check, path, read
+from test.helpers.base import FIXTURES, Check, path, read, run_scoped
 from test.helpers.svg import edge_set, find, node_set, norm, parse
 from test.plan_1 import snapshot
 
@@ -101,6 +101,7 @@ class Diagrams(Check):
         self.assertIsNotNone(e2, "no arrow from the question to /cross-research")
         self.assertEqual(norm(e2.label), "yes")
 
+    @run_scoped
     def test_pick_a_skill_keeps_every_earlier_node_and_arrow(self):
         old_nodes, old_edges = parse(base(PICK))
         nodes, edges = self.diagram(PICK)
@@ -125,6 +126,7 @@ class Diagrams(Check):
         others = [e for e in edges if ra in (e.source, e.target) and chat not in (e.source, e.target)]
         self.assertEqual(others, [], "the Research Agent has arrows to other nodes: %r" % others)
 
+    @run_scoped
     def test_agents_keeps_every_earlier_node_and_arrow(self):
         old_nodes, old_edges = parse(base(AGENTS))
         nodes, edges = self.diagram(AGENTS)
@@ -134,6 +136,7 @@ class Diagrams(Check):
         self.assertEqual(lost_nodes, [], "earlier nodes changed or missing")
         self.assertEqual(lost_edges, [], "earlier arrows changed or missing")
 
+    @run_scoped
     def test_guard_keeps_the_font_sizes(self):
         """How: keep the 11.5 / 12 font sizes: both diagrams use the same set of font sizes as before."""
         bad = {}
@@ -164,6 +167,7 @@ class Diagrams(Check):
         finally:
             shutil.rmtree(folder, ignore_errors=True)
 
+    @run_scoped
     def test_only_build_py_pick_a_skill_and_agents_change_in_docs_images(self):
         """`git diff --stat docs/images/` lists exactly build.py, pick-a-skill.svg and agents.svg."""
         before = snapshot()["svg_sha256"]
@@ -177,6 +181,7 @@ class Diagrams(Check):
         self.assertEqual(others, [], "new files in docs/images")
         self.assertEqual(sorted(changed), ["agents.svg", "build.py", "pick-a-skill.svg"])
 
+    @run_scoped
     def test_guard_build_py_changes_only_pick_and_agents_and_adds_no_import(self):
         old, new = functions(base("docs/images/build.py")), functions(read("docs/images/build.py") or "")
         changed = sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))

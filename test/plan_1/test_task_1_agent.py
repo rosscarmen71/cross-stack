@@ -3,7 +3,7 @@ import os
 import re
 import unittest
 
-from test.helpers.base import Check, path
+from test.helpers.base import Check, path, run_scoped
 from test.plan_1 import AGENT, AVOID, frontmatter, list_items, names_brief_in_order, sha, snapshot
 
 
@@ -136,6 +136,7 @@ class ResearchAgent(Check):
         self.note("paths: %r" % hits)
         self.assertEqual(hits, [], "the file hard-codes paths: %r" % hits)
 
+    @run_scoped
     def test_agents_folder_gains_only_cross_research_chef(self):
         """`git status --short agents/` shows only `?? agents/cross-research-chef/`; other definitions, hooks and
         the four empty folders unchanged."""

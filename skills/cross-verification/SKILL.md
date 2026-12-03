@@ -16,7 +16,7 @@ Update the project's Verification Layer so that it passes if and only if the pro
 * **Only the Verification Layer.** Never edit product code, plans, Sub-plans or demos. The scope is Checks, their fixtures and helpers, the Coverage Map, and the verify skill.
 * **Never weaken a Check.** Follow `principle-never-weaken-a-check` on every edit to an existing Check.
 * **Every item is covered.** Every `final verification` item of the plan and of every given Task is in the Coverage Map with at least one Check, or is reported as uncovered with a reason.
-* **Red first.** Every new or altered Check fails now for the right reason. Every untouched existing Check still passes. The one exception is a **guard Check**: a Check for an item that is already true and must stay true (for example "no other file is changed" or "the license file stays unchanged"). A guard Check passes now and must fail if the item is broken. Never make a Check fail artificially.
+* **Red first.** Every new or altered Check fails now for the right reason. Every untouched existing Check still passes. The one exception is a **guard Check**: a Check for an item that is already true and must stay true (for example "no other file is changed" or "the license file stays unchanged"). A guard Check passes now and must fail if the item is broken. A guard that holds only while its plan runs (it compares files with a snapshot taken before that plan) is marked run-scoped, so it goes quiet once its plan is `done`. Never make a Check fail artificially.
 * **Reviewable.** Every Check writes Evidence to a named location.
 * **Impartial judge.** Coverage is confirmed by a fresh judge that sees only files, never this agent's reasoning or history.
 

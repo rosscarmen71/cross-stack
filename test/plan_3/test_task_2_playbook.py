@@ -9,7 +9,7 @@ import os
 import re
 import unittest
 
-from test.helpers.base import FIXTURES, ROOT, Check, baseline, section
+from test.helpers.base import FIXTURES, ROOT, Check, baseline, section, run_scoped
 from test.plan_3 import (CROSS_PLAN, NEW_FILES, PLAYBOOK, PLAYBOOK_TEMPLATE, POINTER, POINTER_LINES, TEMPLATE)
 
 HEADINGS = ["# Demo Playbook: Decision Tree", "## When To Use", "## Output", "## Creation Steps",
@@ -212,6 +212,7 @@ class Pointers(Check):
     def test_slides_md_line_4_ends_with_the_pointer_sentence(self):
         self.assert_pointer(*POINTER_LINES[2])
 
+    @run_scoped
     def test_guard_video_md_and_cross_plan_skill_unchanged(self):
         """Guard: `git diff -- skills/cross-plan/playbooks-demos/video.md skills/cross-plan/SKILL.md` is empty."""
         for rel in ("skills/cross-plan/playbooks-demos/video.md", CROSS_PLAN):
@@ -219,6 +220,7 @@ class Pointers(Check):
             self.note("%s unchanged: %s" % (rel, same))
             self.assertTrue(same, "%s changed" % rel)
 
+    @run_scoped
     def test_guard_nothing_else_in_skills_cross_plan_changes(self):
         """Guard (non-negotiable): `git diff` of skills/cross-plan/ shows only the three pointer sentences besides
         the new files decision-tree.md and decision-tree-demo.html."""

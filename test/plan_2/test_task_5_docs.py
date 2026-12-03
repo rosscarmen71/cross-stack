@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-from test.helpers.base import FIXTURES, Check, baseline, missing_in_order, path, read, section
+from test.helpers.base import FIXTURES, Check, baseline, missing_in_order, path, read, section, run_scoped
 from test.helpers.cdp import Browser
 
 PAGE = "docs/principles.md"
@@ -246,6 +246,7 @@ class Docs(Check):
                 bad[term] = "Context definition does not match the spec wording"
         self.assertEqual(bad, {}, "glossary terms: %s" % bad)
 
+    @run_scoped
     def test_guard_build_py_leaves_existing_svgs_byte_identical(self):
         """Guard (plan Permissions): running build.py leaves every existing SVG byte-identical.
 
@@ -282,6 +283,7 @@ class Docs(Check):
         finally:
             shutil.rmtree(folder, ignore_errors=True)
 
+    @run_scoped
     def test_guard_readme_and_glossary_only_gain_lines(self):
         """Guard (plan Permissions): in README.md and GLOSSARY.md lines are only added."""
         for rel in ("README.md", "GLOSSARY.md"):
