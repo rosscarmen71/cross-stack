@@ -58,7 +58,8 @@ class SampleRun(Check):
         out = {}
         for r in rows:
             cells = dict(zip(keys, r))
-            folder = re.sub(r"[`/\s]|\[|\]|\(.*?\)", "", cells.get("folder", "")).split("/")[-1]
+            cell = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cells.get("folder", ""))     # a link -> its text
+            folder = re.sub(r"[`\s]", "", cell).rstrip("/").split("/")[-1]
             out[folder] = cells
         return out
 
