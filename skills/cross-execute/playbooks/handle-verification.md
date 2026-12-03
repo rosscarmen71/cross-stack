@@ -12,7 +12,7 @@ Apply `principle-incremental-verification`.
 
 1. **Name what to verify.**
    * Inside a Task: the current commit of the Task's branch, in its worktree.
-   * A `verification` entry run by `judge`: the current tip of the plan branch. For the final verification, the project root itself, since nothing else is running.
+   * A `verification` entry run by `judge`: the current tip of the plan branch, in its worktree `<project root>/.cross-worktrees/cross-plan-<id>`.
 2. **Spawn a fresh judge** (`cross-judge-chef`), on the judge model in the Run Settings. Use a new judge for every run.
 3. **Brief it with facts and paths only**, never an explanation, reasoning or opinion of your own:
    * the goal of the plan;
@@ -58,7 +58,7 @@ The only such entry in the queue is the final verification: every other verifica
 
 For the Execution Agent, with `Task merge approval` set to `hands-on`, when it is resumed and finds Task PRs the user merged on GitHub.
 
-1. **Bring the Plan Branch up to date** in the project root: `git -C <project root> pull --ff-only`.
+1. **Bring the Plan Branch up to date** in its worktree: `git -C <project root>/.cross-worktrees/cross-plan-<id> pull --ff-only`.
 2. **Close the merged entries.** For each merged PR, mark its `task` entry and its `with` verification `done`, and remove its worktree and branch (`./merge.md`, "After A Merge").
 3. **See whether the result was verified.** It was if the tip of the Plan Branch has the same tree as a commit that a verdict in `plan/plan-<id>/verdicts/` passed (compare `git rev-parse <commit>^{tree}`). This is so when one PR was merged into a Plan Branch that had not moved since that Task's verification. Then go on.
 4. **Otherwise, Run A Verification** on the tip of the Plan Branch, as above, naming every Task merged so far, before starting any entry that waits for those Tasks. Save the verdict as `plan/plan-<id>/verdicts/merged-<commit>.md`. On a `problem`, run the fix loop of step 6 above.
