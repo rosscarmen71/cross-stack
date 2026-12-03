@@ -81,7 +81,9 @@ class Files(Check):
         self.assertEqual(fm.get("disable-model-invocation"), "false")
         desc = flat(fm.get("description", ""))
         self.assertContainsAll(desc, [re.escape(t) for t in TRIGGERS], "SKILL.md description")
-        quoted = re.findall(r'"([^"]+)"', desc)
+        # Quoted phrases are triggers, except in a sentence that excludes them ("Not for "demo" or "mockup"").
+        quoted = [q for sentence in re.split(r"(?<=[.;])\s", desc) if not re.search(r"\b(not|never)\b", sentence, re.I)
+                  for q in re.findall(r'"([^"]+)"', sentence)]
         self.note("quoted trigger phrases: %r" % quoted)
         bad = [q for q in quoted if re.search(r"\b(demo|mock-?up)s?\b", q, re.I)]
         self.assertEqual(bad, [], "the description triggers on demo or mockup: %r" % bad)
@@ -162,7 +164,8 @@ class Files(Check):
         body = flat(dict((n, b) for n, _, b in numbered_steps(self.text(SKILL))).get(4, ""))
         self.note("step 4: %s" % body)
         self.assertContainsAll(body, [r"each option|every option|option", r"REAL", r"DUMMY", r"lines", r"files",
-                                      r"why", r"(new )?dependenc|package|API key", r"yes ?/ ?no ?/ ?change",
+                                      r"why.{0,30}(number|\bN\b|that many|how many|options)", r"one[- ]line",
+                                      r"(new )?dependenc|package|API key", r"yes ?/ ?no ?/ ?change",
                                       r"\badd\b", r"\bdrop\b|remove"], "SKILL.md step 4 (ask first)")
 
     def test_n12_new_dependency_named_in_ask_first(self):
@@ -201,8 +204,10 @@ class Files(Check):
         for rel in (SKILL, AGENT):
             self.stated(rel, "never calls /cross-research (N8)", r"never|not|no\b", r"/?cross-research")
             text = self.require(rel)
-            calls = [u for u in units(text) if re.search(r"cross-research(?!-chef)", u) and
-                     not re.search(r"\b(never|not|no|don'?t|without)\b", u, re.I)]
+            # A path or shape reference ("like skills/cross-research/SKILL.md", "mirrors cross-research-chef") is not a call.
+            calls = [u for u in units(text) if re.search(r"(?<!skills/)cross-research(?!-chef|/)", u) and
+                     not re.search(r"\b(never|not|no|don'?t|without)\b", u, re.I) and
+                     not re.search(r"\b(like|same shape|shaped like|mirrors?|as in)\b", u, re.I)]
             self.note("%s units naming cross-research without a negation: %r" % (rel, calls))
             self.assertEqual(calls, [], "%s mentions /cross-research outside a never-call rule: %r" % (rel, calls))
 
@@ -253,7 +258,8 @@ class Files(Check):
         """Plan rule Revise loop / demo 02: revises on request, including higher fidelity, until the person approves an
         option or rejects them all; on reject-all nothing is kept, it says so, and the save question is not asked."""
         self.stated(SKILL, "revise until approval or reject-all", r"revis|REVISE", r"approv", r"reject")
-        self.stated(SKILL, "fidelity can be raised", r"fidelity|more real code|real code")
+        self.stated(SKILL, "fidelity can be raised in the revise loop", r"fidelity|more real code",
+                    r"revis|REVISE|option|ask")
         self.stated(SKILL, "reject-all: nothing kept, said, no save question", r"reject", r"nothing (is )?kept|keep nothing",
                     r"save question|not ask|no save")
         self.stated(SKILL, "reject-all: it says nothing was kept", r"reject", r"\b(say|says|tell|tells|report|reports)\b",
@@ -337,6 +343,29 @@ class Files(Check):
         self.note("approaches list with S/M/L and drawbacks: %r" % hits)
         self.assertTrue(hits, "neither SKILL.md nor AGENT.md lists approaches with an S/M/L size and drawbacks")
         self.stated(SKILL, "link or specs shows a draft of both how texts", r"link or specs", r"draft", r"both")
+
+    def test_number_of_options_from_cost_and_truly_different_approaches(self):
+        """Plan rule Options: the agent decides how many options from cost and from how many truly different approaches
+        exist (SKILL.md or AGENT.md)."""
+        hits = [u for rel in (SKILL, AGENT) for u in units(self.require(rel))
+                if re.search(r"how many|number of options|\bN\b", u) and re.search(r"cost", u, re.I)
+                and re.search(r"(truly |really )?different|distinct", u, re.I)]
+        self.note("units: %r" % hits)
+        self.assertTrue(hits, "neither file says the number of options follows from cost and how many truly different "
+                              "approaches exist")
+
+    def test_agent_propose_returns_options_sizes_real_dummy_why_n_and_dependencies(self):
+        """Task demo slide 3: PROPOSE looks up the usual approaches and returns the options, their sizes, REAL/DUMMY, why N
+        and any new dependencies."""
+        self.stated(AGENT, "what PROPOSE returns", r"PROPOSE", r"option", r"size|lines", r"REAL", r"DUMMY",
+                    r"why", r"dependenc")
+
+    def test_algorithm_comparisons_may_be_code_only(self):
+        """Plan rule Output: a comparison of algorithms may be code only (no page)."""
+        hits = [u for rel in (SHAPE_LOGIC, AGENT) for u in units(self.require(rel))
+                if re.search(r"algorithm|compar", u, re.I) and re.search(r"code only|no page|without a page|terminal only", u, re.I)]
+        self.note("units: %r" % hits)
+        self.assertTrue(hits, "neither shape-logic.md nor AGENT.md says an algorithm comparison may be code only")
 
     # ---- AGENT.md -------------------------------------------------------------------------------------------
     def test_agent_frontmatter_mirrors_cross_research_chef(self):
