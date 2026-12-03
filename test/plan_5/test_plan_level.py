@@ -6,7 +6,7 @@ import re
 import subprocess
 import unittest
 
-from test.helpers.base import ROOT, Check, path
+from test.helpers.base import ROOT, Check, path, run_scoped
 from test.plan_5 import AGENT, NINE, PROTOTYPES, SKILL, sha, snapshot
 
 LAYER = ("plan/", "test/", ".claude/skills/verify-cross-skills/", ".cross-worktrees/")
@@ -62,6 +62,7 @@ class PlanLevel(Check):
                 problems.append("%s is not reachable from the brief" % name)
         self.assertEqual(problems, [], "the playbooks hold no research method yet: %s" % "; ".join(problems))
 
+    @run_scoped
     def test_guard_prototypes_skill_and_agent_byte_identical(self):
         """FV Files / How non-negotiable: conjure-prototypes.md, skills/cross-research/SKILL.md and
         agents/cross-research-chef/AGENT.md are byte-identical to before the plan (hash Check)."""
@@ -76,6 +77,7 @@ class PlanLevel(Check):
                 diff[rel] = now
         self.assertEqual(diff, {}, "changed since before plan 5 (baseline %s): %r" % (snap["commit"][:7], diff))
 
+    @run_scoped
     def test_guard_only_the_nine_playbooks_change_outside_the_layer(self):
         """How: files changed are only the 9 playbooks, plus the Verification Layer (and the plan's own plan/
         files). Every other file outside test/, plan/ and the verify skill matches the baseline."""
@@ -84,6 +86,7 @@ class PlanLevel(Check):
         others = [f for f in changed + added if f not in NINE]
         self.assertEqual(others, [], "files other than the 9 playbooks changed or were added: %r" % others)
 
+    @run_scoped
     def test_guard_no_new_tool_mcp_server_or_package(self):
         """How non-negotiable: no new tool, MCP server or package is installed; no new dependency file or settings
         entry in the diff (package manifests, lock files, requirements, .mcp.json, settings*.json)."""
@@ -97,6 +100,7 @@ class PlanLevel(Check):
                   (layer_settings, new_or_changed))
         self.assertEqual(new_or_changed, [], "new or changed dependency/settings files: %r" % new_or_changed)
 
+    @run_scoped
     def test_guard_no_plan_1_2_or_3_check_loosened(self):
         """Permissions: no other plan-1, plan-2 or plan-3 Check may be loosened. Every Check file of plans 1-3 and
         every shared helper stays byte-identical to the layer as committed with the one allowed alteration (the

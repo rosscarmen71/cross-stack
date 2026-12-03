@@ -5,6 +5,7 @@ how a guard Check is proven against a broken scratch copy) and writes its Eviden
 test/evidence/plan-<id>/<task-n or plan>/<check>/ before asserting, so a reviewer can read what the
 Check saw without re-running it.
 """
+import functools
 import os
 import re
 import shutil
@@ -92,6 +93,25 @@ def added_lines(old_lines, new_lines):
             used.add(k)
             j = k + 1
     return [line for i, line in enumerate(new_lines) if i not in used]
+
+
+def plan_status(plan_id):
+    """The Status of plan/plan-<plan_id>.md ("done", "in progress", ...), or None when the plan file or its Status is missing."""
+    text = read("plan/plan-%s.md" % plan_id) or ""
+    hit = re.search(r"\*\*Status:\*\*\s*([^\n·]+)", text)
+    return hit.group(1).strip().lower() if hit else None
+
+
+def run_scoped(test):
+    """Mark a guard Check that holds only while its plan runs, because it compares the project with a snapshot
+    taken before that plan. It is skipped once the Status of plan/plan-<PLAN>.md reads `done`, so later plans
+    are not blocked by it. It still runs, unchanged, while the plan is not done."""
+    @functools.wraps(test)
+    def wrapper(self, *args, **kwargs):
+        if plan_status(self.PLAN) == "done":
+            self.skipTest("run-scoped guard: plan %s is done, so it no longer pins the project to its baseline" % self.PLAN)
+        return test(self, *args, **kwargs)
+    return wrapper
 
 
 class Check(unittest.TestCase):

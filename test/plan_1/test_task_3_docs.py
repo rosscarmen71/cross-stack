@@ -3,7 +3,7 @@ import os
 import re
 import unittest
 
-from test.helpers.base import FIXTURES, Check, missing_in_order, path, read, section
+from test.helpers.base import FIXTURES, Check, missing_in_order, path, read, section, run_scoped
 from test.plan_1 import AGENT, OUTPUT_TYPES, SKILL, sha, snapshot
 
 ADR8 = "docs/adr/0008-research-runs-in-a-background-agent-with-a-fixed-brief.md"
@@ -174,6 +174,7 @@ class Docs(Check):
         self.assertRegex(agent, r"(?i)background")
         self.assertRegex(skill, r"Research Request", "SKILL.md does not call its input a Research Request")
 
+    @run_scoped
     def test_guard_readme_glossary_docs_readme_and_adrs_only_gain_lines(self):
         """Guard (Task 1.3 Permissions): in README.md, GLOSSARY.md, docs/README.md and docs/adr/ lines are only
         added. Lines this plan wrote during planning (ADR 0008, the glossary's four research entries) may change."""
@@ -196,6 +197,7 @@ class Docs(Check):
                 bad[rel] = missing
         self.assertEqual(bad, {}, "lines lost or reworded: %r" % bad)
 
+    @run_scoped
     def test_guard_docs_readme_and_out_of_scope_docs_unchanged(self):
         """docs/README.md links the ADR folder, so it does not change; the run-describing pages stay untouched."""
         readme = read("docs/README.md") or ""

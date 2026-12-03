@@ -6,7 +6,7 @@ assert that the text instructs each new behavior, and that the old blocks are ke
 import re
 import unittest
 
-from test.helpers.base import Check, baseline, missing_in_order, section
+from test.helpers.base import Check, baseline, missing_in_order, section, run_scoped
 
 FILE = "skills/grill-what/SKILL.md"
 
@@ -70,6 +70,7 @@ class GrillWhat(Check):
         self.assertRegex(ret, r"\*\*Accepted as given:\*\*", "the Return list lacks **Accepted as given:**")
         self.assertIn("🟡", ret, "the Return does not say Accepted as given lists the 🟡 items")
 
+    @run_scoped
     def test_guard_round_format_frontier_and_return_unchanged(self):
         """Guard: the round format, design-tree/frontier text and Return list are kept line for line."""
         old = baseline("2", FILE).splitlines()

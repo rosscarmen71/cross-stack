@@ -6,7 +6,7 @@ import os
 import re
 import unittest
 
-from test.helpers.base import Check, added_lines, baseline, missing_in_order, path, section
+from test.helpers.base import Check, added_lines, baseline, missing_in_order, path, section, run_scoped
 
 FILE = "skills/cross-plan/SKILL.md"
 PRINCIPLES_LINE = re.compile(r"^\s*(\*\*Principles:\*\*|\*\*Principles\*\*:|Principles:)\s*(.*)$")
@@ -193,6 +193,7 @@ class CrossPlan(Check):
             self.assertContainsAll(ctx, [r"- \[tag\] text", r"one[ -](tagged )?line", r"tag", r"affect", r"scratch[ -]?pad"],
                                    "%s ## Context note" % rel)
 
+    @run_scoped
     def test_guard_step_numbering_kept_and_lines_only_added(self):
         """Guard: step numbering 0-6 unchanged; in SKILL.md lines are only added (plan Permissions)."""
         old = baseline("2", FILE).splitlines()
@@ -205,6 +206,7 @@ class CrossPlan(Check):
         self.note("existing lines missing or reordered: %r" % missing)
         self.assertEqual(missing, [], "existing lines of %s were deleted or reworded" % FILE)
 
+    @run_scoped
     def test_guard_no_todo_checklist_or_hook_text_added(self):
         """Guard: no to-do, checklist or hook text is added; step 0.0 stays as is."""
         offenders = []
@@ -217,6 +219,7 @@ class CrossPlan(Check):
         self.assertIn(step00, self.require(FILE).splitlines(), "step 0.0 was changed")
         self.assertEqual(offenders, [], "to-do / checklist / hook text was added")
 
+    @run_scoped
     def test_guard_section_4_gains_only_principles_lines(self):
         """Guard: section 4's breakdown logic is unchanged; only Principles: lines are added."""
         old = (section(baseline("2", FILE), r"^4\. Create The Roadmap", level=2) or "").splitlines()

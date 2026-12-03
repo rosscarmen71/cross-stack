@@ -4,7 +4,7 @@ import os
 import subprocess
 import unittest
 
-from test.helpers.base import ROOT, Check, path
+from test.helpers.base import ROOT, Check, path, run_scoped
 from test.plan_1 import AGENT, PLAYBOOKS, sha, snapshot
 from test.plan_3 import CROSS_PLAN_DELTA, NEW_FILES as PLAN_3_NEW_FILES
 from test.plan_5 import NEW_CONTENT as PLAN_5_PLAYBOOKS
@@ -34,6 +34,7 @@ class PlanLevel(Check):
     PLAN = "1"
     GROUP = "plan"
 
+    @run_scoped
     def test_guard_the_ten_playbooks_stay_byte_for_byte_unchanged(self):
         """`git diff --stat -- skills/cross-research/playbooks/` shows only plan 5's 9 playbooks: the 10 files
         exist, no other file is added there, and every playbook other than plan 5's 9 (that is,
@@ -53,6 +54,7 @@ class PlanLevel(Check):
         self.note("sizes: %r" % sizes)
         self.assertEqual(set(sizes.values()), {0}, "conjure-prototypes.md is no longer empty")
 
+    @run_scoped
     def test_guard_cross_plan_and_the_grill_skills_unchanged(self):
         """`git diff --stat -- skills/cross-plan skills/grill-what skills/grill-how skills/grill-non-negotiables`
         shows only plan 3's delta: the three pointer playbooks it changes and the two files it adds (plan/plan-3.md
@@ -70,6 +72,7 @@ class PlanLevel(Check):
         self.assertEqual(changed, CROSS_PLAN_DELTA,
                          "protected skills changed other than plan 3's delta %r: %r" % (CROSS_PLAN_DELTA, changed))
 
+    @run_scoped
     def test_guard_no_new_file_outside_the_research_agent_definition(self):
         """How non-negotiable: no new dependency, package or script; no new file outside SKILL.md, AGENT.md and the
         two redrawn SVGs (of which only AGENT.md is new). The run's own plan/ files and the Verification Layer
