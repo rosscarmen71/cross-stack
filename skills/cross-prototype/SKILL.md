@@ -1,6 +1,6 @@
 ---
 name: cross-prototype
-description: Build scrappy prototypes with code that actually runs, showing one or more ways how a result could be built, after asking a person first, then revise them with the person and offer to save the approved one into a plan or the project's prototypes/ folder. Takes a demo as the fixed what, or finds the what with /grill-what. Use when someone says "prototype", "try it", "build a quick version", "how could we build", "show me options in code" or "spike". Not for "demo" or "mockup" requests, which show only what.
+description: Build scrappy prototypes with code that actually runs, showing one or more ways how a result could be built, after asking a person first, then revise them with the person and offer to save the approved one into a plan or the project's prototypes/ folder. Takes a demo as the fixed what, or finds the what with /grill-what. Use when someone says "prototype", "try it", "build a quick version", "how could we build", "show me options in code" or "spike".
 disable-model-invocation: false
 ---
 
@@ -120,7 +120,7 @@ STEPS:
    For example: "2 options: A polling (~60 lines, 2 files) and B server-sent events (~90 lines, 2 files). REAL: how the page learns of a change. DUMMY: the plan content. Why 2: they are the only two that fit `serve-plan.py` without a new dependency. Build them? (yes / no / change)"
 3. **Wait for a person's answer.** Whoever the caller is, a person answers this message. Build nothing before a yes.
    * **yes:** go to step 5 with the approved list.
-   * **change:** the person adds, drops or changes options, or asks for a larger size. Resume the Prototype Agent (PROPOSE) with the change when the estimates must be redone, then ask first again.
+   * **change:** the person can add or drop options before the build, change them, or ask for a larger size. Resume the Prototype Agent (PROPOSE) with the change when the estimates must be redone, then ask first again.
    * **no** (or "not now"): nothing is built and nothing is saved. Say so, and go to step 9.
 
 ## 5. Build
@@ -160,8 +160,8 @@ STEPS:
    
    With no current plan (the run was started outside a plan), still offer all four; on "current plan", say there is none and ask which plan.
 2. **don't save:** nothing is saved and no plan file is touched. Go to step 9.
-3. **Pick the target.** Current plan or another plan: `plan/plan-<id>/prototypes/` of that plan (ask which plan for "another plan"). Project `prototypes/`: `prototypes/` at the project root.
-4. **Copy** the scratch README and every option folder, the unpicked ones too, to `<target>/<nn>-<slug>/`, with `<nn>` the next free two-digit number in the target folder, from `01`. Copy no build output or installed dependencies (such as a virtual environment or `node_modules`).
+3. **Pick the target.** Current plan or another plan: `plan/plan-<id>/prototypes/` of that plan (ask which plan for "another plan"). Project `prototypes/`: `prototypes/` at the project root, so the prototype is saved to `prototypes/<nn>-<slug>/` at the project root.
+4. **Copy** the scratch README and every option folder, the unpicked ones too, to `<target>/<nn>-<slug>/` (that is `plan/plan-<id>/prototypes/<nn>-<slug>/` or `prototypes/<nn>-<slug>/` at the project root), with `<nn>` the next free two-digit number in the target folder, from `01`. Copy no build output or installed dependencies (such as a virtual environment or `node_modules`).
 5. **Fill in the README** from `templates/prototype-readme.md`: the question, the demo link (or the `/grill-what` result), the caller, Approaches considered, the Options table, and the Verdict (the pick and the person's reason). The Plan link line is filled in step 8, or `none`.
 6. **Project `prototypes/`:** no plan file is touched. Skip step 8.
 
@@ -173,7 +173,7 @@ GOALS:
 STEPS:
 1. **Ask "link or specs?"** and show a draft of both `how` texts.
    * **Link:** one `how` line that points to the saved folder.
-   * **Specs:** `how` lines drawn from the picked option, each one a requirement for the real build.
+   * **Specs:** `how` lines drawn from the picked option, each one a requirement for the real build, and each naming the saved `prototypes/<nn>-<slug>` folder and the option it comes from.
 2. **Append** the chosen lines to the end of the picked plan's `how` list, each ending `(from prototype plan/plan-<id>/prototypes/<nn>-<slug>, option <X>)`. Never edit another line, another field, another plan or a demo.
 3. **Set the README's** `Plan link:` to `link` or `specs`.
 
