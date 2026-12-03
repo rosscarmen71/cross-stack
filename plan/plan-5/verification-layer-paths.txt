@@ -7,7 +7,7 @@ command: python3 -m unittest discover -s test/plan_5 -t .
 command: python3 -m unittest test.plan_5.test_task_1_scope
 command: python3 -m unittest test.plan_5.test_task_2_conjure
 command: python3 -m unittest test.plan_5.test_plan_level
-command: python3 -m unittest test.plan_5.test_research_run
+command: python3 -m unittest test.plan_5.research_run_checks
 command: python3 -m unittest test.plan_5
 command: python3 -m unittest test.plan_1.test_plan_level
 command: python3 -m test.plan_5.research_run

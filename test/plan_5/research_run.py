@@ -1,6 +1,6 @@
 """The Evidence run of plan 5: sends each example request of test/fixtures/plan-5/requests.json through the real
 `/cross-research` (headless `claude -p`), saves the final report verbatim with everything the run did, then has a
-fresh `cross-judge-chef` grade each saved report. The Checks in test/plan_5/test_research_run.py read what this
+fresh `cross-judge-chef` grade each saved report. The Checks in test/plan_5/research_run_checks.py read what this
 writes; they never start a model themselves.
 
     python3 -m test.plan_5.research_run run   [ex1 ex2 ...]   # all examples when none is named
