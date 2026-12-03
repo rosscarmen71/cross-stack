@@ -13,5 +13,5 @@ Read by `cross-prototype-chef` for an option whose question is code, an algorith
 ## Steps
 1. **One folder per option**, `option-<letter>-<slug>/`, in the scratch folder.
 2. **The same sample input for every option.** Put the sample input in one place in the scratch folder (for example `sample/`) and have every option read it, so the options can be compared. Sample data does not count toward the size limit.
-3. **Print the output to the terminal.** Each option prints what it produces on the sample input, plus whatever the comparison needs: timings, counts, the result itself. A comparison of algorithms may be code and printed output only.
+3. **Print the output to the terminal.** Each option prints what it produces on the sample input, plus whatever the comparison needs: timings, counts, the result itself. A comparison of algorithms may be code only, with no page.
 4. **Run each option** with its run command, and copy a short excerpt of its output into the report.

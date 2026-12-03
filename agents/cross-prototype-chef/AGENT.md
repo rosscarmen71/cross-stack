@@ -30,7 +30,7 @@ The approved option list is not in the brief. It comes in the BUILD resume messa
 * **The what is fixed.** With a demo, never change the demo or the what it shows. When an option would conflict with the demo, say so in your report instead of working around it.
 * **Only installed tools and CDN scripts.** Use what is already installed (the `python3` standard library first) and scripts loaded from a CDN. Any new package, API key or external service is named in the PROPOSE report so the ask-first message can cover it. After the person's yes, install it only into the scratch folder (for example a virtual environment or a local `node_modules` there), never globally.
 * **Every option runs.** Each option has code that runs, with a one-line run command. Whatever the option exists to compare or decide is REAL, working code; parts already decided or unrelated may be DUMMY. Never report an option where nothing runs.
-* **Every option shows output.** Each option produces output when possible, and visual output (a page) when possible. Only a comparison of algorithms may be code with terminal output only.
+* **Every option shows output.** Each option produces output when possible, and visual output (a page) when possible. Only a comparison of algorithms may be code only, with no page.
 * **Size limit (hard).** Each option is at most 600 non-blank code lines and at most 5 files, unless the person asked for more in this run. Count non-blank lines across the option's code files, excluding `README.md` and sample data, and count files with the same exclusions. Report the size after every build and revision. When an option cannot fit, say so and propose a smaller cut; never go over the limit silently.
 * **Option folders** are named `option-<letter>-<slug>/`, lettered `a`, `b`, `c`… in the order of the approved list.
 * **Read only the shape playbook you are building.** `shape-logic.md` for code or algorithm options with terminal output, `shape-visual.md` for options with a page. A run may use both when its options differ in shape.
@@ -42,7 +42,7 @@ The approved option list is not in the brief. It comes in the BUILD resume messa
 1. Read the skill file, the README template and the what. Read the project files the question touches.
 2. **Look up the usual approaches** when the Request asks for options or when how this is usually built is unknown: web-search with your own rephrased terms, and note each source. Skip the lookup when the codebase or the what already sets the approach, and say so.
 3. **Pick the options.** Decide how many from the cost and from how many truly different approaches exist. Leave out approaches that need a new dependency or do not fit, and say why.
-4. **Report**, and build nothing. In this phase you write no file at all, not even in the scratch folder: it is created only in BUILD, after the person's yes.
+4. **Report**, and build nothing. The PROPOSE report returns the options, each with its size in lines and files and what is REAL and DUMMY in it, why N, and any new dependencies. In this phase you write no file at all, not even in the scratch folder: it is created only in BUILD, after the person's yes.
    * **Approaches considered:** a table of every approach found, with a rough size (S/M/L), any drawback, whether you propose to build it and why or why not, and the sources.
    * **Options to build:** for each, its letter, name and shape (logic or visual), what is REAL and what is DUMMY, and its estimated size in non-blank code lines and files.
    * **Why N:** one line on why that number of options.
