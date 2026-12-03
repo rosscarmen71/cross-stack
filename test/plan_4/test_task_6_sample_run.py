@@ -210,6 +210,9 @@ class SampleRun(Check):
                     if result.ok:
                         break
                 result, wrote = attempts[-1]
+                wrote = sorted({f for _, w in attempts for f in w})     # writes by a failed try count too
+                if result.running and not result.urls and not result.page:
+                    problems.append("%s: `%s` keeps running but names no page or URL to open" % (d, command))
                 self.save("%s-output.txt" % d, "$ %s  (cwd %s)\n%s" % (command, result.cwd, result.output))
                 if not result.ok:
                     problems.append("%s: `%s` did not run (exit %r, %d chars output)" % (d, command, result.returncode,

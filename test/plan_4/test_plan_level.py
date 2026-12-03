@@ -15,7 +15,9 @@ DEPENDENCY_FILES = r"(^|/)(package(-lock)?\.json|yarn\.lock|pnpm-lock\.yaml|requ
                    r"\.mcp\.json|\.tool-versions|\.python-version)$|(^|/)node_modules/|(^|/)\.venv/|(^|/)venv/"
 # plan/ files the Execution Agent keeps up to date during a run (Status lines, road map evolution); their content is
 # not part of plan 4's product. plan/plan-4.md itself is held by test_task_6_sample_run.
-RUN_BOOKKEEPING = re.compile(r"^plan/plan-4/task-\d+\.md$")
+# /cross-execute also keeps its run records under plan/plan-4/ (verdicts, queue, file scopes, the layer's path list).
+RUN_BOOKKEEPING = re.compile(r"^plan/plan-4/(task-\d+\.md|verdicts/.*|execution-queue\.md|file-scopes/.*|"
+                             r"verification-layer-paths\.txt)$")
 
 
 def ignored(rel):
@@ -47,7 +49,8 @@ class PlanLevel(Check):
     def test_guard_only_the_road_map_file_scopes_change(self):
         """Road Map file scopes / N3 (prototype code never in the real source) / N10 (existing skills change only on the
         listed lines; the exact lines are held per Task) / plan rule Never: outside the Verification Layer, every file
-        added, changed or removed since bfce77c is in a Task's file scope. Sub-plan Status lines are run bookkeeping."""
+        added, changed or removed since bfce77c is in a Task's file scope. Sub-plan Status lines and /cross-execute's run records
+        under plan/plan-4/ are run bookkeeping."""
         changed, removed, added = self.delta()
         outside = [f for f in changed + removed + added if not f.startswith(LAYER) and not in_scope(f)
                    and not RUN_BOOKKEEPING.match(f)]

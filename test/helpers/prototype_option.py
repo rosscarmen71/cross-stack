@@ -141,7 +141,15 @@ def run(command, cwd, env_tmp, wait=15.0, on_running=None):
         with open(log.name, encoding="utf-8", errors="replace") as handle:
             return handle.read()
     result.output = read_log()
-    result.urls = re.findall(r"https?://(?:127\.0\.0\.1|localhost|0\.0\.0\.0)(?::\d+)?[^\s'\"<>)]*", result.output)
+    found = re.findall(r"https?://(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1?\]|[\w.-]+\.local)(?::\d+)?[^\s'\"<>)]*",
+                       result.output)
+    # A server that binds every address prints 0.0.0.0 or [::]; a browser reaches it on 127.0.0.1.
+    result.urls = [re.sub(r"//(0\.0\.0\.0|\[::\])", "//127.0.0.1", u) for u in found]
+    if result.running and not result.urls:
+        # "Serving HTTP on :: port 8000" style lines
+        m = re.search(r"\bport (\d{2,5})\b", result.output)
+        if m:
+            result.urls = ["http://127.0.0.1:%s/" % m.group(1)]
     for name in re.findall(r"(\S+\.html?)\b", result.output):
         full = os.path.join(cwd, name)
         if result.page is None and os.path.isfile(full):
