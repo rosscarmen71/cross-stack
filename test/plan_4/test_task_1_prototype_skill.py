@@ -125,6 +125,9 @@ class Files(Check):
         announce = [l for l in text.splitlines() if "📖" in l]
         self.note("📖 lines: %r" % announce)
         self.assertTrue(announce, "SKILL.md never says to announce a principle with 📖")
+        # Each principle is announced: it is named in a paragraph or list item that carries the 📖 announcement.
+        silent = [p for p in PRINCIPLES if not any(p in u and "📖" in u for u in units(text))]
+        self.assertEqual(silent, [], "principles named without a 📖 announcement: %r" % silent)
 
     # ---- SKILL.md rules ---------------------------------------------------------------------------------------
     def test_step_1_input_labels_and_request_required(self):
@@ -156,6 +159,12 @@ class Files(Check):
                     r"yes", r"person|user|human")
         self.stated(SKILL, "the yes is a person's even for an agent caller", r"yes", r"person|user|human",
                     r"agent|caller|whoever|any caller")
+
+    def test_no_at_ask_first_builds_and_saves_nothing(self):
+        """Demo 01 behaviors 2 and 4 / example 4: when the person does not say yes to the proposed options (no, "not now"),
+        nothing is built and nothing is saved."""
+        self.stated(SKILL, "a no at ask-first builds and saves nothing", r"\bno\b|not now|does not say yes|declin",
+                    r"nothing (is )?built|build(s)? nothing|no build", r"nothing (is )?saved|sav(e|es) nothing|no save|not saved")
 
     def test_n14_ask_first_message_contents_and_add_or_drop(self):
         """N14 / Task demo behavior 2 / demo 01 rule: the ask-first message names each option, REAL/DUMMY per
@@ -201,6 +210,8 @@ class Files(Check):
         typically built before proposing; /cross-prototype never calls /cross-research."""
         self.stated(SKILL, "the usual approaches are found before proposing", r"usual|typically|how .{0,30}(is|are) (usually|typically) built|approaches",
                     r"before|first")
+        self.stated(SKILL, "the lookup runs when options are asked for or the usual way is unknown",
+                    r"options", r"unknown|not known|isn'?t known|is not clear")
         for rel in (SKILL, AGENT):
             self.stated(rel, "never calls /cross-research (N8)", r"never|not|no\b", r"/?cross-research")
             text = self.require(rel)
@@ -289,7 +300,9 @@ class Files(Check):
         self.stated(SKILL, "the plan target", r"plan/plan-<id>/prototypes/<nn>-<slug>")
         self.stated(SKILL, "the project target", r"(^|[^/])prototypes/<nn>-<slug>", r"project")
         self.stated(SKILL, "<nn> is the next free two-digit number from 01", r"<nn>|nn", r"next free|next unused", r"01")
-        self.stated(SKILL, "every option kept, the unpicked ones too", r"unpicked|not picked|every option|all options")
+        self.stated(SKILL, "every option kept, the unpicked ones too",
+                    r"unpicked|not picked|not chosen|rejected options",
+                    r"too|also|as well|includ|every option|all options|kept|saved|cop")
         for rel in (SKILL, TEMPLATE):
             self.stated(rel, "option-<letter>-<slug>/ folders (N13)", r"option-<letter>-<slug>")
         self.stated(SKILL, "lettered in ask-first order", r"letter", r"order")
