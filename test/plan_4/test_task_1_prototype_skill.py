@@ -184,8 +184,8 @@ class Files(Check):
         README only."""
         self.stated(SKILL, "no demo -> /grill-what first", r"no demo|without a demo|demo is not given|no `?Demo",
                     r"/grill-what")
-        self.stated(SKILL, "the /grill-what result goes into the README only", r"/grill-what|result|what",
-                    r"README", r"only")
+        self.stated(SKILL, "the /grill-what result goes into the README only", r"/grill-what",
+                    r"README", r"\bonly\b")
 
     def test_missing_or_unclear_demo_stops_and_asks_and_builds_nothing(self):
         """Plan rule What / demo 01 behavior 5 and example: a referenced demo that is missing or unclear -> stop,
@@ -222,7 +222,7 @@ class Files(Check):
         decided is REAL; already decided or unrelated parts may be DUMMY; a prototype where nothing runs is never
         presented."""
         for rel in (AGENT, SHAPE_LOGIC, SHAPE_VISUAL):
-            self.stated(rel, "every option runs", r"(every|each) option|options?", r"runs?|running")
+            self.stated(rel, "every option runs", r"(every|each) option", r"code that runs|\bruns\b")
             self.stated(rel, "the compared/decided part is REAL", r"REAL", r"compar|decid")
             self.stated(rel, "decided or unrelated parts may be DUMMY", r"DUMMY", r"decided|unrelated")
         self.stated(AGENT, "nothing runs -> never presented", r"nothing runs|does not run|doesn'?t run|no code runs",
@@ -243,7 +243,9 @@ class Files(Check):
         comparisons may be code only), and has a one-line run command."""
         self.stated(AGENT, "a one-line run command per option", r"one-line|single-line|one line", r"run command|command")
         logic, visual = self.text(SHAPE_LOGIC), self.text(SHAPE_VISUAL)
-        self.stated(SHAPE_LOGIC, "terminal output", r"terminal|prints?|stdout")
+        self.stated(SHAPE_LOGIC, "terminal output", r"terminal")
+        self.stated(AGENT, "output when possible, visual output when possible", r"output", r"visual|page",
+                    r"when (it is )?possible|where possible|if possible")
         self.stated(SHAPE_VISUAL, "a page per option or a switcher", r"page", r"switch|one page per option|per option")
         self.assertTrue(logic and visual)
 
@@ -254,6 +256,8 @@ class Files(Check):
         self.stated(SKILL, "fidelity can be raised", r"fidelity|more real code|real code")
         self.stated(SKILL, "reject-all: nothing kept, said, no save question", r"reject", r"nothing (is )?kept|keep nothing",
                     r"save question|not ask|no save")
+        self.stated(SKILL, "reject-all: it says nothing was kept", r"reject", r"\b(say|says|tell|tells|report|reports)\b",
+                    r"nothing (is |was )?kept")
 
     def test_n2_save_question_after_every_approval_four_answers_in_order(self):
         """N2 / plan rule Save question: after every approval, every time, including outside a plan, it asks with
@@ -264,7 +268,11 @@ class Files(Check):
             r"current plan.*another plan.*(project )?`?prototypes/`?.*don'?t save", u, re.I)]
         self.note("four answers in order: %r" % ok)
         self.assertTrue(ok, "no unit lists the four answers in order: current plan, another plan, project prototypes/, don't save")
-        self.stated(SKILL, "asked even outside a plan", r"outside a plan|not in a plan|no plan|even")
+        self.stated(SKILL, "asked even outside a plan", r"outside (a|any) plan|not (run )?(in|from) a plan|no plan is (open|in use|involved)",
+                    r"save question|ask|every")
+        exact = [u for u in ok if re.search(r"(exactly|only) (four|4)|four answers|4 answers", u, re.I)]
+        self.note("units naming exactly four answers: %r" % exact)
+        self.assertTrue(exact, "the save question is not said to have exactly four answers")
         self.assertTrue(hits)
 
     def test_saved_folder_layout_numbering_and_n13_option_folders(self):
@@ -310,6 +318,25 @@ class Files(Check):
         scratch folder is deleted at the end of the run."""
         self.stated(SKILL, "scratch deleted when nothing is kept", r"cross-prototype/<slug>|scratch", r"delet|remov",
                     r"nothing (is )?kept|don'?t save|reject")
+
+    def test_project_prototypes_or_dont_save_touches_no_plan(self):
+        """Demo 02 behaviors 4 and 5: saved to project prototypes/ -> prototypes/<nn>-<slug>/ at the project root and no
+        plan file is touched; don't save -> nothing saved and no plan file touched."""
+        self.stated(SKILL, "project prototypes/ touches no plan", r"project", r"prototypes/",
+                    r"no plan|not (touch|edit|change)|never (touch|edit|change)")
+        self.stated(SKILL, "don't save touches no plan and saves nothing", r"don'?t save",
+                    r"nothing (is )?saved|no plan|not (touch|edit|change)|never (touch|edit|change)")
+
+    def test_demo_03_approaches_list_link_or_specs_drafts_and_demo_skips_grill_what(self):
+        """Demo 03 behaviors 3, 4 and 9: with a demo, /grill-what is skipped; the usual approaches are shown as a list with
+        a rough size (S/M/L) and any drawback before anything is built; at "link or specs?" a draft of both how texts is
+        shown."""
+        self.stated(SKILL, "a demo skips /grill-what", r"demo", r"/grill-what", r"skip|not run|never run|instead of|without")
+        hits = [u for rel in (SKILL, AGENT) for u in units(self.require(rel))
+                if re.search(r"S ?/ ?M ?/ ?L", u) and re.search(r"drawback", u, re.I)]
+        self.note("approaches list with S/M/L and drawbacks: %r" % hits)
+        self.assertTrue(hits, "neither SKILL.md nor AGENT.md lists approaches with an S/M/L size and drawbacks")
+        self.stated(SKILL, "link or specs shows a draft of both how texts", r"link or specs", r"draft", r"both")
 
     # ---- AGENT.md -------------------------------------------------------------------------------------------
     def test_agent_frontmatter_mirrors_cross_research_chef(self):
@@ -414,7 +441,10 @@ class Files(Check):
 
     def test_builder_reads_only_the_playbook_for_its_shape(self):
         """Slide 4: the builder reads only the playbook for the shape it is building."""
-        self.stated(AGENT, "reads only the matching shape playbook", r"shape-logic|shape-visual|playbook", r"only|matching|the one")
+        self.stated(AGENT, "reads only the matching shape playbook", r"shape-logic", r"shape-visual",
+                    r"\bonly\b.{0,60}(playbook|shape)|(playbook|shape).{0,60}\bonly\b")
+        self.stated(AGENT, "code or algorithm options use shape-logic", r"shape-logic", r"algorithm|logic|code|terminal")
+        self.stated(AGENT, "options with a page use shape-visual", r"shape-visual", r"page|visual")
 
 
 if __name__ == "__main__":
