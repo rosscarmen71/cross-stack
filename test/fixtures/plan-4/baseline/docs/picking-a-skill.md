@@ -1,0 +1,40 @@
+# Picking a skill
+
+Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. The other skills are the parts those two are built from, and you can call some of them on their own.
+
+## Which one do I type?
+
+![Which skill to type, depending on what you have](images/pick-a-skill.svg)
+
+## The skills you call yourself
+
+| Skill | Use it when | It gives you |
+|---|---|---|
+| `/cross-plan` | You want a change planned so that agents can build and verify it | An approved plan, one Sub-plan per Task, and demos |
+| `/cross-execute` | You have an approved plan | The work on one branch, verified, and one pull request |
+| `/cross-verification` | You want the Checks for a plan without running it | The Checks and a Coverage Map. `/cross-execute` normally runs this for you |
+| `/grill-what` | You have an idea and want it pinned down | A list of decisions and a "done when" list |
+| `/grill-how` | What you want is settled and the approach is not | A list of directions for building it |
+| `/grill-non-negotiables` | You want to find the requirements you will not trade away | Each one made specific, with a way to verify it |
+| `/grill-with-docs` | You want a general interview that also updates `GLOSSARY.md` and decision records | Decisions, plus the updated files |
+| `/cross-research` | You want a question answered or options compared with sources, not from memory | Findings as Output Types, in chat |
+
+`/cross-plan`, `/arena` and `/create-verification-skill` can only be started by you typing them. Claude will not start them on its own.
+`/cross-research` can also be started by another skill, with a `Caller:` line.
+
+## What the two main skills call for you
+
+You never need to type these during a plan or a run. They are listed so the names in a report make sense.
+
+![The skills that /cross-plan and /cross-execute call for you](images/calls.svg)
+
+Every skill, with where it came from, is listed in the [skill catalogue](skill-catalogue.md).
+
+## Is the stack the right tool?
+
+| The change | Use |
+|---|---|
+| Several separately testable parts, where you care that the result matches what you pictured | `/cross-plan` and `/cross-execute` |
+| A one-line fix, a rename, a typo | Ask Claude directly. Planning, Checks and Judges cost more than the change |
+| An idea you are still shaping | A grill skill first, then `/cross-plan` once you know what you want |
+| A project where nothing can be run or checked | Start with `/create-verification-skill`, or expect many requirements to be reported as uncovered |

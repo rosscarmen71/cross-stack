@@ -35,15 +35,22 @@ class PlanLevel(Check):
 
     @run_scoped
     def test_guard_grill_how_files_gain_only_principles_lines(self):
-        """Guard (non-negotiable): grill-how and grill-how-with-docs unchanged except added Principles: lines."""
+        """Guard (non-negotiable): grill-how and grill-how-with-docs unchanged except added Principles: lines.
+        Narrowed for plan 4 (plan 4 how N11): skills/grill-how/SKILL.md may also gain exactly one line, the
+        "Offer a prototype" bullet word for word, once; grill-how-with-docs gains nothing but Principles: lines."""
+        from test.plan_4 import GRILL_HOW, GRILL_HOW_BULLET
         for rel in ("skills/grill-how/SKILL.md", "skills/grill-how-with-docs/SKILL.md"):
             old = baseline("2", rel).splitlines()
             new = (read(rel) or "").splitlines()
             missing = missing_in_order(old, new)
             extra = [l for l in added_lines(old, new) if l.strip() and not PRINCIPLES_LINE.match(l)]
-            self.note("%s: missing %r, added non-Principles lines %r" % (rel, missing, extra))
+            bullet = [l for l in extra if rel == GRILL_HOW and l == GRILL_HOW_BULLET]
+            if len(bullet) == 1:
+                extra.remove(GRILL_HOW_BULLET)
+            self.note("%s: missing %r, plan 4 bullet added %d time(s), other added non-Principles lines %r" % (
+                rel, missing, len(bullet), extra))
             self.assertEqual(missing, [], "%s lost or changed lines" % rel)
-            self.assertEqual(extra, [], "%s gained lines other than Principles: lines" % rel)
+            self.assertEqual(extra, [], "%s gained lines other than Principles: lines and plan 4's one bullet" % rel)
 
     @run_scoped
     def test_guard_no_step_checklist_or_hook_machinery_added(self):

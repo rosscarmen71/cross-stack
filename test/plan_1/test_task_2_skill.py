@@ -8,6 +8,7 @@ import unittest
 
 from test.helpers.base import Check, section
 from test.plan_1 import AVOID, OUTPUT_TYPES, PLAYBOOKS, SKILL, frontmatter, list_items, names_brief_in_order
+from test.plan_4 import SEVEN_TYPES
 
 STEPS = ["1. Take The Input", "2. Clarify", "3. Split Into Parts", "4. Check Earlier Results", "5. Build The Brief",
          "6. Start The Research Agent", "7. Return The Findings"]
@@ -114,6 +115,9 @@ class SkillFile(Check):
         ], "step 2")
 
     def test_step_3_defines_scope_by_outcome_and_lists_the_eight_output_types_once(self):
+        """Altered for plan 4 (plan/plan-4.md rule: /cross-research lists 7 Output Types, `prototypes` is gone): step 3
+        lists exactly the 7 remaining types once each; a `prototypes` item is now an extra type. The method name is
+        kept so plan 1's Coverage Map still finds it."""
         body = self.step(3)
         self.assertContainsAll(body, [r"`?narrow`?", r"`?broad`?", r"outcome|serves?\b", r"exactly one|one scope|a single scope", r"at least one|≥ ?1",
                                       r"broad.*(before|first).*narrow|narrow.*after.*broad", r"closest",
@@ -126,8 +130,8 @@ class SkillFile(Check):
                                                    "standard", "best-practice", "explanations"]:
                 typed.setdefault(m.group(1), []).append(item)
         self.note("listed types: %r" % sorted(typed))
-        self.assertEqual(sorted(typed), sorted(OUTPUT_TYPES), "step 3 does not list exactly the 8 Output Types "
-                         "with a one-line meaning each")
+        self.assertEqual(sorted(typed), sorted(SEVEN_TYPES), "step 3 does not list exactly the 7 Output Types "
+                         "(no `prototypes`) with a one-line meaning each")
         twice = [t for t, items in typed.items() if len(items) > 1]
         self.assertEqual(twice, [], "Output Types listed more than once: %r" % twice)
 

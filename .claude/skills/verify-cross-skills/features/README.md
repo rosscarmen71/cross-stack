@@ -9,6 +9,7 @@ The user-facing surfaces of this repo, one file per feature. Read `../SKILL.md` 
 | Skill text | `skill-text.md` | the `SKILL.md` files an agent reads |
 | Research reports | `research-reports.md` | `/cross-research`, or `python3 -m test.plan_5.research_run all` for the plan-5 examples |
 | Tree demos | `tree-demos.md` | a decision-tree demo `.html` opened from disk (`file://`) |
+| Prototype options | `prototype-options.md` | a saved option's `Run` command, in a scratch copy of the project |
 
 ## Baseline preconditions
 

@@ -5,6 +5,7 @@ import unittest
 
 from test.helpers.base import FIXTURES, Check, missing_in_order, path, read, section, run_scoped
 from test.plan_1 import AGENT, OUTPUT_TYPES, SKILL, sha, snapshot
+from test.plan_4 import SEVEN_TYPES
 
 ADR8 = "docs/adr/0008-research-runs-in-a-background-agent-with-a-fixed-brief.md"
 TERMS = ["Research Request", "Research Agent", "Output Type", "Research Scope"]
@@ -161,11 +162,14 @@ class Docs(Check):
             self.assertTrue(lines[i + 1].strip() and lines[i + 2].startswith("_Avoid_:"), "%s not in the glossary's "
                             "**Term**: / definition / _Avoid_: style" % term)
         skill, agent = self.require(SKILL), self.require(AGENT)
+        # Altered for plan 4 (plan/plan-4.md rule and Task 4.5: the Output Type entry says seven forms without
+        # `prototypes`, and /cross-research lists those 7).
         listed = re.findall(r"`([a-z-]+)`", defs["Output Type"])
         self.note("Output Type entry lists: %r" % listed)
-        self.assertEqual(sorted(listed), sorted(OUTPUT_TYPES))
-        in_skill = [t for t in OUTPUT_TYPES if re.search(r"`%s`" % re.escape(t), skill)]
-        self.assertEqual(in_skill, OUTPUT_TYPES, "SKILL.md does not use the glossary's 8 Output Types")
+        self.assertEqual(sorted(listed), sorted(SEVEN_TYPES), "the glossary's Output Type entry is not the 7 types")
+        in_skill = [t for t in SEVEN_TYPES if re.search(r"`%s`" % re.escape(t), skill)]
+        self.assertEqual(in_skill, SEVEN_TYPES, "SKILL.md does not use the glossary's 7 Output Types")
+        self.assertNotIn("`prototypes`", skill, "SKILL.md still uses the `prototypes` Output Type")
         self.assertTrue(re.search(r"`narrow`", defs["Research Scope"]) and re.search(r"`broad`", defs["Research Scope"]))
         self.assertTrue(re.search(r"`narrow`", skill) and re.search(r"`broad`", skill), "SKILL.md does not use "
                         "the glossary's two Research Scopes")

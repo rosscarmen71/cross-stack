@@ -57,4 +57,5 @@ Stop the servers you started and delete the scratch project folders you created 
 * `test/helpers/svg.py` - reads a drawn diagram back into nodes and arrows (see `features/docs-diagrams.md`).
 * `test/helpers/research_report.py` - reads a `/cross-research` report back into parts, sections, Findings and sources, and renders it as HTML for screenshots; `python3 -m test.plan_5.research_run` makes real reports (see `features/research-reports.md`).
 * `test/helpers/tree_demo.py` - opens a Decision Tree demo from disk at 1280px, walks it by its answer buttons and reads what it shows (see `features/tree-demos.md`).
-* Whole layer: `python3 -m unittest discover -s test -t .` (see `test/plan-1-coverage.md`, `test/plan-2-coverage.md`, `test/plan-3-coverage.md` and `test/plan-5-coverage.md`).
+* `test/helpers/prototype_option.py` - runs a saved `/cross-prototype` option from its run command in a scratch copy of the project, reports what it wrote and its size (see `features/prototype-options.md`).
+* Whole layer: `python3 -m unittest discover -s test -t .` (see `test/plan-1-coverage.md`, `test/plan-2-coverage.md`, `test/plan-3-coverage.md`, `test/plan-4-coverage.md` and `test/plan-5-coverage.md`).
