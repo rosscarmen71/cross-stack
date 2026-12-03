@@ -6,8 +6,8 @@ Usage, from an agent definition's frontmatter:
 
 cross-execute-sub-chef  may not read, search or edit the Verification Layer, may not run
                         Checks, and may only edit files under .cross-worktrees/ that are
-                        not plan files. Inside a worktree that has a file list, it may only
-                        edit the files on that list.
+                        not plan files, except a plan file the entry's file list names. Inside
+                        a worktree that has a file list, it may only edit the files on that list.
 cross-runner-chef       an agent an Execution Sub-agent starts for arena or interrogate.
                         Same rules as cross-execute-sub-chef. Claude Code does not apply
                         an agent's hook to the agents it starts, so these carry their own.
@@ -130,6 +130,15 @@ def on_file_list(rel, entries):
     return any(under(rel, entry) or fnmatch.fnmatch(rel, entry) for entry in entries)
 
 
+def on_worktree_file_list(root, worktrees, target):
+    """True when target is in a worktree whose entry's file list names it."""
+    if not target.startswith(worktrees):
+        return False
+    parts = target[len(worktrees):].split(os.sep, 1)
+    entries = load_file_list(root, parts[0])
+    return entries is not None and len(parts) == 2 and on_file_list(parts[1], entries)
+
+
 def checkout_root(path):
     folder = path
     while True:
@@ -231,9 +240,9 @@ def main():
             deny(refused + "only a Verification Handler changes the Verification Layer.")
         if sub_agent:
             rel = relative(target) or ""
-            if rel.startswith("plan/plan-"):
-                deny(refused + "only the Execution Agent writes the plan files. Put it in your report.")
             worktrees = os.path.join(root, WORKTREES) + os.sep
+            if rel.startswith("plan/plan-") and not on_worktree_file_list(root, worktrees, target):
+                deny(refused + "only the Execution Agent writes the plan files, except those on your entry's file list. Put it in your report.")
             if not target.startswith(worktrees):
                 deny(refused + "work only inside your worktree under " + WORKTREES + "/.")
             parts = target[len(worktrees):].split(os.sep, 1)
