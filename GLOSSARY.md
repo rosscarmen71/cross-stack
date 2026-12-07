@@ -101,6 +101,18 @@ _Avoid_: PR block, screenshot, test summary
 The state of a `Check` that fails because the work it checks is not done yet, as opposed to failing because something broke.
 _Avoid_: pending, todo, known failure
 
+**Missed Impact**:
+A change to what an older `Check` requires that a plan intended but did not list while it was being written, so it is found only during the run.
+_Avoid_: regression (that is a break nobody intended), side effect, surprise
+
+**Quarantined Check**:
+A `Check` set aside because its result cannot be trusted, with a reason and a deadline. It never counts as a pass.
+_Avoid_: skipped, disabled, ignored, muted
+
+**Plan Record**:
+The summary a finished or discarded plan leaves behind of what happened to its `Checks`: which prove its items today, which older ones it changed or retired, and its `Missed Impacts`.
+_Avoid_: run report (that covers one run), changelog
+
 **Stale Result**:
 A `Check`'s result from a run that started before the project's files last changed.
 _Avoid_: outdated, old result, cache
@@ -135,7 +147,27 @@ _Avoid_: execute agent, orchestrator, stream coordinator
 
 **Execution Sub-agent**:
 An agent spawned by the `Execution Agent` to carry out one `Queue Entry` of work, together with the `verification` entry that directly follows it, if there is one. It never sees the `Verification Layer`.
-_Avoid_: execute sub-agent, stream agent, worker, helper
+_Avoid_: execute sub-agent, stream agent, worker
+
+**Helper**:
+An agent started by another agent to do one piece of that agent's split work, under all of its starter's rules.
+_Avoid_: worker, child, delegate
+
+**Brief**:
+The five-part message that starts a `Helper` or any other agent: goal, files, inherited rules, what to return, and what is already ruled out.
+_Avoid_: prompt, instructions
+
+**Return**:
+The four-part final message an agent sends to whoever started it: result, files changed, findings, and what it did not do.
+_Avoid_: report, result, reply
+
+**Nesting Depth**:
+How many starts an agent is away from the main session. An agent the main session starts is at 1.
+_Avoid_: depth (alone), level
+
+**Sub-agent Standard**:
+The one page of rules for when and how a cross skill starts agents.
+_Avoid_: delegation guide
 
 **Judge**:
 A fresh agent that knows nothing of the reasoning of the agent whose work it examines. It may read everything, runs `Checks` or reviews coverage, and reports a verdict. It never changes what it examines.
@@ -173,6 +205,18 @@ _Avoid_: result type, deliverable, format
 Whether the findings of a `Research Request` serve one specific task, choice or problem (`narrow`) or ground a field without a decision attached yet (`broad`). Set by the outcome wanted, not by the material read.
 _Avoid_: scope (alone; collides with `File Scope`), breadth, depth
 
+**Kind**:
+The label that opens every `Output Type` section and says how settled the topic is: `SCHOOLS OF THOUGHT`, `CONSENSUS`, `EMERGING`, `THIN EVIDENCE`, or `FIELD` for a field-wide result whose areas each have their own Kind.
+_Avoid_: status, verdict, category
+
+**Output Template**:
+The file that lays out one `Output Type`'s section, which the Research Agent fills in for every run of that type.
+_Avoid_: format, layout, output shape
+
+**Situation**:
+One of the five reasons a `best-practices` request is made: compare my plan (S1), choose between (S2), how X is generally built (S3), field-wide (S4) or brainstorming (S5).
+_Avoid_: use case, mode, trigger
+
 **Finding**:
 One sourced claim in a research report, with its source kind, date and confidence.
 _Avoid_: result, fact
@@ -180,6 +224,26 @@ _Avoid_: result, fact
 **Link Checker**:
 The fresh sub-agent of the `Research Agent` that opens every cited link, and keeps, downgrades or drops each `Finding` by whether its source says what the `Finding` claims.
 _Avoid_: verifier, fact-checker, judge
+
+**Standard Practice**:
+The range of how a thing is normally done: formal standards, de facto conventions and common practice among practitioners. It is what a `standards` report covers.
+_Avoid_: best practice (that is the `best-practices` Output Type), the standard (alone)
+
+**School of Thought**:
+One group of practitioners who do a thing the same way, for reasons they state. A report may call it a camp. Standard Practice often holds several Schools of Thought, and one alone is reported as consensus.
+_Avoid_: genre, approach, faction
+
+**Camp Status**:
+How widely a School of Thought is held: Dominant, Major school, Minority or Emerging / hype.
+_Avoid_: popularity, rank
+
+**Compare Mode**:
+A `standards` part that sets the caller's plan or idea against Standard Practice, aspect by aspect, as aligned, diverges, contested or not covered.
+_Avoid_: gap analysis, diff
+
+**Camp Challenger**:
+The fresh sub-agent of the `Research Agent`, on a different model, that reads a part's claims and looks for Schools of Thought they missed and for evidence against them.
+_Avoid_: devil's advocate, adversary, critic
 
 **Plan Branch**:
 The one branch that collects all the work of one run of a plan, started from the branch the user was on.
@@ -280,6 +344,34 @@ _Avoid_: prerequisites, blockers
 **Queued**:
 The status of a plan that was asked to run while a plan it depends on, or a running plan touching its files, was not done. It starts only on the user's yes.
 _Avoid_: blocked, waiting, pending
+
+**Attack Area**:
+One of the 12 kinds of break `/cross-critique` tries on code, such as edge inputs or concurrency, plus `Other` for a break that fits none of them.
+_Avoid_: area (alone; collides with `Area`), lens, category
+
+**Proven Break**:
+A way the code fails that comes with a command and its output, and that fails again when someone other than its attacker runs the command.
+_Avoid_: finding (collides with `Finding`), bug, issue
+
+**Unproven Item**:
+A suspected risk or a weak spot that no run has shown to fail. It is always reported and never fixed.
+_Avoid_: finding, possible bug, warning
+
+**Coverage Grid**:
+The table in a `Critique Report` with one row per part of the attacked code and one column per `Attack Area`. A blank cell means the run is incomplete.
+_Avoid_: coverage map (collides with `Coverage Map`), matrix, heat map
+
+**Critique Report**:
+The file one `/cross-critique` run leaves behind: its `Proven Breaks`, its `Unproven Items` and its `Coverage Grid`.
+_Avoid_: review, audit, findings file
+
+**Fix Round**:
+One pass of fixing `Proven Breaks` followed by an attack from fresh attackers.
+_Avoid_: iteration, loop, `Fix Attempt` (one try at one failure during `/cross-execute`)
+
+**Held Break**:
+A `Proven Break` in security, data or product behaviour that waits for the user's answer before anyone fixes it.
+_Avoid_: blocked break, pending fix
 
 **Adapted Skill**:
 A skill or agent taken from another source and changed only where it breaks this repo's rules, so it keeps every behavior of the original.

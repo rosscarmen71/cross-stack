@@ -1,0 +1,131 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Judge verdicts for red Checks</title><style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--code:#eff1f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:18px}h1{font-size:20px;margin:0}.sub{color:var(--mute);margin:2px 0 14px}
+.proto{float:right;font-size:12px;border:1px dashed var(--line);border-radius:6px;padding:2px 8px;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 12px;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;font:12.5px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:0}
+pre .k{font-weight:700}pre .new{background:#fff8c5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.path{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--code);border-radius:6px;padding:8px;margin:6px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:14px;background:var(--card)}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--code)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+</style></head><body><div class="wrap"><span class="proto">sample output · plan A is invented</span>
+<h1>What the Judge writes for each kind of red Check</h1>
+<p class="sub">One sample <b>Failures</b> block per path of tree 02, in today's verdict format (<code>skills/cross-execute/playbooks/handle-verification.md</code>). Highlighted text is new.</p>
+<div class="tabs" id="tabs"></div>
+<div class="grid"><pre id="v"></pre><div class="card" id="side"></div></div>
+<table><tr><th>Today's classification</th><th>After this plan</th></tr>
+<tr><td><code>expected: unfinished work</code></td><td>unchanged for new Checks; an older Check the plan edited is called <code>listed change</code>, so you can see it was planned</td></tr>
+<tr><td><code>problem</code></td><td>split into <code>regression</code>, <code>missed impact</code> and <code>unclear: ask the user</code></td></tr>
+<tr><td><code>moved code</code></td><td>joins <code>brittle Check</code>: behavior unchanged, the Check broke (moved file or moved wording)</td></tr>
+<tr><td><code>flaky Check</code></td><td>unchanged, plus <code>quarantine</code> with a reason and deadline when one try at fixing it did not work</td></tr>
+<tr><td>(none)</td><td><code>could not run: environment</code>, naming what is broken; not quarantined, never a pass</td></tr>
+<tr><td>(none)</td><td><code>red on main: not caused by this plan</code>, naming the cause and that the user is told</td></tr></table>
+</div><script>
+const V=[
+ {t:'Listed change',path:'consistently red → caused by plan A → listed',out:'Expected: the updated Check is judged',
+ v:`- **Failures:**
+  test_step_1_3_loops_until_an_explicit_enough
+  · requirement: plan A FV#3 "enough or stop ends the loop"
+    <span class="new">(was plan 2 FV#5 "only enough ends the loop")</span>
+  · owning Task: A.2, not finished yet
+  · <span class="new">listed change: plan A lists this Check as changed, and the user approved it</span>
+  · observed: "stop" does not end the loop
+  · cause: skills/cross-plan/SKILL.md:142 still accepts only "enough"
+  <span class="new">· judged by the updated requirement: not met yet, must pass before plan A is done</span>`,
+ note:'The Check was edited in place, so only the new requirement is judged. Red means plan A is not finished yet. Green means it is met.'},
+ {t:'Missed impact',path:'consistently red → caused by plan A → not listed → demos intend it',out:'Missed impact: update, you approve, counted',
+ v:`- **Failures:**
+  test_offers_new_demo_ideas_after_approval
+  · requirement: plan 2 FV#6 "at least 2 new ideas"
+  · owning Task: A.2
+  · <span class="new">missed impact: plan A's demo 01 shows 3 new ideas; plan A did not list this Check</span>
+  · observed: step 1.3 no longer says "at least 2 new demo ideas"
+  · cause: skills/cross-plan/SKILL.md:158 now says "at least 3"; the meaning
+    changed, not just the wording
+  <span class="new">· next: the Verification Handler edits the Check to ≥3 with
+    "changed by plan A: missed impact", and the user approves before done
+  · run report: missed impacts +1</span>`,
+ note:'The Judge does not change the Check. It names what plan A intended (its demo) and what has to happen before done.'},
+ {t:'Regression',path:'consistently red → caused by plan A → not listed → not intended',out:'Regression: no "done" while red',
+ v:`- **Failures:**
+  test_refreshes_within_2_seconds_without_a_reload
+  · requirement: plan 2 FV#7 "change shows within 2 s"
+  · owning Task: A.1
+  · <span class="new">regression</span>
+  · observed: no refresh after 10 s
+  · cause: skills/cross-plan/tools/serve-plan.py:88 Task A.1 removed the
+    /events route the page listens on; nothing in plan A asks for that
+  - **Result:** problem`,
+ note:'Plan A cannot be marked done while this is red. The Check is never weakened.'},
+ {t:'Unclear',path:'consistently red → caused by plan A → not listed → unclear',out:'The Judge asks you',
+ v:`- **Failures:**
+  test_step_1_2_shows_a_demo_menu
+  · requirement: plan 2 FV#4 "menu of at least 3 demo ideas"
+  · owning Task: A.3
+  · <span class="new">unclear: ask the user</span>
+  · observed: the menu now shows 2 ideas
+  · cause: skills/cross-plan/SKILL.md:96 changed "at least 3" to "2 or 3"
+  <span class="new">· why unclear: plan A's demos never show the menu, and its specs do not
+    mention it. Question for the user: is a menu of 2 intended (update the
+    Check) or a regression (restore 3)?</span>`,
+ note:'Used only when the plan\'s demos and specs do not settle it. The question is written so you can answer it without reading the code.'},
+ {t:'Brittle Check',path:'(tree 01) earlier plan\'s Check, behavior unchanged, Check broke',out:'Fixed to test behavior; recorded, no approval',
+ v:`- **Failures:**
+  test_plan_view_road_map_table
+  · requirement: plan 3 FV#3 "road map as a table, one row per Task"
+  · owning Task: A.1
+  · <span class="new">brittle Check</span> (was: moved code)
+  · observed: heading "## Road Map" not found
+  · cause: Task A.1 renamed the heading to "## Road map"; the table renders
+    with one row per Task, as before
+  <span class="new">· next: the Verification Handler makes the Check find the table, not the
+    exact heading; recorded in its history, no approval needed</span>`,
+ note:'Behavior is the same, so this is not a change in meaning. Today this would be "moved code", which only covers moved files.'},
+ {t:'Flaky',path:'passes on a rerun → flaky → still flaky after one try at fixing it',out:'Quarantined; never a pass',
+ v:`- **Failures:**
+  test_plan_view_live_refresh
+  · requirement: plan 3 FV#7 "change shows within 2 s"
+  · owning Task: A.1
+  · flaky Check: measured 2.1 s, then 1.8 s on the rerun; depends on machine load
+  <span class="new">· fix tried once: waits for the page to settle first; still 2.1 s in 1 of 5 runs
+  · quarantine: reason "timing flakiness under load", deadline 2026-12-21,
+    the user is told; never counted as a pass</span>`,
+ note:'The first time, the next step is one try at making it reliable. This is the verdict after that try did not work. If this Check is for one of plan A\'s own items, plan A cannot be done while it is quarantined.'},
+ {t:'Could not run',path:'it could not run: the environment is broken',out:'Fix the environment, run again; never a pass',
+ v:`- **Failures:**
+  40 Checks that open a page, such as test_plan_view_road_map_table
+  · requirement: one per Check, listed below the verdict
+  · owning Task: <span class="new">none (the environment, not the code)</span>
+  · <span class="new">could not run: environment</span>
+  · observed: Google Chrome did not start
+  · cause: Chrome is not installed at the path the Checks use
+  <span class="new">· not quarantined, and not counted as a pass
+  · the user is told what is broken; all 40 run again once it is fixed, and
+    plan A is not done until they have</span>`,
+ note:'Nothing is wrong with these Checks, so none is quarantined and the limit of 5 is not used up.'},
+ {t:'Red on main',path:'consistently red → not caused by the running plan',out:'You\'re told; next run waits',
+ v:`- **Failures:**
+  test_catalogue_lists_every_skill
+  · requirement: plan 1 FV#8 "every skill in skills/ is listed"
+  · owning Task: <span class="new">none (not caused by plan A)</span>
+  · <span class="new">red on main: not caused by this plan</span>
+  · observed: skills/cross-map/ is missing from docs/skill-catalogue.md
+  · cause: commit 4c1d9e0 (a hand edit, before plan A started) added the skill
+  <span class="new">· the user is told now; plan A is not blocked by it; no new plan run
+    starts on this baseline until the user decides
+  · choices: 1. fix it first (recommended: the skill is real and the catalogue
+    is missing it)  2. the Check is outdated: change or retire it
+    3. start anyway, for one run only</span>`,
+ note:'This is the owner rule (F3): a red nobody\'s plan caused belongs to you, and you hear about it straight away.'},
+];
+let i=0;
+function show(k){i=k;document.getElementById('tabs').innerHTML=V.map((x,j)=>`<button class="${j===i?'on':''}" data-i="${j}">${x.t}</button>`).join('');
+ const x=V[i];document.getElementById('v').innerHTML=x.v.replace(/\*\*(.+?)\*\*/g,'<span class="k">$1</span>');
+ document.getElementById('side').innerHTML=`<h3>Tree path</h3><div class="path">${x.path}</div><h3>Outcome</h3><p style="margin:4px 0 10px"><b>${x.out}</b></p><h3>What to notice</h3><p style="margin:4px 0">${x.note}</p>`}
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};show(0);
+</script></body></html>

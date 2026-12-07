@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 15 · Task 15.1 · The Sub-agent Standard</title>
+<style>
+  :root { --bg:#fbfaf7; --ink:#1f2328; --muted:#6b6f76; --line:#d9d6cf; --accent:#c4622d; --ok:#2f7d4f; --bad:#b3261e; --d1:#e8eef8; --d2:#eaf4ec; --d3:#fbf1e2; --d4:#f4e9f6; --d5:#f1f1f1; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .slide { display:none; position:absolute; inset:0; padding:48px 64px 64px; overflow:auto; }
+  .slide.on { display:block; }
+  h1 { font-size:34px; margin:0 0 6px; } h2 { font-size:26px; margin:0 0 18px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .num { position:fixed; bottom:18px; right:28px; color:var(--muted); font-size:13px; }
+  .hint { position:fixed; bottom:18px; left:28px; color:var(--muted); font-size:13px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+  .card h3 { margin:0 0 10px; font-size:17px; }
+  ul.tree, ul.tree ul { list-style:none; margin:0; padding-left:22px; position:relative; }
+  ul.tree { padding-left:0; }
+  ul.tree ul::before { content:""; position:absolute; left:8px; top:0; bottom:12px; border-left:1px solid var(--line); }
+  ul.tree li { margin:4px 0; position:relative; }
+  ul.tree ul > li::before { content:""; position:absolute; left:-14px; top:13px; width:12px; border-top:1px solid var(--line); }
+  .n { display:inline-block; padding:2px 9px; border-radius:6px; border:1px solid var(--line); font-size:14px; }
+  .L0 { background:#fff; } .L1 { background:var(--d1); } .L2 { background:var(--d2); } .L3 { background:var(--d3); } .L4 { background:var(--d4); } .L5 { background:var(--d5); }
+  .dep { font-size:11px; color:var(--muted); margin-left:6px; }
+  .stop { color:var(--bad); font-weight:600; margin-left:6px; font-size:13px; }
+  .new { color:var(--ok); font-weight:600; margin-left:6px; font-size:13px; }
+  .rule { font-size:12px; color:var(--accent); margin-left:6px; }
+  .legend span { display:inline-block; margin-right:10px; font-size:13px; }
+  table { border-collapse:collapse; width:100%; font-size:15px; background:#fff; }
+  th,td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#f3f1ec; }
+  .big { font-size:40px; font-weight:700; color:var(--accent); }
+  .meter { height:16px; background:#eee; border-radius:8px; overflow:hidden; margin:6px 0 14px; }
+  .meter > div { height:100%; background:var(--ok); }
+  .warn { background:#fdecea; border:1px solid #f3b6b0; color:var(--bad); padding:10px 14px; border-radius:8px; }
+  ol.done li { margin:6px 0; }
+  .tag { font-size:12px; background:#f3f1ec; border-radius:4px; padding:1px 6px; color:var(--muted); }
+
+  code { background:#f3f1ec; padding:0 4px; border-radius:3px; font-size:.88em; overflow-wrap:anywhere; }
+  .page { background:#fff; border:1px solid var(--line); border-radius:10px; padding:28px 40px; max-width:900px; }
+  .page h1 { font-size:28px; } .page h2 { font-size:21px; margin:30px 0 10px; padding-top:14px; border-top:1px solid var(--line); }
+  .page table { margin:12px 0; font-size:14.5px; } .page p { margin:10px 0; } .page li { margin:5px 0; }
+  .page a { color:var(--accent); }
+  .fm { background:#f3f1ec; border-radius:6px; padding:10px 14px; font:12.5px/1.5 ui-monospace, Menlo, monospace; white-space:pre-wrap; margin-bottom:20px; color:var(--muted); }
+  .side { display:grid; grid-template-columns:210px minmax(0,1fr); gap:32px; align-items:start; }
+  nav { position:sticky; top:0; font-size:14px; } nav a { display:block; padding:5px 10px; color:var(--ink); text-decoration:none; border-left:2px solid var(--line); cursor:pointer; } nav a:hover { border-color:var(--accent); color:var(--accent); }
+  .raw { display:none; white-space:pre-wrap; font:13px/1.5 ui-monospace, Menlo, monospace; } .showraw .raw { display:block; } .showraw .nice { display:none; }
+  button { font:inherit; font-size:13px; margin:0 0 12px; padding:4px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; }
+  .diff { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 20px; font:13.5px/1.6 ui-monospace, Menlo, monospace; white-space:pre-wrap; margin:0 0 22px; }
+  ins { background:#dff2e4; color:#1d5a37; text-decoration:none; }
+  .flow { display:flex; align-items:center; gap:12px; margin:0 0 22px; flex-wrap:wrap; } .flow i { color:var(--muted); font-style:normal; }
+</style>
+</head>
+<body>
+<section class="slide on">
+  <h1>The Sub-agent Standard</h1>
+  <p class="sub">Plan 15 · Task 15.1 · The exact proposed text of every file this Task writes</p>
+  <div class="cols">
+    <div class="card"><h3>Today</h3><ul>
+      <li>No page says when to start agents, how many, or what to tell them.</li>
+      <li>One principle says "route bulk to subagents" with no condition.</li>
+      <li>The pstack skills fan out with no ceiling.</li></ul></div>
+    <div class="card"><h3>After this Task</h3><ul>
+      <li>One page, <span id="lines"></span> lines (at most 120), holds every rule and number.</li>
+      <li>Seven pstack skills and two principles point to it.</li>
+      <li>A page for people explains it without the numbers.</li>
+      <li>The cross skills and agents do not change yet. That is Tasks 15.2 to 15.7.</li></ul></div>
+  </div>
+  <br><table>
+    <tr><th>File</th><th>Change</th><th>Slide</th></tr>
+    <tr><td><code>skills/standard-sub-agents/SKILL.md</code></td><td>new, the whole standard</td><td>2</td></tr>
+    <tr><td><code>skills/arena/SKILL.md</code>, <code>skills/interrogate/SKILL.md</code>, <code>skills/why/SKILL.md</code></td><td>one added line each</td><td>3</td></tr>
+    <tr><td><code>skills/swarm/SKILL.md</code>, <code>skills/poteto-mode/SKILL.md</code>, <code>skills/recall/SKILL.md</code>, <code>skills/figure-it-out/SKILL.md</code></td><td>one added line each</td><td>4</td></tr>
+    <tr><td><code>skills/principle-guard-the-context-window/SKILL.md</code>, <code>skills/principle-decompose-tasks/SKILL.md</code></td><td>one added clause each</td><td>5</td></tr>
+    <tr><td><code>docs/sub-agents.md</code></td><td>new, for people</td><td>6</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>The whole standard</h2>
+  <p class="sub"><code>skills/standard-sub-agents/SKILL.md</code>, word for word. Scroll, or jump to a part.</p>
+  <div class="side"><nav id="nav"></nav><div><button data-raw="p-standard">Rendered / source</button><div class="page" id="p-standard" data-src="standard"></div></div></div>
+</section>
+
+<section class="slide">
+  <h2>How the pstack skills reach it</h2>
+  <p class="sub">The same one line in each of seven skills: three here, four on the next slide. Green is added. The text around it is pstack 0.15.36's, which plan 17 keeps except for its Cursor names.</p>
+  <p><code>skills/arena/SKILL.md</code>, right before the paragraph that starts "Open a todolist"</p>
+  <div class="diff" data-skill="arena"># Arena
+
+<ins>Before you start any agent in this skill, read the [Sub-agent Standard](../standard-sub-agents/SKILL.md) and follow it. Where the two differ on starting agents, the standard wins.</ins>
+
+Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.</div>
+  <p><code>skills/interrogate/SKILL.md</code>, right under the heading "Fan out"</p>
+  <div class="diff" data-skill="interrogate">## Fan out
+
+<ins>Before you start any agent in this skill, read the [Sub-agent Standard](../standard-sub-agents/SKILL.md) and follow it. Where the two differ on starting agents, the standard wins.</ins>
+
+Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with four changes. …</div>
+  <p><code>skills/why/SKILL.md</code>, right under the heading "Step 3. Spawn Parallel Investigators"</p>
+  <div class="diff" data-skill="why">## Step 3. Spawn Parallel Investigators
+
+<ins>Before you start any agent in this skill, read the [Sub-agent Standard](../standard-sub-agents/SKILL.md) and follow it. Where the two differ on starting agents, the standard wins.</ins>
+
+**Default to the full parallel investigation.** The goal is a complete coverage map, not a minimal one. …</div>
+  <p class="sub"><code>/architect</code> is not edited. It starts its agents by running <code>/arena</code>, so it reaches the standard through that line.</p>
+</section>
+
+<section class="slide">
+  <h2>The same line in four more pstack skills</h2>
+  <p class="sub">Plan 17 brings these four into <code>skills/</code>. Green is added.</p>
+  <p><code>skills/swarm/SKILL.md</code>, right under the heading "Phase B: Fan out"</p>
+  <div class="diff" data-skill="swarm">## Phase B: Fan out
+
+<ins>Before you start any agent in this skill, read the [Sub-agent Standard](../standard-sub-agents/SKILL.md) and follow it. Where the two differ on starting agents, the standard wins.</ins>
+
+Spawn all N workers in one message …</div>
+  <p><code>skills/poteto-mode/SKILL.md</code>, right under the heading "Subagents"</p>
+  <div class="diff" data-skill="poteto-mode">## Subagents
+
+<ins>Before you start any agent in this skill, read the [Sub-agent Standard](../standard-sub-agents/SKILL.md) and follow it. Where the two differ on starting agents, the standard wins.</ins>
+
+**Use `subagent_type: "poteto-agent"` for any subagent you spawn inside a playbook step** …</div>
+  <p><code>skills/recall/SKILL.md</code>, right before the paragraph that starts "Your context lives in two records"</p>
+  <div class="diff" data-skill="recall">Keep it tight and on-topic. Read only what the in-scope threads need, then stop.
+
+<ins>Before you start any agent in this skill, read the [Sub-agent Standard](../standard-sub-agents/SKILL.md) and follow it. Where the two differ on starting agents, the standard wins.</ins>
+
+Your context lives in two records. …</div>
+  <p><code>skills/figure-it-out/SKILL.md</code>, right under the heading "Phase B: Design the workflow"</p>
+  <div class="diff" data-skill="figure-it-out">## Phase B: Design the workflow
+
+<ins>Before you start any agent in this skill, read the [Sub-agent Standard](../standard-sub-agents/SKILL.md) and follow it. Where the two differ on starting agents, the standard wins.</ins>
+
+Decompose into atomic, independently-landable units. …</div>
+</section>
+
+<section class="slide">
+  <h2>One added clause in each of two principles</h2>
+  <p class="sub">Green is added. Nothing is removed, and nothing else in either file changes.</p>
+  <p><code>skills/principle-guard-the-context-window/SKILL.md</code>, the <code>description</code> line</p>
+  <div class="diff" id="clause-guard">description: "Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents<ins> when the Sub-agent Standard (`skills/standard-sub-agents/SKILL.md`) says to split</ins>; keep summaries in the main thread, not raw payloads."</div>
+  <p><code>skills/principle-decompose-tasks/SKILL.md</code>, the last sentence</p>
+  <div class="diff" id="clause-decompose">Whether anything actually fans out to sub-agents is a separate decision that belongs to the executing agent and its autonomy settings,<ins> under the [Sub-agent Standard](../standard-sub-agents/SKILL.md),</ins> not to this principle.</div>
+</section>
+
+<section class="slide">
+  <h2>The page for people</h2>
+  <p class="sub"><code>docs/sub-agents.md</code>, word for word. It holds none of the numbers.</p>
+  <button data-raw="p-docs">Rendered / source</button>
+  <div class="page" id="p-docs" data-src="docs"></div>
+</section>
+
+<section class="slide">
+  <h2>What done looks like</h2>
+  <ol class="done">
+    <li>The standard exists with its seven parts, in at most 120 lines, worded as on slide 2.</li>
+    <li>An agent that has read only that page can say whether to split, how many agents to start and of which type, what to write in the Brief, and what must come back.</li>
+    <li>The seven pstack skills on slides 3 and 4 each gain one line that points to it, and <code>/why</code> uses one reader per source.</li>
+    <li>Both principles point to it.</li>
+    <li>No number from the standard is in the added lines, the two clauses or <code>docs/sub-agents.md</code>.</li>
+    <li>No other file changed.</li>
+  </ol>
+</section>
+
+<script type="text/markdown" id="standard">
+---
+name: standard-sub-agents
+description: "The Sub-agent Standard: when a cross skill or agent may start other agents, how many, what it tells them, what comes back and what the user sees. Read it before starting any agent."
+disable-model-invocation: true
+---
+
+# How A Cross Skill Uses Sub-agents
+
+This is the Sub-agent Standard. Read it before you start any agent. Skills and agents link here and never repeat its numbers. Where a skill says something else about starting agents, this page wins, but a tighter limit on agents in a skill still holds, and Helpers count toward it.
+
+An agent is started as one of two kinds. Both count toward every ceiling in part 2.
+
+* **Helper**: does one piece of its starter's own work. Start one only when part 1 says to split.
+* **Role**: does a job its starter may not do or must not do itself, such as an Execution Agent, Execution Sub-agent, Judge, Verification Handler, Research Agent, researcher, `arena` candidate or judge, `interrogate` adversary, or `/why` synthesizer. Start one when its skill says so. Part 1 does not apply.
+
+## 1. When To Split
+
+Split your work among Helpers only when it divides into **3 or more independent pieces**. A piece is independent when it needs no other piece's result. If the pieces write, each must also have its own files. Pieces that only read need no files of their own.
+
+Never split step-by-step work, or pieces that edit the same file. Do those yourself, and split the rest only if 3 or more pieces remain.
+
+| Work | Helpers |
+|---|---|
+| 1 line in 1 file | none |
+| 8 files in 3 separate folders | 3, each with its own files |
+| 5 pieces, 2 of which edit the same file | 3, and you do the 2 |
+| 40 Checks | 4 that only read, 10 Checks each |
+| `/why` over commits, PR discussions and docs | 3 readers, one per source |
+
+For `/why`, one piece is one source. Never give a reader two: read a source without a free slot yourself. For Checks, one piece is 10 Checks. Checks that share state, such as a port, a database or an output file, never run in two Helpers at once.
+
+## 2. Ceilings
+
+| Ceiling | Most | At the ceiling |
+|---|---|---|
+| Nesting Depth below the main session | 4 | An agent at depth 4 starts no one and does all its work itself. |
+| Agents alive at once in a run | 10 | No free slot: see below. |
+| Agents one agent has alive at once | 5 | No free slot: see below. |
+
+The 10 is the default of `/cross-execute`'s Run Setting `Agents alive at once`. Everywhere else it is fixed. The main session is not counted.
+
+**No free slot.** Never wait for a slot for a Helper: do that piece yourself. With more pieces than free slots, group pieces where that helps, start what fits and do the rest yourself. A role waits for the next free slot, because its starter may not do its work. So when a skill says to start all its agents at once, start as many as fit and the rest as slots free up. A skill that keeps many workers going, such as `swarm` or a `poteto-mode` coordinator, runs them within the ceilings in the same way.
+
+**Slot budgets.** Your budget is the most agents that may be alive below you at once, at every depth. It does not count you. The main session starts with the whole ceiling, 10 by default.
+
+* Starting an agent takes 1 slot for it, plus the budget you give it, out of yours. You get them all back when it returns.
+* State the budget in the Brief. It never grows while the agent runs. A budget of 0 means it starts no one.
+* An agent that will need a role of its own, such as an Execution Sub-agent that needs a Judge, gets a budget of at least 1.
+* The Execution Agent divides its free slots equally, rounded down, among the Execution Sub-agents it is starting. If a share is under 2 (the agent and its Judge), it starts fewer, and the others wait.
+
+## 3. Writing A Brief
+
+An agent knows only its Brief. Every Brief has these five labelled parts. Write "none" in an empty one.
+
+1. **Goal**: one sentence.
+2. **Files**: which it may edit and which it may only read. Name who is writing a file it only reads.
+3. **Rules you inherit**: each with its source, such as "never ask the user (from the Execution Agent)". Always include "You are at depth N of 4", its slot budget, and, when part 6 asks for a status file, its name and that file's absolute path.
+4. **Return**: the four parts of part 5, and any format its skill asks for.
+5. **Already ruled out**: what not to try again.
+
+A Judge's Brief holds facts and paths only: the goal, "read everything, edit nothing", the Judge's own rules with the depth, budget and status lines of point 3, the verdict format, and "Already ruled out: none".
+
+## 4. Rules Pass Down
+
+Every rule you are under binds every agent you start, at every depth. An agent never has fewer rules than its starter.
+
+**The one exception**: a Judge or Verification Handler started by an Execution Sub-agent works under its own rules, so it may read the Verification Layer. Only its verdict goes back, never a Check or its output. Its own Helpers inherit its rules. A Helper never starts a Judge or a Verification Handler.
+
+Claude Code does not apply your hook to the agents you start, so in a `/cross-execute` run and below any Judge or Verification Handler, a Helper is started as the type that carries its starter's rules:
+
+| Starter | Helper type | Its limits |
+|---|---|---|
+| `cross-execute-sub-chef`, `cross-runner-chef`, `cross-helper-chef` | `cross-helper-chef` | Never sees the Verification Layer. Edits only its own file list. |
+| `cross-judge-chef`, `cross-check-helper-chef` | `cross-check-helper-chef` | Reads and runs Checks. Edits nothing. |
+| `cross-verification-chef`, `cross-verification-helper-chef` | `cross-verification-helper-chef` | Edits only the Verification Layer files on its list. Never product code. |
+| anyone else | the type its skill names, else `general-purpose` | Its rules are in its Brief. |
+
+A Helper of one of the three `cross-` types starts only its own type. The Execution Agent starts only roles. An Execution Sub-agent starts `arena` and `interrogate` agents as `cross-runner-chef`.
+
+**Separate files.** A Helper that writes gets its own worktree and branch, made from its starter's branch, and a file list that overlaps no other agent's. In a `/cross-execute` run the list is also in `plan/plan-<id>/file-scopes/<worktree folder>.txt` before the Helper starts. The starter merges the branches back before any Judge runs, then deletes the worktrees. A Helper that only reads gets none of this. After its Helpers finish, a Judge runs `git status` and reports any changed tracked file as a problem.
+
+**Model.** In a `/cross-execute` run and below any Judge or Verification Handler, a Helper runs on its starter's model unless a Run Setting says otherwise. Anywhere else it runs on the model its skill names, or on its starter's model if the skill names none.
+
+## 5. What Comes Back
+
+Every Return has four parts. A Judge gives them in its verdict format.
+
+1. **Result**: `done`, `partly done` or `blocked`.
+2. **Files changed**: a list, or "none". The starter checks that no file is on two lists.
+3. **Findings**: each with its `file:line` or source, never a paraphrase alone.
+4. **Not done**: what was left, and why.
+
+**Undone work travels up.** Anything in the "Not done" of an agent you started that you do not finish yourself goes in your own "Not done", up to the final report to the user.
+
+## 6. Visibility And Cost
+
+**Estimate.** Before the first agent of a run starts, the main agent tells the user "This run will start about N agents." with what makes up N. `/cross-execute` waits for the user's answer. Other skills count the agents they expect to start, say so in one chat line and go on. For `/cross-execute`, N is the sum of:
+
+* for each Task: 1 Execution Sub-agent + 1 Judge + its Helpers + its check Helpers. Helpers: the number of top-level folders in its file scope if that is 3 or more, at most 5, else 0. Check Helpers: 1 per 10 `final verification` items, rounded up, at most 5, and 0 below 30 items.
+* for the run: 1 Execution Agent + 2 for building the Verification Layer + 1 final Judge.
+
+A top-level folder is one that directly holds a file of the scope and is not inside another such folder: `src/api/`, `src/ui/` and `tests/` are 3. Files in the project root count as one folder together. Fix rounds are not counted.
+
+**Warning.** When the agents started pass 2x the estimate, the user is told once, "⚠ This run has started X agents, more than 2× the estimate of N. It keeps going.", and the run goes on. In `/cross-execute` the Execution Agent messages the main agent, which tells the user.
+
+**Status file.** In a `/cross-execute` or `/cross-research` run, every agent writes its own status file and no other: when it starts, when what it is doing changes, and just before it returns. The path is `plan/plan-<id>/agents-live/<name>.json`, or `.cross-research/agents-live/<name>.json`, in the project root, never in a worktree. Before the first agent starts, the main agent writes `run.json` in the same folder, with exactly the estimate, the most agents alive at once, and the number of started agents past which the warning comes: `{"estimate": 15, "alive_limit": 10, "warn_past": 30}`. Other skills report in chat lines.
+
+`{"name": "T1.helper-b", "parent": "T1", "depth": 3, "status": "running", "doing": "Adding the export button", "files": ["src/ui/ExportButton.tsx"], "rules": ["never ask the user (from the Execution Agent)"]}`
+
+* `name`: given by the starter and unique in the run: the starter's name, a dot and a short label. Agents started by the main session or the Execution Agent use the label alone. No agent is named `run`. `parent`: the starter's `name`, or `main`.
+* `status`: `running`, `done` (also for `partly done`) or `failed` (for `blocked`). `doing`: one line. `files`: what it may edit, `[]` if nothing. `rules`: every rule it is under, each with its source, as in its Brief.
+* **No leaks.** A Judge, a Verification Handler and their Helpers never say what a Check tests. Their names are neutral, such as `T1.judge-1.checks-1`, `doing` stays neutral, such as "Running Checks, 12 of 40 done", `rules` names no Check, and `files` is `[]` or `["the Verification Layer"]`. An Execution Sub-agent, `cross-runner-chef` or `cross-helper-chef` never reads another agent's status file.
+
+## 7. No Nesting On This Install
+
+Nesting is off when an agent at depth 1, 2 or 3 has no `Agent` tool although its type allows it. Never check the version. An agent at depth 4, or of a type without the tool such as `Explore`, says nothing about nesting.
+
+* Every agent does its own work, with no Helpers. The first to notice says so in its Return, and each starter passes it up.
+* The main agent tells the user once per run: "Nesting is off on this install; agents work flat."
+* In `/cross-execute`, the main session starts each role the Execution Agent asks for, always with a fresh Judge for a verification. The Execution Agent never runs Checks itself.
+</script>
+<script type="text/markdown" id="docs">
+# How Agents Start Other Agents
+
+A cross skill can hand parts of its work to other agents, and those agents can do the same. One page holds every rule and number for this: the [Sub-agent Standard](../skills/standard-sub-agents/SKILL.md). This page explains it without repeating the numbers, so the two can never disagree.
+
+## The idea
+
+Splitting helps when the pieces are independent. It hurts when one piece needs another's result, and every hand-off loses some detail. So the split rule decides how many agents you get. The ceilings are only a safety net.
+
+- **A Helper** does one piece of its starter's own work. If there is no room for one, its starter does the piece itself.
+- **A role**, such as a Judge, does a job its starter may not do. If there is no room for one, its starter waits.
+
+## What you see
+
+1. **Before a `/cross-execute` run**: about how many agents it will start, Task by Task. Nothing starts until you answer. Other skills say their number in one line and go on.
+2. **During a `/cross-execute` or `/cross-research` run**: which agents are alive and what each one is doing.
+3. **If a run starts far more agents than estimated**: one warning. The run keeps going.
+4. **If your Claude Code cannot nest agents**: one notice. The work still gets done, with fewer agents.
+5. **At the end**: everything any agent left undone, however deep it was.
+
+## What stays safe
+
+- Every rule an agent is under also binds the agents it starts. An agent that may not see the Verification Layer cannot get a Helper to look at it.
+- A Judge started by an Execution Sub-agent is the one exception. It works under its own rules, and only its verdict goes back.
+- No two agents edit the same file. Each Helper that writes has its own files, its own worktree and its own branch.
+
+## Changing a number
+
+Edit it in the [Sub-agent Standard](../skills/standard-sub-agents/SKILL.md), and nowhere else. To change how many agents may be alive at once for a single `/cross-execute` run, change its Run Setting instead.
+
+Why it works this way: [typed helpers](adr/0018-typed-helpers-carry-inherited-rules.md) and [slot budgets](adr/0019-slot-budgets-replace-parallel-entries.md).
+</script>
+<div class="hint">← → to move</div>
+<div class="num" id="num"></div>
+<script>
+  const esc = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const inline = t => esc(t).split(/(`[^`]+`)/).map(p => p[0]==='`' ? '<code>'+p.slice(1,-1)+'</code>' : p).join('')
+    .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a title="$2">$1</a>');
+  function render(md) {
+    let out = '', fm = md.match(/^---\n([\s\S]*?)\n---\n/);
+    if (fm) { out += '<div class="fm">'+esc(fm[1])+'</div>'; md = md.slice(fm[0].length); }
+    for (const b of md.trim().split(/\n\n+/)) {
+      const L = b.split('\n'), h = b.match(/^(#+) (.*)$/);
+      if (h) out += `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`;
+      else if (L[0][0]==='|') out += '<table>'+L.filter((_,i)=>i!==1).map((r,i)=>'<tr>'+r.slice(1,-1).split('|').map(c=>i?`<td>${inline(c.trim())}</td>`:`<th>${inline(c.trim())}</th>`).join('')+'</tr>').join('')+'</table>';
+      else if (/^[*-] /.test(b)) out += '<ul>'+L.map(l=>'<li>'+inline(l.slice(2))+'</li>').join('')+'</ul>';
+      else if (/^\d+\. /.test(b)) out += '<ol>'+L.map(l=>'<li>'+inline(l.replace(/^\d+\. /,''))+'</li>').join('')+'</ol>';
+      else out += '<p>'+inline(b)+'</p>';
+    }
+    return out;
+  }
+  const text = id => document.getElementById(id).textContent.replace(/^\n/,'');
+  document.querySelectorAll('[data-src]').forEach(e => { e.innerHTML = '<div class="nice">'+render(text(e.dataset.src))+'</div><div class="raw">'+esc(text(e.dataset.src))+'</div>'; });
+  document.querySelectorAll('[data-raw]').forEach(b => b.onclick = () => document.getElementById(b.dataset.raw).classList.toggle('showraw'));
+  document.getElementById('lines').textContent = text('standard').trimEnd().split('\n').length;
+  document.querySelectorAll('#p-standard .nice h2').forEach(h => { const a = document.createElement('a'); a.textContent = h.textContent; a.onclick = () => { document.getElementById('p-standard').classList.remove('showraw'); h.scrollIntoView({behavior:'smooth'}); }; document.getElementById('nav').append(a); });
+  const s = [...document.querySelectorAll('.slide')]; let i = 0;
+  function show(k){ i = Math.max(0, Math.min(s.length-1, k)); s.forEach((e,j)=>e.classList.toggle('on', j===i)); document.getElementById('num').textContent = (i+1)+' / '+s.length; }
+  document.addEventListener('keydown', e => { if (e.key==='ArrowRight') show(i+1); if (e.key==='ArrowLeft') show(i-1); });
+  show(0);
+</script>
+</body>
+</html>

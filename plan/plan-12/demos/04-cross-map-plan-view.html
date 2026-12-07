@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan View · map-&lt;id&gt;/map.md (cross-map demo)</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--quote:#59636e;--code:#eff1f3;--hl:#fff8c5;--warn:#9a6700;
+  --ok:#1a7f37;--bad:#cf222e;--shadow:rgba(31,35,40,.18);
+  --t-grill:#8250df;--t-prototype:#bf3989;--t-research:#1b7c83;--t-plan:#bc4c00;--t-errand:#6e7781}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--quote:#8d96a0;--code:#262c36;--hl:#3a3000;--warn:#d29922;
+  --ok:#3fb950;--bad:#f85149;--shadow:rgba(0,0,0,.6);
+  --t-grill:#a371f7;--t-prototype:#f778ba;--t-research:#39c5cf;--t-plan:#f0883e;--t-errand:#8d96a0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;padding-bottom:210px}
+.bar{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px;color:var(--mute)}
+.bar code{color:var(--ink);background:none;padding:0;font-size:100%;word-break:break-all}
+.bar .st{margin-left:auto}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#aaa;margin-right:6px;vertical-align:middle}
+.dot.live{background:#1a7f37}
+article{max-width:900px;margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:32px 40px;overflow-wrap:break-word}
+@media (max-width:700px){article{padding:20px 16px;margin:12px}}
+article>:first-child{margin-top:0}
+h1,h2,h3,h4{font-weight:600;line-height:1.25;margin:24px 0 16px}
+h1{font-size:2em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.5em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h3{font-size:1.05em;margin:20px 0 8px}
+p,ul,ol,blockquote{margin:0 0 16px}
+ul{padding-left:2em}
+li+li{margin-top:.25em}
+code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:85%;background:var(--code);padding:.2em .4em;border-radius:6px}
+blockquote{padding:0 1em;color:var(--quote);border-left:.25em solid var(--line)}
+blockquote>:last-child{margin-bottom:0}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.ph{color:var(--mute);font-style:italic}
+.changed{background:var(--hl)}
+.fade{transition:background 2s}
+.muted{color:var(--mute)}
+
+/* map overview */
+.now{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:8px 14px;margin:0 0 12px;font-size:15px}
+.now.work{border-left-color:var(--acc)}.now.wait{border-left-color:var(--warn)}.now.next{border-left-color:var(--ok)}.now.done{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.now b{white-space:nowrap}
+.counts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.cnt{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--mute)}
+.cnt b{color:var(--ink)}
+ul.dec{list-style:none;padding-left:0}
+ul.dec li{padding:3px 6px;border-radius:6px}
+ul.dec li.reo .gist{text-decoration:line-through;color:var(--mute)}
+.fogl li{padding:2px 6px;border-radius:6px}
+.ghost{animation:ghost 1.7s ease forwards;overflow:hidden;text-decoration:line-through;color:var(--mute)}
+@keyframes ghost{0%{opacity:1;max-height:3em}70%{opacity:.8;max-height:3em}100%{opacity:0;max-height:0}}
+
+/* chips and badges */
+.chip{display:inline-block;font:600 11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:0 8px;border-radius:999px;vertical-align:1px;text-transform:lowercase;
+  color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.chip.grill{--c:var(--t-grill)}.chip.prototype{--c:var(--t-prototype)}.chip.research{--c:var(--t-research)}.chip.plan{--c:var(--t-plan)}.chip.errand{--c:var(--t-errand)}
+.bd{display:inline-block;font-size:12px;font-weight:600;line-height:1.5;padding:0 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);vertical-align:1px;white-space:nowrap}
+.bd.takeable{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.bd.claimed{color:#fff;background:var(--acc);border-color:var(--acc)}
+.bd.running{color:var(--acc);border:1px dashed var(--acc)}
+.bd.running:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:5px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.bd.blocked{color:var(--mute);background:var(--bg)}
+.bd.closed{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.bd.reopened{color:#fff;background:var(--bad);border-color:var(--bad);letter-spacing:.03em}
+.bd.recheck{color:var(--warn);border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.bd.new{background:var(--hl);color:var(--ink);border-color:var(--warn)}
+.bd.again{color:var(--ok);border-color:var(--ok)}
+
+/* tickets */
+.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;background:var(--card);color:var(--ink);border:0;padding:3px 14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--acc);color:#fff}
+.trow{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:0 0 8px;cursor:pointer;background:var(--card)}
+.trow:hover{border-color:var(--acc)}
+.trow.sel,.dec li.sel{outline:2px solid var(--acc);outline-offset:1px}
+.trow.take{border-left:4px solid var(--ok)}
+.trow.reo{border-left:4px solid var(--bad)}
+.trow .top{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.trow .nm{font-weight:600}
+.trow .q{color:var(--ink);font-size:14.5px;margin-top:2px}
+.trow .meta{color:var(--mute);font-size:13px;margin-top:2px}
+.trow.compact{padding:5px 12px}
+.trow.compact .meta{margin-top:0}
+details.closed>summary{cursor:pointer;color:var(--mute);font-size:14px;margin:12px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mute);margin:0 0 6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;border:2px solid var(--line);vertical-align:-1px;margin-right:5px}
+.legend i.closed{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 9%,var(--card))}
+.legend i.claimed{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.legend i.running{border:2px dashed var(--acc)}
+.legend i.blocked{background:var(--bg)}
+.legend i.takeable{border-color:var(--ok);border-width:3px;background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+svg.graph{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.node{cursor:pointer}
+.node rect{fill:var(--card);stroke:var(--line);stroke-width:1.5;transition:fill 2s}
+.node.closed rect{fill:color-mix(in srgb,var(--ok) 9%,var(--card));stroke:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.node.claimed rect{fill:color-mix(in srgb,var(--acc) 16%,var(--card));stroke:var(--acc)}
+.node.running rect{fill:color-mix(in srgb,var(--acc) 5%,var(--card));stroke:var(--acc);stroke-dasharray:5 3}
+.node.blocked rect{fill:var(--bg)}
+.node.takeable rect{fill:color-mix(in srgb,var(--ok) 12%,var(--card));stroke:var(--ok);stroke-width:3.5;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ok) 60%,transparent))}
+.node.reo rect{stroke:var(--bad)}
+.node.sel rect{stroke:var(--acc);stroke-width:3.5}
+.node.changed rect{fill:var(--hl)}
+.node:hover rect{stroke:var(--acc)}
+.node text{fill:var(--ink);font:12.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;pointer-events:none}
+.node text.k{font:600 10.5px ui-monospace,Menlo,monospace;fill:var(--mute)}
+.node text.fr{font:700 9.5px -apple-system,Helvetica,Arial,sans-serif;fill:var(--ok);letter-spacing:.08em}
+.node text.tg{font:700 10px -apple-system,Helvetica,Arial,sans-serif;text-anchor:end}
+.node text.tg.r{fill:var(--bad)}.node text.tg.w{fill:var(--warn)}.node text.tg.n{fill:var(--ink)}
+.node.blocked text{fill:var(--mute)}
+.edge{fill:none;stroke:var(--mute);stroke-width:1.5}
+.edge.done{stroke:color-mix(in srgb,var(--ok) 55%,var(--line));stroke-dasharray:none}
+.edge.open{stroke-dasharray:5 4}
+.planc{border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:0 0 10px}
+.planc .pn{font-weight:600}
+.planc ul{margin:4px 0 0}
+
+/* detail drawer */
+.drawer{position:fixed;right:0;top:41px;bottom:190px;width:min(410px,100vw);background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);box-shadow:-6px 0 18px var(--shadow);z-index:5;overflow:auto;padding:16px 20px;transform:translateX(105%);transition:transform .2s}
+.drawer.open{transform:none}
+.drawer .x{float:right;font:inherit;font-size:20px;line-height:1;background:none;border:0;color:var(--mute);cursor:pointer}
+.drawer h3{margin:8px 0 12px;font-size:1.2em}
+.drawer .lbl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 3px}
+.drawer ul{margin:0;padding-left:1.2em}
+.drawer .ans{border-left:.25em solid var(--ok);padding:2px 0 2px 10px}
+.drawer .warnbox{border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:6px;padding:6px 10px;margin-top:10px;font-size:14px}
+.drawer .warnbox.red{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.asset{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
+
+/* demo dock */
+.dock{position:fixed;left:0;right:0;bottom:0;height:190px;z-index:6;background:var(--card);border-top:2px solid var(--acc);box-shadow:0 -4px 16px var(--shadow);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);font-size:14px}
+.dock .col{padding:10px 18px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.dock .col+.col{border-left:1px solid var(--line)}
+.dk-h{font-size:12px;color:var(--mute);margin-bottom:4px}
+.dk-h b{color:var(--ink);font-size:14px;margin-right:6px}
+.btns{display:flex;gap:8px;align-items:center;margin:2px 0 6px}
+.btns button{font:inherit;font-size:14px;padding:3px 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btns button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btns button:disabled{opacity:.4;cursor:default}
+.pips{display:flex;gap:4px;margin-bottom:4px}
+.pips i{width:18px;height:5px;border-radius:3px;background:var(--line)}
+.pips i.on{background:var(--acc)}
+#stepno{font-size:13px;color:var(--mute)}
+#cap{font-size:14.5px;line-height:1.4;overflow:auto}
+#cap b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+#chat{overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:3px;padding-right:4px}
+.msg{font-size:13.5px;line-height:1.35;padding:3px 8px;border-radius:6px;background:var(--bg)}
+.msg .who{font:700 11px ui-monospace,Menlo,monospace;color:var(--mute);margin-right:6px}
+.msg.you{background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.msg.new{outline:1px solid var(--warn);background:var(--hl)}
+.toast{position:fixed;left:50%;top:56px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:6px 14px;border-radius:6px;font-size:13px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="bar"><span>Plan View of</span><code id="path">plan/map-&lt;id&gt;/map.md</code><span class="st"><span class="dot live"></span><span>live · refreshes every 2 s</span></span></div>
+<article id="out"></article>
+<aside class="drawer" id="drawer" aria-label="Ticket detail"></aside>
+<div class="toast" id="toast"></div>
+
+<div class="dock">
+  <div class="col">
+    <div class="dk-h"><b>Walk the map</b>demo control, not part of the Plan View</div>
+    <div class="pips" id="pips"></div>
+    <div class="btns"><button id="back">◂ Back</button><button id="next" class="primary">Next ▸</button><button id="reset">Reset</button><span id="stepno"></span></div>
+    <div id="cap"></div>
+  </div>
+  <div class="col">
+    <div class="dk-h"><b>Chat</b>what you and cross-map say</div>
+    <div id="chat"></div>
+  </div>
+</div>
+
+<script>
+// Throwaway prototype: one cross-map map as the Plan View would show it. All data is fake and lives in this file.
+// Nothing here reads or writes the project; the state at step n is replayed from the start state, so Back and Reset are exact.
+
+const TITLE='Map: Verification Layer redesign';
+const DEST='Approved /cross-plan plans for the Verification Layer redesign: Checks graduate when their plan is done, live in Area folders, and stop pinning exact wording.';
+const NOTES=['Domain: test/ and skills/cross-verification.','Sessions consult the glossary (domain-modeling) before they decide anything.'];
+const DIR='plan/map-<id>/';
+
+const START=()=>({
+  tickets:[
+    {id:'retire',name:'Retiring acceptance tests elsewhere',type:'research',status:'closed',q:'How do other teams retire acceptance tests after delivery?',by:[],
+      answer:'Keep them, and move them into feature areas when the work is done.',assets:[{label:'Findings file',path:DIR+'research/retiring-acceptance-tests.md'}]},
+    {id:'guards',name:'Run-scoped guards at plan done',type:'grill',status:'closed',q:'What happens to run-scoped guards when a plan is done?',by:[],
+      answer:'They are deleted, not skipped.',assets:[{label:'ADR: Run-scoped guards are deleted',path:'docs/adr/NNNN-run-scoped-guards-are-deleted.md'}]},
+    {id:'count',name:'Checks that pin exact wording',type:'errand',status:'closed',q:'Count the Checks that pin exact wording',by:[],
+      answer:'61 of 241 Checks; list saved.',assets:[{label:'List of the 61 Checks',path:DIR+'errands/wording-checks.md'}]},
+    {id:'areas',name:'Area folders in the Layer View',type:'prototype',status:'claimed',q:'How should Area folders look in the Layer View?',by:['retire'],claimedBy:'this chat (a fresh agent)',answer:null,assets:[]},
+    {id:'wording',name:'Wording Checks that guard an agent rule',type:'grill',status:'open',q:'Which wording Checks guard a rule an agent follows?',by:['count'],answer:null,assets:[]},
+    {id:'graduation',name:'Graduation step at plan done',type:'plan',status:'open',q:'Plan the graduation step at plan done',by:['guards','areas','wording'],answer:null,assets:[]},
+    {id:'tagging',name:'Tagging work-in-progress tests',type:'research',status:'running',q:'How do test frameworks tag work-in-progress tests?',by:[],claimedBy:'a background research agent',answer:null,assets:[]}
+  ],
+  decisions:['retire','guards','count'],
+  fog:['How the Layer View tells graduated Checks from plan Checks','Whether old plans\' Coverage Maps are archived'],
+  out:['Rewriting existing Checks to test at Seams (ADR 0014 keeps them as they are).'],
+  plans:null
+});
+
+const get=(s,id)=>s.tickets.find(t=>t.id===id);
+function close(s,id,answer,assets){const t=get(s,id);t.status='closed';t.claimedBy=null;t.answer=answer;if(assets)t.assets=t.assets.concat(assets);if(!s.decisions.includes(id))s.decisions.push(id)}
+function claim(s,id,by){const t=get(s,id);t.status='claimed';t.claimedBy=by||'this chat (a fresh agent)'}
+const N=(id)=>'“'+(NAMES[id]||id)+'”';
+const NAMES={retire:'Retiring acceptance tests elsewhere',guards:'Run-scoped guards at plan done',count:'Checks that pin exact wording',areas:'Area folders in the Layer View',wording:'Wording Checks that guard an agent rule',graduation:'Graduation step at plan done',tagging:'Tagging work-in-progress tests',tell:'Graduated vs plan Checks in the Layer View'};
+const FOG0='How the Layer View tells graduated Checks from plan Checks';
+
+// The scripted run. Each step: a short title, a one-line caption, what is said in the chat, the "now" line on the map, and the change to the map.
+const STEPS=[
+ {title:'Start',cap:'Three tickets are closed. The prototype is being worked now; the grill about wording Checks is the only takeable ticket; research runs in the background.',
+  now:['work','Working:',' a fresh agent has claimed '+N('areas')+' in this chat. Research '+N('tagging')+' runs in the background.'],
+  chat:[['you','/cross-map verification layer redesign'],['cross-map','Unfinished maps, newest first: (1) “Map: Verification Layer redesign”, 3 of 7 tickets closed. Continue one of these, or start new?'],['you','the first one'],['cross-map','Picking it up. A fresh agent is working '+N('areas')+'. Research '+N('tagging')+' runs in the background.']],
+  apply(s){}},
+ {title:'Prototype closes',cap:'You pick B. The prototype ticket closes, a line is added to Decisions so far, and the next takeable ticket is claimed.',
+  now:['work','Working:',' a fresh agent has claimed '+N('wording')+' in this chat.'],
+  chat:[['cross-map','Variants A, B and C are side by side. Which one?'],['you','B'],['cross-map','Closed '+N('areas')+'. Decisions so far has a new line. A fresh agent is working '+N('wording')+'.']],
+  apply(s){close(s,'areas','You picked B: Areas as top-level folders, guards in their own Area',[
+      {label:'Variant A (kept, never merged)',path:DIR+'prototypes/area-folders-a.html'},{label:'Variant B (your pick)',path:DIR+'prototypes/area-folders-b.html'},{label:'Variant C (kept, never merged)',path:DIR+'prototypes/area-folders-c.html'}]);
+    claim(s,'wording')}},
+ {title:'Fog graduates',cap:'The grill closes. A fog item is sharp enough now, so it graduates into a new grill ticket and leaves the fog.',
+  now:['wait','Waiting:',' research still running: '+N('tagging')+'. No ticket is takeable.'],
+  chat:[['cross-map','Closed '+N('wording')+'. The fog “'+FOG0+'” is sharp enough: new grill '+N('tell')+', blocked by '+N('tagging')+'.'],['cross-map','Waiting: research still running. Nothing is takeable.']],
+  apply(s){close(s,'wording','Keep exact wording only for the 23 Checks that guard a rule an agent follows; the other 38 stop pinning wording.',[{label:'The 23 Checks that stay pinned',path:DIR+'grills/agent-rule-wording-checks.md'}]);
+    s.fog=s.fog.filter(f=>f!==FOG0);
+    s.tickets.push({id:'tell',name:NAMES.tell,type:'grill',status:'open',q:'How does the Layer View tell graduated Checks from plan Checks?',by:['tagging'],answer:null,assets:[],isNew:true});
+    get(s,'graduation').by.push('tell')}},
+ {title:'You reopen a decision',cap:'You say in the chat that a closed decision was wrong. It is marked REOPENED and is back on the frontier; the plan ticket that relied on it needs a re-check.',
+  now:['next','Frontier:',' '+N('guards')+' is REOPENED and takeable again.'],
+  chat:[['you','the decision about run-scoped guards was wrong'],['cross-map','Reopened '+N('guards')+' and put it back on the frontier. '+N('graduation')+' relied on it, so it needs a re-check.']],
+  apply(s){const t=get(s,'guards');t.status='open';t.reopened=true;t.oldAnswer=t.answer;t.answer=null;get(s,'graduation').recheck=true}},
+ {title:'Reopened ticket is claimed',cap:'A fresh agent claims the reopened ticket and grills you on it again.',
+  now:['work','Working:',' a fresh agent has claimed '+N('guards')+' in this chat.'],
+  chat:[['cross-map','A fresh agent is working '+N('guards')+' again. What was wrong with deleting them?']],
+  apply(s){claim(s,'guards')}},
+ {title:'Decided again',cap:'The reopened ticket is decided again; its line in Decisions so far changes. Research is still running, so cross-map waits.',
+  now:['wait','Waiting:',' research still running: '+N('tagging')+'. No ticket is takeable.'],
+  chat:[['you','Delete them, but only after the plan’s final Check has passed.'],['cross-map','Closed '+N('guards')+' again. Waiting: research still running.']],
+  apply(s){const t=get(s,'guards');close(s,'guards','They are deleted when their plan is done, but only after the plan’s final Check passes.',[{label:'ADR (updated)',path:'docs/adr/NNNN-run-scoped-guards-are-deleted.md'}]);t.reopened=false;t.redecided=true}},
+ {title:'Research finishes',cap:'The background research finishes and you make the decision on its findings. The grill it was blocking becomes takeable and is claimed.',
+  now:['work','Working:',' a fresh agent has claimed '+N('tell')+' in this chat.'],
+  chat:[['cross-map','Research '+N('tagging')+' is done. Findings are ready. What do you decide?'],['you','Tag them with a name prefix, and remove it at graduation.'],['cross-map','Closed '+N('tagging')+'. A fresh agent is working '+N('tell')+'.']],
+  apply(s){close(s,'tagging','You decided: tag work-in-progress tests with a name prefix, and remove the prefix at graduation.',[{label:'Findings file',path:DIR+'research/tagging-wip-tests.md'}]);claim(s,'tell')}},
+ {title:'Waiting: none',cap:'The grill closes. Nothing is running or claimed, so cross-map says "Waiting: none"; only the plan ticket is left and it is now takeable.',
+  now:['next','Waiting: none.',' Only '+N('graduation')+' is left, and it is takeable.'],
+  chat:[['you','Graduated Checks sit in their Area; plan Checks sit in a work-in-progress band at the top.'],['cross-map','Closed '+N('tell')+'. Waiting: none. '+N('graduation')+' is takeable.']],
+  apply(s){close(s,'tell','Graduated Checks sit in their Area; plan Checks sit in a “Work in progress” band at the top of the Layer View.',[{label:'Glossary entry: Graduated Check',path:'GLOSSARY.md#graduated-check'}])}},
+ {title:'Plan ticket claimed',cap:'A fresh agent claims the plan ticket. The re-check flag clears once it has re-read the decisions it relied on.',
+  now:['work','Working:',' a fresh agent has claimed '+N('graduation')+' in this chat.'],
+  chat:[['cross-map','A fresh agent re-checks the decisions that changed, then works '+N('graduation')+'.']],
+  apply(s){claim(s,'graduation');get(s,'graduation').recheck=false}},
+ {title:'Map done',cap:'Every ticket is closed. The map is done and the final plan step turns it into plans, each linking back to the decisions it came from.',
+  now:['done','Map done:',' running the final plan step.'],
+  chat:[['cross-map','Map done: running the final plan step. 3 plans written, each linking back to the decisions it came from.']],
+  apply(s){close(s,'graduation','Three plans written, listed under Plans from this map.');
+    s.plans=[
+     {name:'Graduate Checks when their plan is done',from:['retire','guards','graduation']},
+     {name:'Area folders and the work-in-progress band in the Layer View',from:['areas','tell','tagging']},
+     {name:'Stop pinning exact wording',from:['count','wording']}]}}
+];
+
+let step=0,sel=null,view='list',closedOpen=false,prev={},prevFog=null;
+
+function build(n){
+  const s=START();const chat=[];const marks=[];
+  for(let i=0;i<=n;i++){s.tickets.forEach(t=>{t.isNew=false});STEPS[i].apply(s);STEPS[i].chat.forEach(m=>chat.push({who:m[0],text:m[1],fresh:i===n}))}
+  s.chat=chat;s.step=STEPS[n];return s;
+}
+function disp(s,t){
+  if(t.status!=='open') return t.status;
+  return t.by.every(b=>get(s,b).status==='closed')?'takeable':'blocked';
+}
+const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const tl=(s,id)=>`<a href="#" class="tl" data-t="${id}">${esc(get(s,id).name)}</a>`;
+const typeChip=t=>`<span class="chip ${t.type}">${t.type}</span>`;
+const LABEL={takeable:'takeable',claimed:'claimed',running:'running in the background',blocked:'blocked',closed:'closed'};
+function badges(s,t){
+  const d=disp(s,t);let h=`<span class="bd ${d}">${LABEL[d]}</span>`;
+  if(t.reopened) h+=' <span class="bd reopened">REOPENED</span>';
+  if(t.recheck) h+=' <span class="bd recheck">needs a re-check</span>';
+  if(t.redecided&&d==='closed') h+=' <span class="bd again">decided again</span>';
+  if(t.isNew) h+=' <span class="bd new">new, graduated from fog</span>';
+  return h;
+}
+const blockedBy=(s,t)=>t.by.length?'blocked by '+t.by.map(b=>tl(s,b)+(get(s,b).status==='closed'?' ✓':'')).join(', '):'blocked by nothing';
+
+function ticketRow(s,t,compact){
+  const d=disp(s,t);
+  const cls=['trow',d==='takeable'?'take':'',t.reopened?'reo':'',compact?'compact':''].join(' ');
+  let meta;
+  if(d==='closed') meta=esc(t.answer);
+  else if(d==='claimed'||d==='running') meta=`${esc(t.claimedBy)} · ${blockedBy(s,t)}`;
+  else meta=blockedBy(s,t);
+  return `<div class="${cls}" data-k="row:${t.id}" data-t="${t.id}"><div class="top">${typeChip(t)}<a href="#" class="tl nm" data-t="${t.id}">${esc(t.name)}</a>${badges(s,t)}</div>`+
+    (compact?'':`<div class="q">${esc(t.q)}</div>`)+`<div class="meta">${meta}</div></div>`;
+}
+
+function section(s){
+  const counts={closed:0,claimed:0,takeable:0,running:0,blocked:0};s.tickets.forEach(t=>counts[disp(s,t)]++);
+  const done=s.tickets.every(t=>t.status==='closed');
+  let h=`<h1>${esc(TITLE)}</h1>`;
+  h+=`<div class="now ${s.step.now[0]}" data-k="now" id="now"><b>${esc(s.step.now[1])}</b><span>${esc(s.step.now[2]).replace(/&quot;/g,'"')}</span></div>`;
+  h+=`<div class="counts" data-k="counts">`+['takeable','claimed','running','blocked','closed'].map(k=>`<span class="cnt"><b>${counts[k]}</b> ${k}</span>`).join('')+`</div>`;
+  h+=`<h2>Destination</h2><blockquote data-k="dest"><p>${esc(DEST)}</p></blockquote>`;
+  h+=`<h2>Notes</h2><ul>${NOTES.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
+  h+=`<h2>Decisions so far</h2><ul class="dec">`+s.decisions.map(id=>{const t=get(s,id);
+    const reo=t.reopened;
+    return `<li data-k="dec:${id}" data-t="${id}" class="${reo?'reo':''}">${tl(s,id)}: <span class="gist">${esc(reo?t.oldAnswer:t.answer)}</span>${reo?' <span class="bd reopened">REOPENED</span>':''}${t.redecided&&!reo?' <span class="bd again">decided again</span>':''}</li>`}).join('')+`</ul>`;
+  h+=`<h2>Tickets</h2><div class="tools"><span class="seg"><button data-view="list" class="${view==='list'?'on':''}">List</button><button data-view="graph" class="${view==='graph'?'on':''}">Graph</button></span><span class="muted" style="font-size:13px">${view==='list'?'Open tickets by state, then the closed ones.':'All tickets. An arrow runs from a ticket to the ticket it blocks.'}</span></div>`;
+  h+=view==='list'?listView(s):graphView(s);
+  h+=`<h2>Not yet specified</h2><ul class="fogl" id="fog">`+(s.fog.length?s.fog.map((f,i)=>`<li data-k="fog:${esc(f)}">${esc(f)}</li>`).join(''):'<li class="muted">(nothing in the fog)</li>')+`</ul>`;
+  h+=`<h2>Out of scope</h2><ul>${s.out.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`;
+  if(s.plans){
+    h+=`<h2>Plans from this map</h2><div id="plans">`+s.plans.map((p,i)=>`<div class="planc" data-k="plan:${i}"><div class="pn">${esc(p.name)}</div><div class="muted" style="font-size:13px"><span class="ph">&lt;plan file, named when it is written&gt;</span> · comes from these decisions:</div><ul>${p.from.map(id=>`<li>${tl(s,id)}</li>`).join('')}</ul></div>`).join('')+`</div>`;
+  }
+  return h;
+}
+
+function listView(s){
+  const groups=[['takeable','Takeable now (the frontier)'],['claimed','Claimed'],['running','Running in the background'],['blocked','Blocked']];
+  let h='';
+  groups.forEach(([k,label])=>{
+    const ts=s.tickets.filter(t=>disp(s,t)===k);
+    if(!ts.length) return;
+    h+=`<h3>${label} · ${ts.length}</h3>`+ts.map(t=>ticketRow(s,t)).join('');
+  });
+  const cl=s.tickets.filter(t=>disp(s,t)==='closed');
+  h+=`<details class="closed" id="closedBox" ${closedOpen?'open':''}><summary>Closed · ${cl.length}</summary>${cl.map(t=>ticketRow(s,t,true)).join('')}</details>`;
+  return h;
+}
+
+// Dependency graph: columns by depth (longest chain of blockers), rows ordered to sit near their blockers.
+function graphView(s){
+  const W=204,H=70,GX=62,GY=22,PX=16,PT=22;
+  const depth={};const dp=t=>depth[t.id]!==undefined?depth[t.id]:(depth[t.id]=t.by.length?1+Math.max(...t.by.map(b=>dp(get(s,b)))):0);
+  s.tickets.forEach(dp);
+  const maxD=Math.max(...Object.values(depth));
+  const pos={};
+  for(let d=0;d<=maxD;d++){
+    const col=s.tickets.filter(t=>depth[t.id]===d).map((t,i)=>({t,i,want:t.by.length?t.by.reduce((a,b)=>a+pos[b].y,0)/t.by.length:i*(H+GY)}));
+    col.sort((a,b)=>a.want-b.want||a.i-b.i);
+    let y=PT;col.forEach(c=>{y=Math.max(y,c.want);pos[c.t.id]={x:PX+d*(W+GX),y};y+=H+GY});
+  }
+  const width=PX*2+(maxD+1)*W+maxD*GX;const height=Math.max(...Object.values(pos).map(p=>p.y))+H+14;
+  let e='',n='';
+  s.tickets.forEach(t=>t.by.forEach(b=>{const p=pos[b],q=pos[t.id];const x1=p.x+W,y1=p.y+H/2,x2=q.x,y2=q.y+H/2;
+    const closed=get(s,b).status==='closed';
+    e+=`<path class="edge ${closed?'done':'open'}" d="M${x1} ${y1} C${x1+36} ${y1},${x2-36} ${y2},${x2-2} ${y2}" marker-end="url(#ah)"/>`}));
+  s.tickets.forEach(t=>{
+    const p=pos[t.id],d=disp(s,t);
+    const words=t.name.split(' ');const lines=[''];words.forEach(w=>{const l=lines[lines.length-1];if((l+' '+w).trim().length>29&&l)lines.push(w);else lines[lines.length-1]=(l+' '+w).trim()});
+    if(lines.length>2){lines.length=2;lines[1]=lines[1].slice(0,26)+'…'}
+    let tag='';
+    if(t.reopened) tag='<text class="tg r" x="'+(W-8)+'" y="18">REOPENED</text>';
+    else if(t.recheck) tag='<text class="tg w" x="'+(W-8)+'" y="18">needs a re-check</text>';
+    else if(t.isNew) tag='<text class="tg n" x="'+(W-8)+'" y="18">NEW</text>';
+    n+=`<g class="node ${d} ${t.reopened?'reo':''}" data-k="node:${t.id}" data-t="${t.id}" transform="translate(${p.x} ${p.y})"><rect width="${W}" height="${H}" rx="8"/>`+
+      (d==='takeable'?`<text class="fr" x="4" y="-6">FRONTIER: TAKEABLE NOW</text>`:'')+
+      `<text class="k" x="10" y="18">${t.type} · ${d==='running'?'running':d}</text>${tag}`+
+      lines.map((l,i)=>`<text x="10" y="${39+i*16}">${esc(l)}</text>`).join('')+`</g>`;
+  });
+  return `<div class="legend"><span><i class="takeable"></i>takeable (frontier)</span><span><i class="claimed"></i>claimed</span><span><i class="running"></i>running in the background</span><span><i class="blocked"></i>blocked</span><span><i class="closed"></i>closed</span></div>`+
+    `<svg class="graph" id="graph" viewBox="0 0 ${width} ${height}" role="img" aria-label="Dependency graph of the tickets"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>${e}${n}</svg>`;
+}
+
+// Detail drawer for one ticket.
+function drawer(s){
+  const dr=document.getElementById('drawer');
+  if(!sel){dr.classList.remove('open');return}
+  const t=get(s,sel),d=disp(s,t);
+  const blocks=s.tickets.filter(x=>x.by.includes(t.id));
+  let h=`<button class="x" id="dx" aria-label="Close">×</button><div>${typeChip(t)} ${badges(s,t)}</div><h3>${esc(t.name)}</h3>`;
+  h+=`<div class="lbl">Question</div><div>${esc(t.q)}</div>`;
+  if(t.reopened) h+=`<div class="warnbox red"><b>REOPENED.</b> You said this decision was wrong. It is back on the frontier; the old answer is kept on the map until it is decided again.<br><span class="muted">Old answer: ${esc(t.oldAnswer)}</span></div>`;
+  if(t.recheck) h+=`<div class="warnbox"><b>Needs a re-check.</b> It relies on ${N('guards')}, which was reopened. It is re-read before it is worked.</div>`;
+  h+=`<div class="lbl">Blocked by</div>`+(t.by.length?`<ul>${t.by.map(b=>`<li>${tl(s,b)} <span class="muted">(${disp(s,get(s,b))})</span></li>`).join('')}</ul>`:'<div class="muted">Nothing: it is takeable as soon as it is open.</div>');
+  if(blocks.length) h+=`<div class="lbl">Blocks</div><ul>${blocks.map(b=>`<li>${tl(s,b.id)}</li>`).join('')}</ul>`;
+  if(d==='closed'){
+    h+=`<div class="lbl">Answer</div><div class="ans">${esc(t.answer)}</div>`;
+    if(t.assets.length) h+=`<div class="lbl">Linked assets</div><ul>${t.assets.map(a=>`<li><a href="#" class="asset-link" data-path="${esc(a.path)}">${esc(a.label)}</a><br><span class="asset">${esc(a.path)}</span></li>`).join('')}</ul>`;
+  }else if(d==='claimed'||d==='running'){
+    h+=`<div class="lbl">Claimed by</div><div>${esc(t.claimedBy)}</div>`;
+  }else if(d==='takeable'){
+    h+=`<div class="lbl">State</div><div>Open, unblocked and unclaimed: the next fresh agent takes it.</div>`;
+  }else{
+    h+=`<div class="lbl">State</div><div>Open, but it waits for the tickets above to close.</div>`;
+  }
+  dr.innerHTML=h;dr.classList.add('open');
+}
+
+// Render everything; on a step change, flash what changed (like the Plan View does) and scroll the first change into view.
+function render(isStep){
+  const s=build(step);
+  const out=document.getElementById('out');
+  const sy=window.scrollY;
+  out.innerHTML=section(s);
+  const now={};out.querySelectorAll('[data-k]').forEach(el=>{now[el.dataset.k]=el.outerHTML});
+  let first=null;
+  if(isStep){
+    out.querySelectorAll('[data-k]').forEach(el=>{
+      if(prev[el.dataset.k]!==now[el.dataset.k]){
+        el.classList.add('changed');first=first||el;
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.add('fade');el.classList.remove('changed')}));
+      }});
+    // fog items that left: show them fading out, then remove them for real
+    if(prevFog){prevFog.filter(f=>!s.fog.includes(f)).forEach(f=>{
+      const li=document.createElement('li');li.className='ghost';li.textContent=f+' → graduated into a ticket';
+      document.getElementById('fog').appendChild(li);setTimeout(()=>li.remove(),1800);first=first||li})}
+  }
+  prev=now;prevFog=s.fog.slice();
+  if(sel) out.querySelectorAll('[data-t]').forEach(el=>{if(el.dataset.t===sel&&(el.classList.contains('trow')||el.classList.contains('node')||el.tagName==='LI'))el.classList.add('sel')});
+  const cb=document.getElementById('closedBox');if(cb)cb.addEventListener('toggle',()=>{closedOpen=cb.open});
+  if(!isStep) window.scrollTo(0,sy);
+  drawer(s);
+  // dock
+  document.getElementById('pips').innerHTML=STEPS.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('');
+  document.getElementById('stepno').textContent=`Step ${step+1} of ${STEPS.length}`;
+  document.getElementById('cap').innerHTML=`<b>${esc(s.step.title)}</b>${esc(s.step.cap)}`;
+  document.getElementById('back').disabled=step===0;
+  document.getElementById('next').disabled=step===STEPS.length-1;
+  const chat=document.getElementById('chat');
+  chat.innerHTML=s.chat.map(m=>`<div class="msg ${m.who==='you'?'you':'cm'} ${m.fresh&&step>0?'new':''}"><span class="who">${m.who==='you'?'you':'cross-map'}</span>${esc(m.text)}</div>`).join('');
+  chat.scrollTop=chat.scrollHeight;
+  if(isStep&&first&&step>0) setTimeout(()=>first.scrollIntoView({block:'center',behavior:'smooth'}),60);
+  if(isStep&&step===0) window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function go(n){step=Math.max(0,Math.min(STEPS.length-1,n));render(true)}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+
+document.addEventListener('click',e=>{
+  const v=e.target.closest('[data-view]');if(v){view=v.dataset.view;render(false);return}
+  if(e.target.closest('#dx')){sel=null;render(false);return}
+  const al=e.target.closest('.asset-link');if(al){e.preventDefault();toast('Demo: '+al.dataset.path+' is not a real file here');return}
+  const t=e.target.closest('[data-t]');
+  if(t){e.preventDefault();sel=t.dataset.t;render(false)}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&sel){sel=null;render(false)}
+  else if(e.key==='ArrowRight')go(step+1);
+  else if(e.key==='ArrowLeft')go(step-1);
+});
+document.getElementById('next').onclick=()=>go(step+1);
+document.getElementById('back').onclick=()=>go(step-1);
+document.getElementById('reset').onclick=()=>{sel=null;go(0)};
+render(false);
+</script>
+</body>
+</html>

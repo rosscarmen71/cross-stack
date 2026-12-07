@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo 03 · Watch a /cross-execute run (plan 15)</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--code:#eff1f3;--hl:#fff8c5;--warn:#9a6700;--warnbg:#fff8c5;--ok:#1a7f37;--bad:#cf222e;--viol:#8250df;--sel:#ddf4ff}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--code:#262c36;--hl:#3a3000;--warn:#d29922;--warnbg:#3a3000;--ok:#3fb950;--bad:#f85149;--viol:#a371f7;--sel:#0c2d4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+code,.mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:85%}
+code{background:var(--code);padding:.15em .4em;border-radius:6px}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:15px;margin:0;font-weight:600}
+.fake{font-size:12px;color:var(--warn);background:var(--warnbg);border-radius:10px;padding:1px 8px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto;font-size:13px}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:focus-visible,.node:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+label.tg{display:inline-flex;gap:6px;align-items:center;cursor:pointer;padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+label.tg.on{border-color:var(--warn);background:var(--warnbg)}
+main{max-width:1180px;margin:16px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.hide{display:none!important}
+/* estimate screen */
+#est{max-width:820px;margin:24px auto;padding:28px 32px}
+#est h2{margin:0 0 4px;font-size:1.6em;font-weight:600}
+#est .sub{color:var(--mute);margin:0 0 18px}
+#est table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:14px}
+#est th,#est td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+#est th{font-weight:600;background:var(--bg)}
+#est td.n,#est th.n{text-align:right;white-space:nowrap}
+#est tfoot td{font-weight:600}
+.estnote{background:var(--warnbg);border:1px solid var(--warn);border-radius:6px;padding:6px 12px;margin:0 0 16px;font-size:14px}
+/* counters */
+.counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+.ctr{padding:10px 14px}
+.ctr .k{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.ctr .v{font-size:26px;font-weight:600;line-height:1.2}
+.ctr .v small{font-size:14px;color:var(--mute);font-weight:400}
+.bar{position:relative;height:8px;background:var(--code);border-radius:4px;margin-top:6px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc);transition:width .3s}
+.bar i.amber{background:var(--warn)}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed var(--mute)}
+.bar b.two{border-color:var(--bad)}
+.mk{font-size:11px;color:var(--mute);margin-top:2px}
+/* banners */
+.banner{display:flex;gap:12px;align-items:flex-start;border-radius:6px;padding:8px 14px;margin-bottom:10px;border:1px solid}
+.banner.warn{background:var(--warnbg);border-color:var(--warn)}
+.banner.info{background:var(--sel);border-color:var(--acc)}
+.banner span{flex:1}
+.banner button{padding:1px 8px}
+/* run */
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:12px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.tree{padding:10px 12px}
+.tools{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:6px;flex-wrap:wrap}
+.tools .chip{margin-left:auto}
+ul.t{list-style:none;margin:0;padding:0}
+ul.t ul{list-style:none;margin:0;padding:0 0 0 22px;border-left:1px dashed var(--line);margin-left:10px}
+ul.t li{margin:6px 0}
+.node{border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--card);cursor:pointer}
+.node:hover{border-color:var(--acc)}
+.node.sel{background:var(--sel);border-color:var(--acc)}
+.node.new{animation:pop .9s}
+@keyframes pop{from{background:var(--hl)}to{background:var(--card)}}
+.node .row1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nm{font-weight:600}
+.dep{font-size:11px;border:1px solid var(--line);border-radius:10px;padding:0 7px;color:var(--mute)}
+.dep.d5{border-color:var(--viol);color:var(--viol)}
+.st{font-size:12px;display:inline-flex;gap:5px;align-items:center}
+.st i{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--mute)}
+.st.running{color:var(--acc)}.st.running i{background:var(--acc);animation:pulse 1.2s infinite}
+.st.done{color:var(--ok)}.st.done i{background:var(--ok)}
+.st.failed{color:var(--bad)}.st.failed i{background:var(--bad)}
+@keyframes pulse{50%{opacity:.25}}
+.node .now{color:var(--ink);font-size:14px}
+.node .meta{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .note{margin-top:3px;font-size:13px;background:var(--hl);border-radius:4px;padding:1px 8px;display:inline-block}
+.floor{font-size:11px;color:var(--viol);font-weight:600}
+/* detail + log */
+.side{position:sticky;top:64px;display:flex;flex-direction:column;gap:12px}
+.detail{padding:12px 16px;font-size:14px}
+.detail h3{margin:0 0 6px;font-size:16px}
+.detail dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.detail dt{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.03em;padding-top:2px}
+.detail dd{margin:0}
+.detail ul{margin:0;padding-left:18px}
+.log{padding:8px 12px;max-height:220px;overflow:auto;font-size:12px}
+.log div{padding:1px 0;color:var(--mute)}
+.log div:first-child{color:var(--ink)}
+.log .w{color:var(--warn)}
+.empty{color:var(--mute);font-style:italic}
+.legend{font-size:12px;color:var(--mute);margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>/cross-execute · plan 15 “Rethink the agent hierarchy”</h1>
+  <span class="fake">demo · fake data · nothing runs</span>
+  <div class="ctl">
+    <button id="bStart" class="primary">Start</button>
+    <button id="bPause" disabled>Pause</button>
+    <button id="bStep" title="Run one event at a time">Step</button>
+    <label>Speed <select id="sSpeed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+    <button id="bReset">Reset</button>
+    <label class="tg" id="tgFlat" title="Pretend this install cannot start agents from agents"><input type="checkbox" id="cFlat"> nesting unavailable on this install</label>
+    <label class="tg" id="tgOver" title="A fix loop keeps starting helpers until total passes 2x the estimate"><input type="checkbox" id="cOver"> simulate overrun</label>
+  </div>
+</header>
+<main>
+  <section id="est" class="card"></section>
+  <section id="run" class="hide">
+    <div id="banners"></div>
+    <div class="counters" id="counters"></div>
+    <div class="grid">
+      <div class="card tree">
+        <div class="tools"><strong style="color:var(--ink)">Agents in this run</strong>
+          <label><input type="checkbox" id="cHide"> hide finished branches</label>
+          <span class="chip" id="chip"></span></div>
+        <div id="tree"></div>
+        <div class="legend">Click an agent for details. <span class="floor">d4</span> = depth 4, the floor: it can work but cannot start anyone. At most 10 agents alive, at most 5 children per agent; with no free slot an agent does the piece itself.</div>
+      </div>
+      <div class="side">
+        <div class="card detail" id="detail"></div>
+        <div class="card log" id="log"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+// ---- fake data and rules (nothing here talks to a real agent) ----
+const CEIL = 10, MAXD = 4, MAXKIDS = 5;
+const SPLIT = 'Split only when the work divides into 3+ independent pieces with separate files. Never split step-by-step work or same-file edits.';
+const A_FILES = ['agents/cross-execute-chef.md','agents/cross-execute-sub-chef.md','agents/cross-runner-chef.md',
+  'skills/cross-execute/SKILL.md','skills/cross-execute/playbooks/depth-rules.md','skills/cross-execute/playbooks/estimate.md',
+  'hooks/agent-depth-guard.py','test/hooks/test_depth_guard.py'];
+const SUBR = [['edits only the files of its Task','Queue Entry'],['works on its own branch','Queue Entry'],['never sees the Verification Layer','own role'],['children get depth + 1; depth '+MAXD+' starts no one','Run Settings'],['at most '+MAXKIDS+' children alive at once','Run Settings'],['split only for 3+ independent pieces with separate files','Run Settings']];
+const HELPR = lst => [['never sees the Verification Layer','sub-chef'],['edits only its own '+lst+' files','sub-chef'],["does not touch other helpers' files",'sub-chef']];
+const JR = n => [['read-only','judge'],['runs only its '+n+' Checks','judge'],['edits no product code','judge'],['cannot start anyone: depth '+MAXD+' is the floor','depth rule']];
+
+const DEF = {
+  chef:{name:'cross-execute-chef',depth:1,doing:'reading plan 15 and building the queue',files:['plan/plan-15/ (status copies, verdicts)','branch plan-15 (PR branch)'],
+    rules:[['holds the Run Settings','own role'],['never edits product code itself','own role'],['never runs Checks (a judge does)','own role'],['at most '+CEIL+' agents alive, depth at most '+MAXD,'Run Settings'],['at most '+MAXKIDS+' children alive at once','Run Settings']]},
+  A:{sub:true,name:'sub-chef A · Task 15.1',depth:2,doing:'reading Task 15.1',files:A_FILES,rules:SUBR},
+  B:{sub:true,name:'sub-chef B · Task 15.2',depth:2,doing:'reading Task 15.2',files:['docs/agents.md (line 12 only)'],rules:SUBR},
+  A1:{name:'helper A1 · agents',depth:3,doing:'starting',files:A_FILES.slice(0,3),rules:HELPR(3)},
+  A2:{name:'helper A2 · skill',depth:3,doing:'starting',files:A_FILES.slice(3,6),rules:HELPR(3)},
+  A3:{name:'helper A3 · hooks + test',depth:3,doing:'starting',files:A_FILES.slice(6,8),rules:HELPR(2)},
+  C:{sub:true,name:'sub-chef C · asks the judge about 15.1',depth:2,doing:'40 Checks to judge: asking a judge',files:['plan/plan-15/verdicts/task-15.1.md (verdict only)'],rules:SUBR},
+  J:{name:'judge · 40 Checks',depth:3,doing:'loading the 40 Checks',files:['read-only: whole repo + Verification Layer'],
+    rules:[['own rules (judge exception): runs Checks; only the verdict returns to sub-chef',''],['read-only: edits nothing','own role']]},
+  J1:{name:'judge helper 1 · Checks 1-10',depth:4,doing:'starting',files:['read-only: files named by Checks 1-10'],rules:JR(10)},
+  J2:{name:'judge helper 2 · Checks 11-20',depth:4,doing:'starting',files:['read-only: files named by Checks 11-20'],rules:JR(10)},
+  J3:{name:'judge helper 3 · Checks 21-30',depth:4,doing:'starting',files:['read-only: files named by Checks 21-30'],rules:JR(10)},
+  J4:{name:'judge helper 4 · Checks 31-40',depth:4,doing:'starting',files:['read-only: files named by Checks 31-40'],rules:JR(10)}
+};
+
+const NOFLAT = ['cannot start anyone: nesting is off on this install','install'];
+// Flat mode: the main session starts everyone, all at depth 1; these replace the nested definitions.
+const FLAT = {
+  chef:{rules:DEF.chef.rules.concat([NOFLAT])},
+  A:{depth:1,ask:true,doing:'reading Task 15.1: edits all 8 files itself',rules:SUBR.concat([NOFLAT])},
+  B:{depth:1,ask:true,doing:'reading Task 15.2',rules:SUBR.concat([NOFLAT])},
+  J:{name:'fresh judge · 40 Checks',depth:1,ask:true,doing:'loading the 40 Checks; will run all 40 itself',rules:DEF.J.rules.concat([NOFLAT])}
+};
+
+// Estimate: one row per piece of work. It is the same when nesting turns out to be off.
+const ROWS = [
+  {t:'Run',w:'the chef that manages the queue',s:'1 cross-execute-chef',n:1},
+  {t:'Task 15.1',w:'Add depth and ceiling rules · 8 files in 3 areas',s:'1 sub-chef + 3 helpers (3 independent areas, separate files)',n:4},
+  {t:'Judging 15.1',w:'40 Checks',s:'1 sub-chef + 1 judge (a named exception: it sees the Checks, the sub-chef does not) + 4 read-only helpers (10 Checks each)',n:6},
+  {t:'Task 15.2',w:'Fix a typo · 1 line in 1 file',s:'1 sub-chef alone (a split needs 3+ independent pieces)',n:1}
+];
+let flat = false, overrunOn = false, hideDone = false, speed = 1;
+const estNow = () => ROWS.reduce((a,r)=>a+r.n,0);
+
+// ---- state ----
+let S, timer = null;
+const $ = id => document.getElementById(id);
+function fresh(){
+  S = {phase:'idle',paused:false,nodes:{},started:0,peak:0,maxDepth:0,log:[],tick:0,queue:[],sel:null,est:0,
+       notice:'none',warned:false,warnDismissed:false,extras:[],extraN:0,overrunPending:false,D:null,fresh:{}};
+  S.nodes.main = {key:'main',name:'main session',depth:0,parent:null,children:[],status:'running',doing:'waiting for the chef (the chef works in the background)',
+    files:['(none: it only talks to you)'],rules:[],note:'',born:0,absorbed:0};
+  S.sel = 'main';
+}
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const aliveKids = p => p.children.filter(c=>S.nodes[c].status==='running').length;
+const alive = () => Object.values(S.nodes).filter(n=>n.key!=='main'&&n.status==='running');
+function log(msg,warn){ S.log.unshift({t:S.tick,m:msg,w:!!warn}); if(S.log.length>80) S.log.pop(); }
+function ruleTxt(r){ return !r[1]?esc(r[0]):esc(r[0])+' <span style="color:var(--mute)">('+(/^own/.test(r[1])?esc(r[1]):'from '+esc(r[1]))+')</span>'; }
+
+// ---- engine ----
+function doSpawn(key,parKey,def){
+  const asked = !!def.ask;
+  const p = S.nodes[parKey];
+  const n = {key,name:def.name,depth:def.depth,parent:parKey,children:[],status:'running',doing:def.doing,files:def.files,rules:def.rules,note:'',born:S.tick,sub:!!def.sub||/^sub-chef/.test(def.name),absorbed:0};
+  S.nodes[key] = n; p.children.push(key);
+  S.started++; S.maxDepth = Math.max(S.maxDepth,n.depth); S.peak = Math.max(S.peak,alive().length);
+  S.fresh[key] = true;
+  log((asked?'the execute-chef asked; ':'')+p.name+' started '+n.name+' (depth '+n.depth+')');
+  if(!S.warned && S.started > 2*S.est){ S.warned = true; log(warnText(),true); }
+  return n;
+}
+const warnText = () => '\u26A0 This run has started '+S.started+' agents, more than 2\u00D7 the estimate of '+S.est+'. It keeps going.';
+const NOTICE = 'Nesting is off on this install; agents work flat.';
+function noticeOnce(){ if(S.notice==='none'){ S.notice='show'; log(NOTICE,true); } }
+// No free slot (10 alive in the run, 5 children alive for the parent, or the depth floor): a Helper's piece is done by its would-be parent; a role (sub-chef, judge) waits.
+const ROLES = new Set(['chef','A','B','C','J']);
+function waits(name,why){ const t='no free slot ('+why+'): '+name+' waits for the next one'; if(S.lastWait!==t){ S.lastWait=t; log(t,true); } const ex=S.extras.filter(k=>S.nodes[k].status==='running'); if(ex.length) endExtra(ex[0]); return !!ex.length; }
+function noSlot(p){ if(p.depth>=MAXD) return 'depth '+MAXD+' is the floor'; if(aliveKids(p)>=MAXKIDS) return MAXKIDS+' children already alive'; if(alive().length>=CEIL) return CEIL+' agents already alive'; return ''; }
+function itself(p,what,why){ p.absorbed++; p.doing='doing the '+what+' piece itself (no free slot)'; S.fresh[p.key]=true; S.absorbedN=(S.absorbedN||0)+1; log('no free slot ('+why+'): '+p.name+' does this piece itself',true); }
+// step builders: each returns a function; it returns true if something visibly changed
+const sp = (key,par,nested,flatSay,flatOver) => { const f = () => {
+  let parKey = par, def = DEF[key];
+  if(flat && nested && !flatOver){
+    noticeOnce();
+    const p = S.nodes[par];
+    if(p && flatSay && !p.flatSaid){ p.flatSaid = true; p.doing = flatSay; log(p.name+': '+flatSay); return true; }
+    return !!(S.notice==='show' && !S.noticeSeen && (S.noticeSeen=true));
+  }
+  if(flat && flatOver){ if(flatOver.notice!==false) noticeOnce(); parKey = 'main'; def = Object.assign({},def,FLAT[key]); }
+  const p = S.nodes[parKey]; if(!p) return false;
+  const why = noSlot(p);
+  if(why && ROLES.has(key)){ const moved = waits(def.name,why); if(moved) S.queue.unshift(f); else S.queue.splice(1,0,f); return moved; }
+  if(why){ itself(p,def.name,why); return true; }
+  doSpawn(key,parKey,def); return true;
+}; return f; };
+const say = (key,text,flatText) => () => { const n=S.nodes[key]; if(!n) return false; n.doing = (flat&&flatText)?flatText:text; log(n.name+': '+n.doing); return true; };
+const note = (key,text) => () => { const n=S.nodes[key]; if(!n) return false; n.note=text; log(n.name+' '+text); return true; };
+const fin = (key,status,text,flatText) => { const f = () => {
+  const n=S.nodes[key]; if(!n) return false;
+  if(n.children.some(c=>S.nodes[c].status==='running')){ S.queue.push(f); return false; }
+  n.status=status; if(text) n.doing=(flat&&flatText)?flatText:text; S.fresh[key]=true;
+  log(n.name+' '+status+(text?': '+n.doing:'')); return true; }; return f; };
+
+function buildScript(){
+  const q = S.queue;
+  q.push(sp('chef','main',false,null,{notice:false}));
+  q.push(say('chef','queue built: Task 15.1, Task 15.2, Checks for 15.1'));
+  q.push(sp('A','chef',false,null,{}));
+  q.push(sp('B','chef',false,null,{}));
+  q.push(say('B','1 line in 1 file: not 3+ independent pieces, so no split'));
+  q.push(note('B','did it alone: too small to split (a split needs 3+ independent pieces with separate files)'));
+  q.push(say('B','editing docs/agents.md, line 12'));
+  q.push(say('A','8 files in 3 independent areas (agents, skill, hooks), separate files: splitting into 3 file lists'));
+  q.push(sp('A1','A',true,'nesting is off: editing all 8 files itself, one area after another'));
+  q.push(sp('A2','A',true));
+  q.push(sp('A3','A',true));
+  q.push(say('A','waiting for 3 helpers, none share a file','editing agents/*.md (3 of 8 files)'));
+  q.push(say('A1','editing agents/cross-execute-chef.md (1 of 3)'));
+  q.push(say('A2','editing skills/cross-execute/SKILL.md (1 of 3)'));
+  q.push(say('A3','editing hooks/agent-depth-guard.py (1 of 2)'));
+  q.push(fin('B','done','one-line fix committed on its branch'));
+  q.push(say('A1','editing agents/cross-runner-chef.md (3 of 3)'));
+  q.push(say('A2','writing playbooks/estimate.md (3 of 3)'));
+  q.push(say('A','editing skills + hooks (5 of 8 files)'));
+  q.push(say('A3','writing test/hooks/test_depth_guard.py (2 of 2)'));
+  q.push(fin('A3','done','2 files done'));
+  q.push(fin('A1','done','3 files done'));
+  q.push(fin('A2','done','3 files done'));
+  q.push(say('A','merging 3 helpers, checking no file overlap','all 8 files edited, running its own tests'));
+  q.push(fin('A','done','Task 15.1 built: 8 files'));
+  q.push(say('chef','Task 15.1 built; starting its Checks entry','Task 15.1 built; asking for a fresh judge'));
+  q.push(sp('C','chef',true,'nesting is off: asking the main session for a fresh judge (the execute-chef never runs Checks)'));
+  q.push(sp('J','C',true,null,{}));
+  q.push(say('J','splitting 40 Checks into 4 x 10, read-only helpers','running the Checks one by one (12 of 40 pass so far)'));
+  q.push(sp('J1','J',true)); q.push(sp('J2','J',true)); q.push(sp('J3','J',true)); q.push(sp('J4','J',true));
+  q.push(say('C','asked a judge; waiting for its verdict (never sees the Checks)','Checks 1-20 of 40 pass so far'));
+  q.push(say('J1','Check 4 of 10: pass')); q.push(say('J2','Check 3 of 10: pass')); q.push(say('J4','Check 5 of 10: pass'));
+  q.push(say('J3','Check 7 of 10: pass'));
+  q.push(say('J1','Check 9 of 10: pass')); q.push(say('J2','Check 8 of 10: pass'));
+  q.push(fin('J1','done','10 of 10 pass')); q.push(fin('J4','done','10 of 10 pass'));
+  q.push(fin('J2','done','10 of 10 pass')); q.push(fin('J3','done','10 of 10 pass'));
+  q.push(say('J','4 x 10 pass: writing the verdict','Check 40 of 40: pass, writing the verdict'));
+  q.push(fin('J','done','verdict: 40 of 40 pass'));
+  q.push(fin('C','done','verdict file written','verdict file written (40 of 40 pass)'));
+  q.push(say('chef','all entries done; writing the wrap-up'));
+  // The chef does not finish while the simulated fix loop still has agents to start.
+  const endChef = fin('chef','done','run complete');
+  const chefEnds = () => { if(overrunOn && S.overrunPending && S.started<2*S.est+1){ S.queue.push(chefEnds); return false; } return endChef(); };
+  q.push(chefEnds);
+  const last = () => { if(alive().length){ S.queue.push(last); return false; } const m=S.nodes.main; m.status='done'; m.doing='run finished'; S.phase='finished'; log('run finished: '+S.started+' agents started (estimate '+S.est+'), peak '+S.peak+' alive'); stopTimer(); return true; };
+  q.push(last);
+}
+
+// Overrun: a fix loop that keeps starting short-lived agents (helpers, or retry sub-chefs when flat).
+function armOverrun(){
+  if(S.overrunPending || S.phase!=='running') return;
+  S.overrunPending = true;
+  S.queue.splice(Math.min(8,S.queue.length),0,overrunStep);
+}
+function overrunStep(){
+  S.overrunPending = false;
+  const chef = S.nodes.chef;
+  if(!chef){ requeue(); return false; }
+  const target = 2*S.est+1;
+  const ex = S.extras.filter(k=>S.nodes[k].status==='running');
+  const stop = !overrunOn || S.started>=target || chef.status!=='running';
+  if(stop){
+    if(ex.length){ endExtra(ex[0]); requeue(); return true; }
+    const D = S.nodes[S.D];
+    if(D && D.status==='running'){ D.status='done'; D.doing='retry loop ended'; log(D.name+' done: retry loop ended'); S.fresh[S.D]=true; return true; }
+    return false;
+  }
+  if(ex.length>=2){ endExtra(ex[0]); requeue(); return true; }
+  const i = S.extraN+1;
+  let parKey, def;
+  if(flat){
+    parKey = 'main';
+    def = {sub:true,ask:true,name:'sub-chef retry '+i,depth:1,doing:'re-running Task 15.1 fix for Check 12 (try '+i+')',files:A_FILES.slice(0,3),rules:SUBR.concat([NOFLAT])};
+  } else {
+    if(!S.D){
+      const why0 = noSlot(chef);
+      if(why0){ const m=waits('sub-chef D',why0); requeue(); return m; }
+      doSpawn('D','chef',{sub:true,name:'sub-chef D · fix loop',depth:2,doing:'Check 12 keeps failing: retrying with helpers',files:A_FILES.slice(0,3),rules:SUBR});
+      S.D = 'D'; requeue(); return true;
+    }
+    parKey = 'D';
+    def = {name:'helper retry '+i,depth:3,doing:'re-running the fix for Check 12 (try '+i+')',files:A_FILES.slice(0,3),rules:HELPR(3)};
+  }
+  const pn = S.nodes[parKey], why = noSlot(pn);
+  if(why && flat){ const m=waits(def.name,why); requeue(); return m; }
+  if(why){ itself(pn,def.name,why); if(ex.length) endExtra(ex[0]); requeue(); return true; }
+  S.extraN = i; const k='x'+i; S.extras.push(k); doSpawn(k,parKey,def); requeue(); return true;
+}
+function endExtra(k){ const n=S.nodes[k]; const ok = parseInt(k.slice(1),10)%4===0; n.status = ok?'done':'failed'; n.doing = ok?'Check 12 passes':'Check 12 still fails'; S.fresh[k]=true; log(n.name+' '+n.status+': '+n.doing); }
+function requeue(){ S.overrunPending=true; S.queue.splice(Math.min(2,S.queue.length),0,overrunStep); }
+
+function stepOnce(){
+  if(S.phase!=='running') return;
+  let guard = 400, changed = false;
+  while(!changed && S.queue.length && guard-->0){ const f=S.queue.shift(); changed = f(); }
+  S.tick++;
+  if(S.phase==='running' && !S.queue.length){ S.phase='finished'; stopTimer(); }
+  render();
+}
+function stopTimer(){ if(timer){ clearTimeout(timer); timer=null; } }
+function loop(){
+  stopTimer();
+  if(S.phase!=='running'||S.paused) return;
+  timer = setTimeout(()=>{ stepOnce(); loop(); }, 1100/speed);
+}
+
+// ---- controls ----
+function start(paused){
+  if(S.phase!=='idle') return;
+  S.phase='running'; S.paused=!!paused; S.est=estNow(); S.tick=0;
+  buildScript(); log('run started, estimate '+S.est+' agents');
+  if(overrunOn) armOverrun();
+  if(paused) stepOnce(); else { render(); loop(); }
+  render();
+}
+function reset(){ stopTimer(); fresh(); render(); }
+
+$('bStart').onclick = () => start(false);
+$('bStep').onclick = () => { if(S.phase==='idle'){ start(true); return; } if(S.phase==='running'){ S.paused=true; stopTimer(); stepOnce(); } };
+$('bPause').onclick = () => { if(S.phase!=='running') return; S.paused=!S.paused; if(!S.paused) loop(); else stopTimer(); render(); };
+$('bReset').onclick = reset;
+$('sSpeed').onchange = e => { speed=parseFloat(e.target.value); loop(); };
+$('cFlat').onchange = e => { flat=e.target.checked; render(); };
+$('cOver').onchange = e => { overrunOn=e.target.checked; if(overrunOn) armOverrun(); render(); };
+$('cHide').onchange = e => { hideDone=e.target.checked; render(); };
+$('tree').addEventListener('click', e => { const el=e.target.closest('[data-id]'); if(el){ S.sel=el.dataset.id; render(); } });
+$('tree').addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ const el=e.target.closest('[data-id]'); if(el){ e.preventDefault(); S.sel=el.dataset.id; render(); setTimeout(()=>{const x=document.querySelector('[data-id="'+S.sel+'"]'); if(x) x.focus();},0); } } });
+$('banners').addEventListener('click', e => { const a=e.target.dataset.dismiss; if(a==='warn') S.warnDismissed=true; if(a==='notice') S.notice='dismissed'; render(); });
+
+// ---- rendering ----
+function renderEst(){
+  const e = estNow();
+  let h = '<h2>This run will start about '+e+' agents.</h2><p class="sub">Counted before anything starts. At most '+CEIL+' can be alive at once (an agent with no free slot does the piece itself), and a warning appears if the run starts more than '+(2*e)+' (2\u00D7 this estimate). The main session is not counted.</p>';
+  h += '<table><thead><tr><th>Task</th><th>What it is</th><th>How it is split</th><th class="n">Agents</th></tr></thead><tbody>';
+  ROWS.forEach(r => { h += '<tr><td>'+esc(r.t)+'</td><td>'+esc(r.w)+'</td><td>'+esc(r.s)+'</td><td class="n">'+r.n+'</td></tr>'; });
+  h += '</tbody><tfoot><tr><td colspan="3">About</td><td class="n">'+e+'</td></tr></tfoot></table>';
+  h += '<button class="primary" id="bStart2">Start the run</button> <span style="color:var(--mute);font-size:13px">&nbsp;or use Step to go one event at a time</span>';
+  $('est').innerHTML = h; $('bStart2').onclick = () => start(false);
+}
+function counters(){
+  const a = alive().length, est = S.est, sc = Math.max(2.3*est,S.started+1);
+  const over = S.started>2*est;
+  const am = a>=CEIL*0.8;
+  return '<div class="card ctr"><div class="k">Agents alive now</div><div class="v">'+a+' <small>/ '+CEIL+' ceiling</small></div><div class="bar"><i class="'+(am?'amber':'')+'" style="width:'+(a/CEIL*100)+'%"></i></div><div class="mk">peak so far: '+S.peak+'</div></div>'
+   +'<div class="card ctr"><div class="k">Started in total</div><div class="v" style="'+(over?'color:var(--warn)':'')+'">'+S.started+' <small>/ ~'+est+' estimated</small></div><div class="bar"><i class="'+(over?'amber':'')+'" style="width:'+(S.started/sc*100)+'%"></i><b style="left:'+(est/sc*100)+'%"></b><b class="two" style="left:'+(2*est/sc*100)+'%"></b></div><div class="mk">dashed = estimate; red = 2x estimate ('+(2*est)+')</div></div>'
+   +'<div class="card ctr"><div class="k">Deepest level reached</div><div class="v">'+S.maxDepth+' <small>/ '+MAXD+' levels</small></div><div class="bar"><i style="width:'+(S.maxDepth/MAXD*100)+'%"></i></div><div class="mk">'+(flat?'flat mode: everything at depth 1 · ':'')+'sub-chefs in parallel now: '+alive().filter(n=>n.sub).length+'</div></div>';
+}
+function banners(){
+  let h='';
+  if(S.warned && !S.warnDismissed) h += '<div class="banner warn" role="alert"><span>'+esc(warnText())+'</span><button data-dismiss="warn">Dismiss</button></div>';
+  if(S.notice==='show') h += '<div class="banner info" role="status"><span><strong>'+NOTICE+'</strong> This install cannot start agents from agents, so the main session starts every agent, all at depth 1. You will see this once per run.</span><button data-dismiss="notice">OK</button></div>';
+  return h;
+}
+function nodeHtml(k){
+  const n = S.nodes[k];
+  const kids = n.children.filter(c=>!(hideDone && S.nodes[c].status!=='running' && !subRunning(c)));
+  let h = '<li><div class="node'+(S.sel===k?' sel':'')+(S.fresh[k]?' new':'')+'" role="button" tabindex="0" data-id="'+k+'" aria-label="'+esc(n.name)+', depth '+n.depth+', '+n.status+'">';
+  h += '<div class="row1"><span class="nm">'+esc(n.name)+'</span><span class="dep'+(n.depth===MAXD?' d5':'')+'">d'+n.depth+'</span><span class="st '+n.status+'"><i></i>'+n.status+'</span>'+(n.depth===MAXD?'<span class="floor">depth '+MAXD+': cannot start anyone</span>':'')+'</div>';
+  h += '<div class="now">'+esc(n.doing)+'</div>';
+  if(n.note) h += '<div class="note">'+esc(n.note)+'</div>';
+  if(n.absorbed) h += '<div class="note">did '+n.absorbed+' piece'+(n.absorbed>1?'s':'')+' itself: no free slot</div>';
+  const fl = n.files.length>2 ? n.files.slice(0,2).join(', ')+' +'+(n.files.length-2)+' more' : n.files.join(', ');
+  h += '<div class="meta">may touch: '+esc(fl)+'</div>';
+  h += '<div class="meta">rules: '+(n.rules.length? esc(n.rules.map(r=>!r[1]?r[0]:r[0]+' ('+(/^own/.test(r[1])?r[1]:'from '+r[1])+')').join('; ')) : 'none')+'</div></div>';
+  if(kids.length) h += '<ul>'+kids.map(nodeHtml).join('')+'</ul>';
+  return h+'</li>';
+}
+function subRunning(k){ return S.nodes[k].children.some(c=>S.nodes[c].status==='running'||subRunning(c)); }
+function detail(){
+  const n = S.nodes[S.sel]; if(!n) return '<span class="empty">Click an agent in the tree.</span>';
+  const path=[]; for(let c=n;c;c=c.parent?S.nodes[c.parent]:null) path.unshift(c.name);
+  const left = MAXD-n.depth;
+  const can = n.key==='main' ? (flat?'yes: in flat mode the main session starts every agent':'yes (starts the chef)') : flat ? 'no: nesting is off on this install' : left>0 ? 'yes, '+left+' level'+(left>1?'s':'')+' below it'+'' : 'no: depth '+MAXD+': cannot start anyone';
+  const kids = n.children.map(c=>'<li>'+esc(S.nodes[c].name)+' ('+S.nodes[c].status+')</li>').join('');
+  return '<h3>'+esc(n.name)+'</h3><dl><dt>Depth</dt><dd>'+n.depth+' of '+MAXD+'</dd><dt>Status</dt><dd><span class="st '+n.status+'"><i></i>'+n.status+'</span></dd><dt>Doing now</dt><dd>'+esc(n.doing)+'</dd>'
+   +(n.note?'<dt>Note</dt><dd>'+esc(n.note)+'</dd>':'')
+   +(n.absorbed?'<dt>No free slot</dt><dd>did '+n.absorbed+' piece'+(n.absorbed>1?'s':'')+' itself instead of starting an agent</dd>':'')
+   +'<dt>Chain</dt><dd class="mono">'+esc(path.join(' > '))+'</dd>'
+   +'<dt>Can start agents?</dt><dd>'+can+'</dd>'
+   +((n.key==='main'||n.depth<MAXD)&&!(flat&&n.key!=='main')?'<dt>Children</dt><dd>'+aliveKids(n)+' / '+MAXKIDS+' alive ('+n.children.length+' started)</dd>':'')
+   +(n.sub?'<dt>Split rule</dt><dd>'+esc(SPLIT)+'</dd>':'')
+   +'<dt>May touch</dt><dd><ul>'+n.files.map(f=>'<li class="mono">'+esc(f)+'</li>').join('')+'</ul></dd>'
+   +'<dt>Rules</dt><dd>'+(n.rules.length?'<ul>'+n.rules.map(r=>'<li>'+ruleTxt(r)+'</li>').join('')+'</ul>':'none')+'</dd>'
+   +'<dt>Started</dt><dd>event '+n.born+'</dd><dt>Started agents</dt><dd>'+(n.children.length?kids?'<ul>'+kids+'</ul>':'':'no one')+'</dd></dl>';
+}
+function render(){
+  $('cFlat').checked = flat; $('cOver').checked = overrunOn;
+  $('tgFlat').classList.toggle('on',flat); $('tgOver').classList.toggle('on',overrunOn);
+  const idle = S.phase==='idle', run = S.phase==='running';
+  $('est').classList.toggle('hide',!idle); $('run').classList.toggle('hide',idle);
+  $('bStart').disabled = !idle; $('bPause').disabled = !run; $('bPause').textContent = (S.paused?'Resume':'Pause');
+  $('bStep').disabled = S.phase==='finished';
+  if(idle){ renderEst(); return; }
+  $('banners').innerHTML = banners();
+  $('counters').innerHTML = counters();
+  $('chip').innerHTML = (S.phase==='finished'?'<span class="st done"><i></i>run finished</span>': S.paused?'<span class="st"><i></i>paused</span>':'<span class="st running"><i></i>live</span>')+(flat?' · flat mode':'');
+  $('tree').innerHTML = '<ul class="t">'+nodeHtml('main')+'</ul>';
+  S.fresh = {};
+  $('detail').innerHTML = detail();
+  $('log').innerHTML = S.log.map(l=>'<div'+(l.w?' class="w"':'')+'>#'+l.t+' '+esc(l.m)+'</div>').join('') || '<span class="empty">no events yet</span>';
+}
+fresh(); render();
+</script>
+</body>
+</html>

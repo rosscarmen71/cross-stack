@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 15 · A brief and a return, filled in</title>
+<style>
+  :root { --bg:#fbfaf7; --ink:#1f2328; --muted:#6b6f76; --line:#d9d6cf; --accent:#c4622d; --ok:#2f7d4f; --bad:#b3261e; --d1:#e8eef8; --d2:#eaf4ec; --d3:#fbf1e2; --d4:#f4e9f6; --d5:#f1f1f1; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .slide { display:none; position:absolute; inset:0; padding:48px 64px 64px; overflow:auto; }
+  .slide.on { display:block; }
+  h1 { font-size:34px; margin:0 0 6px; } h2 { font-size:26px; margin:0 0 18px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .num { position:fixed; bottom:18px; right:28px; color:var(--muted); font-size:13px; }
+  .hint { position:fixed; bottom:18px; left:28px; color:var(--muted); font-size:13px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+  .card h3 { margin:0 0 10px; font-size:17px; }
+  ul.tree, ul.tree ul { list-style:none; margin:0; padding-left:22px; position:relative; }
+  ul.tree { padding-left:0; }
+  ul.tree ul::before { content:""; position:absolute; left:8px; top:0; bottom:12px; border-left:1px solid var(--line); }
+  ul.tree li { margin:4px 0; position:relative; }
+  ul.tree ul > li::before { content:""; position:absolute; left:-14px; top:13px; width:12px; border-top:1px solid var(--line); }
+  .n { display:inline-block; padding:2px 9px; border-radius:6px; border:1px solid var(--line); font-size:14px; }
+  .L0 { background:#fff; } .L1 { background:var(--d1); } .L2 { background:var(--d2); } .L3 { background:var(--d3); } .L4 { background:var(--d4); } .L5 { background:var(--d5); }
+  .dep { font-size:11px; color:var(--muted); margin-left:6px; }
+  .stop { color:var(--bad); font-weight:600; margin-left:6px; font-size:13px; }
+  .new { color:var(--ok); font-weight:600; margin-left:6px; font-size:13px; }
+  .rule { font-size:12px; color:var(--accent); margin-left:6px; }
+  .legend span { display:inline-block; margin-right:10px; font-size:13px; }
+  table { border-collapse:collapse; width:100%; font-size:15px; background:#fff; }
+  th,td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#f3f1ec; }
+  .big { font-size:40px; font-weight:700; color:var(--accent); }
+  .meter { height:16px; background:#eee; border-radius:8px; overflow:hidden; margin:6px 0 14px; }
+  .meter > div { height:100%; background:var(--ok); }
+  .warn { background:#fdecea; border:1px solid #f3b6b0; color:var(--bad); padding:10px 14px; border-radius:8px; }
+  ol.done li { margin:6px 0; }
+  .tag { font-size:12px; background:#f3f1ec; border-radius:4px; padding:1px 6px; color:var(--muted); }
+</style>
+</head>
+<body>
+<style>
+.msg{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:16px 20px;font-size:15px}
+.msg h4{margin:12px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)} .msg h4:first-child{margin-top:0}
+.msg ul{margin:0;padding-left:20px} .src{color:var(--accent);font-size:13px}
+.bad{border-left-color:var(--bad)} .good{border-left-color:var(--ok)}
+code{background:#f3f1ec;padding:0 4px;border-radius:3px;font-size:13px}
+</style>
+
+<section class="slide on">
+  <h1>A brief and a return, filled in</h1>
+  <p class="sub">Plan 15 · Global demo 05 · Story 1, helper B, in a sample project</p>
+  <ul class="tree">
+    <li><span class="n L2">sub-chef · Task "Add CSV export to reports"</span> <span class="tag">8 files · 3 areas</span>
+      <ul>
+        <li><span class="n L3">helper A · API</span> <span class="tag">src/api/export.ts · src/api/routes.ts · src/api/csv.ts</span></li>
+        <li><span class="n L3">helper B · UI</span> <span class="tag">src/ui/ExportButton.tsx · src/ui/ReportPage.tsx · src/ui/download.ts</span> <b>← this demo</b></li>
+        <li><span class="n L3">helper C · docs</span> <span class="tag">docs/export.md · docs/index.md</span></li>
+      </ul></li>
+  </ul>
+  <p class="sub" style="margin-top:18px">The project and file names are made up. They only show the shape of a brief and a return.</p>
+</section>
+
+<section class="slide">
+  <h2>Today's brief vs the standard's brief</h2>
+  <div class="cols">
+    <div class="msg bad"><h4>Today (vague)</h4><p>"Do the UI part of the CSV export Task."</p>
+      <p class="sub">Which files? May it touch the API? What should it send back? Does it know helper A exists?</p></div>
+    <div class="msg good"><h4>Standard</h4><p>Five labelled parts: goal, files, inherited rules, what to return, what's ruled out. See the next slide.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The brief helper B receives</h2>
+  <div class="msg">
+    <h4>1 · Goal</h4><p>Add an "Export CSV" button to the report page that downloads the current report as a CSV file.</p>
+    <h4>2 · Files</h4><ul>
+      <li>May edit: <code>src/ui/ExportButton.tsx</code> (new), <code>src/ui/ReportPage.tsx</code>, <code>src/ui/download.ts</code> (new)</li>
+      <li>Read only: <code>src/api/export.ts</code> (helper A is writing it: <code>GET /reports/:id/export.csv</code>), <code>src/ui/Button.tsx</code></li></ul>
+    <h4>3 · Rules you inherit</h4><ul>
+      <li>Never read, search or run the Verification Layer <span class="src">(from sub-chef)</span></li>
+      <li>Edit only the files listed above <span class="src">(from sub-chef's Task file scope)</span></li>
+      <li>Never ask the user <span class="src">(from execute-chef)</span></li>
+      <li>You are at depth 3 of 4: you may start up to 5 helpers, and they can start none <span class="src">(from the standard)</span></li></ul>
+    <h4>4 · Return</h4><p>Result (done / partly done / blocked) · files changed · findings with <code>file:line</code> · what you didn't do and why.</p>
+    <h4>5 · Already ruled out</h4><ul>
+      <li>No new dependency for CSV; the API returns the finished file.</li>
+      <li>No modal or preview: the button downloads directly.</li></ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The return helper B sends back</h2>
+  <div class="msg">
+    <h4>Result</h4><p><b>Partly done</b></p>
+    <h4>Files changed</h4><ul><li><code>src/ui/ExportButton.tsx</code> (new)</li><li><code>src/ui/download.ts</code> (new)</li><li><code>src/ui/ReportPage.tsx</code></li></ul>
+    <h4>Findings</h4><ul>
+      <li><code>src/ui/ReportPage.tsx:42</code>: the button sits in the existing toolbar, after "Print".</li>
+      <li><code>src/ui/download.ts:8</code>: the filename comes from the API's <code>Content-Disposition</code> header and falls back to <code>report.csv</code>.</li></ul>
+    <h4>What I didn't do</h4><ul>
+      <li>An error message when the download fails: it needs <code>src/ui/toast.ts</code>, which is not in my file list.</li></ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Why the shape matters</h2>
+  <table>
+    <tr><th>Part of the return</th><th>What the sub-chef does with it</th></tr>
+    <tr><td>Result: partly done</td><td>Knows not to mark the Task finished yet</td></tr>
+    <tr><td>Files changed</td><td>Checks that no helper touched another's files (Q4 failure B)</td></tr>
+    <tr><td>Findings with <code>file:line</code></td><td>Can review exact lines instead of trusting a summary (Q4 failure E)</td></tr>
+    <tr><td>What I didn't do: the toast</td><td><code>toast.ts</code> isn't in the Task's file scope either, so the sub-chef lists it under "what I didn't do" in <i>its own</i> return. The gap travels up; nothing is silently dropped</td></tr>
+  </table>
+</section>
+
+<div class="hint">← → to move</div>
+<div class="num" id="num"></div>
+<script>
+  const s = [...document.querySelectorAll('.slide')]; let i = 0;
+  function show(k){ i = Math.max(0, Math.min(s.length-1, k)); s.forEach((e,j)=>e.classList.toggle('on', j===i)); document.getElementById('num').textContent = (i+1)+' / '+s.length; }
+  document.addEventListener('keydown', e => { if (e.key==='ArrowRight') show(i+1); if (e.key==='ArrowLeft') show(i-1); });
+  show(0);
+</script>
+</body>
+</html>

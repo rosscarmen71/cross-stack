@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Plan 14: one living Verification Layer</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--pass:#1a7f37;--fail:#cf222e;--warn:#9a6700;--code:#eff1f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;height:100vh;overflow:hidden}
+.slide{display:none;position:absolute;inset:0;padding:44px 64px 60px;flex-direction:column}
+.slide.on{display:flex}
+h1{font-size:34px;margin:0 0 6px}h2{font-size:28px;margin:0 0 18px}
+.sub{color:var(--mute);margin:0 0 20px}
+.num{position:absolute;bottom:18px;right:28px;color:var(--mute);font-size:13px}
+.hint{position:absolute;bottom:18px;left:28px;color:var(--mute);font-size:13px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 18px;font:14px/1.55 ui-monospace,Menlo,monospace;margin:0;overflow:auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.card h3{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.bad{color:var(--fail)}.good{color:var(--pass)}.warn{color:var(--warn)}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:15.5px}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--code)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+ul{margin:6px 0;padding-left:22px}li{margin:4px 0}
+.big{font-size:44px;font-weight:800}
+.stats{display:flex;gap:16px;margin-bottom:18px}.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.stat small{color:var(--mute);display:block}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 7px;color:var(--mute);margin-left:4px}
+.tag.c{border-color:var(--warn);color:var(--warn)}
+</style></head><body>
+
+<section class="slide">
+<h1>One living Verification Layer</h1><p class="sub">Plan 14 · before → after · what the layer looks like and what happens to the Checks we have</p>
+<div class="cols"><div class="card"><h3>Today</h3><ul>
+<li>Checks are filed <b>by the plan that asked for them</b>: <code>test/plan_1/</code> … <code>plan_5/</code></li>
+<li>One coverage map per plan</li><li>A later plan may already edit or remove an older Check, but <b>you never approve it</b>, and the reason is noted only in the later plan's own map</li>
+<li class="warn">25 Checks skip forever</li></ul></div>
+<div class="card"><h3>After</h3><ul>
+<li><b>One suite</b> that always describes how the project behaves <i>today</i>, grouped by <b>what it checks</b></li>
+<li>Each Check says who made it, changed it or cited it, and why</li>
+<li>Three rules (trees 01–03) for every non-linear case</li>
+<li class="good">0 skipped · every plan still traceable</li></ul></div></div>
+</section>
+
+<section class="slide">
+<h2>Before: the layer on <code>main</code>, 2026-12-03</h2>
+<div class="stats">
+<div class="stat"><span class="big">292</span><small>Checks in 5 folders</small></div>
+<div class="stat"><span class="big warn">25</span><small>skipped forever (run-scoped guards of done plans)</small></div>
+<div class="stat"><span class="big">0</span><small>red today; a Judge sorts new failures, but only while a plan runs</small></div>
+<div class="stat"><span class="big bad">?</span><small>plan 4's Checks are not on <code>main</code></small></div></div>
+<pre>test/
+├── plan_1/   58 Checks  (11 skipped)     plan-1-coverage.md
+├── plan_2/   69 Checks  ( 8 skipped)     plan-2-coverage.md   ← reads cross-plan's exact wording
+├── plan_3/   92 Checks  ( 2 skipped)     plan-3-coverage.md
+├── plan_5/   67 Checks  ( 4 skipped)     plan-5-coverage.md
+├── hooks/     6 Checks
+└── evidence/plan-&lt;n&gt;/…</pre>
+</section>
+
+<section class="slide">
+<h2>Why per-plan breaks: one story</h2>
+<div class="cols"><div class="card"><h3>Plan A changes how the demo loop ends</h3><pre style="border:0;padding:0">
+Which Checks are about the demo loop?
+  test/plan_2/…   test/plan_3/…   test/plan_5/…
+→ dig through every folder
+→ plan 2's Check is edited in place (allowed today)
+→ you are not asked
+→ the reason is only in plan A's map
+→ nothing updates plan 2's map, so it still
+  describes the old rule: now it is stale</pre></div>
+<div class="card"><h3>What the research says</h3><ul>
+<li>A 1:1 story → test file layout is a named <b>anti-pattern</b>: old tests freeze, duplicates pile up (Schwab)</li>
+<li>Organize by functional area; throw stories away once delivered (Adzic, <i>Effective BDD</i>)</li>
+<li>A behavior change edits the existing test, in the same change (<i>SWE at Google</i>)</li>
+<li>Ticket IDs are metadata, not folders (Serenity/JS, IBM, Jama)</li></ul>
+<p class="sub" style="margin-top:10px">Source: <code>plan/plan-14/research-01-test-organization.md</code></p></div></div>
+</section>
+
+<section class="slide">
+<h2>After: one suite, grouped by what it checks</h2>
+<div class="cols" style="grid-template-columns:2fr 1fr"><pre style="font-size:13px">one suite                               (area names illustrative:
+├── cross-plan                           real areas come from the Seam Map)
+│   ├── Demo loop
+│   │   ├── test_demo_loop_ends_on_enough_or_stop   <span class="tag">made by 2</span><span class="tag c">changed by A</span>
+│   │   └── test_step_1_2_shows_demo_menu           <span class="tag">made by 2</span><span class="tag">cited by B</span>
+│   └── Plan View …
+├── cross-research …
+├── cross-execute …
+├── grill skills …
+├── docs …
+└── Guards                      (always-true guards only;
+                                 run-scoped guards live only while their plan runs)</pre>
+<div class="card"><h3>Every plan stays traceable</h3><pre style="border:0;padding:0;font-size:13px;white-space:pre-wrap">Filter: plan 2
+  41 items → 39 proven today
+            2 changed later (by plan A)
+  History of one Check:
+    only "enough" ends the loop    ← plan 2
+    → "enough" or "stop"           ← plan A:
+                                     "users kept typing stop"</pre>
+<p class="sub">See demo 04, the Layer View.</p></div></div>
+</section>
+
+<section class="slide">
+<h2>Migration: what happens to each of today's 292 Checks</h2>
+<table><tr><th>Today</th><th class="n">#</th><th>After</th></tr>
+<tr><td>Checks of done plans 1, 2, 3, 5 that test lasting behavior</td><td class="n">261</td><td>Moved into the area they check; <code>made by plan N</code> kept; still pass</td></tr>
+<tr><td>Run-scoped guards of done plans (skip forever today)</td><td class="n">25</td><td><b>Removed</b> from the suite; plan N's record says "passed throughout, removed"</td></tr>
+<tr><td><code>hooks/</code> Checks</td><td class="n">6</td><td>Moved into their area, same as the rest</td></tr>
+<tr><td>Two Checks found to test exactly the same requirement</td><td class="n">?</td><td>Merged into one, the other plan <code>cited</code>; each merge recorded</td></tr>
+<tr><td>A Check whose behavior no longer exists</td><td class="n">?</td><td>Retired with a reason, never silently deleted</td></tr>
+<tr><td>Coverage maps <code>plan-<tr><td>5 coverage maps <code>plan-&lt;n&gt;-coverage.md</code></td><td class="n">5</td>lt;n<tr><td>5 coverage maps <code>plan-&lt;n&gt;-coverage.md</code></td><td class="n">5</td>gt;-coverage.md</code> on <code>main</code></td><td class="n">4</td><td>Gone; each plan's items and record are seen through the plan filter</td></tr>
+<tr><td>Plan 4's Checks (not on <code>main</code>)</td><td class="n">?</td><td>Stay on plan 4's branch while it is unfinished, and join the suite when plan 4 merges</td></tr></table>
+<p class="sub" style="margin-top:12px">Every Check is accounted for: moved, removed, merged or retired, each with a reason. Nothing is lost silently. "?" = counted during the migration.</p>
+</section>
+
+<section class="slide">
+<h2>The rules, on one page</h2>
+<div class="cols" style="grid-template-columns:1fr 1fr 1fr">
+<div class="card"><h3>01 A plan touches a Check</h3><ul style="font-size:15px">
+<li>Exactly the same requirement → cite, no duplicate</li><li>Earlier plan's behavior changed → edit in place, "changed by N: why", you approve</li>
+<li>Removed → delete, "retired by N: why", you approve</li><li>Unchanged but broke → fix to test behavior, not wording</li>
+<li>Two unfinished plans contradict → you decide, before anything is built</li></ul></div>
+<div class="card"><h3>02 A Check goes red</h3><ul style="font-size:15px">
+<li>Flaky → one try at fixing it, then quarantined with a deadline, never a pass</li><li>Could not run → fix the environment, run again, never a pass</li><li>Listed by the plan → the updated Check is judged</li>
+<li>Not listed but intended → missed impact, counted</li><li>Not intended → regression, no "done"</li>
+<li>Red on main with no plan running → you're told, next run waits</li></ul></div>
+<div class="card"><h3>03 A plan ends</h3><ul style="font-size:15px">
+<li>Done → guards removed, final record written</li><li>Until it merges, its Checks stay on its own branch</li><li>Paused → compared with main on resume</li>
+<li>Discarded → main was never touched; Checks for work already merged stay</li><li>Its own Checks red or quarantined, or any that could not run → not done</li></ul></div></div>
+</section>
+
+<section class="slide">
+<h2>What done looks like</h2>
+<ul style="font-size:18px">
+<li>No <code>test/plan_&lt;n&gt;/</code> folders and no <code>plan-&lt;n&gt;-coverage.md</code> left; all 292 Checks accounted for, each with a reason</li>
+<li><b>0 skipped</b> in the permanent suite</li>
+<li>The cross skills follow trees 01–03, so every later plan edits, retires or cites old Checks red-first, and records it</li>
+<li>For any plan you can see what it asked for, what proves it today, and who changed or retired what, and why</li>
+<li>Never: a change with no record, a regression waved off as stale, a red nobody owns, a weakened Check</li>
+<li>Follows the researched practices, and records any departure and why</li></ul>
+</section>
+
+<div class="hint">← → to move</div><div class="num" id="num"></div>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+function go(k){i=Math.max(0,Math.min(S.length-1,k));S.forEach((s,j)=>s.classList.toggle('on',j===i));document.getElementById('num').textContent=(i+1)+' / '+S.length}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});go(0);
+</script></body></html>

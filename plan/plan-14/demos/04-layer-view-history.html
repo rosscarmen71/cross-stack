@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification Layer</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--code:#eff1f3;
+--pass:#1a7f37;--fail:#cf222e;--err:#bc4c00;--exp:#8c959f;--unc:#8250df;--hover:#f3f6fa}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--code:#262c36;
+--pass:#3fb950;--fail:#f85149;--err:#db6d28;--exp:#6e7681;--unc:#a371f7;--hover:#1c2129}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+code,pre{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--mute)}
+.bar b{color:var(--ink)}
+.bar select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.stale-banner{display:none;background:#fff8c5;color:#4d2d00;border-bottom:1px solid #d4a72c;padding:6px 16px;font-size:13px}
+@media (prefers-color-scheme:dark){.stale-banner{background:#3a3000;color:#e3b341;border-color:#9e6a03}}
+body.stale .stale-banner{display:block}
+.proto{margin-left:auto;font-size:12px;border:1px dashed var(--line);border-radius:6px;padding:2px 8px}
+main{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-bottom:10px}
+.legend b{color:var(--ink)}
+.st{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;vertical-align:-2px;margin-right:4px;flex:none;font-style:normal;font-weight:900;font-size:13px;line-height:1}
+/* every state has its own shape, so the view reads correctly in grayscale */
+.st.pass::before{content:'✓';color:var(--pass)}
+.st.fail::before{content:'✗';color:var(--fail)}
+.st.error::before{content:'◆';color:var(--err)}
+.st.expected::before{content:'○';color:var(--exp)}
+.st.uncovered::before{content:'⬚';color:var(--unc)}
+body.stale .st{opacity:.45}
+.heat{display:flex;flex-wrap:wrap;gap:4px}
+.box{min-width:110px;height:78px;border-radius:6px;padding:8px 10px;color:#fff;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;border:0;text-align:left;font-family:inherit;transition:transform .1s}
+.box:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.box .n{font-weight:700;font-size:13px}.box .c{opacity:.92}
+.box.pass{background:var(--pass)}.box.fail{background:var(--fail)}.box.error{background:var(--err)}
+.box.expected{background:var(--exp)}.box.uncovered{background:var(--unc)}
+body.stale .box{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px);opacity:.7}
+.total{font-size:13px;margin:10px 0 0;color:var(--mute)}.total b{color:var(--ink)}
+.tree{margin-top:16px}
+.row{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;cursor:pointer;user-select:none}
+.row:hover{background:var(--hover)}
+.row.sel{background:var(--hover);outline:2px solid var(--acc)}
+.tw{width:14px;color:var(--mute);flex:none;font-size:11px}
+.lvl0{font-weight:700;font-size:15px;margin-top:6px}.lvl1{padding-left:24px;font-weight:600}.lvl2{padding-left:44px}.lvl3{padding-left:64px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbar{display:inline-flex;width:110px;height:8px;border-radius:4px;overflow:hidden;background:var(--code);flex:none}
+.sbar i{display:block;height:100%}
+.cnt{font-size:12px;color:var(--mute);min-width:62px;text-align:right;flex:none}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--mute);flex:none;font-family:-apple-system,system-ui,sans-serif}
+.tag.shared{border-color:var(--acc);color:var(--acc)}
+.hidden{display:none}
+.detail{position:sticky;top:56px}
+.detail .empty{color:var(--mute);text-align:center;padding:40px 10px}
+.dh{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.pill{border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;color:#fff}
+.pill.pass{background:var(--pass)}.pill.fail{background:var(--fail)}.pill.error{background:var(--err)}.pill.expected{background:var(--exp)}.pill.uncovered{background:var(--unc)}
+.crumb{font-size:12px;color:var(--mute);margin-bottom:12px}
+.sec{border-top:1px solid var(--line);padding:10px 0}
+.sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 6px}
+.why{font-size:14px}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.shot{border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:11px;color:var(--mute)}
+.shot div{height:86px;background:repeating-linear-gradient(45deg,var(--code) 0 8px,var(--bg) 8px 16px);display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.shot span{display:block;padding:2px 6px}
+.files{font-size:12px;margin-top:6px}.files a{color:var(--acc);margin-right:10px;text-decoration:none}
+blockquote{margin:0;border-left:3px solid var(--acc);padding:4px 10px;background:var(--bg)}
+blockquote small{display:block;color:var(--mute);margin-top:4px}
+blockquote a{color:var(--acc)}
+.cmd{display:flex;gap:6px;align-items:stretch}
+.cmd pre{flex:1;margin:0;background:var(--code);padding:8px;border-radius:6px;font-size:11.5px;white-space:pre-wrap;word-break:break-all}
+.cmd button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:0 10px;cursor:pointer}
+.flash{animation:fl 1.2s}@keyframes fl{0%{background:#fff8c5}100%{background:transparent}}
+.st.quar::before{content:'⏸';color:#9a6700;font-size:11px}
+.box.quar{background:#9a6700}.pill.quar{background:#9a6700}
+.tag.chg{border-color:#9a6700;color:#9a6700}
+.tag.exp{border-color:var(--exp)}
+.hist{font-size:12.5px;font-family:ui-monospace,Menlo,monospace;background:var(--bg);border-radius:6px;padding:8px;line-height:1.7}
+.hist .who{color:var(--mute)}
+.hist .old{text-decoration:line-through;color:var(--mute)}
+.owner{font-size:13px;padding:6px 8px;border-radius:6px;background:var(--bg)}
+.owner b{color:var(--fail)}
+.record{margin-top:12px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre;line-height:1.6;display:none}
+.retired .lbl{text-decoration:line-through;color:var(--mute)}
+.alert a{color:inherit;font-weight:700}
+.alert{background:#ffebe9;color:#82071e;border-bottom:1px solid #ff818266;padding:6px 16px;font-size:13px}
+@media (prefers-color-scheme:dark){.alert{background:#3c0d0d;color:#ff9492}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Verification Layer</b>
+  <span>last run <b>2026-12-14 09:30</b> · commit <code>8f31c2e</code> · one living suite</span>
+  <label>Showing <select id="fWhere"><option value="main">main</option><option value="B">plan B's branch (in progress)</option></select></label>
+  <label>Plan <select id="fPlan"></select></label>
+  <span class="proto">prototype · fake data · plans A and B are invented</span>
+</div>
+<div class="alert" id="mainAlert">✗ <b>Red on main:</b> 1 Check is red that no running plan caused. You were told on 2026-12-13; no new plan run starts on this baseline until you decide. <a href="#" id="jumpRed">Show it</a></div>
+<main>
+  <section>
+    <div class="card">
+      <h2 id="ovTitle">Overview</h2>
+      <div class="legend" id="legend"></div>
+      <div class="heat" id="heat"></div>
+      <div class="total" id="total"></div>
+      <div class="record" id="record"></div>
+    </div>
+    <div class="card tree" id="tree"></div>
+  </section>
+  <aside class="card detail" id="detail"><div class="empty">Click any Check to see its state, who owns it if it is red, the requirement it proves today and its <b>history</b>: which plan made it, which later plans changed it, and why.<br><br>Pick a plan in the filter to see everything that plan asked for, including what later plans changed or retired.</div></aside>
+</main>
+<script>
+const STATES={pass:'pass',expected:'expected red',fail:'fail',error:'error',uncovered:'uncovered',quar:'quarantined'};
+const RANK={fail:6,error:5,quar:4,uncovered:3,expected:2,pass:1};
+const SHAPE={pass:"✓",fail:"✗",error:"◆",expected:"○",uncovered:"⬚",quar:"⏸"};
+const PLANS={'1':'done 2026-11-28','2':'done 2026-11-30','3':'done 2026-12-01','5':'done 2026-12-03','A':'done 2026-12-14','B':'in progress'};
+const RECORD={
+'A':`Plan A — done 2026-12-14
+  Items: 12 → all proven by green Checks
+  Changed older Checks: 2 (plan 2 ×2) — approved in plan review
+  Retired: 1 (plan 3: "Plan View polls every 2 s")
+  Missed impacts: 1 (plan 2 ≥2-ideas)
+  Guards: 3, passed throughout, removed
+  Quarantined (other plans'): 1 (plan 3 live refresh)`,
+'2':`Plan 2 — done 2026-11-30
+  Items: 41 → 39 proven today, 2 changed later (by plan A)
+  Changed older Checks: 0
+  Retired: 0
+  Missed impacts: 0
+  Guards: 8, passed throughout, removed
+  Quarantined (other plans'): 0`,
+'B':`Plan B — in progress
+  Items: 5 → 3 expected red (not built yet), 2 pass
+  Changed older Checks: 1 (plan 5 ×1) — approved in plan review
+  Not done until every Check for its own items is green`,
+'3':`Plan 3 — done 2026-12-01
+  Items: 23 → 21 proven today, 1 quarantined, 1 retired later (by plan A)
+  Guards: 2, passed throughout, removed`,
+'1':`Plan 1 — done 2026-11-28
+  Items: 14 → all proven by green Checks today
+  Guards: 11, passed throughout, removed`,
+'5':`Plan 5 — done 2026-12-03
+  Items: 18 → all proven by green Checks on main
+  Guards: 4, passed throughout, removed`};
+// h = history: [plan, date, requirement text, why]
+let n=0;const C=(name,state,o={})=>({id:'c'+(n++),name,state,...o});
+const ALL=[
+ {area:'cross-plan',features:[
+  {name:'Demo loop',reqs:[
+   {name:'"enough" or "stop" ends the demo loop',src:'plan/plan-A.md · Final Verification #3',quote:'The demo loop ends only on an explicit "enough" or "stop".',checks:[
+     C('test_demo_loop_ends_on_enough_or_stop','pass',{origin:'2',h:[['2','2026-11-30','only "enough" ends the loop','first written'],['A','2026-12-10','"enough" or "stop" ends the loop','users kept typing stop']]})]},
+   {name:'≥ 3 new demo ideas after each approval',src:'plan/plan-A.md · Final Verification #4',quote:'After each approved demo, at least 3 new demo ideas are offered.',checks:[
+     C('test_offers_new_demo_ideas_after_approval','pass',{origin:'2',h:[['2','2026-11-30','at least 2 new ideas','first written'],['A','2026-12-12','at least 3 new ideas','missed impact: plan A\'s demo showed 3; found during the run, approved before done']]})]},
+   {name:'Menu of ≥ 3 demo ideas before any demo',src:'plan/plan-2.md · Final Verification #4',quote:'Step 1.2 shows a menu of at least 3 demo ideas before building any demo.',checks:[
+     C('test_step_1_2_shows_demo_menu','pass',{origin:'2',cites:['B'],h:[['2','2026-11-30','menu of ≥ 3 ideas','first written'],['B','2026-12-13','(same requirement, cited, no new Check)','plan B asked for exactly this again']]})]}]},
+  {name:'Plan View',reqs:[
+   {name:'Refreshes when the plan file changes',src:'plan/plan-3.md · Final Verification #7',quote:'Within 2 s of the plan file changing, the Plan View shows the change.',checks:[
+     C('test_plan_view_live_refresh','quar',{origin:'3',shots:true,why:'Quarantined 2026-12-12: measured 2.1 s once and 1.8 s on rerun. Reason: timing flakiness on a loaded machine. Deadline 2026-12-21. It never counts as a pass while quarantined.',h:[['3','2026-12-01','change shows within 2 s','first written']]})]},
+   {name:'Renders the road map table',src:'plan/plan-3.md · Final Verification #3',quote:'The Plan View renders the road map as a table with one row per Task.',checks:[
+     C('test_plan_view_road_map_table','pass',{origin:'3',shots:true,h:[['3','2026-12-01','road map as a table, one row per Task','first written'],['A','2026-12-11','(requirement unchanged; Check fixed to read the table, not exact heading text)','brittle Check: plan A moved the heading, behavior unchanged']]})]}]}]},
+ {area:'cross-research',features:[
+  {name:'Scope playbooks',reqs:[
+   {main:{name:'Broad scope stays within 900 words',src:'plan/plan-5/task-1.md · Final Verification #4',quote:'A broad-scope report is at most 900 words, not counting sources.'},name:'Broad scope stays within 700 words',src:'plan/plan-B.md · Final Verification #2',quote:'A broad-scope report is at most 700 words, not counting sources.',checks:[
+     C('test_broad_scope_word_cap','expected',{origin:'5',main:{state:'pass',why:''},why:'Expected red: not built yet. Plan B changes the cap from 900 to 700 words; the current reports are about 850 words. Must be green before plan B is done.',h:[['5','2026-12-03','at most 900 words','first written'],['B','2026-12-13','at most 700 words','reports were too long to read in one sitting']]})]},
+   {name:'Every report opens with a TL;DR',src:'plan/plan-5/task-1.md · Final Verification #1',quote:'Every report starts with a TL;DR of at most 3 lines.',checks:[
+     C('test_tldr_first','pass',{origin:'5',h:[['5','2026-12-03','TL;DR of at most 3 lines','first written']]})]}]},
+  {name:'Report sources',reqs:[
+   {name:'Every source link resolves',src:'plan/plan-B.md · Final Verification #4',quote:'Every cited URL in a report returns HTTP 200 when checked.',checks:[
+     C('test_every_source_link_resolves','expected',{origin:'B',why:'Expected red: not built yet. No link checker exists.',h:[['B','2026-12-13','every cited URL returns 200','first written']]}),
+     C('test_dead_link_is_reported_by_name','expected',{origin:'B',why:'Expected red: not built yet.',h:[['B','2026-12-13','a dead link is named in the report','first written']]})]}]}]},
+ {area:'docs',features:[
+  {name:'Skill catalogue',reqs:[
+   {name:'Every skill is listed',src:'plan/plan-1.md · Final Verification #8',quote:'docs/skill-catalogue.md lists every skill in skills/.',checks:[
+     C('test_catalogue_lists_every_skill','fail',{origin:'1',redOnMain:true,why:'skills/cross-map/ is not listed in docs/skill-catalogue.md.',owner:'<b>You</b>: red on main since 2026-12-13, caused by no running plan. Judge\'s read: <i>regression</i>: commit <code>4c1d9e0</code> (a hand edit) added the skill without updating the catalogue. You were told; no new plan run starts on this baseline until you decide.',h:[['1','2026-11-28','every skill in skills/ is listed','first written']]})]}]},
+  {name:'Diagrams',reqs:[
+   {name:'Every principle has its diagram',src:'plan/plan-1.md · Final Verification #9',quote:'docs/images has one SVG per principle, rebuilt by build.py.',checks:[
+     C('test_every_principle_has_svg','pass',{origin:'1',h:[['1','2026-11-28','one SVG per principle','first written']]})]}]}]},
+ {area:'Guards',features:[
+  {name:'Always true',reqs:[
+   {name:'Hooks block product edits by a Verification Handler',src:'plan/plan-7.md · Final Verification #5',quote:'A Verification Handler cannot change product code.',checks:[
+     C('test_guard_handler_cannot_edit_product_code','pass',{origin:'7',h:[['7','2026-12-02','handler cannot edit product code','first written']]})]}]},
+  {name:'Plan B run only (never reaches main)',reqs:[
+   {name:'Plan B changes no file outside its scope',src:'plan/plan-B.md · Final Verification #9',quote:'Plan B changes no file outside its road map\'s file scopes.',checks:[
+     C('test_guard_plan_b_stays_in_scope','pass',{origin:'B',why:'Run-scoped guard: it exists only on plan B\'s branch and is removed before plan B merges, with its result kept in plan B\'s record.',h:[['B','2026-12-13','no file outside the file scopes','first written']]})]}]}]},
+];
+const onMain=()=>document.getElementById('fWhere').value==='main';
+// main never holds plan B's unfinished Check changes: drop them, or show the Check as it was before plan B
+function DATA(){if(!onMain())return ALL;
+  return ALL.map(a=>({...a,features:a.features.map(f=>({...f,reqs:f.reqs.map(r=>({...r,...(r.main||{}),checks:r.checks.filter(c=>c.origin!=='B').map(c=>({...c,...(c.main||{}),h:c.h.filter(x=>x[0]!=='B')}))})).filter(r=>r.checks.length)})).filter(f=>f.reqs.length)})).filter(a=>a.features.length)}
+const RETIRED=[
+ {plan:'3',area:'cross-plan',name:'Plan View polls every 2 s',quote:'The Plan View polls the plan file every 2 s.',by:'A',date:'2026-12-10',why:'replaced by live reload (plan A)'},
+];
+const plansOf=c=>[c.origin,...c.h.slice(1).map(x=>x[0])];
+const reqState=r=>r.checks.length?worst(r.checks.map(c=>c.state)):'uncovered';
+function worst(l){return l.reduce((a,b)=>RANK[b]>RANK[a]?b:a,'pass')}
+const fPlan=document.getElementById('fPlan');
+function fillPlans(){const keep=fPlan.value;fPlan.innerHTML='<option value="">all</option>'+Object.keys(PLANS).filter(p=>p!=='B'||!onMain()).sort().map(p=>`<option value="${p}">plan ${p} (${PLANS[p]})</option>`).join('');fPlan.value=[...fPlan.options].some(o=>o.value===keep)?keep:''}
+fillPlans();
+const keep=c=>!fPlan.value||plansOf(c).includes(fPlan.value);
+function view(){return DATA().map(a=>({area:a.area,features:a.features.map(f=>({name:f.name,reqs:f.reqs.map(r=>({...r,checks:r.checks.filter(keep)})).filter(r=>r.checks.length)})).filter(f=>f.reqs.length)})).filter(a=>a.features.length)}
+function tally(items){const t={pass:0,expected:0,fail:0,error:0,uncovered:0,quar:0};items.forEach(s=>t[s]++);return t}
+function statesOf(node){if(node.checks)return node.checks.length?node.checks.map(c=>c.state):['uncovered'];return(node.reqs||node.features).flatMap(statesOf)}
+const COL={pass:'pass',expected:'exp',uncovered:'unc',error:'err',fail:'fail',quar:'quar'};
+function sbar(t){const tot=Object.values(t).reduce((a,b)=>a+b,0)||1;return '<span class="sbar">'+['pass','expected','uncovered','quar','error','fail'].map(k=>t[k]?`<i style="width:${t[k]/tot*100}%;background:${k==='quar'?'#9a6700':'var(--'+COL[k]+')'}"></i>`:'').join('')+'</span>'}
+function cnt(t){const bad=t.fail+t.error;const tot=Object.values(t).reduce((a,b)=>a+b,0);return bad?`${bad} bad / ${tot}`:`${tot}`}
+const ci={};
+function planTag(c){const ch=c.h.slice(1).filter(x=>!x[2].startsWith('(same'));const cited=c.h.slice(1).filter(x=>x[2].startsWith('(same'));
+  return `<span class="tag">made by plan ${c.origin}</span>`+(ch.length?`<span class="tag chg">changed by ${ch.map(x=>'plan '+x[0]).join(', ')}</span>`:'')+(cited.length?`<span class="tag">cited by ${cited.map(x=>'plan '+x[0]).join(', ')}</span>`:'')+(c.state==='expected'?`<span class="tag exp">not built yet</span>`:'')}
+function render(){
+  const p=fPlan.value;
+  const V=view().sort((x,y)=>(RANK[worst(statesOf(y))]-RANK[worst(statesOf(x))])||x.area.localeCompare(y.area));
+  const all=V.flatMap(statesOf);const T=tally(all);
+  document.getElementById('ovTitle').textContent=p?`Plan ${p}: everything it asked for, as proven today`:onMain()?'Overview: the one living suite, on main':"Overview: the suite on plan B's branch";
+  document.getElementById('legend').innerHTML=Object.keys(STATES).map(k=>`<span><i class="st ${k}"></i>${STATES[k]} <b>${T[k]}</b></span>`).join('');
+  document.getElementById('heat').innerHTML=V.map((a,i)=>{const t=tally(statesOf(a));const w=worst(statesOf(a));const tot=statesOf(a).length;
+    const desc=w==='pass'?'all pass':w==='expected'?`${t.expected} expected red`:w==='quar'?`${t.quar} quarantined`:`${t.fail} fail`;
+    return `<button class="box ${w}" style="flex:${tot} 1 ${Math.max(120,tot*22)}px" data-area="${i}"><span class="n">${SHAPE[w]} ${a.area}</span><span class="c">${desc}<br>${tot} Checks</span></button>`}).join('');
+  const bad=T.fail+T.error;
+  document.getElementById('total').innerHTML=(bad?`<b style="color:var(--fail)">${T.fail} failing · ${T.error} erroring</b> of ${all.length}`:`<b style="color:var(--pass)">Nothing failing</b> · ${all.length} total`)+` · ${T.expected} not built yet · ${T.uncovered||0} uncovered · ${T.quar} quarantined · 0 skipped`;
+  const rec=document.getElementById('record');rec.style.display=p?'block':'none';rec.textContent=p?RECORD[p]:'';
+  let h=`<h2>${p?'Plan '+p+"'s items, by area":'By area'}</h2>`;
+  V.forEach((a,ai)=>{const t=tally(statesOf(a));const open=!!p||t.fail+t.error+t.quar>0;
+    h+=`<div class="row lvl0" data-t="a${ai}" id="area${ai}"><span class="tw">${open?'▾':'▸'}</span><i class="st ${worst(statesOf(a))}"></i><span class="lbl">${a.area}</span>${sbar(t)}<span class="cnt">${cnt(t)}</span></div><div class="kids ${open?'':'hidden'}" id="k-a${ai}">`;
+    a.features.forEach((f,fi)=>{const t2=tally(statesOf(f));const o2=!!p||t2.fail+t2.error+t2.quar>0;
+      h+=`<div class="row lvl1" data-t="f${ai}_${fi}"><span class="tw">${o2?'▾':'▸'}</span><i class="st ${worst(statesOf(f))}"></i><span class="lbl">${f.name}</span>${sbar(t2)}<span class="cnt">${cnt(t2)}</span></div><div class="kids ${o2?'':'hidden'}" id="k-f${ai}_${fi}">`;
+      f.reqs.forEach((r,ri)=>{const rs=reqState(r);const o3=!!p||rs==='fail'||rs==='quar';const key=`r${ai}_${fi}_${ri}`;
+        h+=`<div class="row lvl2" data-t="${key}"><span class="tw">${o3?'▾':'▸'}</span><i class="st ${rs}"></i><span class="lbl">${r.name}</span><span class="cnt">${r.checks.length} Check${r.checks.length===1?'':'s'}</span></div><div class="kids ${o3?'':'hidden'}" id="k-${key}">`;
+        r.checks.forEach(c=>{ci[c.id]={c,req:r,area:a.area,feature:f.name};
+          h+=`<div class="row lvl3" data-c="${c.id}"><span class="tw"></span><i class="st ${c.state}"></i><span class="lbl">${c.name}</span>${planTag(c)}</div>`});
+        h+='</div>'});h+='</div>'});h+='</div>'});
+  const ret=RETIRED.filter(x=>!p||x.plan===p||x.by===p);
+  if(p&&ret.length){h+=`<div class="row lvl0" style="margin-top:14px"><span class="tw">▾</span><span class="lbl" style="color:var(--mute)">Retired (not in the suite, not counted)</span></div>`;
+    ret.forEach((x,i)=>{ci['ret'+i]={ret:x};h+=`<div class="row lvl2 retired" data-c="ret${i}"><span class="tw"></span><i class="st" style="color:var(--mute)">–</i><span class="lbl">${x.name}</span><span class="tag chg">retired by plan ${x.by}</span></div>`})}
+  document.getElementById('tree').innerHTML=h;
+}
+function showDetail(key){
+  const e=ci[key];if(!e)return;
+  document.querySelectorAll('.row.sel').forEach(r=>r.classList.remove('sel'));document.querySelectorAll(`[data-c="${key}"]`).forEach(r=>r.classList.add('sel'));
+  const d=document.getElementById('detail');
+  if(e.ret){const x=e.ret;d.innerHTML=`<div class="dh"><span class="pill" style="background:var(--exp)">RETIRED</span><b>${x.name}</b></div><div class="crumb">${x.area} · asked for by plan ${x.plan}</div>
+    <div class="sec"><h3>History</h3><div class="hist"><span class="who">plan ${x.plan}</span> ${x.quote}<br>→ <b>retired</b> <span class="who">← plan ${x.by}, ${x.date}: "${x.why}"</span></div></div>
+    <div class="sec"><h3>Why no Check</h3><div class="why">The behavior was removed on purpose and the removal is not itself a requirement, so the Check was deleted. Plan ${x.by} listed the deletion and you approved it in its plan review. It is not in the suite and is not counted.</div></div>`;return}
+  const c=e.c,st=c.state;
+  const why=c.why||'Passes: the behavior the requirement describes was observed.';
+  const hist=c.h.map((x,i)=>i===0?`<span class="who">plan ${x[0]}, ${x[1]}</span><br>&nbsp;&nbsp;${x[2]}`:`<br>→ ${x[2]}<br>&nbsp;&nbsp;<span class="who">← plan ${x[0]}, ${x[1]}: "${x[3]}"</span>`).join('');
+  d.innerHTML=`<div class="dh"><span class="pill ${st}">${STATES[st].toUpperCase()}</span></div>
+  <div style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all;margin-bottom:4px">${c.name}</div>
+  <div class="crumb">${e.area} ▸ ${e.feature} ▸ ${e.req.name}<br>last run 2026-12-14 09:30</div>
+  ${st==='fail'?`<div class="sec"><h3>Who owns this red</h3><div class="owner">${c.owner}</div></div>`:''}
+  <div class="sec"><h3>Why it is ${STATES[st]}</h3><div class="why">${why}</div></div>
+  <div class="sec"><h3>Requirement it proves today</h3><blockquote>“${e.req.quote}”<small><a href="#">${e.req.src}</a></small></blockquote></div>
+  <div class="sec"><h3>History</h3><div class="hist">${hist}</div></div>
+  <div class="sec"><h3>Evidence</h3><div class="files"><a href="#">📄 log.txt</a>${c.shots?'<a href="#">🖼 demo.png</a><a href="#">🖼 real.png</a>':''}</div></div>`;
+}
+document.getElementById('tree').addEventListener('click',ev=>{const row=ev.target.closest('.row');if(!row)return;
+  if(row.dataset.c){showDetail(row.dataset.c);return}
+  const k=document.getElementById('k-'+row.dataset.t);if(!k)return;k.classList.toggle('hidden');row.querySelector('.tw').textContent=k.classList.contains('hidden')?'▸':'▾'});
+document.getElementById('heat').addEventListener('click',ev=>{const b=ev.target.closest('.box');if(!b)return;const row=document.getElementById('area'+b.dataset.area);row.scrollIntoView({behavior:'smooth',block:'start'});const first=document.getElementById('k-a'+b.dataset.area).querySelector('.lvl3 .st.fail,.lvl3 .st.quar,.lvl3 .st.expected');if(first)showDetail(first.closest('.row').dataset.c)});
+document.getElementById('jumpRed').onclick=ev=>{ev.preventDefault();fPlan.value='';render();const r=document.querySelector('.lvl3 .st.fail').closest('.row');let k=r.parentElement;while(k&&k.classList.contains('kids')){k.classList.remove('hidden');k=k.parentElement.closest('.kids')}r.scrollIntoView({block:'center'});showDetail(r.dataset.c)};
+fPlan.onchange=render;document.getElementById('fWhere').onchange=()=>{fillPlans();render();document.getElementById('detail').innerHTML='<div class="empty">Click any Check to see its state, requirement and history.</div>'};
+render();
+</script>
+</body>
+</html>

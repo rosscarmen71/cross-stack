@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Task 16.1 · The front door</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f2;color:#1f1f1f;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#2b2b2b;color:#eee;padding:14px 24px}header b{font-size:16px}header span{background:#ffe08a;color:#3b2f00;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;margin-left:12px}
+main{max-width:1080px;margin:0 auto;padding:20px 24px 50px}
+.card{background:#fff;border:1px solid #e3e0da;border-radius:8px;padding:16px 20px;margin:14px 0}
+.card h3{margin:0 0 8px;font-size:16px}
+button{border:1px solid #cfcabf;background:#fff;border-radius:6px;padding:6px 11px;margin:3px 4px 3px 0;cursor:pointer;font-size:14px}
+button.on{background:#222;color:#fff;border-color:#222}button:disabled{opacity:.4;cursor:default}
+.term{background:#1d1f21;color:#d6d6d6;font:13.5px/1.6 Menlo,Consolas,monospace;border-radius:6px;padding:14px 16px;white-space:pre-wrap}
+.y{color:#ffd166}.g{color:#7fd18b}.r{color:#ff8a80}.b{color:#8fd3ff}.d{color:#999}
+input[type=text]{width:100%;font:15px Menlo,Consolas,monospace;padding:9px 11px;border:1px solid #bbb;border-radius:6px}
+label{margin-right:18px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3e0da;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f4f1ea}
+tr.new td{background:#e7f4ec}.muted{color:#6b6b6b;font-size:13.5px}code{background:#eeebe4;padding:1px 5px;border-radius:4px}
+</style></head>
+<body><header><b>Task 16.1 · The front door</b><span>EXAMPLE PROJECT: plan 7 is done, plan 16 is not</span></header><main>
+<div class="card"><h3>Type a command, or pick one</h3>
+<input type="text" id="cmd" value="/cross-critique" spellcheck="false">
+<div id="picks" style="margin-top:8px"></div>
+<div style="margin-top:10px"><label><input type="checkbox" id="chg" checked> There are new changes</label><label><input type="checkbox" id="git" checked> Project uses git</label></div></div>
+<div class="card"><h3>What you see</h3><div class="term" id="out"></div></div>
+<div class="card"><h3>What gets attacked</h3><table id="map"></table></div>
+</main>
+<script>
+const FILES=[["skills/cross-plan/tools/serve-plan.py",1,0],["skills/cross-plan/tools/plan-view.html",1,0],["agents/hooks/guard-verification-layer.py",0,1],["docs/images/build.py",0,0]];
+// columns: path, changed on this branch, built by plan 7
+const PICKS=["/cross-critique","/cross-critique whole","/cross-critique skills/cross-plan/tools","/cross-critique plan 7 fix","/cross-critique fix plan 7","/cross-critique plan 16","/cross-critique skills/nope","/cross-critique the hook stuff"];
+const $=i=>document.getElementById(i);
+function resolve(t,changed,git){
+  const w=t.replace(/^\/cross-critique\s*/,'').trim().split(/\s+/).filter(Boolean);
+  if(!git) return {stop:"This project does not use git. Each attacker needs its own copy of the project, and those copies need git."};
+  let fix=false,whole=false,plan=null,path=null,odd=[];
+  for(let i=0;i<w.length;i++){
+    if(w[i]==='fix')fix=true; else if(w[i]==='whole')whole=true;
+    else if(w[i]==='plan'&&/^\d+$/.test(w[i+1]||'')){plan=w[++i];}
+    else if(/[\/.]/.test(w[i])&&!path)path=w[i].replace(/\/$/,''); else odd.push(w[i]);
+  }
+  const n=(whole?1:0)+(plan?1:0)+(path?1:0);
+  if(odd.length||n>1) return {ask:"I'm not sure which code you mean. The whole codebase, a file or folder, or what a plan built?"};
+  const mode=fix?"fix":"report only";
+  if(path){const hit=FILES.filter(f=>f[0]===path||f[0].startsWith(path+'/'));
+    return hit.length?{scope:"only "+path,mode,mark:f=>hit.includes(f)?"focus":"no"}:{stop:"Path not found: "+path};}
+  if(plan){return plan==='7'?{scope:"whole codebase, focused on what plan 7 built",mode,mark:f=>f[2]?"focus":"rest"}:{stop:"Plan "+plan+" has not been executed, so it has built nothing yet."};}
+  if(whole) return {scope:"whole codebase, all equal",mode,mark:()=>"focus"};
+  if(!changed) return {scope:"whole codebase, all equal (nothing new to focus on)",mode,mark:()=>"focus"};
+  return {scope:"whole codebase, focused on this branch's changes and uncommitted work",mode,mark:f=>f[1]?"focus":"rest"};
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function draw(){
+  const r=resolve($('cmd').value,$('chg').checked,$('git').checked);
+  let h='<span class="b">&gt; '+esc($('cmd').value)+'</span>\n\n';
+  if(r.stop)h+='<span class="r">Stopped: '+esc(r.stop)+'</span>\n<span class="d">Nothing was attacked or changed.</span>';
+  else if(r.ask)h+='<span class="y">'+esc(r.ask)+'</span>';
+  else h+='Scope:    <span class="g">'+esc(r.scope)+'</span>\nMode:     '+r.mode+'\nPlaybook: code review';
+  $('out').innerHTML=h;
+  const L={focus:'🔴 attacked by all 3 models',rest:'🟠 attacked by 1 model',no:'⚪ not attacked'};
+  $('map').innerHTML='<tr><th>File</th><th></th></tr>'+FILES.map(f=>'<tr><td><code>'+f[0]+'</code></td><td>'+(r.mark?L[r.mark(f)]:L.no)+'</td></tr>').join('');
+  document.querySelectorAll('#picks button').forEach(b=>b.classList.toggle('on',b.textContent===$('cmd').value));
+}
+PICKS.forEach(p=>{const b=document.createElement('button');b.textContent=p;b.onclick=()=>{$('cmd').value=p;draw()};$('picks').appendChild(b)});
+['cmd','chg','git'].forEach(i=>$(i).addEventListener('input',draw));draw();
+</script></body></html>

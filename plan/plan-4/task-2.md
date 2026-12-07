@@ -1,6 +1,6 @@
 # Sub-plan: /grill-how offers /cross-prototype
 
-**plan-id:** 4  ·  **task-id:** 4.2  ·  **Date:** 2026-12-02  ·  **Status:** approved
+**plan-id:** 4  ·  **task-id:** 4.2  ·  **Date:** 2026-12-02  ·  **Status:** in progress
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

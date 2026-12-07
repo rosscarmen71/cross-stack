@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-map: one research session, as a chat (demo)</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--code:#eff1f3;--hl:#fff8c5;--warn:#9a6700;
+  --ok:#1a7f37;--bad:#cf222e;--shadow:rgba(31,35,40,.18);
+  --t-grill:#8250df;--t-prototype:#bf3989;--t-research:#1b7c83;--t-plan:#bc4c00;--t-errand:#6e7781}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--code:#262c36;--hl:#3a3000;--warn:#d29922;
+  --ok:#3fb950;--bad:#f85149;--shadow:rgba(0,0,0,.6);
+  --t-grill:#a371f7;--t-prototype:#f778ba;--t-research:#39c5cf;--t-plan:#f0883e;--t-errand:#8d96a0}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:20px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:88%;background:var(--code);padding:.1em .4em;border-radius:6px}
+.slide{display:none;position:absolute;inset:0;padding:30px 48px 56px;flex-direction:column;min-height:0}
+.slide.on{display:flex}
+.num{position:fixed;right:22px;bottom:14px;font-size:15px;font-weight:600;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 14px;z-index:5}
+.hint{position:fixed;left:48px;bottom:16px;font-size:13px;color:var(--mute);z-index:5}
+h1.t{font-size:34px;line-height:1.2;margin:0 0 4px;font-weight:650}
+.sub{color:var(--mute);margin:0 0 20px;font-size:20px}
+.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.card h3{margin:0 0 10px;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.chip{display:inline-block;font:600 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:0 9px;border-radius:999px;vertical-align:1px;
+  color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.chip.grill{--c:var(--t-grill)}.chip.prototype{--c:var(--t-prototype)}.chip.research{--c:var(--t-research)}.chip.plan{--c:var(--t-plan)}.chip.errand{--c:var(--t-errand)}
+.bd{display:inline-block;font-size:12.5px;font-weight:600;line-height:1.5;padding:0 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);vertical-align:1px;white-space:nowrap}
+.bd.takeable{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.bd.claimed{color:#fff;background:var(--acc);border-color:var(--acc)}
+.bd.running{color:var(--acc);border:1px dashed var(--acc)}
+.bd.running:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:5px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.bd.blocked{color:var(--mute);background:var(--bg)}
+.bd.closed{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.bd.reopened{color:#fff;background:var(--bad);border-color:var(--bad);letter-spacing:.03em}
+.bd.recheck{color:var(--warn);border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.bd.again{color:var(--ok);border-color:var(--ok)}
+.tk{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card)}
+.tk .top{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.tk .nm{font-weight:650}
+.tk .q{font-size:17px;color:var(--mute);margin-top:3px}
+.tk.take{border-left:4px solid var(--ok)}
+.tk.reo{border-left:4px solid var(--bad)}
+.hl{background:var(--hl);color:var(--ink);border-radius:4px;padding:0 3px}
+.gist{display:block;padding:4px 8px;border-radius:6px;font-size:17px}
+.gist.old{text-decoration:line-through;color:var(--mute)}
+.q-card{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:12px 18px;background:var(--card);font-size:19px}
+.q-card .rec{margin-top:6px;color:var(--ok);font-weight:600}
+.edge{fill:none;stroke:var(--mute);stroke-width:1.6}
+.edge.open{stroke-dasharray:5 4}
+.node rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.node.closed rect{fill:color-mix(in srgb,var(--ok) 9%,var(--card));stroke:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.node.claimed rect{fill:color-mix(in srgb,var(--acc) 16%,var(--card));stroke:var(--acc)}
+.node.running rect{fill:color-mix(in srgb,var(--acc) 5%,var(--card));stroke:var(--acc);stroke-dasharray:5 3}
+.node.blocked rect{fill:var(--bg)}
+.node.takeable rect{fill:color-mix(in srgb,var(--ok) 12%,var(--card));stroke:var(--ok);stroke-width:3.5;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ok) 60%,transparent))}
+.node.reo rect{stroke:var(--bad);stroke-width:3}
+.node text{fill:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.node text.k{font:600 11.5px ui-monospace,Menlo,monospace;fill:var(--mute)}
+.node text.fr{font:700 10.5px -apple-system,Helvetica,Arial,sans-serif;fill:var(--ok);letter-spacing:.08em}
+.node text.tg{font:700 11px -apple-system,Helvetica,Arial,sans-serif;text-anchor:end}
+.node text.tg.r{fill:var(--bad)}.node text.tg.w{fill:var(--warn)}
+.node.blocked text{fill:var(--mute)}
+
+.slide{padding:22px 40px 52px}
+.head{display:flex;align-items:baseline;gap:14px;margin:0 0 12px}
+.head h1{font-size:25px;margin:0}
+.head .step{color:var(--mute);font-size:16px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;flex:1;min-height:0}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.chat h3,.side h3{margin:0 0 4px;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.m{border-radius:10px;padding:7px 12px;font-size:16.5px;line-height:1.4;transition:none}
+.m .who{display:block;font:700 11.5px ui-monospace,Menlo,monospace;color:var(--mute);margin-bottom:1px}
+.m.cm{background:var(--bg);border:1px solid var(--line)}
+.m.ag{background:color-mix(in srgb,var(--t-research) 9%,var(--card));border:1px solid color-mix(in srgb,var(--t-research) 30%,var(--line))}
+.m.you.old{margin-left:0}.m.you{background:color-mix(in srgb,var(--acc) 13%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));margin-left:90px}
+.m.old{opacity:.5;font-size:12.5px;line-height:1.28;padding:3px 10px}
+.m.old .who{display:inline;font-size:10.5px;margin:0 6px 0 0}
+.m.old .pt{display:inline;font-size:12.5px;margin:0;padding:0;text-indent:0}.m.old .pt:before{content:' '}
+.m.fresh{box-shadow:0 0 0 2px color-mix(in srgb,var(--warn) 55%,transparent)}
+.m .pt{margin:3px 0;padding-left:1.2em;text-indent:-1.2em;font-size:15.5px;line-height:1.35}
+.m .fake{color:var(--warn);font-size:.92em}
+.m .rec{color:var(--ok);font-weight:600;margin-top:4px}
+.m .note{color:var(--mute);font-size:.9em;margin-top:2px}
+.m .tkt{margin-top:6px;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:6px;padding:6px 10px;background:var(--card);font-size:15px;line-height:1.35}
+.m.old .tkt{font-size:12.5px;padding:2px 8px;margin-top:3px}
+.side{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:9px;min-height:0;overflow:hidden}
+.nowl{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:6px;padding:6px 10px;font-size:14.5px;line-height:1.35}
+.nowl.wait{border-left-color:var(--warn)}.nowl.next{border-left-color:var(--ok)}
+.nowl b{margin-right:4px}
+.sk{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14.5px;line-height:1.35;background:var(--card)}
+.sk.take{border-left:4px solid var(--ok)}
+.sk .nm{font-weight:650;display:block;margin-top:2px}
+.sk .meta{color:var(--mute);font-size:13px}
+.sk.changed,.dl.changed,.nowl.changed{background:var(--hl)}
+.dl{font-size:14px;line-height:1.35;padding:3px 6px;border-radius:6px}
+.dl a{color:var(--acc)}
+.mini{font-size:13px;color:var(--mute)}
+.legend2{margin-top:auto;font-size:13px;color:var(--mute);border-top:1px dashed var(--line);padding-top:6px}
+</style>
+</head>
+<body>
+<div id="slides"></div>
+<div class="hint">← → to move between slides</div>
+<script>
+// Throwaway demo: a mock transcript. Nothing here is real. Sources are made up.
+const T={tag:'Tagging work-in-progress tests',wc:'Wording Checks that guard an agent rule',gv:'Graduated vs plan Checks in the Layer View'};
+const TAGQ='How do test frameworks tag work-in-progress tests?';
+const WCGIST='keep exact wording only for the 23 Checks that guard a rule an agent follows.';
+const TAGGIST='tag work-in-progress tests with a name prefix, and remove the prefix at graduation.';
+// each slide: title, step line, new messages, side-panel state
+const S=[
+ {title:'The fresh agent claims the ticket',
+  msgs:[['cm','cross-map','A fresh agent claims <b>'+T.tag+'</b> <span class="mini">(research)</span>: '+TAGQ],
+        ['ag','research agent','Claimed. I marked it in the ticket first, so no other chat can edit it.']],
+  now:['','Working:','a fresh agent claimed '+T.tag+'.'],
+  tk:{tag:['research','claimed','this chat (a fresh agent)'],wc:['grill','takeable',''],gv:null},dec:[],changed:['tag']},
+ {title:'Research runs in the background',
+  msgs:[['ag','research agent','Starting the research now, in the background. I will come back when I have findings.'],
+        ['cm','cross-map','While that runs, a fresh agent works <b>'+T.wc+'</b> <span class="mini">(grill)</span>, the next takeable ticket.']],
+  now:['','Working:','a fresh agent is on '+T.wc+'. Research '+T.tag+' runs in the background.'],
+  tk:{tag:['research','running','a background research agent'],wc:['grill','claimed','this chat (a fresh agent)'],gv:null},dec:[],changed:['tag','wc']},
+ {title:'Findings arrive',
+  msgs:[['cm','cross-map','Closed <b>'+T.wc+'</b>. The fog item about graduated Checks is sharp enough: new grill <b>'+T.gv+'</b>, blocked by <b>'+T.tag+'</b>.'],
+        ['ag','research agent','Research is done. Three findings <span class="fake">(sources are made up for this demo, no real links)</span>:'
+          +'<div class="pt">1. <b>Name prefix.</b> Every runner can select tests by name, so a prefix such as <code>wip_</code> works everywhere. <span class="fake">[fake: Test Runner Handbook, ch. 4]</span></div>'
+          +'<div class="pt">2. <b>Tags or markers.</b> Precise, but each runner needs its own support and a place to declare them. <span class="fake">[fake: Notes on Test Selection]</span></div>'
+          +'<div class="pt">3. <b>A separate folder.</b> Easy to find, but moving a test loses its history. <span class="fake">[fake: A Guide to Test Layout]</span></div>']],
+  now:['','Working:','a fresh agent holds '+T.tag+' and will ask you about the findings.'],
+  tk:{tag:['research','claimed','this chat (a fresh agent)'],wc:['grill','closed',''],gv:['grill','blocked','']},dec:['wc'],changed:['tag','wc','gv','wc-d']},
+ {title:'The agent grills you: one question, with a recommendation',
+  msgs:[['ag','research agent','<b>❓ Q1</b> - <b>How should a work-in-progress test be marked?</b>: with a name prefix, a tag, or a separate folder? Say "explain" or "example" and I will ask again.'
+          +'<div class="rec">➡️ A name prefix: it works in every runner and is easy to remove.</div><div class="note">Only a recommendation. The choice is yours.</div>']],
+  now:['','Asking you:','Q1 on '+T.tag+'. Nothing is decided until you answer.'],
+  tk:{tag:['research','claimed','this chat (a fresh agent)'],wc:['grill','closed',''],gv:['grill','blocked','']},dec:['wc'],changed:['now']},
+ {title:'You answer; the next question follows',
+  msgs:[['you','you','Yes, a name prefix.'],
+        ['ag','research agent','<b>❓ Q2</b> - <b>When does the prefix come off?</b>: when the plan is done, or later?'
+          +'<div class="rec">➡️ At graduation, when the plan is done.</div>']],
+  now:['','Asking you:','Q2 on '+T.tag+'. It depended on your Q1 answer.'],
+  tk:{tag:['research','claimed','this chat (a fresh agent)'],wc:['grill','closed',''],gv:['grill','blocked','']},dec:['wc'],changed:['now']},
+ {title:'You decide; the ticket closes',
+  msgs:[['you','you','At graduation.'],
+        ['cm','cross-map','Closed <b>'+T.tag+'</b> with your decision.'
+          +'<div class="tkt"><b>Answer:</b> you decided to tag work-in-progress tests with a name prefix, and remove it at graduation.<br><b>Findings:</b> <span class="mini">plan/map-&lt;id&gt;/research/tagging-wip-tests.md</span> (linked)</div>']],
+  now:['','Closed:',T.tag+'. The decision is yours, and the findings are linked from the ticket.'],
+  tk:{tag:['research','closed',''],wc:['grill','closed',''],gv:['grill','blocked','']},dec:['wc'],changed:['tag']},
+ {title:'The map gets one line, and a blocked ticket opens up',
+  msgs:[['cm','cross-map','Added one line to Decisions so far. <b>'+T.gv+'</b> was blocked by this ticket, so it is <b>takeable</b> now. A fresh agent claims it next.']],
+  now:['next','Waiting: none.',T.gv+' is takeable.'],
+  tk:{tag:['research','closed',''],wc:['grill','closed',''],gv:['grill','takeable','']},dec:['wc','tag'],changed:['tag-d','gv','now']}
+];
+const DEC={wc:['Wording Checks that guard an agent rule',WCGIST],tag:[T.tag,TAGGIST]};
+const NM={tag:T.tag,wc:T.wc,gv:T.gv};
+function badge(s){return '<span class="bd '+s+'">'+(s==='running'?'running in the background':s)+'</span>'}
+function chip(t){return '<span class="chip '+t+'">'+t+'</span>'}
+const root=document.getElementById('slides');
+S.forEach((sl,n)=>{
+  const sec=document.createElement('section');sec.className='slide';
+  let chat='';
+  for(let k=0;k<=n;k++)S[k].msgs.forEach(m=>{chat+='<div class="m '+m[0]+' '+(k<n?'old':'fresh')+'"><span class="who">'+m[1]+'</span>'+m[2]+'</div>'});
+  let tk='';
+  ['tag','wc','gv'].forEach(id=>{const v=sl.tk[id];if(!v)return;
+    const take=v[1]==='takeable';
+    let meta=id==='gv'?(v[1]==='blocked'?'blocked by '+T.tag:''):v[2];
+    if(id==='gv'&&sl.changed.includes('gv')&&n===2)meta='new, graduated from fog · '+meta;
+    tk+='<div class="sk '+(take?'take':'')+' '+(sl.changed.includes(id)?'changed':'')+'"><div>'+chip(v[0])+' '+badge(v[1])+'</div><span class="nm">'+NM[id]+'</span><div class="meta">'+meta+'</div></div>'});
+  let dec='';
+  sl.dec.forEach(id=>{dec+='<div class="dl '+(sl.changed.includes(id+'-d')||(id==='wc'&&n===2)?'changed':'')+'"><a>'+DEC[id][0]+'</a>: '+DEC[id][1]+'</div>'});
+  if(!dec)dec='<div class="dl mini">(no lines yet for this session)</div>';
+  sec.innerHTML=
+   '<div class="head"><h1>'+(n+1)+' · '+sl.title+'</h1></div>'+
+   '<div class="body"><div class="chat"><h3>Your chat · session on one research ticket</h3>'+chat+'</div>'+
+   '<div class="side"><h3>The map, changing</h3>'+
+   '<div class="nowl '+sl.now[0]+' '+(sl.changed.includes('now')?'changed':'')+'"><b>'+sl.now[1]+'</b>'+sl.now[2]+'</div>'+
+   tk+'<h3 style="margin-top:4px">Decisions so far</h3>'+dec+
+   '<div class="legend2">Yellow = changed on this slide. Earlier chat is dimmed. Only the tickets that matter here are shown.</div></div></div>'+
+   '<div class="num">'+(n+1)+' / '+S.length+'</div>';
+  root.appendChild(sec);
+});
+const slides=[...document.querySelectorAll('.slide')];let i=0;
+function show(k){i=Math.max(0,Math.min(slides.length-1,k));slides.forEach((s,j)=>s.classList.toggle('on',j===i));location.hash=''+(i+1)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);else if(e.key==='ArrowLeft')show(i-1)});
+show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>

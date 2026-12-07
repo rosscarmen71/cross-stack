@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Task 16.3 · Fixes and held breaks</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f2;color:#1f1f1f;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#2b2b2b;color:#eee;padding:14px 24px}header b{font-size:16px}header span{background:#ffe08a;color:#3b2f00;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;margin-left:12px}
+main{max-width:1080px;margin:0 auto;padding:20px 24px 50px}
+.card{background:#fff;border:1px solid #e3e0da;border-radius:8px;padding:16px 20px;margin:14px 0}
+.card h3{margin:0 0 8px;font-size:16px}
+button{border:1px solid #cfcabf;background:#fff;border-radius:6px;padding:6px 11px;margin:3px 4px 3px 0;cursor:pointer;font-size:14px}
+button.on{background:#222;color:#fff;border-color:#222}button:disabled{opacity:.4;cursor:default}
+.term{background:#1d1f21;color:#d6d6d6;font:13.5px/1.6 Menlo,Consolas,monospace;border-radius:6px;padding:14px 16px;white-space:pre-wrap}
+.y{color:#ffd166}.g{color:#7fd18b}.r{color:#ff8a80}.b{color:#8fd3ff}.d{color:#999}
+input[type=text]{width:100%;font:15px Menlo,Consolas,monospace;padding:9px 11px;border:1px solid #bbb;border-radius:6px}
+label{margin-right:18px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3e0da;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f4f1ea}
+tr.new td{background:#e7f4ec}.muted{color:#6b6b6b;font-size:13.5px}code{background:#eeebe4;padding:1px 5px;border-radius:4px}
+</style></head>
+<body><header><b>Task 16.3 · Fixes and held breaks</b><span>EXAMPLE DATA: these breaks are made up</span></header><main>
+<div class="card"><button data-v="held" class="on">1 · Answer a held break</button><button data-v="test">2 · A fix that weakens a test</button><button data-v="none">3 · pstack isn't installed</button></div>
+<div class="card"><h3>Chat</h3><div class="term" id="o"></div><div id="b" style="margin-top:8px"></div></div>
+<div class="card"><h3>What's where</h3><table><tr><th style="width:50%">Your branch and files</th><th>Branch <code>critique/01-cross-plan-tools</code></th></tr><tr><td id="mine"></td><td id="br"></td></tr></table></div>
+</main>
+<script>
+const BASE=["snapshot of your uncommitted work","test: server for project A reused for B (fails)","fix: check the project before reusing a server","test: plan caught mid-save (fails)","fix: keep the last good view"];
+const HELD=["test: script inside a plan runs (fails)","fix: escape HTML in plans"];
+let v='held',a=null;const $=x=>document.getElementById(x);
+const ASK='<span class="y">Held: B1 (Critical, security) A plan containing a script runs it in the Plan View.</span>\nFix it? (yes / no / show me)';
+function draw(){
+  const b=$('b');b.innerHTML='';const add=(t,f)=>{const e=document.createElement('button');e.textContent=t;e.onclick=f;b.appendChild(e)};
+  $('mine').textContent='Unchanged. Only the new report file was added.';let c=BASE.slice();
+  if(v==='held'){
+    let h='3 rounds used. 2 breaks fixed and holding.\n\n'+ASK;
+    if(a==='show')h+='\n\n<span class="b">&gt; show me</span>\nPlanned fix: turn &lt; and &gt; in plan text into plain characters before showing it.\nChanges: plan-view.html, about 3 lines, plus 1 new test.\n\nFix it? (yes / no / show me)';
+    if(a==='yes'){h+='\n\n<span class="b">&gt; yes</span>\nFixed, then attacked by fresh attackers: <span class="g">holds</span>.\nReport updated. To take the fixes: git merge critique/01-cross-plan-tools';c=c.concat(HELD)}
+    if(a==='no')h+='\n\n<span class="b">&gt; no</span>\nNot fixed. B1 stays in the report as "left".';
+    $('o').innerHTML=h;
+    if(a==='yes'||a==='no')add('Start over',()=>{a=null;draw()});else{add('yes',()=>{a='yes';draw()});add('no',()=>{a='no';draw()});add('show me',()=>{a='show';draw()})}
+  }else if(v==='test'){
+    $('o').innerHTML='Round 1: checking the fixes\n\n  every test that passed before still passes   <span class="g">✔</span>\n  judge reads the changes to tests             <span class="r">✖</span>\n\n<span class="r">B4 rejected:</span> the fix changed an existing test from "exactly 6 cells" to "at least 6 cells".\nThe fix was removed from the branch. B4 is listed as "left".';
+    c=BASE.slice();
+  }else{
+    $('o').innerHTML='<span class="b">&gt; /cross-critique skills/cross-plan/tools fix</span>\n\n<span class="y">Fix mode needs pstack\'s agent, which is not installed.</span>\nRun without fixing, and just report? (yes / no)';
+    c=[];$('mine').textContent='Unchanged.';
+  }
+  $('br').innerHTML=c.length?'<ol>'+c.map(x=>'<li>'+x+'</li>').join('')+'</ol>':'Not created.';
+}
+document.querySelectorAll('[data-v]').forEach(e=>e.onclick=()=>{v=e.dataset.v;a=null;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===e));draw()});draw();
+</script></body></html>

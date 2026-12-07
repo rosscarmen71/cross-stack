@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Discarding a plan</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--pass:#1a7f37;--fail:#cf222e;--warn:#9a6700;--code:#eff1f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;height:100vh;overflow:hidden}
+.slide{display:none;position:absolute;inset:0;padding:44px 64px 60px;flex-direction:column}
+.slide.on{display:flex}
+h1{font-size:34px;margin:0 0 6px}h2{font-size:28px;margin:0 0 18px}
+.sub{color:var(--mute);margin:0 0 20px}
+.num{position:absolute;bottom:18px;right:28px;color:var(--mute);font-size:13px}
+.hint{position:absolute;bottom:18px;left:28px;color:var(--mute);font-size:13px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 18px;font:14px/1.55 ui-monospace,Menlo,monospace;margin:0;overflow:auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.card h3{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.bad{color:var(--fail)}.good{color:var(--pass)}.warn{color:var(--warn)}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:15.5px}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--code)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+ul{margin:6px 0;padding-left:22px}li{margin:4px 0}
+.big{font-size:44px;font-weight:800}
+.stats{display:flex;gap:16px;margin-bottom:18px}.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.stat small{color:var(--mute);display:block}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 7px;color:var(--mute);margin-left:4px}
+.tag.c{border-color:var(--warn);color:var(--warn)}
+</style></head><body>
+
+
+<section class="slide"><h1>What happens to a plan's Checks when you discard it</h1><p class="sub">Plans A and B are invented.</p>
+<div class="cols"><div class="card"><h3>The rule</h3><p style="font-size:26px;margin:8px 0"><b>The Checks follow the code.</b></p><p style="font-size:18px">A plan's Check changes reach <code>main</code> together with the work they check, and leave with it.</p></div>
+<div class="card"><h3>So there are three cases</h3><ol style="font-size:18px"><li><b>Nothing was merged.</b> The usual case. There is nothing to clean up.</li><li><b>Some Tasks were already merged.</b> Their Checks stay.</li><li><b>You take that merged code out too.</b> The old Checks come back.</li></ol></div></div></section>
+
+<section class="slide"><h2>Case 1: nothing was merged</h2>
+<div class="cols"><pre><b>main</b>
+  only "enough" ends the loop        ✓ pass
+  at least 2 new ideas               ✓ pass
+  Plan View polls every 2 s          ✓ pass
+
+
+<b>plan A's own branch</b>
+  "enough" or "stop" ends the loop   ○ not built yet
+  at least 3 new ideas               ○ not built yet
+  polling Check retired
+  new live-reload Check              ○ not built yet</pre>
+<div class="card"><h3>You discard plan A</h3><p style="font-size:20px"><b class="good">main does not change at all.</b></p><p style="font-size:18px">Plan A's Check changes were only ever on its own branch. They never reach <code>main</code>, so there is nothing to undo or restore.</p></div></div></section>
+
+<section class="slide"><h2>Case 2: you had already merged one Task</h2>
+<p class="sub">You ran only Task A.1 and merged it. Later you discard the rest of plan A.</p>
+<table><tr><th>Task</th><th>Its code</th><th>Its Check change</th><th>After you discard plan A, main says</th></tr>
+<tr><td><b>A.1</b> "stop" also ends the demo loop</td><td class="good"><b>On main</b></td><td><b class="good">Stays</b></td><td>"enough" or "stop" ends the loop</td></tr>
+<tr><td><b>A.2</b> Offer 3 new ideas</td><td>Never merged</td><td>Never reached main</td><td>at least 2 new ideas</td></tr>
+<tr><td><b>A.3</b> Live reload instead of polling</td><td>Never merged</td><td>Never reached main</td><td>Plan View polls every 2 s</td></tr></table>
+<p class="sub" style="margin-top:16px">If A.1's Check went back to only "enough", it would go red even though nothing is broken. So it stays, and the behavior you kept is still protected.</p></section>
+
+<section class="slide"><h2>Case 3: you take A.1's code out too</h2><div class="cols">
+<div class="card"><h3>Usually</h3><p style="font-size:18px">The older Check goes back with it:</p><pre style="border:0;padding:0">only "enough" ends the loop       ← plan 2
+→ "enough" or "stop"              ← plan A
+→ only "enough" ends the loop     ← restored:
+                  plan A discarded, A.1 taken out</pre></div>
+<div class="card" style="background:#fff8c5;border-color:#d4a72c;color:#3d2b00"><h3 style="color:#3d2b00">If a later plan built on it, you're asked</h3><p>Plan B had already changed the same Check, so it also works in any letter case.</p><p style="font-size:19px"><b>Plan A's "stop" is being taken out, but plan B built on that Check. What should it say now?</b></p><ul><li>"enough" ends the loop, in any letter case</li><li>Keep "enough" or "stop", in any letter case</li></ul></div></div></section>
+
+<section class="slide"><h2>What plan A's record says afterwards</h2><div class="cols">
+<div class="card"><h3>Case 1</h3><pre style="border:0;padding:0">Plan A: discarded 2026-12-14
+  Merged to main:  nothing
+  Checks on main:  unchanged</pre></div>
+<div class="card"><h3>Case 2</h3><pre style="border:0;padding:0">Plan A: discarded 2026-12-14
+  Merged to main:  Task A.1
+  Checks kept:     1  how the demo loop ends
+  Never built:     A.2, A.3</pre></div></div>
+<p class="sub" style="margin-top:16px">A discarded plan leaves a record too, so you can always see why a Check on <code>main</code> says what it says.</p></section>
+<div class="hint">← → to move</div><div class="num" id="num"></div>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+function go(k){i=Math.max(0,Math.min(S.length-1,k));S.forEach((s,j)=>s.classList.toggle('on',j===i));document.getElementById('num').textContent=(i+1)+' / '+S.length}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});go(0);
+</script></body></html>

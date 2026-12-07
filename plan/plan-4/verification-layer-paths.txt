@@ -1,0 +1,17 @@
+test/
+test/evidence/
+test/plan-4-coverage.md
+.claude/skills/verify-cross-skills/
+command: python3 -m unittest discover -s test -t .
+command: python3 -m unittest discover -s test/plan_4 -t .
+command: python3 -m unittest test.plan_4.test_task_1_prototype_skill
+command: python3 -m unittest test.plan_4.test_task_2_grill_how
+command: python3 -m unittest test.plan_4.test_task_3_research
+command: python3 -m unittest test.plan_4.test_task_4_execute
+command: python3 -m unittest test.plan_4.test_task_5_docs
+command: python3 -m unittest test.plan_4.test_task_6_sample_run
+command: python3 -m unittest test.plan_4.test_plan_level
+command: python3 -m unittest test.plan_4
+command: python3 -m unittest test.plan_1
+command: python3 -m unittest test.plan_2
+command: python3 -m unittest

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cross-mode: fake session</title>
+<style>
+:root{--font:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ink:#1f2937;--muted:#5b6472;--line:#e5e7eb;--bg:#f9fafb;--card:#fff;--blue:#2563eb;--bluebg:#dbeafe;--green:#16a34a;--greenbg:#dcfce7;--amber:#b45309;--amberbg:#fef3c7}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;font:14px/1.5 var(--font);color:var(--ink);background:var(--bg)}
+header{padding:14px 20px 10px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:18px;margin:0}
+.mock{background:var(--amberbg);color:#78350f;border-radius:6px;padding:3px 9px;font-size:12.5px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:270px minmax(0,1fr) 260px;gap:14px;padding:0 20px 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:0;overflow:auto}
+h2{font-size:13px;color:var(--muted);margin:14px 14px 6px;font-weight:600}
+nav button{display:block;width:calc(100% - 16px);margin:0 8px 2px;text-align:left;font:inherit;font-size:13px;line-height:1.35;border:0;background:none;border-radius:8px;padding:7px 8px;cursor:pointer;color:var(--ink)}
+nav button b{display:block;font-weight:600}
+nav button span{color:var(--muted);font-size:12.5px}
+nav button:hover{background:#f3f4f6}
+nav button[aria-current=true]{background:var(--bluebg)}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+#chatcard{display:flex;flex-direction:column;overflow:hidden}
+#chat{flex:1;overflow:auto;padding:18px 22px}
+.me{margin:0 0 16px auto;width:fit-content;max-width:80%;background:#f3f4f6;border-radius:12px;padding:8px 13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{margin:0 0 22px;max-width:760px}
+.bot p{margin:0 0 10px}
+.bot ul,.bot ol{margin:0 0 10px;padding-left:22px}
+.books{font:12.5px/1.6 var(--mono);color:var(--muted);margin:0 0 10px}
+pre{font:12.5px/1.5 var(--mono);background:#f3f4f6;border-radius:8px;padding:10px 12px;margin:0 0 10px;overflow-x:auto}
+code{font:12.5px var(--mono);background:#f3f4f6;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+.tw{overflow-x:auto;margin:0 0 10px}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+.todo{list-style:none;padding:0!important}
+.todo li::before{content:'☐ ';color:var(--muted)}
+.todo li.d::before{content:'☑ ';color:var(--green)}
+.skip{color:var(--muted);text-align:center;font-size:12.5px;margin:0 0 18px}
+.done{background:var(--greenbg);border-radius:8px;padding:7px 11px;margin:0 0 10px;width:fit-content;font-size:13px}
+#reply{border-top:1px solid var(--line);padding:12px 22px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-height:60px}
+#reply button{font:inherit;font-size:13.5px;border-radius:8px;padding:7px 13px;cursor:pointer;border:1px solid var(--blue);background:#fff;color:#1d4ed8}
+#reply button:hover{background:var(--bluebg)}
+#reply button.again{border-color:var(--line);color:var(--muted)}
+#reply small{color:var(--muted);font-size:12.5px}
+#rules{list-style:none;margin:0;padding:0 8px 12px}
+#rules li{padding:7px 8px;border-radius:8px;color:var(--muted);font-size:13px;line-height:1.4}
+#rules li::before{content:'○ '}
+#rules li.on{color:var(--ink);background:var(--greenbg)}
+#rules li.on::before{content:'● ';color:var(--green)}
+#rules li.on:hover{cursor:default;background:var(--amberbg)}
+.hl{outline:2px solid #f59e0b;outline-offset:3px;border-radius:4px}
+.hint{color:var(--muted);font-size:12.5px;margin:0 14px 10px}
+@media(max-width:1000px){body{height:auto}main{grid-template-columns:1fr}#chat{max-height:none}}
+</style>
+</head>
+<body>
+<header><h1>cross-mode: fake session</h1><span class="mock">Mock-up. Nothing runs, and every result, number and quote in the replies is sample content.</span></header>
+<main>
+<nav class="card" id="nav" aria-label="Requests"></nav>
+<section class="card" id="chatcard"><div id="chat" aria-live="polite"></div><div id="reply"></div></section>
+<aside class="card"><h2>Always-on rules</h2><p class="hint">Green rules show in the latest reply. Hover one to find it.</p><ul id="rules"></ul></aside>
+</main>
+<script>
+const RULES=[['pb','Names the playbook and why, in the first line'],['goal','Restates your goal before doing anything'],['book','Prints a 📖 line per principle it uses'],['ext','Shows where each point went, when a message has more than one'],['vis','Explains with a visual and a research offer'],['cite','Claims carry their evidence, or are labelled a guess'],['pause','Stops and asks before anything irreversible']];
+// ---- building blocks for replies ----
+const books=a=>`<div class="books" data-r="book">${a.map(x=>'📖 Applying principle-'+x).join('<br>')}</div>`;
+const first=(pb,why,goal,ps,steps)=>`<p data-r="pb"><b>Playbook: ${pb}.</b> ${why}</p><p data-r="goal"><b>Your goal:</b> ${goal}</p>`+books(ps)+(steps?todo(steps):'');
+const todo=(a,n=0)=>`<ul class="todo">${a.map((x,i)=>`<li class="${i<n?'d':''}">${x}</li>`).join('')}</ul>`;
+const tab=(h,rows,r='')=>`<div class="tw" ${r?`data-r="${r}"`:''}><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(w=>`<tr>${w.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const pre=(t,r='')=>`<pre ${r?`data-r="${r}"`:''}>${t}</pre>`;
+const p=(t,r='')=>`<p ${r?`data-r="${r}"`:''}>${t}</p>`;
+const ul=(a,r='')=>`<ul ${r?`data-r="${r}"`:''}>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const offer=x=>p(`Want me to research ${x}? (yes/no)`,'vis');
+const done=t=>`<div class="done">${t}</div>`;
+const skip=t=>`@@${t}@@`;
+// ---- scenarios: each node is [reply, [[what you answer, next node], ...]] ----
+const S=[
+{g:'Change something',n:'fix',q:"the Plan View doesn't refresh when the plan changes",s:{
+ a:[first('fix','You describe what it does (stays stale) and what it should do (refresh).','when a plan file changes, the open Plan View shows the change without a reload.',['fix-root-causes','prove-it-works','test-behavior-not-implementation'],['Reproduce it in a real browser','Find the root cause (<code>/why</code>)','Write a Check that fails now (<code>/tdd</code>)','Fix it, and see the same Check pass','Compare before and after in the browser'])+p('Starting with the reproduction.'),[['Watch it work','b']]],
+ b:[done('Fixed, and verified in the same browser view')+p('<b>Reproduced:</b> I edited a plan with the view open. After 10 seconds it still showed the old title.','cite')+p('<b>Root cause:</b> the refresh timer stops after one failed request and never starts again. (<code>plan-view.html:210</code>)','cite')+tab(['','Before the fix','After the fix'],[['Check in <code>test/</code>','❌ fails','✅ passes'],['What the browser shows','Old title after 10 s','New title after 2 s'],['Screenshot','<code>before.png</code>','<code>after.png</code>']],'cite')+p('One skill changed, so this did not need <code>/cross-plan</code>.'),[['so why did the timer stop in the first place?','c']]],
+ c:[p('<b>Playbook: explain.</b> You now want to understand something in this repo. cross-mode is still on, so you did not need to type it again.','pb')+p('<b>Your goal:</b> know why one failed request stopped the refresh for good.','goal')+books(['prefer-visual-explanation','clarify-first'])+pre('request ok ─► show plan ─► wait 2 s ─► request again\nrequest fails ─► error thrown ─► nothing schedules the next one','vis')+p('The next request was only scheduled after a success (<code>plan-view.html:210</code>). That it was an oversight and not a choice is a guess: no commit or ADR mentions it.','cite')+offer('how other live-reload tools recover from a failed request'),[]]}},
+{g:'Change something',n:'build',q:'add a dark mode to the Plan View',s:{
+ a:[first('build','Dark mode does not exist yet, and you would want to see it first, so it gets a full plan.','read plans comfortably in the dark.',['clarify-first','demonstrate-understanding'],['Read <code>skills/cross-plan/SKILL.md</code> and follow it here','Get the plan approved by you','Ask whether to run <code>/cross-execute</code>'])+p('Planning starts now. There is no second command to type. I created <code>plan/plan-14.md</code> and opened it in the Plan View.')+p('❓ <b>What should the plan be called?</b><br>➡️ "Plan View: dark mode"'),[['yes','b']]],
+ b:[skip('The normal /cross-plan interview, demos and approvals happen here')+done('plan-14 is approved')+p('It has 2 Tasks and 3 approved demos: <code>plan/plan-14.md</code>')+p('<b>Run <code>/cross-execute</code> on plan-14 now?</b>','pause'),[['yes','c'],['not now','d']]],
+ c:[p('Starting <code>/cross-execute</code> on plan-14. It asks for its Run Settings first, as it always does.'),[]],
+ d:[p('Nothing started. When you are ready, say "run plan-14" or type <code>/cross-execute plan/plan-14.md</code>.'),[]]}},
+{g:'Change something',n:'build, small lane',q:'add a link to the ADR folder in docs/README.md',s:{
+ a:[first('build, small lane','It is one file, needs no demo, and the result is obvious, so there is no plan.','readers of the docs can find the decision records.',['laziness-protocol','prove-it-works'],['Make the change','Check it'])+p('Doing it now.'),[['Watch it work','b']]],
+ b:[done('Done and checked')+pre('docs/README.md\n+ - [Decision records](adr/): why the stack works the way it does','cite')+p('The link opens <code>docs/adr/</code>, which exists.','cite'),[]]}},
+{g:'Change something',n:'write-a-skill',q:'add a step to grill-how that asks about rollbacks',s:{
+ a:[first('write-a-skill','You want an existing skill to do something more. It is not broken, so this is not fix.','<code>/grill-how</code> never ends without asking how a change gets undone.',['get-specific','laziness-protocol'],['Settle the open question below','Change only the lines that must change','Run the whole test layer','Update the glossary if a term changed'])+p('❓ <b>Should it ask every time, or only for risky work?</b><br>➡️ Only when the work changes data, or something other people already use.'),[['yes','b'],['every time','c']]],
+ b:[done('1 line added, nothing rewritten')+pre('skills/grill-how/SKILL.md\n+ - **Ask about rollback**: when the work changes data or something\n+   others already use, ask how it is undone if it goes wrong.','cite')+tab(['Changed passage','Why'],[['New Non-Negotiable','It must hold in every round, not at one step']])+p('The whole test layer passes after the edit. No glossary term changed.','cite'),[]],
+ c:[done('1 line added, nothing rewritten')+pre('skills/grill-how/SKILL.md\n+ - **Ask about rollback**: in every interview, ask how the work\n+   is undone if it goes wrong.','cite')+tab(['Changed passage','Why'],[['New Non-Negotiable','It must hold in every round, not at one step']])+p('The whole test layer passes after the edit. No glossary term changed.','cite'),[]]}},
+{g:'Understand something',n:'explain',q:'why does cross-execute use worktrees?',s:{
+ a:[first('explain','The answer lives in this repo.','understand what worktrees give a run that plain branches would not.',['prefer-visual-explanation','clarify-first'])+pre('One folder                        A worktree each\nagent A ─┐                        agent A ─► folder A, branch A\n         ├─► same files, clash    agent B ─► folder B, branch B\nagent B ─┘                        your folder stays untouched','vis')+ul(['Each writing helper gets its own worktree, branch and file list. (<code>docs/adr/0018:17</code>)','The plan\'s own branch moved into a worktree too. (commit <code>c7e058d</code>)','That this also protects your uncommitted work is a guess. I found no record saying so.'],'cite')+offer('how other agent tools keep parallel workers apart'),[["I still don't get it",'b'],['yes, research it','d'],['no, that answers it','e']]],
+ b:[p('Let me start smaller, with a different picture.')+pre('Two cooks, one chopping board   ─► they get in each other\'s way\nTwo cooks, a board each         ─► both work, then plate together\n\nA worktree is the second board: another folder of the same project.','vis')+p('So two agents can edit the same project at once, and their work is joined at the end.')+offer('a beginner-friendly explanation of git worktrees'),[["still lost",'c'],['got it','e']]],
+ c:[p('I have explained it twice, so a third try is unlikely to help. <code>/im_not_following</code> finds the missing piece and teaches it step by step, with short quizzes.')+p('<b>Start it?</b>'),[['yes','f'],['no','e']]],
+ d:[p('Running <code>/cross-research</code> with the <code>explanation</code> Output Type.')+tab(['Finding','Source'],[['Sample finding about isolating workers by folder','Sample source 1'],['Sample finding about isolating workers by container','Sample source 2']],'cite'),[]],
+ e:[p('Good. cross-mode stays on for your next message.'),[]],
+ f:[p('Starting <code>/im_not_following</code> on "git worktrees".'),[]]}},
+{g:'Understand something',n:'research',q:'what are best practices for skill descriptions?',s:{
+ a:[first('research, Output Type <code>best-practices</code>','The answer lives outside this repo, and you named no options to pick from.','write skill descriptions that make Claude pick the right skill.',['clarify-first','guard-the-context-window'],['Send the question to <code>/cross-research</code>','Show the findings with their sources','Suggest what to do next'])+p('You asked for research, so I am running it without asking again.'),[['Wait for the findings','b']]],
+ b:[done('3 findings, each with a source')+tab(['Best practice','Source'],[['Say when to use the skill, not only what it does','Sample source 1'],['Use the words people really type','Sample source 2'],['Say what the skill is not for','Sample source 3']],'cite')+p('<b>Next: evaluate</b> your own descriptions against these 3. <b>Go?</b>'),[['yes','c'],['no','d']]],
+ c:[p('<b>Playbook: evaluate.</b> You want to know how good your descriptions are.','pb')+p('<b>Your goal:</b> find the descriptions that could send Claude to the wrong skill.','goal')+books(['get-measurable'])+p('I would score them on the 3 practices above. <b>Are those the right criteria?</b>'),[]],
+ d:[p('Stopping here. The findings are above if you want them later.'),[]]}},
+{g:'Understand something',n:'report',q:'summarise what changed in the repo this week',s:{
+ a:[first('report, covering the last 7 days','You want to know what happened.','catch up on the repo without reading every commit.',['minimize-reader-load'])+ul(['<b>cross-execute:</b> the Plan Branch now lives in its own worktree. (<code>c7e058d</code>)','<b>cross-execute:</b> merged entry branches are now deleted. (<code>e02565c</code>)','<b>hooks:</b> a sub-agent can write plan files on its file list. (<code>e66bbbb</code>)','<b>plan-5:</b> the research playbooks were written. (<code>1facf16</code>, <code>03b90fe</code>)','<b>plan-3:</b> the decision-tree demo playbook was added. (<code>f34e283</code>)'],'cite')+tab(['','Dec 2','Dec 3'],[['plan-3','Demo playbook',''],['plan-5','Research playbooks','Tests tidied'],['cross-execute','','Worktree fixes'],['hooks','','Write rules']],'vis')+p('<b>Publish this as a private page you can share?</b> I will not publish it without your yes.','pause'),[['yes','b'],['no','c']]],
+ b:[done('Published as a private page')+p('Only you can open it until you share it.'),[]],
+ c:[p('Not published. The summary stays in this chat.'),[]]}},
+{g:'Choose, judge or get unstuck',n:'decide',q:'should Checks live in test/ or next to each skill?',s:{
+ a:[first('decide','Every later plan has to follow the answer, so it gets recorded.','one settled home for Checks, so no plan has to ask again.',['exhaust-the-design-space','clarify-first'])+pre('A) In test/                     B) Next to each skill\ntest/                           skills/grill-how/\n  plan_2/test_grill_how.py        SKILL.md\nskills/grill-how/SKILL.md         checks/test_grill_how.py','vis')+tab(['','A) <code>test/</code>','B) Next to each skill'],[['Run everything','One command today','Needs new discovery'],['Find a skill\'s Checks','Search for them','Right there'],['Installed skills','Stay clean','Carry test files']])+p('I recommend after this, so the recommendation is not a guess.')+offer('where similar projects keep their tests'),[['no','b'],['yes','e']]],
+ b:[p('➡️ <b>I recommend A, <code>test/</code>.</b> It already works with one command, and installed skills stay clean.')+p('<b>Which do you choose, and why?</b>'),[['A, I want installed skills clean','c'],['B, I keep losing track of them','d']]],
+ c:[done('Decided: Checks live in test/')+p('<b>Your reason:</b> installed skills stay clean.')+p('This affects more than one skill, so I recorded it through <code>/domain-modeling</code> as <code>docs/adr/0021-checks-live-in-test.md</code>.','cite'),[]],
+ d:[done('Decided: Checks live next to each skill')+p('<b>Your reason:</b> you keep losing track of them.')+p('This affects more than one skill, so I recorded it through <code>/domain-modeling</code> as <code>docs/adr/0021-checks-live-next-to-each-skill.md</code>.','cite')+p('Moving the existing Checks is separate work. <b>Next: build. Go?</b>'),[]],
+ e:[p('Running <code>/cross-research</code> with the <code>options</code> Output Type.')+tab(['Finding','Source'],[['Sample finding in favour of one test folder','Sample source 1'],['Sample finding in favour of tests beside the code','Sample source 2']],'cite'),[['thanks, what do you recommend?','b']]]}},
+{g:'Choose, judge or get unstuck',n:'compare',q:'arena vs interrogate for reviewing a skill, which is better here?',s:{
+ a:[first('compare','You named 2 options and want a pick for now. Nothing gets recorded.','use the right one to review this skill.',['get-measurable','clarify-first'])+p('"Better" needs criteria first. I suggest:')+'<ol><li>Finds real problems in a skill that already exists</li><li>Proves what it finds</li><li>Costs few agents</li></ol>'+p('<b>Right criteria?</b> Add, drop or change any.'),[['yes','b']]],
+ b:[tab(['Criterion','arena','interrogate'],[['Finds problems in an existing skill','No. It builds new candidates. (<code>arena/SKILL.md</code>)','Yes, that is its job. (<code>interrogate/SKILL.md</code>)'],['Proves what it finds','Compares candidates with a rubric. (<code>arena/SKILL.md</code>)','Keeps only findings a run proves. (<code>interrogate/SKILL.md</code>)'],['Costs few agents','Guess: similar','Guess: similar']],'cite')+offer('how others review agent skills, before I recommend one'),[['no','c'],['yes','d']]],
+ c:[done('Pick: interrogate')+p('<b>What decided it:</b> criterion 1. You have a skill to review, and arena makes new ones.')+p('If you would rather see rewritten versions compete, copy this. Only you can start it:')+pre('/arena rewrite skills/grill-what/SKILL.md')+p('Nothing was recorded. Say "make this the rule" and I will switch to decide.'),[['make this the rule','e']]],
+ d:[p('Running <code>/cross-research</code> with the <code>options</code> Output Type.')+tab(['Finding','Source'],[['Sample finding about adversarial review','Sample source 1']],'cite'),[['ok, which one?','c']]],
+ e:[p('<b>Playbook: decide.</b> You want later work to follow this, so I am switching from compare.','pb')+p('<b>Your goal:</b> skill reviews always use the same tool.','goal')+books(['clarify-first'])+p('<b>Your choice:</b> interrogate. <b>What is the reason I should record with it?</b>'),[]]}},
+{g:'Choose, judge or get unstuck',n:'evaluate',q:'is my grill-what skill any good?',s:{
+ a:[first('evaluate','You want a verdict on one thing.','know whether <code>/grill-what</code> can be trusted to pin down a request.',['get-measurable','prove-it-works'],['Agree on the criteria','Read the skill','Run it on 3 sample requests through subagents','Score it'])+p('I suggest these criteria:')+'<ol><li>Never asks how</li><li>Pushes back on vague answers</li><li>Covers users, success, failure, edge cases and examples</li><li>Does not tire the user out</li></ol>'+p('<b>Right criteria?</b>'),[['yes','b']]],
+ b:[done('Verdict: good at pinning things down, but tiring')+tab(['Criterion','Score','Evidence','From'],[['Never asks how','✅ pass','0 how-questions in 3 runs','Running it'],['Pushes back on vague answers','✅ pass','"Faster" was challenged in 3 of 3 runs','Running it'],['Covers all 5 areas','✅ pass','"Ending the interview" section','Reading it'],['Does not tire the user out','❌ fail','14 questions before the first read-back','Running it']],'cite')+p('1 criterion failed. <b>Next: write-a-skill to fix it, or find-problems to dig deeper?</b>'),[['write-a-skill','c'],['find-problems','d']]],
+ c:[p('<b>Playbook: write-a-skill.</b> You want <code>/grill-what</code> to behave differently.','pb')+p('<b>Your goal:</b> the same clarity with fewer questions.','goal')+books(['get-specific'])+p('❓ <b>How many questions per round is too many?</b><br>➡️ More than 4.'),[]],
+ d:[p('<b>Playbook: find-problems.</b> You want to know what else is wrong.','pb')+p('<b>Your goal:</b> every weak spot in <code>/grill-what</code>, not only this one.','goal')+books(['prove-it-works'])+p('Running <code>/interrogate</code> on <code>skills/grill-what/SKILL.md</code>.'),[]]}},
+{g:'Choose, judge or get unstuck',n:'find-problems',q:'poke holes in plan-8',s:{
+ a:[first('find-problems','Nothing is reported broken yet. You want a hunt.','find what would go wrong before anyone builds plan-8.',['attack-the-premise','prove-it-works'],['Run <code>/interrogate</code> on the plan','Keep what is proven, and list the rest apart','Offer to fix the blockers'])+p('A plan cannot be run. So a problem counts as proven when two of its lines contradict each other, or when I can name a case where following it goes wrong.'),[['Watch it work','b']]],
+ b:[done('2 proven problems, 1 unproven')+tab(['Severity','Problem','Proof'],[['<b>blocker</b>','Two Tasks wait for each other, so neither can start','"8.2 depends on 8.4" and "8.4 depends on 8.2"'],['<b>minor</b>','One term has two spellings','"Sub-plan" and "subplan"']],'cite')+p('<b>Unproven:</b> Task 8.5 may be too big for one agent. This is a guess.','cite')+p('<b>Next: fix the blocker. Go?</b>'),[['yes','c'],['no','d']]],
+ c:[p('<b>Playbook: fix.</b> The plan deadlocks, and it should be able to start.','pb')+p('<b>Your goal:</b> an order in which every Task in plan-8 can run.','goal')+books(['fix-root-causes'])+p('Starting with the reproduction: working out the Task order from the road map.'),[]],
+ d:[p('Nothing was changed. The list is above.'),[]]}},
+{g:'Choose, judge or get unstuck',n:'brain-fog',q:"I don't even know what I want, I'm fried",s:{
+ a:[first('brain-fog','You are not sure yet what you want, so let us find it without a long interview.','get unstuck. I will sharpen that with you.',['get-sharp','clarify-first'])+p('Is it one of these?')+tab(['','Sounds like'],[['A','"I have lost track of what is going on in here."'],['B','"Something feels off, and I cannot say what."'],['C','"I want to make something, but I cannot picture it."']])+p('➡️ A, if you cannot choose. It is the least effort for you.'),[['A','b'],['B','c'],['C','d']]],
+ b:[p('<b>Your goal:</b> see where every plan stands, so you can pick one thing to do next.','goal')+p('That fits <b>report</b>. <b>Go?</b>'),[['yes','e'],['no, not that','f']]],
+ c:[p('❓ <b>When did you last feel it: planning, running, or reading results?</b><br>➡️ Running, where most of the recent fixes were.'),[['yes, running','g']]],
+ d:[p('❓ <b>Who would use it: only you, or other people too?</b><br>➡️ Only you.'),[['yes, only me','h']]],
+ e:[p('<b>Playbook: report.</b> You want to know where things stand.','pb')+books(['minimize-reader-load'])+p('Reading the plan files, git history and pull requests.'),[]],
+ f:[p('No problem. Is it closer to B, "something feels off", or C, "I want to make something"?'),[['B','c'],['C','d']]],
+ g:[p('<b>Your goal:</b> find out what is wrong with how plans run, before it costs you another evening.','goal')+p('That fits <b>find-problems</b>. <b>Go?</b>'),[['yes','i'],['no, not that','f']]],
+ h:[p('<b>Your goal:</b> make a small tool for yourself, and work out what it does along the way.','goal')+p('That fits <b>build</b>, which will ask the detailed questions. <b>Go?</b>'),[['yes','j'],['no, not that','f']]],
+ i:[p('<b>Playbook: find-problems.</b> Nothing specific is reported broken yet.','pb')+books(['prove-it-works'])+p('Running <code>/interrogate</code> on <code>skills/cross-execute/</code>.'),[]],
+ j:[p('<b>Playbook: build.</b> It does not exist yet.','pb')+books(['clarify-first'])+p('Planning starts now, following <code>skills/cross-plan/SKILL.md</code>.'),[]]}},
+{g:'When it is not one clear playbook',n:'Several in a row',q:'research how other tools route skills, then build it into cross-mode',s:{
+ a:[p('<b>Playbooks: research, then build.</b> Your request has two parts, and the second needs the first. I will run them one at a time.','pb')+p('<b>Your goal:</b> cross-mode routes requests as well as the best tools do.','goal')+tab(['Your point','Where it goes'],[['Research how other tools route skills','1. research, now'],['Build it into cross-mode','2. build, after your "Go"']],'ext')+books(['clarify-first','guard-the-context-window'])+p('Running <code>/cross-research</code> with the <code>examples</code> Output Type.'),[['Wait for the findings','b']]],
+ b:[done('1 of 2 done: research')+tab(['How it routes','Source'],[['Asks when two routes are equally likely','Sample source 1'],['Settles known overlaps in advance','Sample source 2']],'cite')+p('<b>Next: build. Go?</b>'),[['go','c'],['wait, only the first idea','d'],['stop here','e']]],
+ c:[p('<b>Playbook: build.</b> You want both ideas added to cross-mode.','pb')+books(['demonstrate-understanding'])+p('Planning starts now, following <code>skills/cross-plan/SKILL.md</code>. The findings above go in with it.'),[]],
+ d:[p('Understood: only "asks when two routes are equally likely". The other idea is left out.')+p('<b>Next: build, with that one idea. Go?</b>'),[['go','f'],['stop here','e']]],
+ e:[p('Stopped. build has not started, and the findings are above.'),[]],
+ f:[p('<b>Playbook: build.</b> You want one idea added to cross-mode.','pb')+books(['demonstrate-understanding'])+p('Planning starts now, following <code>skills/cross-plan/SKILL.md</code>.'),[]]}},
+{g:'When it is not one clear playbook',n:'Two playbooks fit',q:'sort out the grill-how description',s:{
+ a:[p('<b>This could be fix or write-a-skill. Which?</b>','pb')+p('<b>Your goal, as far as I can tell:</b> a better description for <code>/grill-how</code>.','goal')+tab(['If you mean','It is'],[['It says something wrong, or Claude picks the skill at the wrong time','<b>fix</b>'],['It works, and you want it to say something more or different','<b>write-a-skill</b>']])+p('I have not started either one.'),[['fix','b'],['write-a-skill','c']]],
+ b:[p('<b>Playbook: fix.</b> You picked it: the description does something wrong.','pb')+books(['fix-root-causes'])+p('❓ <b>When did Claude pick it wrongly?</b> One example is enough to reproduce it.'),[]],
+ c:[p('<b>Playbook: write-a-skill.</b> You picked it: the description should say something else.','pb')+books(['get-specific'])+p('❓ <b>What should it say that it does not say now?</b>'),[]]}},
+{g:'When it is not one clear playbook',n:'None fits',q:'book me a flight to Lisbon',s:{
+ a:[p('<b>No playbook fits.</b> They are all about working on a project, and this is a booking.','pb')+p('<b>Your goal:</b> get to Lisbon.','goal')+p('The closest is <b>research</b>. It could look up routes and prices, but it cannot book. <b>Use it?</b>'),[['yes','b'],['no','c']]],
+ b:[p('<b>Playbook: research.</b> You accepted the closest fit.','pb')+books(['clarify-first'])+p('❓ <b>From where, and on which dates?</b>'),[]],
+ c:[p('<b>Playbook: brain-fog.</b> Nothing fits yet, so let us work out what you need from me.','pb')+books(['get-sharp'])+p('Is it one of these?')+tab(['','Sounds like'],[['A','"I want a tool that books flights."'],['B','"Wrong window, never mind."']]),[['A','d'],['B','e']]],
+ d:[p('<b>Your goal:</b> make a tool that books flights for you.','goal')+p('That fits <b>build</b>. <b>Go?</b>'),[]],
+ e:[p('No problem. cross-mode stays on for your next message.'),[]]}},
+{g:'When things change halfway',n:'A small job turns out big',q:'grill-how ends the whole interview when I say "ok", it should only end that question',s:{
+ a:[first('fix','You describe what it does (ends the interview) and what it should do (end one question).','"ok" settles one question, and the interview carries on.',['fix-root-causes','prove-it-works'],['Reproduce it','Find the root cause (<code>/why</code>)','Write a Check that fails now (<code>/tdd</code>)','Fix it, and see the same Check pass','Try it again the way you did'])+p('Starting with the reproduction.'),[['Watch it work','b']]],
+ b:[p('<b>This is bigger than a fix, so I stopped before changing anything.</b>','pb')+p('The rule about "ok" is missing in 3 skills, not 1. A change to more than one skill gets a plan.','cite')+pre('                      reproduced   rule missing\ngrill-how                 yes           yes     ◄ the one you reported\ngrill-non-negotiables     yes           yes\ngrill-with-docs           yes           yes','vis')+tab(['Done so far','What happens to it'],[['Reproduction in all 3 skills','Goes into the plan'],['Root cause','Goes into the plan'],['Edits','None made']])+p('<b>Next: plan the fix for all 3. Go?</b> Or I can fix only <code>grill-how</code> now.'),[['go','c'],['only fix grill-how','d'],['stop here','e']]],
+ c:[p('Planning starts now, following <code>skills/cross-plan/SKILL.md</code>. The reproduction and the root cause are already in <code>plan/plan-20.md</code>, so I will not ask you about them again.')+p('❓ <b>What should the plan be called?</b><br>➡️ "Grill skills: ok ends one question"'),[]],
+ d:[p('Back to <b>fix</b>, for <code>grill-how</code> only.','pb')+todo(['Reproduce it','Find the root cause (<code>/why</code>)','Write a Check that fails now (<code>/tdd</code>)','Fix it, and see the same Check pass','Try it again the way you did'],2),[['Watch it work','f']]],
+ e:[p('Stopped. No file was changed. The cause and the 3 affected skills are listed above.'),[]],
+ f:[done('Fixed in grill-how, and tried again the way you did')+tab(['','Before the fix','After the fix'],[['Check in <code>test/</code>','❌ fails','✅ passes'],['Saying "ok" to question 2','Interview ends','Question 3 follows']],'cite')+p('<b>Still broken:</b> <code>grill-non-negotiables</code> and <code>grill-with-docs</code> have the same problem. Say "plan the rest" when you want them done.'),[]]}},
+{g:'When things change halfway',n:'You change the subject',q:'add a dark mode to the Plan View, please',s:{
+ a:[first('build','Dark mode does not exist yet, and you would want to see it first, so it gets a full plan.','read plans comfortably in the dark.',['clarify-first','demonstrate-understanding'])+p('Planning has started in <code>plan/plan-20.md</code>.')+p('❓ <b>Should dark mode follow your Mac, or have its own switch?</b><br>➡️ Follow your Mac.'),[["wait, what's the difference between a Judge and a Verification Handler?",'b'],['the arrows in the docs diagram are broken, fix that first','c']]],
+ b:[p('<b>Playbook: explain.</b> This is a quick question about this repo, so dark mode waits while I answer.','pb')+p('<b>Your goal:</b> tell the two roles apart.','goal')+books(['prefer-visual-explanation'])+tab(['','Judge','Verification Handler'],[['Job','Runs the Checks and gives a verdict','Builds and changes the Checks'],['Edits files','Never','Only the Verification Layer']],'vis')+p('Both are defined in the glossary. (<code>GLOSSARY.md:172</code>, <code>GLOSSARY.md:180</code>)','cite')+p('<b>Back to dark mode.</b> You were here:')+p('❓ <b>Should it follow your Mac, or have its own switch?</b><br>➡️ Follow your Mac.'),[['yes, follow my Mac','d']]],
+ c:[p('<b>That is a new job: fix. Pause dark mode and start it?</b>','pb')+tab(['Job','If you say yes'],[['build: dark mode','Paused at the first question. <code>plan/plan-20.md</code> keeps everything so far'],['fix: docs diagram','Starts now']]),[['yes','e'],['no, finish dark mode first','f']]],
+ d:[p('Got it: dark mode follows your Mac.')+p('❓ <b>Should printed plans stay light?</b><br>➡️ Yes.'),[]],
+ e:[p('<b>Playbook: fix.</b> The arrows are broken, and they should connect the boxes. Dark mode is paused.','pb')+p('<b>Your goal:</b> a diagram people can follow.','goal')+books(['fix-root-causes','prove-it-works'])+p('Starting with the reproduction.'),[['Watch it work','g']]],
+ f:[p('Dark mode carries on. I will bring up the diagram when the plan is approved.')+p('❓ <b>Should dark mode follow your Mac, or have its own switch?</b><br>➡️ Follow your Mac.'),[['yes, follow my Mac','d']]],
+ g:[done('Fixed, and checked in the browser')+tab(['','Before the fix','After the fix'],[['Check in <code>test/</code>','❌ fails','✅ passes'],['Arrows','End in empty space','Touch their boxes']],'cite')+p('<b>Paused: dark mode, at the first question. Go back to it?</b>'),[['yes','h'],['not today','i']]],
+ h:[p('<b>Back to build: dark mode.</b>','pb')+p('❓ <b>Should it follow your Mac, or have its own switch?</b><br>➡️ Follow your Mac.'),[['yes, follow my Mac','d']]],
+ i:[p('It stays paused. In any later session, type <code>/cross-mode carry on with plan-20</code> and it picks up at this question.'),[]]}}
+];
+// ---- session ----
+const $=i=>document.getElementById(i);let cur=0,token=0;
+$('nav').innerHTML=[...new Set(S.map(x=>x.g))].map(g=>`<h2>${g}</h2>`+S.map((x,i)=>x.g===g?`<button data-i="${i}"><b>${x.n}</b><span>${x.q}</span></button>`:'').join('')).join('');
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)start(+b.dataset.i)};
+$('rules').innerHTML=RULES.map(r=>`<li data-k="${r[0]}">${r[1]}</li>`).join('');
+$('rules').onmouseover=e=>mark(e.target.dataset.k);$('rules').onmouseout=()=>mark();
+function last(){return [...document.querySelectorAll('.bot')].pop()}
+function mark(k){document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));if(k&&last()){const m=last().querySelectorAll(`[data-r="${k}"]`);m.forEach(x=>x.classList.add('hl'));m[0]&&m[0].scrollIntoView({block:'nearest'})}}
+function light(){document.querySelectorAll('#rules li').forEach(l=>l.classList.toggle('on',!!(last()&&last().querySelector(`[data-r="${l.dataset.k}"]`))))}
+function add(cls,html,text){const d=document.createElement('div');d.className=cls;text?d.textContent=html:d.innerHTML=html;$('chat').appendChild(d);return d}
+function start(i){cur=i;$('chat').innerHTML='';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));say('/cross-mode '+S[i].q,'a')}
+function say(text,node){
+ const t=++token,auto=/^(Watch it work|Wait for the findings)$/.test(text);
+ const m=auto?add('skip','Some minutes later',1):add('me',text,1);
+ $('reply').innerHTML='<small>cross-mode is working…</small>';light();
+ setTimeout(()=>{if(t!==token)return;
+  let [html,opts]=S[cur].s[node];
+  html=html.replace(/^@@(.*?)@@/,(_,x)=>{add('skip',x,1);return ''});
+  add('bot',html);light();
+  $('reply').innerHTML=opts.length?'':'<small>The fake session ends here. In a real one, cross-mode stays on.</small>';
+  opts.forEach(([l,n])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>say(l,n);$('reply').appendChild(b)});
+  const r=document.createElement('button');r.className='again';r.textContent='Start over';r.onclick=()=>start(cur);$('reply').appendChild(r);
+  $('chat').scrollTop=m.offsetTop-$('chat').offsetTop-12;
+ },450);
+}
+start(0);
+</script>
+</body>
+</html>

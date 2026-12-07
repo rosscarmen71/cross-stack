@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 15 · Task 15.4 · What you see in chat</title>
+<style>
+  :root { --bg:#fbfaf7; --ink:#1f2328; --muted:#6b6f76; --line:#d9d6cf; --accent:#c4622d; --ok:#2f7d4f; --bad:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; padding:22px 32px 90px; }
+  h1 { font-size:26px; margin:0; } .sub { color:var(--muted); margin:2px 0 14px; }
+  button { font:inherit; padding:6px 14px; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
+  button:hover, button:focus-visible { border-color:var(--accent); outline:none; }
+  button.on, button.go { background:var(--accent); color:#fff; border-color:var(--accent); } button:disabled { opacity:.4; cursor:default; }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .cols { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:24px; align-items:start; }
+  @media (max-width:820px) { .cols { grid-template-columns:1fr; } }
+  h2 { font-size:15px; margin:0 0 8px; }
+  .chat { background:#1f2328; color:#e8e6e1; border-radius:10px; padding:16px 20px; font:13.5px/1.6 ui-monospace, Menlo, monospace; min-height:220px; }
+  .chat > div { margin:0 0 14px; } .you { background:#33383f; border-radius:6px; padding:4px 10px; } .you::before { content:"> "; color:#9aa0a6; }
+  .cl::before { content:"⏺ "; color:#f0a878; } .key { color:#f0a878; font-weight:600; } .warnline { color:#ffcf70; font-weight:600; }
+  .chat table { border-collapse:collapse; margin:8px 0; } .chat td, .chat th { border:1px solid #4a5058; padding:3px 10px; text-align:left; vertical-align:top; font-weight:400; } .chat th { color:#9aa0a6; }
+  .choices { display:flex; gap:8px; flex-wrap:wrap; } .choices button { font-size:13px; }
+  .log { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 18px; font-size:13.5px; min-height:220px; }
+  .log > div { border-left:3px solid var(--line); padding:0 0 0 10px; margin:0 0 12px; } .log .m { border-color:var(--accent); } .log b { display:block; font-size:12px; color:var(--muted); }
+  code, .log pre { font:12px/1.5 ui-monospace, Menlo, monospace; background:#f3f1ec; border-radius:4px; padding:0 4px; } .log pre { padding:8px 10px; margin:6px 0 0; white-space:pre-wrap; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:12px 32px; display:flex; gap:10px; align-items:center; } .bar span { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<h1>What you see in chat</h1>
+<p class="sub">Plan 15 · Task 15.4 · A made-up plan 21 with two Tasks: 21.1 (8 files in 3 areas, 40 final verification items) and 21.2 (1 line in 1 file).</p>
+<div class="tabs" id="tabs"></div>
+<div class="cols">
+  <div><h2>Your chat</h2><div class="chat" id="chat" aria-live="polite"></div></div>
+  <div><h2>Behind it: what the agents do and say</h2><div class="log" id="log"></div></div>
+</div>
+<div class="bar"><button class="go" id="next">Next</button><button id="reset">Start this scene again</button><span id="pos"></span></div>
+<script>
+const you = t => ({c:`<div class="you">${t}</div>`}), cl = t => ({c:`<div class="cl">${t}</div>`});
+const sys = (who, t) => ({l:`<div><b>${who}</b>${t}</div>`}), msg = (who, t) => ({l:`<div class="m"><b>${who}</b>${t}</div>`});
+const both = (a, b) => ({c:a.c, l:b.l});
+const NOTE = 'Nesting is off on this install; agents work flat.';
+const estimate = both(cl(`<span class="key">This run will start about 15 agents.</span>
+<table><tr><th>Work</th><th>Agents</th><th>Why</th></tr>
+<tr><td>The run</td><td>4</td><td>1 Execution Agent, 2 to build the Verification Layer, 1 final judge</td></tr>
+<tr><td>21.1 CSV export</td><td>9</td><td>1 sub-chef, 1 judge, 3 helpers, 4 check helpers</td></tr>
+<tr><td>21.2 Rename "Print"</td><td>2</td><td>1 sub-chef, 1 judge</td></tr></table>
+Fix rounds are not counted. At most 10 will be alive at once.<br>Shall I start?`),
+  sys('Main agent', 'Worked this out from the Road Map and the Sub-plans with the Sub-agent Standard\'s formula. <b style="color:var(--bad)">0 agents started, no status changed, nothing deleted.</b>'));
+const started = [
+  both(cl('Started. You can watch the agents here: http://127.0.0.1:8775/run-view.html?run=plan-21'),
+    sys('Main agent, in this order', '1. Sets plan 21 and its Tasks to <code>in progress</code>.<br>2. Deletes the old <code>plan/plan-21/agents-live/</code> folder.<br>3. Writes <code>run.json</code> there: <code>{"estimate": 15, "alive_limit": 10, "warn_past": 30}</code>.<br>4. Starts <code>serve-run.py</code> and opens the page.<br>5. Starts the Execution Agent in the background.')),
+  msg('Main agent → Execution Agent (Brief, shortened)', '<pre>Goal: reports can be downloaded as CSV.\nFiles: project root, …/cross-execute/SKILL.md, plan 21\nRules: you are at depth 1 of 4 (standard).\n  You have 9 slots (user: 10 alive at once, less you).\nReturn: the report of step 4.4, or a question.\nAlready ruled out: none.\nEstimate: 15.</pre>'),
+  sys('Execution Agent, once the Verification Layer is merged', '21.1 and 21.2 are both ready. 9 slots − 2 sub-chefs = 7 free, so <b style="display:inline;color:var(--ink);font-size:inherit">3 each</b> and 1 kept. Each sub-chef reads "you have 3 slots" in its Brief.')];
+const SC = {
+ start:{t:'1 · Starting a run', s:[
+  both(you('/cross-execute 21'), sys('Main agent', 'Reads the default Run Settings.')),
+  cl(`These are the Run Settings:<table><tr><th>Setting</th><th>Default</th></tr><tr><td>Agents alive at once</td><td>10</td></tr><tr><td>Fix attempts</td><td>3</td></tr><tr><td>Task merge approval</td><td>hands-on</td></tr><tr><td>…</td><td>the rest, as today</td></tr></table>How many agents may be alive at once? The default is 10, and every agent counts. Do you want to change anything else?`),
+  you('10 is fine, no other changes'),
+  cl('You want to run all of plan 21, "CSV export for reports": Tasks 21.1 and 21.2. It works in its own copy of the folder, <code style="background:#33383f">.cross-worktrees/cross-plan-21</code>, and your folder stays on its branch. Is that the right plan?'),
+  you('yes'), estimate, {choose:1}]},
+ warn:{t:'2 · The run outgrows its estimate', s:[
+  both(cl('Started. You can watch the agents here: http://127.0.0.1:8775/run-view.html?run=plan-21'), sys('Execution Agent', 'Holds the estimate: 15. After every start and every Return it counts the files in <code>agents-live/</code>, without <code>run.json</code>.')),
+  sys('Count so far: 13', 'Execution Agent 1 · sub-chef for the Plan Branch 1 · Verification Layer 2 · Task 21.1: sub-chef, 3 helpers, judge, 2 check helpers = 7 · Task 21.2: 2'),
+  sys('21.1 fails a Check: fix attempts 1 and 2', 'Attempt 1: fix sub-agent, judge, 2 check helpers = 4 → <b style="display:inline">17</b><br>Attempt 2: fix sub-agent, 4 interrogate agents, judge, 2 check helpers = 8 → <b style="display:inline">25</b>'),
+  sys('Fix attempt 3', 'Fix sub-agent and 5 arena agents = 6 → <b style="display:inline;color:var(--bad)">31</b>, which is more than 2 × 15.'),
+  msg('Execution Agent → main (SendMessage, it does not end)', '<pre>⚠ This run has started 31 agents, more than 2× the estimate of 15. It keeps going.</pre>'),
+  both(cl('<span class="warnline">⚠ This run has started 31 agents, more than 2× the estimate of 15. It keeps going.</span>'), sys('Main agent', 'Shows the line and asks nothing. It sends nothing back, and no agent stops or waits.')),
+  you('why so many?'),
+  both(cl('Task 21.1 is on its third fix attempt, and each attempt starts its own agents. Task 21.2 is finished. Say "stop the run" if you want it to end.'), sys('Main agent', 'Answers from the status files. The run never paused.')),
+  sys('Execution Agent', 'Count is now 34. It sends no second warning.')]},
+ flat:{t:'3 · Nesting is off', s:[
+  both(cl('<span class="key">This run will start about 15 agents.</span> […] Shall I start?'), sys('Main agent', 'It cannot know yet that nesting is off: the first agent finds out.')),
+  you('yes'),
+  both(cl('Started. You can watch the agents here: http://127.0.0.1:8775/run-view.html?run=plan-21'), sys('Main agent', 'Starts the Execution Agent.')),
+  msg('Execution Agent → main (Return, it ends)', 'I have no Agent tool.<pre>### Start request: plan-branch\n- Action: start cross-execute-sub-chef, on opus\n- Brief: Goal: … Files: … Rules: … Return: … Already ruled out: …</pre>'),
+  both(cl('<span class="key">'+NOTE+'</span>'), sys('Main agent', 'Says this once per run. Starts <code>plan-branch</code> with exactly that Brief, then passes its Return back word for word. The Verification Layer is built the same way.')),
+  msg('Execution Agent → main, once the Verification Layer is merged', '<pre>### Start request: T1\n### Start request: T2</pre>'),
+  both(cl('Started T1 (Task 21.1) and T2 (Task 21.2).'), sys('T1, the sub-chef for 21.1', 'Does all 8 files itself, in order. Then it commits and stops: it never runs a Check.')),
+  msg('T1 → main → Execution Agent (word for word)', '<pre>Result: partly done\nNot done: Verification of 3e91b07: I have no Agent tool.\n  Please start a fresh judge.</pre>'),
+  msg('Execution Agent → main', '<pre>### Start request: T1-judge-1\n- Action: start cross-judge-chef, on opus\n- Brief: facts and paths only</pre>'),
+  both(cl('Started T1-judge-1, a fresh judge for Task 21.1.'), sys('T1-judge-1', 'A fresh judge. Runs all the Checks itself and returns its verdict.')),
+  msg('Verdict → main → Execution Agent → main', 'The Execution Agent saves the verdict and asks for the sub-chef to go on:<pre>### Start request: T1\n- Action: resume\n- Brief: <the verdict, word for word></pre>'.replace('<the verdict, word for word>','&lt;the verdict, word for word&gt;')),
+  both(cl(`Plan 21 is finished: reports can be downloaded as CSV.<br>• Done: 21.1, 21.2. The final verification passed.<br>• <span class="key">Left undone:</span> no message when a download fails. It needs ui/toast.js, which is outside Task 21.1's file scope (reported by T1, the agent for 21.1).<br>• PR: #58, open.<br>Do you approve the result?`), sys('Whole run', 'Only the main session started agents. The notice appeared once. Every verification had its own fresh judge. The "Left undone" line is in every final report, flat or not.'))]},
+ fact:{t:'4 · A Task needs an outside fact', s:[
+  both(cl('Started. You can watch the agents here: http://127.0.0.1:8775/run-view.html?run=plan-21'), sys('T1, the sub-chef for 21.1', 'Reaches a choice that the Sub-plan leaves open and the repo cannot answer.')),
+  msg('T1 → Execution Agent (Return, it ends)', '<pre>Result: blocked\nNot done: Question: does Excel open a CSV file in UTF-8\n  without a byte order mark correctly? It decides between\n  plain UTF-8 and UTF-8 with the mark.\n  Still to do: item 1.</pre>'),
+  sys('Execution Agent', 'T1\'s entry stays <code>running</code>. It starts the Research Agent itself, with slots T1 gave back. No research ever runs below a sub-chef.'),
+  msg('Research Agent → Execution Agent', '<pre>The findings, with their sources.</pre>'),
+  msg('Execution Agent → T1-2, a fresh sub-chef (Brief, shortened)', '<pre>Continue Task 21.1 in its worktree and branch (step 9).\nFindings: &lt;word for word&gt;\nEarlier Return: &lt;word for word&gt;</pre>'),
+  both(cl('Plan 21 is finished: reports can be downloaded as CSV.<br>• Done: 21.1, 21.2. The final verification passed.<br>• <span class="key">Choices made:</span> the text encoding of the CSV file, settled with research. The options and reasons are in the PR.<br>• Left undone: nothing.<br>Do you approve the result?'), sys('Whole run', 'You were not asked anything for this. The research shows on the live page like every other agent.'))]}
+};
+const ANS = {
+ yes:[you('yes'), ...started],
+ change:[you('only run 21.2'), both(cl('<span class="key">This run will start about 6 agents.</span><table><tr><th>Work</th><th>Agents</th><th>Why</th></tr><tr><td>The run</td><td>4</td><td>1 Execution Agent, 2 to build the Verification Layer, 1 final judge</td></tr><tr><td>21.2 Rename "Print"</td><td>2</td><td>1 sub-chef, 1 judge</td></tr></table>Fix rounds are not counted. At most 10 will be alive at once.<br>Shall I start?'), sys('Main agent', 'Shows the new estimate and asks again. Still 0 agents started.'))],
+ no:[you('no, not today'), both(cl('OK, nothing was started or changed.'), sys('Main agent', 'Stops. Plan 21 keeps its old status, and the old status files are still there.'))]
+};
+let scene, steps, n;
+const $ = id => document.getElementById(id);
+function open_(k){ scene = k; steps = SC[k].s.slice(); n = 1; draw(); }
+function draw(){
+  $('tabs').innerHTML = Object.keys(SC).map(k => `<button data-k="${k}" class="${k===scene?'on':''}">${SC[k].t}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => open_(b.dataset.k));
+  const seen = steps.slice(0, n), asking = seen[n-1].choose;
+  $('chat').innerHTML = seen.map(s => s.c || '').join('') + (asking ? '<div class="choices"><button data-a="yes">yes</button><button data-a="change">only run 21.2</button><button data-a="no">no, not today</button></div>' : '');
+  $('log').innerHTML = seen.map(s => s.l || '').join('');
+  $('chat').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { steps = steps.slice(0, -1).concat(ANS[b.dataset.a]); draw(); });
+  $('next').disabled = asking || n >= steps.length;
+  $('pos').textContent = asking ? 'Waiting for your answer: pick one in the chat.' : n >= steps.length ? 'End of this scene.' : `Step ${n} of ${steps.length}`;
+}
+$('next').onclick = () => { n++; draw(); window.scrollTo(0, document.body.scrollHeight); };
+$('reset').onclick = () => { open_(scene); window.scrollTo(0, 0); };
+open_('start');
+</script>
+</body>
+</html>

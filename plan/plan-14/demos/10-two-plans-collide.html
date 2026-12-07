@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Two plans change the same Check</title><style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--pass:#1a7f37;--fail:#cf222e;--exp:#6e7781;--a:#8250df;--b:#0a7ea4;--code:#eff1f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 20px}
+h1{font-size:21px;margin:0}.sub{color:var(--mute);margin:2px 0 12px;font-size:13.5px}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:5px 12px;cursor:pointer}
+button.on,button.go{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.4;cursor:default}
+.ctl{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.ctl .sp{flex:1}
+.cap{background:#1f2328;color:#fff;border-radius:8px;padding:11px 16px;font-size:17px;min-height:50px;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-height:196px}
+.card.a{border-top:4px solid var(--a)}.card.b{border-top:4px solid var(--b)}.card.m{border-top:4px solid var(--ink)}
+.card h2{font-size:15px;margin:0 0 8px}.card.hot{box-shadow:0 0 0 3px #d4a72c66}
+.req{font:13.5px/1.5 ui-monospace,Menlo,monospace;background:var(--code);border-radius:6px;padding:8px 10px;margin:6px 0}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:700;color:#fff}
+.pill.pass{background:var(--pass)}.pill.exp{background:var(--exp)}.pill.wait{background:#9a6700}.pill.none{background:#afb8c1}
+.hist{font:12.5px/1.65 ui-monospace,Menlo,monospace;margin-top:8px;color:var(--mute)}.hist b{color:var(--ink)}
+.ask{margin-top:14px;background:#fff8c5;border:2px solid #d4a72c;color:#3d2b00;border-radius:10px;padding:14px 18px}
+.ask h2{margin:0 0 4px;font-size:17px}.ask .opts{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.res{margin-top:14px;background:#dafbe1;border:1px solid #4ac26b;color:#0b4a1c;border-radius:10px;padding:12px 18px}
+.hidden{display:none}
+</style></head><body><div class="wrap">
+<h1>Two unfinished plans change the same Check</h1>
+<p class="sub">Prototype. Plans A and B are invented. The Check is plan 2's demo-loop Check.</p>
+<div class="ctl" id="modes"><button data-m="contradict">They contradict</button><button data-m="fit">They fit together</button><button data-m="late">Found only at merge (backup)</button><span class="sp"></span><button id="re">Start over</button><button id="nx" class="go">Next step →</button></div>
+<div class="cap" id="cap"></div>
+<div class="cols"><div class="card a" id="A"></div><div class="card m" id="M"></div><div class="card b" id="B"></div></div>
+<div class="ask hidden" id="ask"></div><div class="res hidden" id="res"></div>
+</div><script>
+const R2='only "enough" ends the loop',RA='"enough" or "stop" ends the loop',DONE='only "done" ends the loop',CASE='"enough" ends the loop in any letter case',BOTH='"enough" or "stop" ends the loop, in any letter case';
+const $=id=>document.getElementById(id),pill=(c,t)=>`<span class="pill ${c}">${t}</span>`;
+const H2=`<b>${R2}</b><br>&nbsp; ← plan 2, 2026-11-30`,HA=`<br><b>→ ${RA}</b><br>&nbsp; ← plan A: "users kept typing stop"`;
+const hb=(r,w)=>`<br><b>→ ${r}</b><br>&nbsp; ← plan B: ${w}`;
+// each step: caption, plan A's pill, plan B's pill, what main's Check says, its history, highlighted card, ask / result
+const S=(cap,a,b,m,h,hot,o={})=>({cap,a,b,m,h,hot,...o});
+const run=['exp','running, on its own branch'],mg=['pass','merged to main'],wr=['wait','being written'],no=['none','not started'];
+const start=[S('Plan A is running. Its change to this Check is on its own branch, so main still has the old rule.',run,no,R2,H2,'A')];
+const M={
+ contradict:{b:DONE,wb:'one clear word',steps:p=>[...start,
+  S('You start writing plan B. It lists the same Check.',run,wr,R2,H2,'B'),
+  S('Plan B\'s list is compared with every other unfinished plan\'s list. They cannot both be true, so you are asked now.',run,['wait','waiting for you'],R2,H2,'B',{ask:1}),
+  ...(p==='A'?[S('You chose plan A. Plan B drops this item before anything is built for it.',run,['wait','drops this item'],R2,H2,'A'),
+   S('Plan A finishes and merges. Its rule reaches main.',mg,['exp','goes on without it'],RA,H2+HA,'M',{res:'<b>Plan A wins.</b> Plan B recorded that you chose plan A.'})]:
+  p==='B'?[S('You chose plan B. Plan A\'s item is marked replaced, so plan A can finish without it.',['wait','item replaced by plan B'],['exp','keeps this item'],R2,H2,'B'),
+   S('Plan B is built and merges. Its rule reaches main.',['pass','finished without it'],mg,DONE,H2+hb(DONE,'"one clear word" (you chose this over plan A)'),'M',{res:'<b>Plan B wins.</b> Plan A\'s version never reached main.'})]:[])]},
+ fit:{b:CASE,wb:'people type ENOUGH',steps:()=>[...start,
+  S('You start writing plan B. It lists the same Check.',run,wr,R2,H2,'B'),
+  S('The lists are compared. Both changes can be true at once, so you are not interrupted.',run,['exp','fits with plan A'],R2,H2,'B'),
+  S('Plan A merges first.',mg,run,RA,H2+HA,'M'),
+  S('Plan B merges second and keeps both changes in the one Check.',mg,mg,BOTH,H2+HA+hb(BOTH,'"people type ENOUGH" (combined with plan A)'),'M',{res:'<b>Combined.</b> Nothing was overwritten.'})]},
+ late:{b:DONE,wb:'one clear word',steps:p=>[
+  S('Plan A did not list this Check. It only found out during its run that it changes it (a missed impact).',run,['exp','running, on its own branch'],R2,H2,'A'),
+  S('So the lists showed no clash. Plan A merges first.',mg,run,RA,H2+HA,'M'),
+  S('Plan B wants to merge. It compares its change with main as it is now, finds the contradiction, and asks you.',mg,['wait','stopped, waiting for you'],RA,H2+HA,'B',{ask:1}),
+  ...(p==='A'?[S('You chose plan A. main keeps its rule.',mg,['wait','drops this item'],RA,H2+HA,'M',{res:'<b>Plan A wins.</b> Plan B takes out what it built for this item, then merges the rest.'})]:
+  p==='B'?[S('You chose plan B. Its rule replaces plan A\'s on main.',['pass','merged; item changed by plan B'],mg,DONE,H2+HA+hb(DONE,'"one clear word" (you chose this over plan A)'),'M',{res:'<b>Plan B wins.</b> Plan A\'s record shows its item was changed by plan B.'})]:[])]}};
+let mode='contradict',step=0,pick=null;
+function render(){const c=M[mode],L=c.steps(pick),x=L[step];
+ $('cap').textContent=x.cap;
+ $('A').innerHTML=`<h2>Plan A</h2>wants<div class="req">${RA}</div>why: "users kept typing stop"<br><br>${pill(...x.a)}`;
+ $('B').innerHTML=`<h2>Plan B</h2>wants<div class="req">${c.b}</div>why: "${c.wb}"<br><br>${pill(...x.b)}`;
+ $('M').innerHTML=`<h2>The one Check, on main</h2><div class="req">${x.m}</div>${pill('pass','✓ pass')}<div class="hist">${x.h}</div>`;
+ for(const k of 'ABM')$(k).classList.toggle('hot',x.hot===k);
+ $('ask').classList.toggle('hidden',!(x.ask));
+ if(x.ask)$('ask').innerHTML='<h2>Which one wins?</h2>Plan A says "stop" also ends the demo loop. Plan B says only "done" does.<div class="opts"><button data-p="A">Plan A: "enough" or "stop"</button><button data-p="B">Plan B: only "done"</button></div>';
+ $('res').classList.toggle('hidden',!x.res);if(x.res)$('res').innerHTML=x.res;
+ $('nx').disabled=!!x.ask||step>=L.length-1;
+ document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode))}
+function set(m){mode=m;step=0;pick=null;render()}
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b)set(b.dataset.m)};$('re').onclick=()=>set(mode);
+$('nx').onclick=()=>{step++;render()};
+$('ask').onclick=e=>{const b=e.target.closest('button');if(b){pick=b.dataset.p;step++;render()}};
+render();
+</script></body></html>

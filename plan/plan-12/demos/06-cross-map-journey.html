@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-map: the journey, from a rough idea to approved plans (demo)</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--code:#eff1f3;--hl:#fff8c5;--warn:#9a6700;
+  --ok:#1a7f37;--bad:#cf222e;--shadow:rgba(31,35,40,.18);
+  --t-grill:#8250df;--t-prototype:#bf3989;--t-research:#1b7c83;--t-plan:#bc4c00;--t-errand:#6e7781}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--code:#262c36;--hl:#3a3000;--warn:#d29922;
+  --ok:#3fb950;--bad:#f85149;--shadow:rgba(0,0,0,.6);
+  --t-grill:#a371f7;--t-prototype:#f778ba;--t-research:#39c5cf;--t-plan:#f0883e;--t-errand:#8d96a0}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:20px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:88%;background:var(--code);padding:.1em .4em;border-radius:6px}
+.slide{display:none;position:absolute;inset:0;padding:30px 48px 56px;flex-direction:column;min-height:0}
+.slide.on{display:flex}
+.num{position:fixed;right:22px;bottom:14px;font-size:15px;font-weight:600;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 14px;z-index:5}
+.hint{position:fixed;left:48px;bottom:16px;font-size:13px;color:var(--mute);z-index:5}
+h1.t{font-size:34px;line-height:1.2;margin:0 0 4px;font-weight:650}
+.sub{color:var(--mute);margin:0 0 20px;font-size:20px}
+.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.card h3{margin:0 0 10px;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.chip{display:inline-block;font:600 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:0 9px;border-radius:999px;vertical-align:1px;
+  color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.chip.grill{--c:var(--t-grill)}.chip.prototype{--c:var(--t-prototype)}.chip.research{--c:var(--t-research)}.chip.plan{--c:var(--t-plan)}.chip.errand{--c:var(--t-errand)}
+.bd{display:inline-block;font-size:12.5px;font-weight:600;line-height:1.5;padding:0 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);vertical-align:1px;white-space:nowrap}
+.bd.takeable{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.bd.claimed{color:#fff;background:var(--acc);border-color:var(--acc)}
+.bd.running{color:var(--acc);border:1px dashed var(--acc)}
+.bd.running:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:5px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.bd.blocked{color:var(--mute);background:var(--bg)}
+.bd.closed{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.bd.reopened{color:#fff;background:var(--bad);border-color:var(--bad);letter-spacing:.03em}
+.bd.recheck{color:var(--warn);border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.bd.again{color:var(--ok);border-color:var(--ok)}
+.tk{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card)}
+.tk .top{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.tk .nm{font-weight:650}
+.tk .q{font-size:17px;color:var(--mute);margin-top:3px}
+.tk.take{border-left:4px solid var(--ok)}
+.tk.reo{border-left:4px solid var(--bad)}
+.hl{background:var(--hl);color:var(--ink);border-radius:4px;padding:0 3px}
+.gist{display:block;padding:4px 8px;border-radius:6px;font-size:17px}
+.gist.old{text-decoration:line-through;color:var(--mute)}
+.q-card{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:12px 18px;background:var(--card);font-size:19px}
+.q-card .rec{margin-top:6px;color:var(--ok);font-weight:600}
+.edge{fill:none;stroke:var(--mute);stroke-width:1.6}
+.edge.open{stroke-dasharray:5 4}
+.node rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.node.closed rect{fill:color-mix(in srgb,var(--ok) 9%,var(--card));stroke:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.node.claimed rect{fill:color-mix(in srgb,var(--acc) 16%,var(--card));stroke:var(--acc)}
+.node.running rect{fill:color-mix(in srgb,var(--acc) 5%,var(--card));stroke:var(--acc);stroke-dasharray:5 3}
+.node.blocked rect{fill:var(--bg)}
+.node.takeable rect{fill:color-mix(in srgb,var(--ok) 12%,var(--card));stroke:var(--ok);stroke-width:3.5;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ok) 60%,transparent))}
+.node.reo rect{stroke:var(--bad);stroke-width:3}
+.node text{fill:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.node text.k{font:600 11.5px ui-monospace,Menlo,monospace;fill:var(--mute)}
+.node text.fr{font:700 10.5px -apple-system,Helvetica,Arial,sans-serif;fill:var(--ok);letter-spacing:.08em}
+.node text.tg{font:700 11px -apple-system,Helvetica,Arial,sans-serif;text-anchor:end}
+.node text.tg.r{fill:var(--bad)}.node text.tg.w{fill:var(--warn)}
+.node.blocked text{fill:var(--mute)}
+
+.flow{min-height:430px;font-size:22px;display:grid;grid-template-columns:1fr 40px 1.15fr 40px 1fr;align-items:stretch;margin-bottom:10px}
+.flow.wide{grid-template-columns:230px 40px 1fr 40px 290px}
+.arr{display:flex;align-items:flex-start;padding-top:60px;justify-content:center;font-size:32px;color:var(--mute)}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+.col>.card{flex:1 1 auto}
+.col>.grow{flex:1}
+ol.steps{margin:0;padding-left:1.3em}
+ol.steps li{margin:0 0 8px}
+.big{font-size:19px;font-weight:600}
+.foot{margin-top:6px;padding:10px 16px;border-radius:8px;border:1px dashed var(--line);color:var(--mute);font-size:18px}
+.foot b{color:var(--ink)}
+.never{border:1px solid var(--bad);border-left-width:5px}
+.tools{display:flex;gap:10px;margin:2px 0 8px;flex-wrap:wrap}
+.dec{list-style:none;margin:0;padding:0}
+.dec li{padding:3px 8px;border-radius:6px;font-size:17px}
+.dec a{color:var(--acc)}
+.empty{color:var(--mute);font-style:italic;font-size:17px}
+.kind{display:flex;gap:10px;align-items:center;margin:0 0 6px;flex-wrap:wrap}
+.tick{color:var(--ok);font-weight:700}
+.no{color:var(--bad);font-weight:700}
+/* slide 1 */
+.pipe{min-height:250px;font-size:21px;display:grid;grid-template-columns:1fr 36px 1fr 36px 1.15fr 36px 1fr;align-items:stretch;margin:6px 0 16px}
+.pipe .card{display:flex;flex-direction:column;gap:6px}
+.pipe .card .big{margin-bottom:2px}
+.sess{display:flex;flex-wrap:wrap;gap:6px}
+.loop{border:1px dashed var(--line);border-radius:10px;padding:14px 18px;color:var(--mute);font-size:19px}
+.loop b{color:var(--ink)}
+.threeb{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;font-size:20px}
+/* slide 2 */
+.term{border:1px solid var(--line);background:#0d1117;color:#e6edf3;border-radius:10px;padding:18px 22px;font:18px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.term .u{color:#7ee787}.term .m{color:#9da7b3}
+.checks .row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.checks .row:last-child{border:0}
+.alt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.alt .card{opacity:.75;font-size:17px}
+/* slide 7 */
+.vars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:stretch}
+.var{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 10px;font-size:15px}
+.var.pick{border:3px solid var(--ok);box-shadow:0 0 8px color-mix(in srgb,var(--ok) 50%,transparent)}
+.var h4{margin:0 0 6px;font-size:17px}
+.var .tree{font:13px/1.55 ui-monospace,Menlo,monospace;color:var(--ink);white-space:pre}
+.var .tree b{color:var(--t-prototype)}
+.var .cap{font-size:13.5px;color:var(--mute);margin-top:6px;white-space:normal}
+/* plans */
+.planc{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 0 8px;background:var(--card)}
+.planc .pn{font-weight:650;font-size:16px}
+.planc .fr{font-size:15px;color:var(--mute)}
+.planc .fr a{color:var(--acc)}
+.nowline{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:6px;padding:6px 12px;background:color-mix(in srgb,var(--ok) 10%,var(--card));margin-bottom:8px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0}
+ul.plain{margin:0;padding-left:1.2em}ul.plain li{margin:0 0 6px}
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide">
+<h1 class="t">Cross-map: a rough idea in, approved plans out</h1>
+<p class="sub">You give it a few words. It charts a map of decisions, then works the map with you until plans are approved.</p>
+<div class="pipe">
+  <div class="card"><h3>1 · In</h3><div class="big">A rough idea</div><code>/cross-map verification layer redesign</code></div>
+  <div class="arr">→</div>
+  <div class="card"><h3>2 · Chart</h3><div class="big">A map in <code>plan/</code></div><div>Destination, up to 7 decision tickets, the fog. Shown in the Plan View. Nothing is decided yet.</div></div>
+  <div class="arr">→</div>
+  <div class="card"><h3>3 · Drive</h3><div class="big">One fresh agent per ticket</div><div>Worked from your chat, one at a time. Five kinds of session:</div>
+    <div class="sess"><span class="chip research">research</span><span class="chip grill">grill</span><span class="chip prototype">prototype</span><span class="chip errand">errand</span><span class="chip plan">plan</span></div></div>
+  <div class="arr">→</div>
+  <div class="card"><h3>4 · Out</h3><div class="big">Approved plans</div><div><code>/cross-plan</code> plans, each linking back to the decisions it came from.</div></div>
+</div>
+<div class="loop"><b>The loop in step 3:</b> every closed ticket adds one line to the map, fog that is now clear becomes new tickets, and you can reopen any decision just by saying so.</div>
+<div class="threeb">
+  <div class="card"><h3>You</h3>You decide. Every question that needs a person is asked in your chat.</div>
+  <div class="card"><h3>Agents</h3>They research, prototype, count and write. They never pick for you.</div>
+  <div class="card"><h3>Code</h3>No session writes product code. The map ends in plans, not in changes.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+<h1 class="t">Input: you type the idea</h1>
+<p class="sub">Cross-map first checks two things, then decides what to do.</p>
+<div class="two">
+  <div class="col">
+    <div class="term">
+      <div><span class="u">you</span> /cross-map verification layer redesign</div><br>
+      <div class="m">cross-map</div>
+      <div>No unfinished maps.</div>
+      <div>The way to this destination is not clear.</div>
+      <div>I will chart it: a short grill, then a map.</div>
+    </div>
+    <div class="foot"><b>Only two inputs exist:</b> a rough idea (a few words or more), or one existing plan that is too big to be one plan. A ticket is never an input.</div>
+  </div>
+  <div class="col">
+    <div class="card checks">
+      <h3>What cross-map checks</h3>
+      <div class="row"><span class="tick">✓</span><div><b>Any unfinished maps?</b><br><span class="mute">None here. So there is nothing to continue.</span></div></div>
+      <div class="row"><span class="tick">✓</span><div><b>Is the way already clear?</b><br><span class="mute">No: there are real decisions to make first.</span></div></div>
+      <div class="row"><span class="tick">→</span><div><b>So it charts a new map.</b></div></div>
+    </div>
+    <div class="alt">
+      <div class="card"><h3>If maps existed</h3>It lists every unfinished map, newest first, and asks: "continue one of these, or start new?"</div>
+      <div class="card"><h3>If the way were clear</h3>No map. It points you to <code>/cross-plan</code> or a grill session.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+<h1 class="t">Charting: a short grill for the destination and the frontier</h1>
+<p class="sub">A few short questions, one recommended answer each. Your answers become the map.</p>
+<div class="two" style="grid-template-columns:1fr 1fr 1fr;align-items:stretch;flex:0 0 auto">
+  <div class="q-card"><b>❓ Q1 - Destination</b><br>What does done look like for this idea?
+    <div class="rec">➡️ Approved plans: Checks graduate when their plan is done, live in Area folders, and stop pinning exact wording.</div></div>
+  <div class="q-card"><b>❓ Q2 - Frontier</b><br>What must be learned or decided first, before anything else can move?
+    <div class="rec">➡️ How other teams retire acceptance tests, what happens to run-scoped guards, and how many Checks pin exact wording.</div></div>
+  <div class="q-card"><b>❓ Q3 - Out of scope</b><br>What stays out of this map?
+    <div class="rec">➡️ Rewriting existing Checks to test at Seams (ADR 0014 keeps them as they are).</div></div>
+</div>
+<div class="two" style="grid-template-columns:1fr 1fr 1fr;flex:0 0 auto;margin-top:6px;text-align:center;color:var(--mute);font-size:28px;line-height:1;gap:16px"><span>↓</span><span>↓</span><span>↓</span></div>
+<div class="two" style="grid-template-columns:1fr 1fr 1fr;flex:0 0 auto;margin-top:6px;gap:16px;font-size:19px">
+  <div class="card"><h3>Becomes</h3><b>The destination</b> at the top of the map.</div>
+  <div class="card"><h3>Becomes</h3><b>The first tickets</b> (up to 7), with who blocks whom. Research tickets start in the background.</div>
+  <div class="card"><h3>Becomes</h3><b>Out of scope</b>, plus <b>the fog</b>: things that matter but are not sharp enough to be tickets yet.</div>
+</div>
+<div class="foot" style="margin-top:16px;font-size:19px"><b>No ticket is resolved</b> by charting, and Decisions so far stays empty.</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+<h1 class="t">The charted map: seven tickets, nothing resolved</h1>
+<p class="sub">An arrow runs from a ticket to the ticket it blocks. The two research tickets are already running in the background.</p>
+<div class="card" style="padding:10px 16px 8px"><div style="display:flex;justify-content:space-between"><h3 style="margin:0">Tickets (7, the most a charting session opens)</h3><span class="mute" style="font-size:15px">takeable 2 · running 2 · blocked 3 · closed 0</span></div><svg viewBox="-4 -26 1070 350" style="width:100%;height:auto;display:block" role="img" aria-label="Dependency graph of the seven charted tickets"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs><path class="edge open" d="M260 32.0 C294 32.0,366 32.0,398 32.0" marker-end="url(#ah)"/><path class="edge open" d="M260 200.0 C294 200.0,366 200.0,398 200.0" marker-end="url(#ah)"/><path class="edge open" d="M260 116.0 C294 116.0,766 116.0,798 116.0" marker-end="url(#ah)"/><path class="edge open" d="M660 32.0 C694 32.0,766 116.0,798 116.0" marker-end="url(#ah)"/><path class="edge open" d="M660 200.0 C694 200.0,766 116.0,798 116.0" marker-end="url(#ah)"/><g class="node running " transform="translate(0 0)"><rect width="260" height="64" rx="8"/><text class="k" x="12" y="19">research · running</text><text x="10" y="48">Retiring acceptance tests elsewhere</text></g><g class="node takeable " transform="translate(0 84)"><rect width="260" height="64" rx="8"/><text class="fr" x="4" y="-8">FRONTIER: TAKEABLE NOW</text><text class="k" x="12" y="19">grill · takeable</text><text x="10" y="48">Run-scoped guards at plan done</text></g><g class="node takeable " transform="translate(0 168)"><rect width="260" height="64" rx="8"/><text class="fr" x="4" y="-8">FRONTIER: TAKEABLE NOW</text><text class="k" x="12" y="19">errand · takeable</text><text x="10" y="48">Checks that pin exact wording</text></g><g class="node running " transform="translate(0 252)"><rect width="260" height="64" rx="8"/><text class="k" x="12" y="19">research · running</text><text x="10" y="48">Tagging work-in-progress tests</text></g><g class="node blocked " transform="translate(400 0)"><rect width="260" height="64" rx="8"/><text class="k" x="12" y="19">prototype · blocked</text><text x="10" y="48">Area folders in the Layer View</text></g><g class="node blocked " transform="translate(400 168)"><rect width="260" height="64" rx="8"/><text class="k" x="12" y="19">grill · blocked</text><text x="10" y="48" textLength="240" lengthAdjust="spacingAndGlyphs">Wording Checks that guard an agent rule</text></g><g class="node blocked " transform="translate(800 84)"><rect width="260" height="64" rx="8"/><text class="k" x="12" y="19">plan · blocked</text><text x="10" y="48">Graduation step at plan done</text></g></svg></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:12px;margin-top:12px">
+  <div class="card" style="padding:10px 16px"><h3>Destination</h3><span style="font-size:16px">Approved <code>/cross-plan</code> plans for the Verification Layer redesign.</span></div>
+  <div class="card" style="padding:10px 16px"><h3>Decisions so far</h3><div class="empty" style="font-size:16px">(empty: nothing is decided yet)</div></div>
+  <div class="card" style="padding:10px 16px"><h3>Not yet specified (the fog)</h3><div style="font-size:15.5px;line-height:1.35">How the Layer View tells graduated Checks from plan Checks. Whether old plans' Coverage Maps are archived.</div></div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+<div class="kind"><span class="chip research">research</span><span class="mute">Session type 1 of 5</span></div>
+<h1 class="t">Research: the facts arrive on their own, then you decide</h1>
+<p class="sub">Ticket: Retiring acceptance tests elsewhere</p>
+<div class="flow">
+  <div class="col"><div class="card"><h3>What went in</h3>
+    <div class="tk"><div class="top"><span class="chip research">research</span><span class="nm">Retiring acceptance tests elsewhere</span></div><div class="q">How do other teams retire acceptance tests after delivery?</div></div>
+    <div style="margin-top:8px;font-size:17px" class="mute">It blocks: Area folders in the Layer View.</div></div></div>
+  <div class="arr">→</div>
+  <div class="col"><div class="card grow"><h3>The session</h3><ol class="steps">
+    <li>A fresh agent claims the ticket.</li>
+    <li>Research runs <b>in the background</b>. You and other tickets carry on.</li>
+    <li>Findings arrive. The agent grills you on them, in rounds.</li>
+    <li><b>You</b> make the decision.</li></ol></div></div>
+  <div class="arr">→</div>
+  <div class="col"><div class="card"><h3>What it left behind</h3>
+    <div class="tk"><span class="bd closed">closed</span> <b>Your decision:</b> keep them, and move them into feature areas when the work is done.</div>
+    <div style="margin-top:8px;font-size:17px">Findings file: linked from the ticket.</div>
+    <div style="font-size:17px">Map: one new line in Decisions so far.</div>
+    <div style="font-size:17px">Area folders in the Layer View is no longer blocked.</div></div></div>
+</div>
+<div class="foot"><b>If you do not decide:</b> the ticket stays open with the findings kept.</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+<div class="kind"><span class="chip grill">grill</span><span class="mute">Session type 2 of 5</span></div>
+<h1 class="t">Grill: you answer every question, and a lasting one becomes an ADR</h1>
+<p class="sub">Ticket: Run-scoped guards at plan done</p>
+<div class="flow">
+  <div class="col"><div class="card"><h3>What went in</h3>
+    <div class="tk"><div class="top"><span class="chip grill">grill</span><span class="nm">Run-scoped guards at plan done</span></div><div class="q">What happens to run-scoped guards when a plan is done?</div></div>
+    <div class="q-card" style="margin-top:10px;font-size:17px"><b>❓ Q1 - What happens to a guard?</b><div class="rec">➡️ Delete them. They only guard the work in progress.</div></div></div></div>
+  <div class="arr">→</div>
+  <div class="col"><div class="card grow"><h3>The session</h3><ol class="steps">
+    <li>A fresh agent claims the ticket.</li>
+    <li>It asks in rounds, each question with a recommended answer.</li>
+    <li><b>You</b> answer. The agent never answers a question for you.</li>
+    <li>The decision is lasting, so it is written down as an ADR.</li></ol></div></div>
+  <div class="arr">→</div>
+  <div class="col"><div class="card"><h3>What it left behind</h3>
+    <div class="tk"><span class="bd closed">closed</span> <b>Decision:</b> they are deleted, not skipped.</div>
+    <div style="margin-top:8px;font-size:17px"><b>ADR</b> written: run-scoped guards are deleted.</div>
+    <div style="font-size:17px">Map: one new line in Decisions so far.</div></div></div>
+</div>
+<div class="foot"><b>Not a lasting decision?</b> The ticket still closes with the decision and a map line. No ADR. <b>If you stop early:</b> the ticket stays open with its notes.</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+<div class="kind"><span class="chip prototype">prototype</span><span class="mute">Session type 3 of 5</span></div>
+<h1 class="t">Prototype: three variants side by side, you pick one</h1>
+<p class="sub">Ticket: Area folders in the Layer View. The variants are throwaway.</p>
+<div class="flow wide" style="--x:0">
+  <div class="col"><div class="card"><h3>What went in</h3>
+    <div class="tk"><div class="top"><span class="chip prototype">prototype</span><span class="nm">Area folders in the Layer View</span></div><div class="q">How should Area folders look in the Layer View?</div></div></div></div>
+  <div class="arr">→</div>
+  <div class="col"><div class="vars">
+    <div class="var"><h4>A</h4><div class="tree">plan_12/
+  <b>guards/</b>
+  <b>areas/</b>
+plan_13/
+  <b>guards/</b></div><div class="cap">Areas inside each plan folder</div></div>
+    <div class="var pick"><h4>B · you pick this</h4><div class="tree"><b>areas/</b>
+  verification/
+  checks/
+<b>guards/</b>
+  plan_12/
+  plan_13/</div><div class="cap">Areas as top-level folders, guards in their own Area</div></div>
+    <div class="var"><h4>C</h4><div class="tree">all Checks
+  [verification]
+  [verification]
+  [checks]
+  [guard]
+  [guard]</div><div class="cap">One flat list with Area labels</div></div>
+  </div>
+  <div class="foot"><b>You pick.</b> The agent never picks a variant. If you do not pick, the ticket stays open and the variants are kept.</div></div>
+  <div class="arr">→</div>
+  <div class="col"><div class="card"><h3>What it left behind</h3>
+    <div class="tk"><span class="bd closed">closed</span> <b>You picked B</b>, because it groups guards separately.</div>
+    <div style="margin-top:8px;font-size:17px">All 3 variants kept and linked from the ticket.</div>
+    <div style="font-size:17px"><b>Never merged</b> into product code.</div>
+    <div style="font-size:17px">Map: one new line in Decisions so far.</div></div></div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+<div class="kind"><span class="chip errand">errand</span><span class="mute">Session type 4 of 5</span></div>
+<h1 class="t">Errand: real-world work that has to happen before a decision</h1>
+<p class="sub">Ticket: Checks that pin exact wording. It unblocks Wording Checks that guard an agent rule.</p>
+<div class="flow">
+  <div class="col"><div class="card"><h3>What went in</h3>
+    <div class="tk"><div class="top"><span class="chip errand">errand</span><span class="nm">Checks that pin exact wording</span></div><div class="q">Count the Checks that pin exact wording.</div></div>
+    <div style="margin-top:8px;font-size:17px" class="mute">A decision later needs this number. Nobody can guess it.</div></div></div>
+  <div class="arr">→</div>
+  <div class="col"><div class="card grow"><h3>The session</h3><ol class="steps">
+    <li>A fresh agent claims the ticket.</li>
+    <li>It can do the work itself: it reads the Checks and counts. <b>No product code is touched.</b></li>
+    <li>It records the facts that later sessions need.</li></ol>
+    <div class="foot" style="margin-top:10px"><b>If the agent cannot do it</b> (say, it needs a dashboard login): it gives you a checklist. The ticket closes when you say it is done.</div></div></div>
+  <div class="arr">→</div>
+  <div class="col"><div class="card"><h3>What it left behind</h3>
+    <div class="tk"><span class="bd closed">closed</span> <b>Facts:</b> 61 of 241 Checks pin exact wording. List saved.</div>
+    <div style="margin-top:8px;font-size:17px">The list of the 61 Checks: linked from the ticket.</div>
+    <div style="font-size:17px">Map: one new line in Decisions so far.</div></div></div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+<div class="kind"><span class="chip plan">plan</span><span class="mute">Session type 5 of 5</span></div>
+<h1 class="t">Plan: a clear part of the map becomes a real plan</h1>
+<p class="sub">Ticket: Graduation step at plan done. It waits for three other tickets to close.</p>
+<div class="flow">
+  <div class="col"><div class="card"><h3>What went in</h3>
+    <div class="tk"><div class="top"><span class="chip plan">plan</span><span class="nm">Graduation step at plan done</span></div><div class="q">Plan the graduation step at plan done.</div></div>
+    <div style="margin-top:8px;font-size:17px" class="mute">Blocked by: Run-scoped guards at plan done, Area folders in the Layer View, Wording Checks that guard an agent rule. All closed now.</div></div></div>
+  <div class="arr">→</div>
+  <div class="col"><div class="card grow"><h3>The session: two kinds</h3>
+    <div class="tk" style="margin-bottom:10px"><b>In the middle of the map.</b> The part is already clear, so the agent runs <code>/cross-plan</code> on it. The ticket closes when that plan is approved.</div>
+    <div class="tk"><b>The final step.</b> Every ticket is closed, so the agent turns the whole map into plans.</div></div></div>
+  <div class="arr">→</div>
+  <div class="col"><div class="card"><h3>What it left behind</h3>
+    <div class="tk"><span class="bd closed">closed</span> An approved plan for the graduation step.</div>
+    <div style="margin-top:8px;font-size:17px">The final step writes the rest: here, 3 plans in all.</div>
+    <div style="font-size:17px">Each plan links back to the decisions it came from.</div></div></div>
+</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+<h1 class="t">Reopening: you say a decision was wrong</h1>
+<p class="sub">No command and no ticket name. Just say it in the chat.</p>
+<div class="two">
+  <div class="col">
+    <div class="term"><div><span class="u">you</span> the decision about run-scoped guards was wrong</div><br>
+      <div class="m">cross-map</div>
+      <div>Reopened "Run-scoped guards at plan done" and put it back on the frontier.</div><br>
+      <div>"Graduation step at plan done" relied on it, so it needs a re-check.</div></div>
+    <div class="card"><h3>What happens next</h3><ol class="steps" style="font-size:16px">
+      <li>A fresh agent claims the reopened ticket and grills you again.</li>
+      <li>You decide again. The old line is replaced and marked "decided again".</li>
+      <li>The re-check flag clears when a fresh agent re-reads the decisions the plan ticket relied on.</li></ol></div>
+  </div>
+  <div class="col">
+    <div class="card"><h3>What the map shows now</h3>
+      <div class="mute" style="font-size:15px;margin-bottom:4px">Decisions so far</div>
+      <ul class="dec"><li><span class="gist old" style="display:inline">Run-scoped guards at plan done: they are deleted, not skipped.</span> <span class="bd reopened">REOPENED</span></li></ul></div>
+    <div class="card grow"><h3>Tickets</h3><div><svg viewBox="-4 -26 612 96" style="width:100%;height:auto;display:block" role="img" aria-label="The reopened ticket and the ticket that needs a re-check"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs><path class="edge open" d="M260 32.0 C294 32.0,306 32.0,338 32.0" marker-end="url(#ah)"/><g class="node takeable reo" transform="translate(0 0)"><rect width="260" height="64" rx="8"/><text class="fr" x="4" y="-8">FRONTIER: TAKEABLE NOW</text><text class="k" x="12" y="19">grill · takeable</text><text class="tg r" x="250" y="19">REOPENED</text><text x="10" y="48">Run-scoped guards at plan done</text></g><g class="node blocked " transform="translate(340 0)"><rect width="260" height="64" rx="8"/><text class="k" x="12" y="19">plan · blocked</text><text class="tg w" x="250" y="19">needs a re-check</text><text x="10" y="48">Graduation step at plan done</text></g></svg></div>
+      <div class="mute" style="font-size:15px">The reopened ticket is takeable again. Only tickets that relied on it are flagged.</div></div>
+  </div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+<h1 class="t">What done looks like</h1>
+<p class="sub">Every ticket is closed. The final plan step has run.</p>
+<div class="two">
+  <div class="col">
+    <div class="nowline"><b>Map done.</b> <span class="mute">8 of 8 tickets closed.</span></div>
+    <div class="card"><h3>Plans from this map</h3>
+      <div class="planc"><div class="pn">Graduate Checks when their plan is done</div><div class="fr">From: <a>Retiring acceptance tests elsewhere</a>, <a>Run-scoped guards at plan done</a>, <a>Graduation step at plan done</a></div></div>
+      <div class="planc"><div class="pn">Area folders and the work-in-progress band in the Layer View</div><div class="fr">From: <a>Area folders in the Layer View</a>, <a>Graduated vs plan Checks in the Layer View</a>, <a>Tagging work-in-progress tests</a></div></div>
+      <div class="planc"><div class="pn">Stop pinning exact wording</div><div class="fr">From: <a>Checks that pin exact wording</a>, <a>Wording Checks that guard an agent rule</a></div></div>
+      <div class="mute" style="font-size:15px">Next: you review each plan, and approve it.</div></div>
+  </div>
+  <div class="col">
+    <div class="card never"><h3>What never happens</h3>
+      <ul class="plain" style="font-size:21px;line-height:1.5">
+        <li><span class="no">✗</span> A session writes product code.</li>
+        <li><span class="no">✗</span> The agent picks for you, or answers its own questions.</li>
+        <li><span class="no">✗</span> Two sessions edit one ticket (each claims its ticket first).</li>
+        <li><span class="no">✗</span> Prototype variants are merged into product code.</li>
+        <li><span class="no">✗</span> You are asked to name a ticket.</li>
+      </ul></div>
+  </div>
+</div>
+</section>
+
+<div class="hint">← → to move between slides</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let i=0;
+slides.forEach((s,k)=>{const n=document.createElement('div');n.className='num';n.textContent=(k+1)+' / '+slides.length;s.appendChild(n)});
+function show(k){i=Math.max(0,Math.min(slides.length-1,k));slides.forEach((s,j)=>s.classList.toggle('on',j===i));location.hash=''+(i+1)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);else if(e.key==='ArrowLeft')show(i-1)});
+show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>

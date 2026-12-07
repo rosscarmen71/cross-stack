@@ -1,0 +1,5 @@
+skills/cross-prototype/SKILL.md
+skills/cross-prototype/templates/prototype-readme.md
+skills/cross-prototype/playbooks/shape-logic.md
+skills/cross-prototype/playbooks/shape-visual.md
+agents/cross-prototype-chef/AGENT.md

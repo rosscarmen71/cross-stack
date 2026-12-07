@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task 15.7 · A layer in batches</title>
+<style>
+  :root { --bg:#fbfaf7; --ink:#1f2328; --muted:#6b6f76; --line:#d9d6cf; --accent:#c4622d; --ok:#2f7d4f; --bad:#b3261e; --d1:#e8eef8; --d2:#eaf4ec; --d3:#fbf1e2; --d4:#f4e9f6; --d5:#f1f1f1; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .slide { display:none; position:absolute; inset:0; padding:48px 64px 64px; overflow:auto; }
+  .slide.on { display:block; }
+  h1 { font-size:34px; margin:0 0 6px; } h2 { font-size:26px; margin:0 0 18px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .num { position:fixed; bottom:18px; right:28px; color:var(--muted); font-size:13px; }
+  .hint { position:fixed; bottom:18px; left:28px; color:var(--muted); font-size:13px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+  .card h3 { margin:0 0 10px; font-size:17px; }
+  ul.tree, ul.tree ul { list-style:none; margin:0; padding-left:22px; position:relative; }
+  ul.tree { padding-left:0; }
+  ul.tree ul::before { content:""; position:absolute; left:8px; top:0; bottom:12px; border-left:1px solid var(--line); }
+  ul.tree li { margin:4px 0; position:relative; }
+  ul.tree ul > li::before { content:""; position:absolute; left:-14px; top:13px; width:12px; border-top:1px solid var(--line); }
+  .n { display:inline-block; padding:2px 9px; border-radius:6px; border:1px solid var(--line); font-size:14px; }
+  .L0 { background:#fff; } .L1 { background:var(--d1); } .L2 { background:var(--d2); } .L3 { background:var(--d3); } .L4 { background:var(--d4); } .L5 { background:var(--d5); }
+  .dep { font-size:11px; color:var(--muted); margin-left:6px; }
+  .stop { color:var(--bad); font-weight:600; margin-left:6px; font-size:13px; }
+  .new { color:var(--ok); font-weight:600; margin-left:6px; font-size:13px; }
+  .rule { font-size:12px; color:var(--accent); margin-left:6px; }
+  .legend span { display:inline-block; margin-right:10px; font-size:13px; }
+  table { border-collapse:collapse; width:100%; font-size:15px; background:#fff; }
+  th,td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#f3f1ec; }
+  .big { font-size:40px; font-weight:700; color:var(--accent); }
+  .meter { height:16px; background:#eee; border-radius:8px; overflow:hidden; margin:6px 0 14px; }
+  .meter > div { height:100%; background:var(--ok); }
+  .warn { background:#fdecea; border:1px solid #f3b6b0; color:var(--bad); padding:10px 14px; border-radius:8px; }
+  ol.done li { margin:6px 0; }
+  .tag { font-size:12px; background:#f3f1ec; border-radius:4px; padding:1px 6px; color:var(--muted); }
+
+.msg{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:14px 18px;font-size:14.5px}
+.msg h4{margin:10px 0 3px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)} .msg h4:first-child{margin-top:0}
+.msg p{margin:3px 0} .msg ul{margin:3px 0;padding-left:20px} .src{color:var(--accent);font-size:13px}
+.bad{border-left-color:var(--bad)} .good{border-left-color:var(--ok)}
+code{background:#f3f1ec;padding:0 4px;border-radius:3px;font-size:.9em}
+pre{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:12.5px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:0 0 12px}
+ins{background:#dcf2e3;text-decoration:none} del{background:#fbe0dd}
+h3{font-size:16px;margin:0 0 8px}
+.g{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;font-size:13.5px;align-items:center}
+.lane{position:relative;height:24px;background:#f3f1ec;border-radius:5px}.bar{position:absolute;top:2px;bottom:2px;border-radius:5px;background:var(--d2);border:1px solid #b9d6c0;font-size:12px;padding:0 6px;overflow:hidden;white-space:nowrap}
+.wait{background:repeating-linear-gradient(45deg,#fff,#fff 5px,#f6e3d6 5px,#f6e3d6 10px);border-color:#e5c4ae}.lc{background:var(--d3);border-color:#e6cfa5}
+</style>
+</head>
+<body>
+<section class="slide on">
+<h1>Verification skills follow the standard</h1><p class="sub">Plan 15 · Task 15.7 · Plan 5’s real Verification Layer, built by one agent and then in four batches</p>
+<div class="cols"><div class="card"><h3>Today</h3><ul><li>One agent writes all 172 Checks, one after another.</li><li>The same agent writes the Coverage Map.</li><li>A Judge reviews the result.</li></ul></div><div class="card"><h3>After</h3><ul><li>The starter writes the shared files first.</li><li>Four Helpers write one batch each, at the same time.</li><li>The starter alone writes the Coverage Map.</li><li>The whole layer is proven red once more after the batches are folded in.</li><li>A Judge reviews the result, as today.</li></ul></div></div>
+<p class="sub" style="margin-top:22px">For this demo the batches were replayed in a scratch copy, with the files of commit <code>9ae3dbd</code> and no agents. The test output on slides 3 and 4 is real.</p>
+</section>
+<section class="slide">
+<h2>The batches</h2><p class="sub">No file is in two batches. Four independent pieces are enough to split.</p><table><tr><th>Batch</th><th>Files</th><th>Checks</th><th>Written by</th></tr>
+<tr><td>Shared, first</td><td><code>test/helpers/research_report.py</code>, <code>test/plan_5/__init__.py</code>, <code>test/fixtures/plan-5/</code>, the verify skill</td><td>none</td><td>the starter</td></tr>
+<tr><td>Task 5.1</td><td><code>test/plan_5/test_task_1_scope.py</code></td><td>25</td><td>Helper 1</td></tr><tr><td>Task 5.2</td><td><code>test/plan_5/test_task_2_conjure.py</code></td><td>37</td><td>Helper 2</td></tr><tr><td>Plan level</td><td><code>test/plan_5/test_plan_level.py</code>, <code>test/plan_1/test_plan_level.py</code></td><td>5 new, 1 altered</td><td>Helper 3</td></tr><tr><td>Evidence run</td><td><code>test/plan_5/research_run.py</code>, <code>test/plan_5/test_research_run.py</code></td><td>105</td><td>Helper 4</td></tr><tr><td>Coverage Map</td><td><code>test/plan-5-coverage.md</code></td><td>one row per Check or group</td><td>the starter, from the Helpers’ Returns</td></tr></table>
+</section>
+<section class="slide">
+<h2>Red for the right reason, four at once</h2><p class="sub">Each Helper runs only its own Checks, in its own worktree.</p><div class="cols"><div><h3>✔ Right reason: the behavior is missing</h3><pre>Helper 1 · test.plan_5.test_task_1_scope
+AssertionError: skills/cross-research/playbooks/
+  scope-narrow.md is empty
+Ran 25 tests · FAILED (failures=25)
+
+Helper 2 · test.plan_5.test_task_2_conjure
+AssertionError: skills/cross-research/playbooks/
+  conjure-principles.md is empty
+Ran 37 tests · FAILED (failures=36)</pre></div><div><h3>✘ Wrong reason: the split itself broke it</h3><pre>The shared files were not committed first:
+ImportError: cannot import name 'SCOPE_FILES'
+  from 'test.plan_5'
+
+Two batches use the same port:
+OSError: [Errno 48] Address already in use</pre><p>So the shared batch is committed before any worktree is made, and batches whose Checks share a port, a database or an output file are never written at once.</p></div></div>
+</section>
+<section class="slide">
+<h2>After folding in</h2><p class="sub">A red Check in a Helper’s worktree proves that one Check. Only the starter’s run of the whole layer counts as the red-first result.</p><div class="cols"><div class="card"><h3>The four branches, merged</h3><p>Conflicts: <b>0</b></p><p>Difference from the layer one agent really built (<code>9ae3dbd</code>): <b>none</b></p></div><div class="card"><h3>Plan 5’s Checks, run in the starter’s folder</h3><pre>Ran 172 tests · FAILED (failures=167)</pre><p>167 are red because the playbooks are empty. The 5 that pass were already true.</p></div></div>
+</section>
+<section class="slide">
+<h2>The new text in step 5</h2><p class="sub"><code>skills/cross-verification/SKILL.md</code>, above “For each Check, in to-do order:”</p><pre><ins>**With Helpers**, when step 4.3 says so:
+* **Write the shared batches first**, yourself, and commit them with the rest of the layer so far. A worktree holds only what is committed, so a Check in it would otherwise fail for the wrong reason. A Verification Handler commits on its own branch. The main session makes a snapshot commit instead, which leaves the user&#x27;s branch, index and files as they are:
+  ```sh
+  index=$(mktemp) &amp;&amp; cp &quot;$(git rev-parse --git-path index)&quot; &quot;$index&quot;
+  GIT_INDEX_FILE=&quot;$index&quot; git add -A
+  snapshot=$(git commit-tree &quot;$(GIT_INDEX_FILE=&quot;$index&quot; git write-tree)&quot; -p HEAD -m &quot;snapshot for Helpers&quot;); rm &quot;$index&quot;; echo &quot;$snapshot&quot;
+  ```
+* **Give each Helper its own worktree, branch and file list**, as &quot;Steps, For A Helper&#x27;s Branch&quot; in `../cross-execute/playbooks/new-branch.md` says. A Verification Handler starts each one as `cross-verification-helper-chef`. The main session starts `general-purpose` agents, makes their branches (`cross/verify-&lt;plan id&gt;-h&lt;k&gt;`) from the snapshot, and puts each file list only in the Brief.
+* **Brief each one** with the standard&#x27;s five parts. Its goal is its batch of Checks. Its rules are the Non-Negotiables above and these three: run only your own Checks, never edit the Coverage Map or any other shared file, and never describe a Check in your status file.
+* **Each Helper does steps 1 to 4 and 6 below** for its own Checks, in its own worktree, and commits. Its findings are, for each Check, its Coverage Map row and the message it failed with. It edits no map.
+* **Fold their work in** once all have returned. A Verification Handler follows &quot;When Your Helpers Are Done&quot; in `../cross-execute/playbooks/merge.md`. The main session checks `git diff --name-only &lt;snapshot&gt; &lt;branch&gt;` against the file list, copies those files with `git restore --source=&lt;branch&gt; --worktree -- &lt;files&gt;`, and removes the worktree and the branch. Then write every row in the Coverage Map, and finish what a Helper left undone.</ins></pre>
+</section>
+<section class="slide">
+<h2>Who starts whom</h2><p class="sub">The Judge is always a <code>cross-judge-chef</code>.</p><div class="cols" style="grid-template-columns:1fr 1fr 1fr;gap:18px"><div class="card"><h3>You run the skill</h3><ul class="tree"><li><span class="n L0">main session</span><ul><li><span class="n L1">Helpers</span> <span class="tag">general-purpose</span></li><li><span class="n L1">Judge</span><ul><li><span class="n L2">check Helpers</span></li></ul></li></ul></li></ul></div><div class="card"><h3>Building the layer in a run</h3><ul class="tree"><li><span class="n L1">Execution Agent</span><ul><li><span class="n L2">Verification Handler</span><ul><li><span class="n L3">Helpers</span><br><span class="tag">cross-verification-helper-chef</span></li><li><span class="n L3">Judge</span><ul><li><span class="n L4">check Helpers</span></li></ul></li></ul></li></ul></li></ul></div><div class="card"><h3>One change inside a Task</h3><ul class="tree"><li><span class="n L1">Execution Agent</span><ul><li><span class="n L2">Execution Sub-agent</span><ul><li><span class="n L3">Verification Handler</span><ul><li><span class="n L4">Judge</span><br><span class="stop">depth 4: starts no one</span></li></ul></li></ul></li></ul></li></ul></div></div><p>Inside a Task, the Judge looks only at the changed Checks. A Check that was only pointed at moved code may already pass, so the Judge is asked whether it still asserts exactly the same thing.</p>
+</section>
+<section class="slide">
+<h2>The two pstack skills</h2><p class="sub">Red is today’s text, green the replacement. Nothing else in these files changes, apart from one clause in the same step of <code>maintain-verification-skill</code>.</p><h3>create-verification-skill, step 3</h3><pre><del>with a README index and one file per feature. Each file answers,</del></pre><pre><ins>with a README index and one file per feature. When the feature files meet the split rule of the [Sub-agent Standard](../standard-sub-agents/SKILL.md), start one Helper agent per feature file, each in its own worktree as &quot;With Helpers&quot; in [`/cross-verification`](../cross-verification/SKILL.md) says, and write the README yourself. These agents never launch or drive the app. Each file answers,</ins></pre><h3>maintain-verification-skill, step 2</h3><pre><del>2. **Source wave.** One read-only subagent per feature file, launched concurrently.</del></pre><pre><ins>2. **Source wave.** One read-only subagent per feature file, launched concurrently, within the [Sub-agent Standard](../standard-sub-agents/SKILL.md): with more files than free slots, group them, and with too few files to split, read them yourself.</ins></pre><p>With 12 feature files and 10 free slots: 5 readers with 2 or 3 files each, where today 12 start at once. With 2 feature files: no readers.</p>
+</section>
+<section class="slide">
+<h2>What done looks like</h2><ol class="done"><li>Independent batches of Checks are written at the same time. A small plan is still done by one agent.</li><li>The Coverage Map has one writer.</li><li>Every new Check is red because its behavior is missing, shown by a run of the whole layer after folding in.</li><li>Your branch, your staged files and your unsaved work are left as they were.</li><li>A Check changed inside a Task is reviewed by a fresh Judge.</li><li>Each feature file has its own Helper, and only the starter drives the app.</li><li><code>maintain-verification-skill</code> stays within the ceilings.</li></ol>
+</section>
+<div class="hint">← → to move</div>
+<div class="num" id="num"></div>
+<script>
+  const s = [...document.querySelectorAll('.slide')]; let i = 0;
+  function show(k){ i = Math.max(0, Math.min(s.length-1, k)); s.forEach((e,j)=>e.classList.toggle('on', j===i)); document.getElementById('num').textContent = (i+1)+' / '+s.length; }
+  document.addEventListener('keydown', e => { if (e.key==='ArrowRight') show(i+1); if (e.key==='ArrowLeft') show(i-1); });
+  show(0);
+</script>
+</body>
+</html>

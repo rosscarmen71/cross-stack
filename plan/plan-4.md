@@ -1,7 +1,7 @@
 
 # Plan: Write cross-prototype
 
-**id:** 4  ·  **Date:** 2026-12-02  ·  **Status:** approved
+**id:** 4  ·  **Date:** 2026-12-02  ·  **Status:** paused
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -157,3 +157,12 @@ Write a `/cross-prototype` skill that builds scrappy prototypes with code that a
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-03: `/cross-execute` run started. Plan Branch `cross/plan-4` from `main` at bfce77c. The Verification Layer is committed at 92cf812 (`test/plan_4/`, `test/plan-4-coverage.md`); the three N11 guards were narrowed, not removed.
+- 2026-12-03: hands-off choice: the size limit is stated two ways. Plan N7 and the Rules say 600 non-blank code lines and 5 files; `demos/02-flow-after-build.spec.md` and `task-6-demos/01-sample-run.spec.md` say 300. The skill keeps the plan's 600 as its limit, and the Task 4.6 sample is held to at most 300, which meets both.
+- 2026-12-03: drift check: no major drift. Plan 5 filled the other `/cross-research` playbooks on 2026-12-02, but the four `skills/cross-research/SKILL.md` lines Task 4.3 edits (3, 101, 108, 110) and `conjure-prototypes.md` are unchanged.
+- 2026-12-03: the size-limit choice above (600 non-blank code lines and 5 files per option as the skill's limit) was confirmed by the user.
+- 2026-12-03: the Verification Layer was finished at 7f55a29 after three judge rounds (92cf812, 802d21e, 218367e, 7f55a29); the fixes of the third round are not judge-confirmed (fix attempts used up). Baseline: 370 Checks, 71 fail (69 new plan-4 Checks, 2 altered plan-1 Checks), 25 skipped. The Handler flagged: Task 4.3 spec example 2 (`Outputs: prototypes`) has no line in the fixed five-line edit; demo 03 behavior 1 ("costs more than a normal question") is not in the fixed `/grill-how` bullet; the N12 guard fails on any `package.json` or lock file in a saved option, even an approved one.
+- 2026-12-03: T1 (Task 4.1): all five files written on `cross/plan-4-task-1` (efeaed4); 38 of 40 Task 4.1 Checks pass. Two failures added by the layer's third round remain (approach lookup condition; principles named with the 📖 announcement), both wording-only in `skills/cross-prototype/SKILL.md`. The 3 fix attempts are spent because the layer changed under the Task; T1 is `needs-human`. Choices made (hands-off): "demo"/"mockup" left out of the description; the Prototype Agent writes no file before the ask-first yes; with no current plan the save question still offers four answers and asks which plan on "current plan"; saving copies no build output or installed dependencies; the scratch folder is deleted only when nothing is kept.
+- 2026-12-03: T1 (Task 4.1) resumed with a new set of fix attempts (user's answer). One rewording fix in `skills/cross-prototype/SKILL.md` (when the approach lookup runs; the five principles named in the 📖 paragraph). V1 passed with expected failures at 84ffab3: all 40 Task 4.1 Checks pass. PR https://github.com/rosscarmen71/cross-stack/pull/30 into `cross/plan-4` waits for the user's review (hands-on).
+- 2026-12-03: T1 (Task 4.1) done. On the user's answer ("remove the cache files, then merge it") a Verification Handler restored the 29 tracked `test/**/__pycache__/*.pyc` to the Plan Branch's version (b695a2e), and a fresh judge passed b695a2e with expected failures (all 40 Task 4.1 Checks pass). The user merged PR #30 on GitHub with "rebase and merge": `cross/plan-4` is at b323d58, the same tree as the verified b695a2e, but the verified hashes are not on the branch. The Task worktree `.cross-worktrees/cross-plan-4-task-1` and branch `cross/plan-4-task-1` are left in place: removing them needs `--force` / `-D`, which the run does not use.
+- 2026-12-03: paused by the user to investigate hanging whole-layer runs.
