@@ -4,17 +4,17 @@ For a project with no GitHub Issues. Paths start at the project root. Nothing he
 
 ```
 maps/<map-name>/
-├── map.md                          ← `# <map name>`, then templates/map.md
+├── map.md                          ← `# Map: <short title>`, then templates/map.md
 └── tickets/
     └── <nn>-<ticket-name>.md       ← one file per ticket
 ```
 
-`<nn>` is the next free two-digit number. Map order is the order of the numbers. Names in paths are lowercase, joined by `-`. The user sees `[<name>](<path>)`, never a bare number.
+`<nn>` is the next free two-digit number. Map order is the order of the numbers. Names in paths are lowercase, joined by `-`, without the type at the start. The user sees `[<name>](<path>)`, never a bare number.
 
 A ticket file:
 
 ```markdown
-# <ticket name>
+# <Type>: <question or errand>
 
 **Type:** <grill | prototype | research | plan | errand>
 **State:** <open | taken | closed>
