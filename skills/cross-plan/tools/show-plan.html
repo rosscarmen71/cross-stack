@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plan</title><style>
+:root{color-scheme:light dark}
+body{margin:0;display:flex;height:100vh;font:14px/1.4 system-ui,sans-serif}
+.side{width:290px;flex:none;display:flex;flex-direction:column;border-right:1px solid #8885}
+nav{flex:1;overflow:auto;overflow-anchor:none;padding:8px 12px 24px}
+h2{font-size:13px;margin:18px 0 4px}
+a{display:block;padding:4px 8px;border-radius:5px;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+a.sub{margin-left:14px;font-size:13px;opacity:.75}
+a:hover{background:#8882}
+a.on{background:#2f6fde;color:#fff;opacity:1}
+.new{margin-left:6px;font-size:10px;color:#2f6fde;vertical-align:middle}
+a.on .new{color:#fff}
+#status{margin:0;padding:8px 12px;font-size:12px;border-top:1px solid #8885;background:#f0b4291f;overflow-wrap:anywhere}
+#status:empty{display:none}
+iframe{flex:1;min-width:0;border:0;background:#fff}
+</style></head><body>
+<div class="side"><nav id="nav"></nav><p id="status" role="status"></p></div>
+<iframe name="view" id="view" allowfullscreen></iframe>
+<script>
+// Follows one plan live: the sidebar and the viewed files update without touching what is on screen.
+const POLL_MS=2000;
+const planNo=new URLSearchParams(location.search).get('plan')||'';
+const nav=document.getElementById('nav'),statusEl=document.getElementById('status'),frame=document.getElementById('view');
+const fresh=new Set();          // paths added since the page opened and not clicked yet
+let known=null,versions=new Map(),links=[],navSig='',clicked='',started=false;
+const loaded=new Map();         // path -> version of the file as the iframe loaded it
+const embedded=new WeakMap();   // demo element inside a plan -> version it was loaded with
+
+// The project-relative path a same-origin location shows.
+function keyOf(loc){
+  return loc.pathname==='/plan-view.html'?(new URLSearchParams(loc.search).get('plan')||'').replace(/^\.?\//,''):decodeURIComponent(loc.pathname).slice(1);
+}
+function shown(){try{return keyOf(frame.contentWindow.location)}catch(e){return null}}
+function setStatus(text){statusEl.textContent=text}
+
+function renderNav(d){
+  const sig=JSON.stringify(d.sections.map(s=>[s.heading,s.links.map(l=>[l.path,l.url,l.label,l.sub])]));
+  if(sig===navSig) return;
+  // The first entry in sight stays where it is when entries are added above it.
+  const seen=links.find(x=>x.a.offsetTop-nav.offsetTop>=nav.scrollTop);
+  const anchor=nav.scrollTop&&seen?{id:seen.id,y:seen.a.offsetTop}:null;
+  navSig=sig;links=[];
+  const nodes=[];
+  for(const s of d.sections){
+    const h=document.createElement('h2');h.textContent=s.heading;nodes.push(h);
+    for(const l of s.links){
+      const a=document.createElement('a');a.href=l.url;a.target='view';a.textContent=l.label;
+      if(l.sub) a.className='sub';
+      const id=s.heading+'\0'+l.path;
+      a.addEventListener('click',()=>{clicked=id;fresh.delete(l.path);paint()});
+      links.push({path:l.path,id,a});nodes.push(a);
+    }
+  }
+  const top=nav.scrollTop;
+  nav.replaceChildren(...nodes);
+  const same=anchor&&links.find(x=>x.id===anchor.id);
+  nav.scrollTop=same?top+same.a.offsetTop-anchor.y:top;
+}
+
+// Dots and the highlight, from what the iframe really shows.
+function paint(){
+  const cur=shown();
+  const chosen=links.find(x=>x.id===clicked&&x.path===cur)||links.find(x=>x.path===cur);
+  for(const x of links){
+    x.a.classList.toggle('on',x===chosen);
+    if(x===chosen) x.a.setAttribute('aria-current','page');else x.a.removeAttribute('aria-current');
+    const dot=x.a.querySelector('.new');
+    if(fresh.has(x.path)&&!dot){
+      const d=document.createElement('span');d.className='new';d.textContent='●';
+      d.setAttribute('role','img');d.setAttribute('aria-label','new');x.a.append(d);
+    }else if(!fresh.has(x.path)&&dot) dot.remove();
+  }
+}
+
+// Reload only what changed on disk. Markdown pages refresh themselves.
+function reloadChanged(){
+  const path=shown();
+  if(path===null) return;
+  try{
+    if(!path.endsWith('.md')){
+      if(loaded.has(path)&&versions.has(path)&&loaded.get(path)!==versions.get(path)){
+        loaded.set(path,versions.get(path));
+        frame.contentWindow.location.reload();
+      }
+      return;
+    }
+    for(const el of frame.contentDocument.querySelectorAll('#out iframe[src],#out img[src],#out video[src]')){
+      const url=new URL(el.src),p=keyOf(url);
+      if(!versions.has(p)) continue;
+      const v=versions.get(p);
+      if(!embedded.has(el)||embedded.get(el)===v){embedded.set(el,v);continue}
+      embedded.set(el,v);
+      if(el.tagName==='IFRAME') el.contentWindow.location.reload();
+      else{url.search='?v='+v;el.src=url.href}
+    }
+  }catch(e){}
+}
+
+function apply(d){
+  document.title=d.title;
+  versions=new Map(d.sections.flatMap(s=>s.links.map(l=>[l.path,l.version])));
+  if(known) for(const p of versions.keys()) if(!known.has(p)) fresh.add(p);
+  known=new Set(versions.keys());
+  for(const p of fresh) if(!known.has(p)) fresh.delete(p);
+  renderNav(d);
+  if(!started){started=true;frame.src=d.sections[0].links[0].url}
+  paint();
+  reloadChanged();
+}
+
+frame.addEventListener('load',()=>{
+  const p=shown();
+  if(p!==null) loaded.set(p,versions.get(p));
+  paint();
+});
+
+async function tick(){
+  let data=null;
+  try{
+    const r=await fetch('/show-plan.json?plan='+encodeURIComponent(planNo),{cache:'no-store'});
+    if(r.ok){data=await r.json();setStatus('')}
+    else setStatus(r.status===404?'No plan '+planNo+' here. Run show-plan to list the plans.':'The server answered '+r.status+'. Showing the last contents.');
+  }catch(e){
+    setStatus('The server stopped, so this page is not updating. Showing the last contents. To start it again, run this in the project: show-plan '+planNo);
+  }
+  try{if(data) apply(data)}finally{setTimeout(tick,POLL_MS)}
+}
+if(location.protocol==='file:') setStatus('This page needs its server. Run: show-plan '+planNo);
+else tick();
+</script></body></html>

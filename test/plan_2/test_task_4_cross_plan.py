@@ -141,11 +141,11 @@ class CrossPlan(Check):
         self.assertContainsAll(joined, [r"principle-clarify-first", r"principle-prefer-visual-explanation",
                                         r"explain", r"elaborate", r"options"], "the explain/elaborate bullet")
 
-    def test_step_0_starts_serve_plan_and_opens_the_plan_view(self):
+    def test_step_0_opens_the_plan_view_once_with_show_plan(self):
         text = self.require(FILE)
         setup = section(text, r"^0\. Setup", level=2) or ""
         self.note(setup)
-        self.assertContainsAll(setup, [r"python3 [^\n]*tools/serve-plan\.py", r"\bopen\b[^\n]*\?plan=plan/plan-<id>\.md"],
+        self.assertContainsAll(setup, [r"python3 [^\n]*tools/show-plan <id>", r"once per plan", r"never open [^\n]*own tab"],
                                "step 0")
 
     def test_step_1_1_extracts_multi_point_messages_into_context(self):

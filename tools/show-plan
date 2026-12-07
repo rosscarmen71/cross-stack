@@ -1,53 +1,30 @@
 #!/usr/bin/env python3
-"""Show a plan, its demos, its Sub-plans and their demos on one browser page.
+"""Show a plan, its demos, its Sub-plans and their demos on one live browser page.
 
     show-plan            list the project's plans
     show-plan 12         open plan 12
 
 Run it anywhere inside a project that has a `plan/` folder. It starts the Plan
 View server (skills/cross-plan/tools/serve-plan.py) if it is not running yet and
-leaves it running, because the page reads every file through it. It never writes
-to the project. Python 3 standard library only.
+leaves it running, because the page and every file on it come from that server.
+It never writes to the project. Python 3 standard library only.
 """
 
 import argparse
-import hashlib
-import html
+import importlib.util
 import re
 import subprocess
 import sys
 import webbrowser
 from pathlib import Path
-from urllib.parse import quote
 
 SERVER = Path(__file__).resolve().parent.parent / "skills/cross-plan/tools/serve-plan.py"
-PAGE_DIR = Path.home() / ".cache" / "show-plan"
 
-PAGE = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>@TITLE@</title><style>
-:root{color-scheme:light dark}
-body{margin:0;display:flex;height:100vh;font:14px/1.4 system-ui,sans-serif}
-nav{width:290px;flex:none;overflow:auto;padding:8px 12px 24px;box-sizing:border-box;border-right:1px solid #8885}
-h2{font-size:13px;margin:18px 0 4px}
-a{display:block;padding:4px 8px;border-radius:5px;color:inherit;text-decoration:none;overflow-wrap:anywhere}
-a.sub{margin-left:14px;font-size:13px;opacity:.75}
-a:hover{background:#8882}
-a.on{background:#2f6fde;color:#fff;opacity:1}
-iframe{flex:1;min-width:0;border:0;background:#fff}
-</style></head><body>
-<nav>@NAV@</nav><iframe name="view" src="@FIRST@" allowfullscreen></iframe>
-<script>
-const links=[...document.querySelectorAll('nav a')];
-const mark=a=>links.forEach(l=>l.classList.toggle('on',l===a));
-links.forEach(l=>l.addEventListener('click',()=>mark(l)));
-mark(links[0]);
-</script></body></html>
-"""
-
-
-def natural(path):
-    """Sort key that puts task-10 after task-9."""
-    return [(0, int(part), "") if part.isdigit() else (1, 0, part) for part in re.split(r"(\d+)", str(path)) if part]
+sys.dont_write_bytecode = True
+_spec = importlib.util.spec_from_file_location("serve_plan", SERVER)
+serve_plan = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(serve_plan)
+natural, heading = serve_plan.natural, serve_plan.heading
 
 
 def find_project(start):
@@ -57,79 +34,9 @@ def find_project(start):
     return None
 
 
-def heading(path):
-    """The file's title, without its `Plan:` or `Sub-plan:` label."""
-    match = re.search(r"^# +(.+)$", path.read_text(encoding="utf-8"), re.M)
-    if not match:
-        return path.stem
-    return re.sub(r"^(Plan|Sub-plan): *", "", match.group(1)).replace("`", "").strip()
-
-
 def status(path):
-    match = re.search(r"\*\*Status:\*\* *(.+)", path.read_text(encoding="utf-8"))
+    match = re.search(r"\*\*Status:\*\* *(.+)", serve_plan.read(path))
     return match.group(1).strip() if match else "no status"
-
-
-def is_spec(path):
-    return path.name.endswith(".spec.md")
-
-
-def demo_name(path):
-    """`02-tree.slides.html` and `02-tree.spec.md` are both the demo `02-tree`."""
-    return re.sub(r"(\.slides|\.spec)?\.[^.]+$", "", path.name)
-
-
-def demo_links(folder):
-    """(path, label, is_sub) for every file of a demos folder: each demo, then its spec and extra files."""
-    files = [f for f in folder.rglob("*") if f.is_file() and not f.name.startswith(".")]
-    groups = {}
-    for file in sorted((f for f in files if f.parent == folder), key=natural):
-        groups.setdefault(demo_name(file), []).append(file)
-    for name, members in groups.items():
-        members.sort(key=is_spec)
-        for position, file in enumerate(members):
-            if position == 0:
-                kind = " (spec)" if is_spec(file) else " (video)" if file.suffix in (".webm", ".mp4") else ""
-                yield file, name + kind, False
-            else:
-                yield file, "its spec" if is_spec(file) else file.name, True
-    for file in sorted((f for f in files if f.parent != folder), key=natural):
-        yield file, str(file.relative_to(folder)), True
-
-
-def sections(project, number):
-    """[(heading, [(path, label, is_sub)])] for everything the page lists."""
-    plan = project / "plan" / ("plan-%d.md" % number)
-    folder = plan.with_suffix("")
-    demos = list(demo_links(folder / "demos"))
-    result = [("Plan", [(plan, "Plan %d: %s" % (number, heading(plan)), False)])]
-    if demos:
-        result.append(("Plan demos", demos))
-    tasks = (f for f in folder.glob("task-*.md") if re.fullmatch(r"task-\d+", f.stem))
-    for task in sorted(tasks, key=natural):
-        links = [(task, "Sub-plan", False), *demo_links(folder / (task.stem + "-demos"))]
-        text = task.read_text(encoding="utf-8")
-        links += [(f, "uses " + f.name, True) for f, _, _ in demos
-                  if not is_spec(f) and f.relative_to(project).as_posix() in text]
-        result.append(("%d.%s %s" % (number, task.stem[5:], heading(task)), links))
-    return result
-
-
-def build_page(project, number, server):
-    def url(path):
-        relative = quote(path.relative_to(project).as_posix())
-        return server + ("plan-view.html?plan=" if path.suffix == ".md" else "") + relative
-
-    content = sections(project, number)
-    nav = []
-    for title, links in content:
-        nav.append("<h2>%s</h2>" % html.escape(title))
-        for path, label, is_sub in links:
-            nav.append('<a%s target="view" href="%s">%s</a>'
-                       % (' class="sub"' if is_sub else "", html.escape(url(path)), html.escape(label)))
-    plan = content[0][1][0]
-    values = {"TITLE": html.escape(plan[1]), "NAV": "\n".join(nav), "FIRST": html.escape(url(plan[0]))}
-    return re.sub(r"@(TITLE|NAV|FIRST)@", lambda match: values[match.group(1)], PAGE)
 
 
 def start_server(project):
@@ -139,13 +46,6 @@ def start_server(project):
                                start_new_session=True)
     line = process.stdout.readline().strip()
     return line.rsplit("/", 1)[0] + "/" if line.startswith("http") else None
-
-
-def open_in_browser(page):
-    if sys.platform == "darwin":
-        subprocess.run(["open", str(page)], check=False)
-    else:
-        webbrowser.open(page.as_uri())
 
 
 def list_plans(project):
@@ -158,7 +58,7 @@ def main():
     parser = argparse.ArgumentParser(
         prog="show-plan", description="Show a plan, its demos, its Sub-plans and their demos on one browser page.")
     parser.add_argument("plan", nargs="?", help="the plan's number, such as 12; leave it out to list the plans")
-    parser.add_argument("--no-open", action="store_true", help="build the page and print its path, but do not open it")
+    parser.add_argument("--no-open", action="store_true", help="print the page's URL, but do not open it")
     args = parser.parse_args()
 
     project = find_project(Path.cwd().resolve())
@@ -176,13 +76,10 @@ def main():
     if server is None:
         return "show-plan: the Plan View server did not start. To see why, run:\n  python3 '%s' '%s'" % (SERVER, project)
 
-    key = hashlib.sha256(str(project).encode()).hexdigest()[:8]
-    PAGE_DIR.mkdir(parents=True, exist_ok=True)
-    page = PAGE_DIR / ("%s-%s-plan-%d.html" % (project.name, key, number))
-    page.write_text(build_page(project, number, server), encoding="utf-8")
+    page = "%sshow-plan.html?plan=%d" % (server, number)
     print("Plan %d: %s\n%s" % (number, heading(project / "plan" / ("plan-%d.md" % number)), page))
     if not args.no_open:
-        open_in_browser(page)
+        webbrowser.open(page)
 
 
 if __name__ == "__main__":

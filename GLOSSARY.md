@@ -270,7 +270,7 @@ The section of a plan or Sub-plan that holds facts the user gave which fit no ot
 _Avoid_: notes, background, scratch pad
 
 **Plan View**:
-A plan or `Sub-plan` shown rendered, as GitHub would show it, beside the planning conversation from its first step, refreshing as the plan fills in.
+One page that shows a whole plan beside the planning conversation from its first step: the plan, its `Demos`, its `Sketches`, and every `Sub-plan` with its own `Demos`. Text is shown rendered, as GitHub would show it, and everything on the page refreshes as the plan fills in.
 _Avoid_: preview, rendered plan, plan viewer
 
 **Accepted As Given**:

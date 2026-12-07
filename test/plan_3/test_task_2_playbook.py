@@ -156,7 +156,7 @@ class Playbook(Check):
         for i, s in enumerate(items, 1):
             self.note("step %d: %s" % (i, s))
         self.assertEqual(len(items), 3, "Show User Steps has %d steps, not 3" % len(items))
-        self.assertContainsAll(items[0], [r"`open <path>`|`open [^`]+`"], "Show User Step 1")
+        self.assertContainsAll(items[0], [r"click", r"entry", r"Plan View"], "Show User Step 1")
         self.assertContainsAll(items[1], [r"numbered list", r"walk", r"(each|every|per) main branch", r"behaviou?r"],
                                "Show User Step 2")
         self.assertContainsAll(items[2], [r"spec", r"path", r"summar"], "Show User Step 3")
@@ -193,14 +193,13 @@ class Pointers(Check):
     def assert_pointer(self, rel, line_no):
         old = baseline("3", rel).splitlines(True)
         new = self.require(rel).splitlines(True)
-        expected = list(old)
-        body = expected[line_no - 1].rstrip("\n")
-        expected[line_no - 1] = body + " " + POINTER + "\n"
+        body = old[line_no - 1].rstrip("\n")
+        expected = body + " " + POINTER
         self.note("line %d before: %s" % (line_no, body))
         self.note("line %d now:    %s" % (line_no, new[line_no - 1].rstrip("\n") if len(new) >= line_no else None))
-        self.note("expected:       %s" % expected[line_no - 1].rstrip("\n"))
-        self.assertEqual(new, expected, "%s is not its committed text with only the pointer sentence appended to "
-                                        "line %d" % (rel, line_no))
+        self.note("expected:       %s" % expected)
+        self.assertEqual(new[line_no - 1].rstrip("\n"), expected,
+                         "line %d of %s is not its committed text plus the pointer sentence" % (line_no, rel))
 
     def test_spec_md_line_4_ends_with_the_pointer_sentence(self):
         """Spec example `spec.md:4` before/after, and behavior 5."""

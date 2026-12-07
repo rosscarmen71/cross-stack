@@ -12,7 +12,7 @@ A plan or Sub-plan file rendered GitHub-style in a browser, demos embedded, re-r
 
 ## How to get to it (user POV)
 
-`/cross-plan` step 0 starts the server and opens the URL. By hand: run serve-plan.py with the project root and open the printed URL with `?plan=`.
+`/cross-plan` step 0 runs `tools/show-plan <id>`, which starts the server and opens `/show-plan.html?plan=<id>`: a live sidebar with `plan-view.html` or a demo in a frame beside it (Checks: `test/test_show_plan.py`). By hand: run serve-plan.py with the project root and open the printed URL with `?plan=`.
 
 ## Driving it with test/helpers/cdp.py
 

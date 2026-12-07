@@ -19,7 +19,7 @@
 6. Write the spec file, following the `Spec File` section below.
 
 ## Show User Steps
-1. Open the prototype for the user with `open <path>`.
+1. Tell the user to click the prototype's entry, `<nn>-<slug>`, in the Plan View.
 2. Give the user a short numbered list of **things to try**, one per interaction from creation step 1.
 3. Give the user the path to the spec file and summarize what it adds beyond the prototype.
 

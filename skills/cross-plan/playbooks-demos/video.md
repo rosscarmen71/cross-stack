@@ -19,7 +19,7 @@
 6. Write the spec file, following the `Spec File` section below.
 
 ## Show User Steps
-1. Open the recording for the user with `open <path>`. For the fallback, open the frames folder.
+1. Tell the user to click the recording's entry, `<nn>-<slug>`, in the Plan View. For the fallback, point them to the frames listed there.
 2. Give the user the step-by-step captions from creation step 2 so they can follow along.
 3. Give the user the path to the spec file and summarize what it adds beyond the video.
 

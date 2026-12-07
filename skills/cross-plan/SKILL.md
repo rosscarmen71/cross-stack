@@ -55,7 +55,7 @@ STEPS:
 4. **Ask the user for the title of the plan.** Fill in the `title` field of the plan file.
 5. Fill in the `date` field of the new plan with the current date.
 6. Fill in the `status` field of the new plan with `writing in progress`.
-7. **Open the Plan View.** Start the Plan View server in the background with `python3 <skill-dir>/tools/serve-plan.py <project-root>`, where `<skill-dir>` is this skill's folder. The first line it prints is the URL. Run `open <printed-url>?plan=plan/plan-<id>.md`, so the user sees the plan rendered beside the chat from now on; it refreshes as the plan fills in. If a server for this project is already running, the command prints its URL and exits, so run it every time.
+7. **Open the Plan View.** From the project root, run `python3 <skill-dir>/../../tools/show-plan <id>`, where `<skill-dir>` is this skill's folder. It opens one page with the plan, its demos, its sketches and its `Sub-plans` in a sidebar. The page updates by itself every 2 seconds, so run this once per plan, and again only if the user asks for the page. From then on, never open a plan, demo, sketch or `Sub-plan` in its own tab: save the file, and tell the user which sidebar entry to click. New entries are marked ●.
 8. **Show the extraction table for the request.** If the request has more than one point, show where each point will go (point → plan field), write the points that fit no field to `context`, and ask about every point that cannot be placed, as the Non-Negotiables say.
 
 ## 1. Define The `What`

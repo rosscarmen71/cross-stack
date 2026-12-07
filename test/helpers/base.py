@@ -104,12 +104,12 @@ def plan_status(plan_id):
 
 def run_scoped(test):
     """Mark a guard Check that holds only while its plan runs, because it compares the project with a snapshot
-    taken before that plan. It is skipped once the Status of plan/plan-<PLAN>.md reads `done`, so later plans
-    are not blocked by it. It still runs, unchanged, while the plan is not done."""
+    taken before that plan. It is skipped once the Status of plan/plan-<PLAN>.md reads `done`, or once
+    that file is deleted, so later plans are not blocked by it. It still runs, unchanged, while the plan is not done."""
     @functools.wraps(test)
     def wrapper(self, *args, **kwargs):
-        if plan_status(self.PLAN) == "done":
-            self.skipTest("run-scoped guard: plan %s is done, so it no longer pins the project to its baseline" % self.PLAN)
+        if read("plan/plan-%s.md" % self.PLAN) is None or plan_status(self.PLAN) == "done":
+            self.skipTest("run-scoped guard: plan %s is done or deleted, so it no longer pins the project to its baseline" % self.PLAN)
         return test(self, *args, **kwargs)
     return wrapper
 

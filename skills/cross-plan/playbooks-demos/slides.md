@@ -18,7 +18,7 @@
 5. Write the spec file, following the `Spec File` section below.
 
 ## Show User Steps
-1. Open the deck for the user with `open <path>`, and tell them to use the arrow keys.
+1. Tell the user to click the deck's entry, `<nn>-<slug>`, in the Plan View, then click the slide and use the arrow keys.
 2. Give the user a one-line summary of each slide so they know what to look for.
 3. Give the user the path to the spec file and summarize what it adds beyond the slides.
 

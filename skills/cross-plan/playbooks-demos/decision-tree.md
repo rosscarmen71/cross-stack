@@ -21,7 +21,7 @@
 7. Write the spec file, following the `Spec File` section below, copying the behaviors word for word from the `tree-data` block. Check that the two lists match exactly.
 
 ## Show User Steps
-1. Open the demo for the user with `open <path>`.
+1. Tell the user to click the demo's entry, `<nn>-<slug>`, in the Plan View.
 2. Give the user a short numbered list of **things to try**: one walk per main branch, and clicking a behavior to light up its path.
 3. Give the user the path to the spec file and summarize what it adds beyond the tree.
 

@@ -126,7 +126,7 @@ A follow-up costs one message. A wrong assumption costs a rebuilt plan and a use
 Whenever something the agent explains, compares or proposes can be drawn, the reply contains a visual plus text that says what it shows. It picks the lightest form that carries the idea: a table to compare options, ASCII or a diagram for a flow or a structure, a before and after for a change, an HTML mockup when layout, color or motion matter. A visual is left out only when none makes sense, such as a yes or no or a single fact.
 
 ### Why it matters
-Most people understand a picture with an example faster than a paragraph. Prose makes the reader build the picture in their head, and they often build the wrong one. A visual lets them see the difference at a glance and point at what is wrong. In cross-plan it starts at step 0, with the Plan View that shows the plan rendered as it fills in.
+Most people understand a picture with an example faster than a paragraph. Prose makes the reader build the picture in their head, and they often build the wrong one. A visual lets them see the difference at a glance and point at what is wrong. In cross-plan it starts at step 0, with the Plan View that shows the plan and its demos on one page as they are written.
 
 ### What it asks of the agent
 - Ask "can this be drawn?" before every explanation, comparison or proposal.

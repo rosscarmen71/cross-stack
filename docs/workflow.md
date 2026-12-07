@@ -30,7 +30,7 @@ You are involved at the start (planning) and at the end (approving). In between,
 
 It decides **what** you want first. Nothing about **how** is decided until you have approved a demo of the result.
 
-From step 0, `/cross-plan` opens the plan in the **Plan View**, a page in your browser that shows the plan rendered and refreshes as it fills in.
+From step 0, `/cross-plan` opens the plan in the **Plan View**, one page in your browser with the plan, its demos, its sketches and its Sub-plans in a sidebar. It updates as they are written, and new entries are marked ●. It is the same page that [`show-plan`](show-plan.md) opens.
 
 ![The seven steps of /cross-plan and the loops back to earlier steps](images/plan-steps.svg)
 

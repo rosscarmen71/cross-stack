@@ -40,7 +40,7 @@ The frontier is not empty while any coverage area is still unasked, and the inte
 Whenever a question's options can be drawn (a layout, a flow, a structure, a set of states, a color), show a sketch of each option with the question (`principle-prefer-visual-explanation`). Options that cannot be drawn stay text only.
 
 - **By default, ASCII in chat:** one small box or diagram per option, under the question body, labelled with the option's letter.
-- **An HTML page** when there are more than 3 options, or when layout, color or motion matters: draw every option side by side on one page, save it as `plan/plan-<id>/demos/sketch-<nn>-<slug>.html` (`<nn>` the next free two-digit number in that folder, `<slug>` a short name for the question, such as `sketch-01-colors.html`), open it with `open <path>`, and name the path in the question. Keep the ASCII sketches in chat as well wherever ASCII can show the difference. Outside a plan, save the page in the system's temp folder.
+- **An HTML page** when there are more than 3 options, or when layout, color or motion matters: draw every option side by side on one page, save it as `plan/plan-<id>/demos/sketch-<nn>-<slug>.html` (`<nn>` the next free two-digit number in that folder, `<slug>` a short name for the question, such as `sketch-01-colors.html`), and in the question tell the user to click it under **Sketches** in the Plan View. Keep the ASCII sketches in chat as well wherever ASCII can show the difference. Outside a plan, save the page in the system's temp folder, open it with `open <path>`, and name the path in the question.
 - Sketches help the user choose. They are never listed in a plan's Final Verification.
 
 ## Ending the interview
