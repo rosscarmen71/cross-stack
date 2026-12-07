@@ -1,6 +1,6 @@
 # Maps on GitHub Issues
 
-Run every command from the project folder. `<map>` and `<ticket>` are issue numbers or URLs. The user never sees a bare number: show `[<name>](<url>)`.
+Run every command from the project folder. `<map>` and `<ticket>` are issue numbers or URLs. The user never sees a number: show `[<name>](<url>)`, and never write `#12`, not even beside the name.
 
 | On the map | On GitHub |
 |---|---|
@@ -25,11 +25,11 @@ These are the only labels a map and its tickets carry.
 * **Every ticket, in map order:**
 
   ```sh
-  gh api "repos/{owner}/{repo}/issues/<map number>/sub_issues" --paginate --jq '.[] | {number, title, url: .html_url, state, kind: [.labels[].name | select(startswith("cross-map:"))], taken_by: [.assignees[].login], open_blockers: .issue_dependencies_summary.blocked_by}'
+  gh api repos/<owner>/<repo>/issues/<map number>/sub_issues --paginate --jq '.[] | [.state, .issue_dependencies_summary.blocked_by, (.assignees | map(.login) | join(" ")), (.labels | map(.name) | join(" ")), .title, .html_url] | @tsv'
   ```
 
-  A ticket is ready when `state` is `open`, `taken_by` is empty and `open_blockers` is 0.
-* **What a ticket waits for:** `gh issue view <ticket> --json blockedBy`
+  The columns are its state, how many open tickets it waits for, who has taken it, its kind, its name and its link. Write the owner and repo out, so that Claude Code can approve the command. A ticket is ready when it is `open`, waits for 0 and nobody has taken it. The number it waits for can be a few seconds behind a change. Right after a change, and before you take a ticket, check it with the next command, which is always current.
+* **What a ticket waits for:** `gh issue view <ticket> --json blockedBy,assignees,state`. It waits for every ticket in `blockedBy` whose `state` is `OPEN`.
 * **One ticket in full:** `gh issue view <ticket> --json title,body,comments,labels,assignees,blockedBy,blocking,url,state`
 * **What relied on a decision:** read the comments of every ticket on the map that has an answer, and follow the `**Relied on:**` line of its latest one.
 
@@ -40,7 +40,7 @@ Pass every text with `--body-file -` and a quoted heredoc (`<<'EOF'`), so the sh
 * **Make the map:** `gh issue create --title '<name>' --label "cross-map:map" --body-file -`
 * **Make a ticket:** `gh issue create --title '<name>' --label "cross-map:<kind>" --parent <map> --body-file -`
 * **Make it wait:** `gh issue edit <ticket> --add-blocked-by <other ticket>`. Make all the tickets first, then add what they wait for, because each needs its number.
-* **Take it:** read the ticket, and only if nobody is assigned run `gh issue edit <ticket> --add-assignee @me`.
+* **Take it:** read what it waits for, and only if it is open, waits for nothing and has nobody assigned, run `gh issue edit <ticket> --add-assignee @me`.
 * **Free it:** `gh issue edit <ticket> --remove-assignee <login>`
 * **Add notes, an answer, a reason or a re-check:** `gh issue comment <ticket> --body-file -`
 * **Close it:** comment first, then `gh issue close <ticket>`. Without an answer, add `--reason "not planned"`.

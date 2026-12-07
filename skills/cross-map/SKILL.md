@@ -24,7 +24,7 @@ An idea has arrived with too much undecided for one chat. Find the way to its **
 * **One ticket per chat.** Research is the exception: it runs in the background beside the ticket.
 * **Nothing is deleted.** Closed tickets, old answers and struck-through lines stay.
 * **Commit only research and prototype files**, each on a branch of its own that is never merged ([Files on their own branch](#files-on-their-own-branch)). Never commit anything else, and never open a PR. Plans, ADRs and glossary entries stay uncommitted for the user.
-* **Show names, never bare numbers.** Write every map and ticket as its name with the link inside it, in tables and "waits for" lists too. A ticket's name is its question or errand in a few plain words, such as "How do people log in?". A map's name is a short title, such as "Verification layer redesign".
+* **Show names, never bare numbers.** Write every map and ticket as its name with the link inside it, in tables and "waits for" lists too. When you tell the user to type `/cross-map <map>`, write the map's full link or path, never its number. Before you send any message or write on the tracker, replace every `#<number>` in it with the ticket's name: "waits for #13" becomes "waits for [How do people log in?](<link>)". A ticket's name is its question or errand in a few plain words, such as "How do people log in?". A map's name is a short title, such as "Verification layer redesign".
 
 ## The Map
 
