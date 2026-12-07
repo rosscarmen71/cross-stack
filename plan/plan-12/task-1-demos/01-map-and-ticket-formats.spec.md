@@ -4,7 +4,7 @@ What a map and a ticket look like is in `../demos/08-cross-map-map-file.spec.md`
 
 ## Behaviors
 - **Given** a GitHub project without the `cross-map:` labels, **when** the first map is made, **then** the missing ones are created.
-- **Given** a map, **when** an agent lists its tickets, **then** it gets every ticket in map order with its kind, whether it is taken, and whether anything it waits for is still open.
+- **Given** a map, **when** an agent lists its tickets, **then** it gets every ticket in map order with its type, whether it is taken, and whether anything it waits for is still open.
 - **Given** a ticket that is open, not taken, and waits for nothing open, **when** an agent takes it, **then** other chats see it as taken.
 - **Given** a taken ticket, **when** it is freed, **then** it is ready again and its notes are still there.
 - **Given** a ticket closes, **when** another ticket waited only for it, **then** that ticket is ready.

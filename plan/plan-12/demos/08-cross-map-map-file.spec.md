@@ -5,7 +5,7 @@ Slide 5 of `06-cross-map-journey.html` draws this.
 ## Behaviors
 - **Given** a map has just been made, **when** you open it, **then** it has the sections Destination, Notes, Decisions so far, Not yet specified and Out of scope, in that order, and Decisions so far is empty.
 - **Given** a map on GitHub, **when** you look for its open tickets, **then** you find them as issues under the map's issue, not as a list in its text.
-- **Given** a ticket has just been made, **when** you open it, **then** its text is only the question. Its kind is a label, what it waits for is GitHub's own "blocked by" link, and being taken is being assigned to you.
+- **Given** a ticket has just been made, **when** you open it, **then** its text is only the question. Its type is a label, what it waits for is GitHub's own "blocked by" link, and being taken is being assigned to you.
 - **Given** a ticket closes, **when** you open it, **then** the answer is a comment, with links to the files it made and the decisions it relied on. The map gains one line: the ticket's name as a link, then the answer in short.
 - **Given** a decision is reopened, **when** you open the map and the ticket, **then** the map's line is struck through and marked "reopened", the ticket is open, and the old answer is still in it.
 - **Given** a reopened decision is decided again, **when** you open the map and the ticket, **then** the map has a new line below the struck-through one, and the ticket has a second answer below the first.
@@ -15,7 +15,7 @@ Slide 5 of `06-cross-map-journey.html` draws this.
 ## Rules
 - A full answer is only in its ticket. The map holds the short version and a link.
 - The labels are `cross-map:map`, `cross-map:grill`, `cross-map:prototype`, `cross-map:research`, `cross-map:plan` and `cross-map:errand`. Cross-map creates the ones that are missing. 🟡 (agreed, but unsure) The name "errand".
-- Local files go in `maps/<map-name>/`: `map.md`, and one file per ticket in `tickets/<nn>-<ticket-name>.md`. Lines at the top of a ticket file hold its kind, state and what it waits for.
+- Local files go in `maps/<map-name>/`: `map.md`, and one file per ticket in `tickets/<nn>-<ticket-name>.md`. Lines at the top of a ticket file hold its type, state and what it waits for.
 - Maps and tickets are shown by name, with the link inside the name, never by number alone.
 - Nothing is deleted.
 
@@ -62,7 +62,7 @@ The same ticket as a local file, `maps/verification-layer-redesign/tickets/02-wh
 ```markdown
 # What happens to temporary tests?
 
-**Kind:** grill
+**Type:** grill
 **State:** taken
 **Waits for:** nothing
 

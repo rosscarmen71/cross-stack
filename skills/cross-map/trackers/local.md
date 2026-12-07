@@ -16,7 +16,7 @@ A ticket file:
 ```markdown
 # <ticket name>
 
-**Kind:** <grill | prototype | research | plan | errand>
+**Type:** <grill | prototype | research | plan | errand>
 **State:** <open | taken | closed>
 **Waits for:** <[ticket name](file name) of each, or "nothing">
 
@@ -28,7 +28,7 @@ A ticket file:
 ## Read
 
 * **The map:** read `map.md`.
-* **Every ticket, in map order:** `grep -E '^(# |\*\*(Kind|State|Waits for):)' maps/<map-name>/tickets/*.md`
+* **Every ticket, in map order:** `grep -E '^(# |\*\*(Type|State|Waits for):)' maps/<map-name>/tickets/*.md`
 * A ticket is ready when its state is `open` and every ticket it waits for is `closed`.
 * **What relied on a decision:** follow the `**Relied on:**` line of the latest answer in each ticket.
 
