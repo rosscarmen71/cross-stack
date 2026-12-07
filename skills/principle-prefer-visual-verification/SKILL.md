@@ -10,4 +10,6 @@ When behavior is user-facing, the strongest Check drives the real surface the wa
 
 Capture the action and the resulting state, not just the final screen, and store the capture as Evidence a human or an agent can review without re-running. Where a plan has a visual demo, the visual Check walks the same flow and captures at the same points, so the two can be compared side by side.
 
+When you ask the user to judge a result, show them the capture itself, with the expected and the actual result side by side. Do not describe in sentences what a picture can show.
+
 Fall back to non-visual Checks only when the surface cannot be driven (no harness, no display, behavior with no visible effect), and record the reason in the Coverage Map so the gap stays visible instead of forgotten.
