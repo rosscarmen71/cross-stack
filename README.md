@@ -12,6 +12,7 @@ The repo also holds the supporting skills this relies on: interview ("grilling")
 * [How A Run Works?](#how-a-run-works)
 * [Example Walk-Through](#a-walk-through)
 * [Repo Layout](#repo-layout)
+* [Tools](#tools)
 * [Repo Status](#status)
 
 >[**Where to read more?**](#where-to-read-more)
@@ -92,6 +93,8 @@ The Execution Agent first writes down everything the run will do and what each e
 │       └── guard-verification-layer.py   keeps each agent inside its role
 ├── docs/                           the guides and diagrams, starting at workflow.md
 │   └── adr/                        six decision records: why it works this way
+├── tools/
+│   └── show-plan                   terminal command: a plan, its Sub-plans and all demos on one page
 └── skills/
     ├── cross-plan/                 plan a request
     │   ├── templates/              plan, Sub-plan and demo-playbook templates
@@ -147,6 +150,31 @@ The hook only works in Claude Code, and only in a project folder you have truste
 
 Then, in the project you want to change: `/cross-plan`, and once the plan is approved, `/cross-execute`.
 
+## Tools
+
+Commands you run in your own terminal, without Claude Code.
+
+### `show-plan`: see a whole plan on one page
+
+Opens a plan, its demos, its Sub-plans and their demos on one browser page, with a sidebar to click through them.
+
+**When to use it:** to look over a plan before you approve or execute it, to come back to an older plan, or to compare finished work with the demos you approved.
+
+**How to use it:** set it up once, from the root of this repo, then open a new terminal:
+
+```sh
+echo "alias show-plan='$PWD/tools/show-plan'" >> ~/.zshrc
+```
+
+In any project with a `plan/` folder:
+
+```sh
+show-plan        # list the plans, with their numbers and statuses
+show-plan 12     # open plan 12
+```
+
+**[See the guide and demo: `docs/show-plan.md`](docs/show-plan.md)**
+
 ## Status
 
 This is a work in progress.
@@ -171,6 +199,7 @@ docs/
 ├── picking-a-skill.md      which skill to type in which situation
 ├── when-it-asks-you.md     every moment a run stops for you, and where your answer leads
 ├── plan-files.md           every file the stack writes in your project, and who reads it
+├── show-plan.md            see a whole plan and its demos on one page, from your terminal
 ├── architecture.md         the skills, the agents and who may touch what
 ├── task-life-cycle.md      what happens to one Task, from Sub-plan to merge
 ├── judge-decision.md       what each Judge verdict leads to, and when a run stops for you
@@ -186,6 +215,7 @@ docs/
 | Which skill do I type? | [`picking-a-skill.md`](docs/picking-a-skill.md) |
 | When will it stop and ask me something? | [`when-it-asks-you.md`](docs/when-it-asks-you.md) |
 | What are all these files in `plan/`? | [`plan-files.md`](docs/plan-files.md) |
+| How do I look through a plan and its demos? | [`show-plan.md`](docs/show-plan.md) |
 | How do the pieces fit together? | [`architecture.md`](docs/architecture.md) |
 | What does an agent do with one Task? | [`task-life-cycle.md`](docs/task-life-cycle.md) |
 | What happens when a Check fails? | [`judge-decision.md`](docs/judge-decision.md) |

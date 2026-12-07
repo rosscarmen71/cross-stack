@@ -15,6 +15,7 @@
 * [Picking A Skill](picking-a-skill.md)
 * [When It Stops And Asks You](when-it-asks-you.md)
 * [What Ends Up On Disk](plan-files.md)
+* [Show A Plan From Your Terminal](show-plan.md)
 
 ## How It Works
 * [Architecture](architecture.md)
