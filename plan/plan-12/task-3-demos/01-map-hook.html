@@ -112,17 +112,17 @@
 -->
 <script type="application/json" id="tree-data">
 {
-  "title": "The cross-map hook: what a ticket's agent may do",
+  "title": "The cross-map hook: what a cross-map chat may do",
   "style": "decision",
   "tree": {
     "id": "q1",
     "type": "question",
-    "label": "What is the agent|about to use?",
+    "label": "What is the chat|about to use?",
     "children": [
       {
         "id": "q2",
         "type": "question",
-        "label": "Is the file in a|folder a map may change?",
+        "label": "Is it a file|a map may change?",
         "children": [
           {
             "id": "o1",
@@ -133,7 +133,7 @@
           {
             "id": "o2",
             "type": "outcome",
-            "label": "Refused, with the|folders it may change",
+            "label": "Refused: open a|new chat to build",
             "answer": "no"
           }
         ],
@@ -142,23 +142,37 @@
       {
         "id": "q3",
         "type": "question",
-        "label": "Does it commit, push|or open a PR?",
+        "label": "Does it commit, push,|merge or open a PR?",
         "children": [
           {
-            "id": "o3",
-            "type": "outcome",
-            "label": "Refused: cross-map|never ships",
-            "answer": "yes"
+            "id": "q5",
+            "type": "question",
+            "label": "Only to a research/ or|prototype/ branch?",
+            "answer": "yes",
+            "children": [
+              {
+                "id": "o7",
+                "type": "outcome",
+                "label": "Allowed",
+                "answer": "yes"
+              },
+              {
+                "id": "o3",
+                "type": "outcome",
+                "label": "Refused: only research and|prototype files ship",
+                "answer": "no"
+              }
+            ]
           },
           {
             "id": "q4",
             "type": "question",
-            "label": "Does it plainly write|outside those folders?",
+            "label": "Does it plainly write to a|file a map may not change?",
             "children": [
               {
                 "id": "o4",
                 "type": "outcome",
-                "label": "Refused, with the|folders it may change",
+                "label": "Refused: open a|new chat to build",
                 "answer": "yes"
               },
               {
@@ -187,21 +201,30 @@
         "q1": "a file-editing tool",
         "q2": "yes"
       },
-      "text": "<b>Given</b> a ticket's agent, <b>when</b> it edits a file under <code>plan/</code>, <code>research/</code> or <code>docs/adr/</code>, or <code>GLOSSARY.md</code>, <b>then</b> the edit is allowed."
+      "text": "<b>Given</b> a cross-map chat, <b>when</b> it edits a file a map may change, such as <code>maps/</code>, <code>plan/</code>, <code>docs/adr/</code> or <code>GLOSSARY.md</code>, <b>then</b> the edit is allowed."
     },
     {
       "answers": {
         "q1": "a file-editing tool",
         "q2": "no"
       },
-      "text": "<b>Given</b> a ticket's agent, <b>when</b> it edits any other file, <b>then</b> the edit is refused and the agent is told which folders it may change."
+      "text": "<b>Given</b> a cross-map chat, <b>when</b> it edits any other file in a project, <b>then</b> the edit is refused, and the message says to open a new chat to build."
     },
     {
       "answers": {
         "q1": "a shell command",
-        "q3": "yes"
+        "q3": "yes",
+        "q5": "yes"
       },
-      "text": "<b>Given</b> a ticket's agent, <b>when</b> it runs a command that commits, pushes or opens a PR, <b>then</b> the command is refused."
+      "text": "<b>Given</b> a cross-map chat, <b>when</b> it commits or pushes to a <code>research/</code> or <code>prototype/</code> branch, <b>then</b> the command is allowed."
+    },
+    {
+      "answers": {
+        "q1": "a shell command",
+        "q3": "yes",
+        "q5": "no"
+      },
+      "text": "<b>Given</b> a cross-map chat, <b>when</b> it commits or pushes to any other branch, merges, or opens a PR, <b>then</b> the command is refused."
     },
     {
       "answers": {
@@ -209,7 +232,7 @@
         "q3": "no",
         "q4": "yes"
       },
-      "text": "<b>Given</b> a ticket's agent, <b>when</b> it runs a command that plainly writes to a file outside those folders, <b>then</b> the command is refused and the agent is told which folders it may change."
+      "text": "<b>Given</b> a cross-map chat, <b>when</b> it runs a command that plainly writes to a file a map may not change, <b>then</b> the command is refused, and the message says to open a new chat to build."
     },
     {
       "answers": {
@@ -217,13 +240,13 @@
         "q3": "no",
         "q4": "no"
       },
-      "text": "<b>Given</b> a ticket's agent, <b>when</b> it runs any other command, <b>then</b> the command is allowed."
+      "text": "<b>Given</b> a cross-map chat, <b>when</b> it runs any other command, <b>then</b> the command is allowed."
     },
     {
       "answers": {
         "q1": "reading or searching"
       },
-      "text": "<b>Given</b> a ticket's agent, <b>when</b> it reads or searches files, <b>then</b> it is allowed everywhere in the project."
+      "text": "<b>Given</b> a cross-map chat, <b>when</b> it reads or searches files, <b>then</b> it is allowed everywhere."
     }
   ]
 }

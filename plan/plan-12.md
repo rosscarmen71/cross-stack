@@ -1,7 +1,7 @@
 
 # Plan: Create the cross-map skill
 
-**id:** 12  ·  **Date:** 2026-12-03  ·  **Status:** writing in progress
+**id:** 12  ·  **Date:** 2026-12-03  ·  **Status:** in progress
 
 **depends-on plans:** 4
 
@@ -166,3 +166,7 @@ Rules throughout:
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-07: the user approved the plan as it stands and asked to build it now, before plan 4 is done. Prototype tickets wait until `/cross-prototype` is on `main`. Built with pstack's `/poteto-mode` on `cross/plan-12`, not with `/cross-execute`.
+- 2026-12-07: the Sub-plans and their specs still described the design before commit 96a0f27 (`map.py`, the map page, `cross-map-chef`). They were changed to match this plan. Task 12.2, the map page, is `discarded`.
+- 2026-12-07: tested on Claude Code 2.1.197: a hook in a skill's frontmatter blocks the chat's own edits, and does not reach agents started from that chat. `SKILL.md` passes the rule on to them as an instruction.
+- 2026-12-07: the GitHub side was tested in a private throwaway repo, `Test-Map-Skill`. Found and fixed: GitHub's ticket list can be a few seconds behind a change, so a ticket is read directly before it is taken. The list command is now one that Claude Code's permission check can approve.

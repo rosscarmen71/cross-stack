@@ -23,6 +23,7 @@ The repo also holds the supporting skills this relies on: interview ("grilling")
 
 | Stage | You | It produces |
 |---|---|---|
+| [`/cross-map`](skills/cross-map/SKILL.md), only when too much is undecided for one chat | Type it with a rough idea, then settle one ticket per chat | A **Map** of decision tickets in your issue tracker, usually ending in approved plans |
 | [`/cross-plan`](skills/cross-plan/SKILL.md) | Answer questions, approve demos, the Task breakdown and the plan | `plan/plan-<id>.md`, plus one **Sub-plan** and its demos for each **Task** (a separately testable unit of work) |
 | [`/cross-verification`](skills/cross-verification/SKILL.md) | Nothing; `/cross-execute` runs it | The **Verification Layer**: every Check, and a **Coverage Map** listing which Checks prove which requirement |
 | [`/cross-execute`](skills/cross-execute/SKILL.md) | Choose the settings, answer if an agent gets stuck, approve the result | A **Plan Branch** holding all the work, and one pull request |
@@ -90,12 +91,16 @@ The Execution Agent first writes down everything the run will do and what each e
 │   ├── cross-verification-chef/    Verification Handler
 │   ├── cross-research-chef/        Research Agent
 │   └── hooks/
-│       └── guard-verification-layer.py   keeps each agent inside its role
+│       ├── guard-verification-layer.py   keeps each agent inside its role
+│       └── guard-cross-map.py      keeps a /cross-map chat from writing product code
 ├── docs/                           the guides and diagrams, starting at workflow.md
 │   └── adr/                        six decision records: why it works this way
 ├── tools/
 │   └── show-plan                   terminal command: a plan, its Sub-plans and all demos on one page
 └── skills/
+    ├── cross-map/                  find the way through an effort with too much undecided
+    │   ├── templates/  trackers/   what a map and a ticket hold, on GitHub or as local files
+    │   └── playbooks/              one per kind of ticket
     ├── cross-plan/                 plan a request
     │   ├── templates/              plan, Sub-plan and demo-playbook templates
     │   └── playbooks-demos/        how to build each kind of demo
@@ -133,7 +138,7 @@ for s in skills/*/ skills/third-party/*/*/; do
 done
 ```
 
-**Agents and the hook**, which `/cross-execute` needs:
+**Agents and the hooks**, which `/cross-execute` and `/cross-map` need:
 
 ```sh
 mkdir -p ~/.claude/agents ~/.claude/hooks
@@ -144,9 +149,10 @@ for a in cross-execute-chef cross-execute-sub-chef cross-runner-chef cross-judge
   ln -sf "$PWD/agents/$a/AGENT.md" ~/.claude/agents/$a.md
 done
 ln -sf "$PWD/agents/hooks/guard-verification-layer.py" ~/.claude/hooks/cross-guard-verification-layer.py
+ln -sf "$PWD/agents/hooks/guard-cross-map.py" ~/.claude/hooks/cross-guard-map.py
 ```
 
-The hook only works in Claude Code, and only in a project folder you have trusted. In other tools the written rules are the only guard.
+The hooks only work in Claude Code, and only in a project folder you have trusted. In other tools the written rules are the only guard. Link `cross-guard-map.py` before you use `/cross-map`: without it, Claude Code refuses every edit and command in that chat.
 
 Then, in the project you want to change: `/cross-plan`, and once the plan is approved, `/cross-execute`.
 
@@ -181,6 +187,7 @@ This is a work in progress.
 
 - `/cross-execute` has not yet been run end to end on a real plan. The hook has been tested with sample calls only.
 - Claude Code does not apply a sub-agent's hook to the agents that sub-agent starts (tested on 2.1.197), so `arena` and `interrogate` agents are started as `cross-runner-chef`, which carries the hook itself. Agents starting agents three levels deep, the frontmatter hooks and the hook's `agent_type` input were confirmed by the same test.
+- `/cross-map` has not yet been used on a real effort. Its research tickets are switched off until `/cross-research` is ready (the note at the top of [`research.md`](skills/cross-map/playbooks/research.md)), and its prototype tickets wait for `/cross-prototype`. Its hook does not reach agents started from the chat (tested on 2.1.197), so those are held by instructions only.
 - [`merge.md`](skills/cross-execute/playbooks/merge.md) is a first adaptation of pstack's merge-conflict rules and has not been reviewed.
 - `architect` is a two-line version of pstack's skill, and `interrogate` is behind pstack's current one.
 - `skills/cross-mode/SKILL.md` is empty.
@@ -236,3 +243,4 @@ docs/
 | [0006](docs/adr/0006-problem-handling-belongs-to-the-execution-agent.md) | How a run handles problems belongs to the Execution Agent, never to the plan. |
 | [0007](docs/adr/0007-decision-tree-playbook-ships-a-tested-template.md) | The Decision Tree playbook ships a tested template instead of being hand-built each time. |
 | [0008](docs/adr/0008-research-runs-in-a-background-agent-with-a-fixed-brief.md) | Research runs in a background Research Agent with a fixed brief. |
+| [0024](docs/adr/0024-maps-live-in-the-issue-tracker.md) | Maps live in the issue tracker, while plans are local files. |
