@@ -10,6 +10,7 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 
 | Skill | Use it when | It gives you |
 |---|---|---|
+| `/cross-map` | You have an idea with too much undecided for one chat | A map of decision tickets, settled one per chat, usually ending in approved plans |
 | `/cross-plan` | You want a change planned so that agents can build and verify it | An approved plan, one Sub-plan per Task, and demos |
 | `/cross-execute` | You have an approved plan | The work on one branch, verified, and one pull request |
 | `/cross-verification` | You want the Checks for a plan without running it | The Checks and a Coverage Map. `/cross-execute` normally runs this for you |
@@ -19,7 +20,7 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 | `/grill-with-docs` | You want a general interview that also updates `GLOSSARY.md` and decision records | Decisions, plus the updated files |
 | `/cross-research` | You want a question answered or options compared with sources, not from memory | Findings as Output Types, in chat |
 
-`/cross-plan`, `/arena` and `/create-verification-skill` can only be started by you typing them. Claude will not start them on its own.
+`/cross-map`, `/cross-plan`, `/arena` and `/create-verification-skill` can only be started by you typing them. Claude will not start them on its own. The one exception is a plan ticket on a map you started, which follows `/cross-plan` with you.
 `/cross-research` can also be started by another skill, with a `Caller:` line.
 
 ## What the two main skills call for you
@@ -37,4 +38,5 @@ Every skill, with where it came from, is listed in the [skill catalogue](skill-c
 | Several separately testable parts, where you care that the result matches what you pictured | `/cross-plan` and `/cross-execute` |
 | A one-line fix, a rename, a typo | Ask Claude directly. Planning, Checks and Judges cost more than the change |
 | An idea you are still shaping | A grill skill first, then `/cross-plan` once you know what you want |
+| An idea with too much undecided for one chat | `/cross-map`, which ends in plans for `/cross-execute` |
 | A project where nothing can be run or checked | Start with `/create-verification-skill`, or expect many requirements to be reported as uncovered |

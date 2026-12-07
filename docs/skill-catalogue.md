@@ -5,6 +5,7 @@
 
 | Skill | What it does |
 |---|---|
+| [`cross-map`](../skills/cross-map/SKILL.md) | Charts an effort with too much undecided for one chat as a map of decision tickets, and settles them with you one per chat. Never writes product code. Adapted from Matt Pocock's Wayfinder. |
 | [`cross-plan`](../skills/cross-plan/SKILL.md) | Turns a request into an approved, verifiable plan with demos and Tasks. Never executes. |
 | [`cross-verification`](../skills/cross-verification/SKILL.md) | Creates or extends a project's Verification Layer so it passes only when the plan's final state is reached. |
 | [`cross-execute`](../skills/cross-execute/SKILL.md) | Executes a plan or selected Tasks with the cross agents. |

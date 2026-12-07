@@ -377,6 +377,30 @@ _Avoid_: blocked break, pending fix
 A skill or agent taken from another source and changed only where it breaks this repo's rules, so it keeps every behavior of the original.
 _Avoid_: ported skill, forked skill, vendored skill
 
+**Map**:
+The index of one effort that has too much undecided for one chat: its `Destination`, the decisions made so far, the `Fog` and what is out of scope. Its open questions are its `Tickets`.
+_Avoid_: road map (that is a plan's `Road Map`), board, backlog
+
+**Ticket**:
+One question on a `Map`, sized to be settled in one chat. It is a grill, prototype, research, plan or `Errand` ticket.
+_Avoid_: task (that is a `Task` of a plan), issue, story
+
+**Destination**:
+What reaching the end of a `Map` looks like: one or more plans, a decision, an ADR or a change. It decides what is in scope.
+_Avoid_: goal (that is a plan's), target, final state
+
+**Frontier**:
+The `Tickets` on a `Map` that are ready to work on: open, waiting for nothing, and not taken by another chat.
+_Avoid_: queue, next up
+
+**Fog**:
+What a `Map` can tell is coming but cannot yet state as an exact question.
+_Avoid_: backlog, todo
+
+**Errand**:
+Real-world work that must happen before a decision on a `Map` can be made, such as getting access to a service. It never builds anything, and it is not a `Task`.
+_Avoid_: task, chore
+
 ## Relationships
 
 Which work is merged where:
