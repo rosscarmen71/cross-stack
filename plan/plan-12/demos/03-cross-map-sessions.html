@@ -112,252 +112,220 @@
 -->
 <script type="application/json" id="tree-data">
 {
-  "title": "Cross-map: what each session type does",
+  "title": "Cross-map: what each kind of ticket does",
   "style": "decision",
   "tree": {
-    "id": "q1",
+    "id": "q0",
     "type": "question",
-    "label": "What type is the|claimed ticket?",
+    "label": "What kind of|ticket is it?",
     "children": [
-      {
-        "id": "q2",
-        "type": "question",
-        "label": "Did you answer every|grilling question?",
-        "children": [
-          {
-            "id": "q3",
-            "type": "question",
-            "label": "Is the decision|a lasting one?",
-            "children": [
-              {
-                "id": "o1",
-                "type": "outcome",
-                "label": "Closed: decision in ticket,|line on map, ADR or|glossary entry written",
-                "answer": "yes"
-              },
-              {
-                "id": "o2",
-                "type": "outcome",
-                "label": "Closed: decision in ticket,|line on map",
-                "answer": "no"
-              }
-            ],
-            "answer": "yes"
-          },
-          {
-            "id": "o3",
-            "type": "outcome",
-            "label": "Stays open:|notes kept",
-            "answer": "no, you stopped"
-          }
-        ],
-        "answer": "grill"
-      },
       {
         "id": "a1",
         "type": "action",
-        "label": "Build 2–3 throwaway|variants, side by side",
+        "label": "Ask in rounds, each with|a recommended answer",
+        "answer": "grill",
         "children": [
           {
-            "id": "q4",
+            "id": "q1",
             "type": "question",
-            "label": "Did you pick one?",
+            "label": "Did you|decide?",
             "children": [
               {
-                "id": "o4",
+                "id": "y1",
                 "type": "outcome",
-                "label": "Closed with your pick + why;|variants kept and linked,|never merged",
+                "label": "Close it with your|decision",
                 "answer": "yes"
               },
               {
-                "id": "o5",
+                "id": "n1",
                 "type": "outcome",
-                "label": "Stays open:|variants kept",
+                "label": "Keep the notes, leave|it open",
                 "answer": "no"
               }
             ]
           }
-        ],
-        "answer": "prototype"
+        ]
       },
       {
         "id": "a2",
         "type": "action",
-        "label": "Research runs alone in the|background, then you are|grilled on the findings",
+        "label": "Run /cross-prototype:|rough ways to do it",
+        "answer": "prototype",
         "children": [
           {
-            "id": "q5",
+            "id": "q2",
             "type": "question",
-            "label": "Did you decide?",
+            "label": "Did you say one|is right?",
             "children": [
               {
-                "id": "o6",
+                "id": "y2",
                 "type": "outcome",
-                "label": "Closed with your decision;|findings linked from ticket",
+                "label": "Close it with your pick,|link any saved files",
                 "answer": "yes"
               },
               {
-                "id": "o7",
+                "id": "n2",
                 "type": "outcome",
-                "label": "Stays open:|findings kept",
+                "label": "Keep your reasons,|leave it open",
                 "answer": "no"
               }
             ]
           }
-        ],
-        "answer": "research"
+        ]
       },
       {
-        "id": "q6",
-        "type": "question",
-        "label": "Mid-map ticket or|the final step?",
+        "id": "a3",
+        "type": "action",
+        "label": "Run /cross-research in|the background",
+        "answer": "research",
         "children": [
           {
-            "id": "o8",
-            "type": "outcome",
-            "label": "Runs /cross-plan on that part;|closed when its plan is approved",
-            "answer": "mid-map"
-          },
-          {
-            "id": "o9",
-            "type": "outcome",
-            "label": "Turns the finished map|into plans, each linking|back to its decisions",
-            "answer": "final step"
-          }
-        ],
-        "answer": "plan"
-      },
-      {
-        "id": "q7",
-        "type": "question",
-        "label": "Can the agent do|the work itself?",
-        "children": [
-          {
-            "id": "o10",
-            "type": "outcome",
-            "label": "Does it, never touching|product code; closed with|the facts later sessions need",
-            "answer": "yes"
-          },
-          {
-            "id": "a3",
-            "type": "action",
-            "label": "Gives you a checklist",
+            "id": "q3",
+            "type": "question",
+            "label": "Did the research|work?",
             "children": [
               {
-                "id": "q8",
-                "type": "question",
-                "label": "Did you say|it is done?",
-                "children": [
-                  {
-                    "id": "o11",
-                    "type": "outcome",
-                    "label": "Closed with the facts|later sessions need",
-                    "answer": "yes"
-                  },
-                  {
-                    "id": "o12",
-                    "type": "outcome",
-                    "label": "Stays open:|checklist kept",
-                    "answer": "no"
-                  }
-                ]
+                "id": "y3",
+                "type": "outcome",
+                "label": "Close it with the facts,|link the file",
+                "answer": "yes"
+              },
+              {
+                "id": "n3",
+                "type": "outcome",
+                "label": "Say what failed, ask|whether to retry",
+                "answer": "no"
               }
-            ],
-            "answer": "no"
+            ]
           }
-        ],
-        "answer": "errand"
+        ]
+      },
+      {
+        "id": "a4",
+        "type": "action",
+        "label": "Follow /cross-plan for|this part of the map",
+        "answer": "plan",
+        "children": [
+          {
+            "id": "q4",
+            "type": "question",
+            "label": "Did you approve|the plan?",
+            "children": [
+              {
+                "id": "y4",
+                "type": "outcome",
+                "label": "Close it, link the plan|to its decisions",
+                "answer": "yes"
+              },
+              {
+                "id": "n4",
+                "type": "outcome",
+                "label": "Keep the unfinished plan,|leave it open",
+                "answer": "no"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "a5",
+        "type": "action",
+        "label": "Do it, or give you a|checklist if it can't",
+        "answer": "errand",
+        "children": [
+          {
+            "id": "q5",
+            "type": "question",
+            "label": "Is it done?",
+            "children": [
+              {
+                "id": "y5",
+                "type": "outcome",
+                "label": "Close it with the facts|later tickets need",
+                "answer": "yes"
+              },
+              {
+                "id": "n5",
+                "type": "outcome",
+                "label": "Keep the checklist,|leave it open",
+                "answer": "no"
+              }
+            ]
+          }
+        ]
       }
     ]
   },
   "paths": [
     {
       "answers": {
-        "q1": "grill",
-        "q2": "yes",
+        "q0": "grill",
+        "q1": "yes"
+      },
+      "text": "<b>Given</b> a grill ticket, <b>when</b> you make the decision, <b>then</b> the ticket closes with your decision. A lasting decision also gets an ADR or glossary entry."
+    },
+    {
+      "answers": {
+        "q0": "grill",
+        "q1": "no"
+      },
+      "text": "<b>Given</b> a grill ticket, <b>when</b> you stop before deciding, <b>then</b> the ticket stays open with its notes kept, and the agent never answers for you."
+    },
+    {
+      "answers": {
+        "q0": "prototype",
+        "q2": "yes"
+      },
+      "text": "<b>Given</b> a prototype ticket, <b>when</b> <code>/cross-prototype</code> has shown you different ways to do it and you say one is right, after any changes you asked for, <b>then</b> the ticket closes with your pick and why, and links any saved files."
+    },
+    {
+      "answers": {
+        "q0": "prototype",
+        "q2": "no"
+      },
+      "text": "<b>Given</b> a prototype ticket, <b>when</b> you do not say that one is right, <b>then</b> the ticket stays open with your reasons kept, and the agent never picks for you."
+    },
+    {
+      "answers": {
+        "q0": "research",
         "q3": "yes"
       },
-      "text": "<b>Given</b> a claimed grill ticket, <b>when</b> you answer every question and the decision is a lasting one, <b>then</b> the ticket closes with the decision recorded in it, a one-line summary goes on the map, and an ADR or glossary entry is written."
+      "text": "<b>Given</b> a research ticket, <b>when</b> the background research succeeds, <b>then</b> the ticket closes without you, with the facts and a link to the file. The decision that rests on them is a separate ticket."
     },
     {
       "answers": {
-        "q1": "grill",
-        "q2": "yes",
+        "q0": "research",
         "q3": "no"
       },
-      "text": "<b>Given</b> a claimed grill ticket, <b>when</b> you answer every question and the decision is not a lasting one, <b>then</b> the ticket closes with the decision recorded in it and a one-line summary goes on the map."
+      "text": "<b>Given</b> a research ticket, <b>when</b> the background research fails, <b>then</b> cross-map says what went wrong and asks whether to retry, and the ticket stays open."
     },
     {
       "answers": {
-        "q1": "grill",
-        "q2": "no, you stopped"
-      },
-      "text": "<b>Given</b> a claimed grill ticket, <b>when</b> you stop before answering every question, <b>then</b> the ticket stays open with its notes kept, and the agent never answers a question for you."
-    },
-    {
-      "answers": {
-        "q1": "prototype",
+        "q0": "plan",
         "q4": "yes"
       },
-      "text": "<b>Given</b> a claimed prototype ticket, <b>when</b> you pick one of the 2–3 variants shown side by side, <b>then</b> the ticket closes with your pick and why, and the variants are kept and linked but never merged into product code."
+      "text": "<b>Given</b> a plan ticket, <b>when</b> you approve the plan written with <code>/cross-plan</code>, <b>then</b> the ticket closes, and the plan links back to the decisions it came from."
     },
     {
       "answers": {
-        "q1": "prototype",
+        "q0": "plan",
         "q4": "no"
       },
-      "text": "<b>Given</b> a claimed prototype ticket, <b>when</b> you do not pick a variant, <b>then</b> the ticket stays open with the variants kept, and the agent never picks for you."
+      "text": "<b>Given</b> a plan ticket, <b>when</b> you stop before approving the plan, <b>then</b> the ticket stays open and the unfinished plan is kept."
     },
     {
       "answers": {
-        "q1": "research",
+        "q0": "errand",
         "q5": "yes"
       },
-      "text": "<b>Given</b> a claimed research ticket, <b>when</b> the background research is done and you make the decision while grilled on the findings, <b>then</b> the ticket closes with your decision and links the findings."
+      "text": "<b>Given</b> an errand ticket, <b>when</b> the agent has done it, or you say its checklist is done, <b>then</b> the ticket closes with the facts later tickets need."
     },
     {
       "answers": {
-        "q1": "research",
+        "q0": "errand",
         "q5": "no"
       },
-      "text": "<b>Given</b> a claimed research ticket, <b>when</b> you do not make the decision, <b>then</b> the ticket stays open with the findings kept."
-    },
-    {
-      "answers": {
-        "q1": "plan",
-        "q6": "mid-map"
-      },
-      "text": "<b>Given</b> a claimed plan ticket, <b>when</b> it covers a part of the map that is already clear, <b>then</b> it runs <code>/cross-plan</code> on that part and closes when that plan is approved."
-    },
-    {
-      "answers": {
-        "q1": "plan",
-        "q6": "final step"
-      },
-      "text": "<b>Given</b> a claimed plan ticket, <b>when</b> it is the final step of a finished map, <b>then</b> it turns the map into one or more plans, each linking back to the decisions it came from."
-    },
-    {
-      "answers": {
-        "q1": "errand",
-        "q7": "yes"
-      },
-      "text": "<b>Given</b> a claimed errand ticket, <b>when</b> the agent can do the work itself, <b>then</b> it does the work without touching product code and closes the ticket with the facts later sessions need."
-    },
-    {
-      "answers": {
-        "q1": "errand",
-        "q7": "no",
-        "q8": "yes"
-      },
-      "text": "<b>Given</b> a claimed errand ticket the agent cannot do, <b>when</b> you say the checklist it gave you is done, <b>then</b> the ticket closes with the facts later sessions need."
-    },
-    {
-      "answers": {
-        "q1": "errand",
-        "q7": "no",
-        "q8": "no"
-      },
-      "text": "<b>Given</b> a claimed errand ticket the agent cannot do, <b>when</b> you have not said the checklist is done, <b>then</b> the ticket stays open with the checklist kept."
+      "text": "<b>Given</b> an errand ticket the agent cannot do itself, <b>when</b> you have not said its checklist is done, <b>then</b> the ticket stays open with the checklist kept."
     }
   ]
 }

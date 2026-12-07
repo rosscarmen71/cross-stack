@@ -116,6 +116,21 @@ ol.steps li{margin:0 0 8px}
 .nowline{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:6px;padding:6px 12px;background:color-mix(in srgb,var(--ok) 10%,var(--card));margin-bottom:8px;font-size:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0}
 ul.plain{margin:0;padding-left:1.2em}ul.plain li{margin:0 0 6px}
+
+/* ticket states, in the words of demos 01 to 03 */
+.bd.ready{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.bd.taken{color:#fff;background:var(--acc);border-color:var(--acc)}
+.bd.waiting{color:var(--mute);background:var(--bg)}
+.node.ready rect{fill:color-mix(in srgb,var(--ok) 12%,var(--card));stroke:var(--ok);stroke-width:3}
+.node.waiting rect{fill:var(--bg)}.node.waiting text{fill:var(--mute)}
+.gh{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.gh .hd{padding:10px 16px;border-bottom:1px solid var(--line);font-weight:650;font-size:18px;background:var(--bg)}
+.gh .bdy{padding:10px 16px;font-size:16px}
+.gh h4{margin:8px 0 2px;font-size:17px}
+.gh .r{padding:9px 16px;border-bottom:1px solid var(--line);font-size:16.5px}
+.gh .r:last-child{border:0}.gh .r .w{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.who2{font-size:15px;color:var(--mute)}
+.left p{margin:8px 0 0;font-size:17px}
 </style>
 </head>
 <body>
@@ -123,267 +138,190 @@ ul.plain{margin:0;padding-left:1.2em}ul.plain li{margin:0 0 6px}
 <!-- 1 -->
 <section class="slide">
 <h1 class="t">Cross-map: a rough idea in, approved plans out</h1>
-<p class="sub">You give it a few words. It charts a map of decisions, then works the map with you until plans are approved.</p>
+<p class="sub">For ideas with too much undecided for one chat. The example: what should happen to a plan's tests when the plan is done?</p>
 <div class="pipe">
   <div class="card"><h3>1 · In</h3><div class="big">A rough idea</div><code>/cross-map verification layer redesign</code></div>
   <div class="arr">→</div>
-  <div class="card"><h3>2 · Chart</h3><div class="big">A map in <code>plan/</code></div><div>Destination, up to 7 decision tickets, the fog. Shown in the Plan View. Nothing is decided yet.</div></div>
+  <div class="card"><h3>2 · First chat</h3><div class="big">A map on GitHub</div><div>One ticket for each open question. Nothing is decided yet.</div></div>
   <div class="arr">→</div>
-  <div class="card"><h3>3 · Drive</h3><div class="big">One fresh agent per ticket</div><div>Worked from your chat, one at a time. Five kinds of session:</div>
-    <div class="sess"><span class="chip research">research</span><span class="chip grill">grill</span><span class="chip prototype">prototype</span><span class="chip errand">errand</span><span class="chip plan">plan</span></div></div>
+  <div class="card"><h3>3 · A new chat each time</h3><div class="big">One ticket per chat</div><div>You work on it with the agent. Five kinds:</div>
+    <div class="sess"><span class="chip grill">grill</span><span class="chip prototype">prototype</span><span class="chip research">research</span><span class="chip plan">plan</span><span class="chip errand">errand</span></div></div>
   <div class="arr">→</div>
-  <div class="card"><h3>4 · Out</h3><div class="big">Approved plans</div><div><code>/cross-plan</code> plans, each linking back to the decisions it came from.</div></div>
+  <div class="card"><h3>4 · Out</h3><div class="big">Approved plans</div><div>Each links back to the decisions it came from.</div></div>
 </div>
-<div class="loop"><b>The loop in step 3:</b> every closed ticket adds one line to the map, fog that is now clear becomes new tickets, and you can reopen any decision just by saying so.</div>
 <div class="threeb">
-  <div class="card"><h3>You</h3>You decide. Every question that needs a person is asked in your chat.</div>
-  <div class="card"><h3>Agents</h3>They research, prototype, count and write. They never pick for you.</div>
-  <div class="card"><h3>Code</h3>No session writes product code. The map ends in plans, not in changes.</div>
+  <div class="card"><h3>You</h3>You make every decision, and you may work on several tickets at once in separate chats.</div>
+  <div class="card"><h3>Agents</h3>They ask, look things up, show you options and write things down. They never pick for you.</div>
+  <div class="card"><h3>Code</h3>Cross-map never writes product code. You start <code>/cross-execute</code> yourself, in a new chat.</div>
 </div>
 </section>
 
 <!-- 2 -->
 <section class="slide">
-<h1 class="t">Input: you type the idea</h1>
-<p class="sub">Cross-map first checks two things, then decides what to do.</p>
-<div class="two">
-  <div class="col">
-    <div class="term">
-      <div><span class="u">you</span> /cross-map verification layer redesign</div><br>
-      <div class="m">cross-map</div>
-      <div>No unfinished maps.</div>
-      <div>The way to this destination is not clear.</div>
-      <div>I will chart it: a short grill, then a map.</div>
-    </div>
-    <div class="foot"><b>Only two inputs exist:</b> a rough idea (a few words or more), or one existing plan that is too big to be one plan. A ticket is never an input.</div>
-  </div>
-  <div class="col">
-    <div class="card checks">
-      <h3>What cross-map checks</h3>
-      <div class="row"><span class="tick">✓</span><div><b>Any unfinished maps?</b><br><span class="mute">None here. So there is nothing to continue.</span></div></div>
-      <div class="row"><span class="tick">✓</span><div><b>Is the way already clear?</b><br><span class="mute">No: there are real decisions to make first.</span></div></div>
-      <div class="row"><span class="tick">→</span><div><b>So it charts a new map.</b></div></div>
-    </div>
-    <div class="alt">
-      <div class="card"><h3>If maps existed</h3>It lists every unfinished map, newest first, and asks: "continue one of these, or start new?"</div>
-      <div class="card"><h3>If the way were clear</h3>No map. It points you to <code>/cross-plan</code> or a grill session.</div>
-    </div>
-  </div>
+<h1 class="t">First chat: a short grill, before anything is made</h1>
+<p class="sub">First where you want to end up, then what is still undecided across the whole idea.</p>
+<div class="term" style="margin-bottom:16px"><span class="u">you</span> /cross-map verification layer redesign</div>
+<div class="two" style="flex:0 0 auto">
+  <div class="col"><h3 class="mute" style="margin:0;font-size:17px">Round 1: the destination</h3>
+    <div class="q-card"><b>❓ Q1 - Destination</b><br>What do you want to have at the end?<div class="rec">➡️ Approved plans for what happens to a plan's tests once the plan is done.</div></div></div>
+  <div class="col"><h3 class="mute" style="margin:0;font-size:17px">Round 2: what is undecided</h3>
+    <div class="q-card"><b>❓ Q2 - Temporary tests</b><br>Do you already know what should happen to them?<div class="rec">➡️ No, keep it as an open question.</div></div>
+    <div class="q-card"><b>❓ Q3 - Slow tests</b><br>Is removing slow tests part of this?<div class="rec">➡️ Yes, but rewriting them is out of scope.</div></div></div>
 </div>
+<div class="foot" style="margin-top:18px"><b>An existing plan gets the same grill.</b> Being a plan already does not prove that it is too big, or that it is not.</div>
 </section>
 
 <!-- 3 -->
 <section class="slide">
-<h1 class="t">Charting: a short grill for the destination and the frontier</h1>
-<p class="sub">A few short questions, one recommended answer each. Your answers become the map.</p>
-<div class="two" style="grid-template-columns:1fr 1fr 1fr;align-items:stretch;flex:0 0 auto">
-  <div class="q-card"><b>❓ Q1 - Destination</b><br>What does done look like for this idea?
-    <div class="rec">➡️ Approved plans: Checks graduate when their plan is done, live in Area folders, and stop pinning exact wording.</div></div>
-  <div class="q-card"><b>❓ Q2 - Frontier</b><br>What must be learned or decided first, before anything else can move?
-    <div class="rec">➡️ How other teams retire acceptance tests, what happens to run-scoped guards, and how many Checks pin exact wording.</div></div>
-  <div class="q-card"><b>❓ Q3 - Out of scope</b><br>What stays out of this map?
-    <div class="rec">➡️ Rewriting existing Checks to test at Seams (ADR 0014 keeps them as they are).</div></div>
+<h1 class="t">Then the agent decides: is a map needed?</h1>
+<p class="sub">The question is how much is undecided, not how much work there is.</p>
+<div class="two" style="flex:0 0 auto">
+  <div class="card" style="border:3px solid var(--ok)"><h3>This example</h3><div class="big" style="font-size:24px;margin-bottom:10px">Too much is undecided for one chat</div>
+    <ul class="plain"><li>Six questions can already be asked exactly.</li><li>One more is still too vague to ask.</li><li>Some cannot be answered until others are.</li></ul>
+    <p style="margin:14px 0 0"><b>So cross-map makes a map.</b></p></div>
+  <div class="card"><h3>If it had gone the other way</h3><div class="big" style="font-size:24px;margin-bottom:10px">It fits in one chat, or nothing is undecided</div>
+    <ul class="plain"><li>No map is made.</li><li>Cross-map says so, and asks how you want to proceed.</li><li>If you gave it an existing plan, that plan is left unchanged.</li></ul></div>
 </div>
-<div class="two" style="grid-template-columns:1fr 1fr 1fr;flex:0 0 auto;margin-top:6px;text-align:center;color:var(--mute);font-size:28px;line-height:1;gap:16px"><span>↓</span><span>↓</span><span>↓</span></div>
-<div class="two" style="grid-template-columns:1fr 1fr 1fr;flex:0 0 auto;margin-top:6px;gap:16px;font-size:19px">
-  <div class="card"><h3>Becomes</h3><b>The destination</b> at the top of the map.</div>
-  <div class="card"><h3>Becomes</h3><b>The first tickets</b> (up to 7), with who blocks whom. Research tickets start in the background.</div>
-  <div class="card"><h3>Becomes</h3><b>Out of scope</b>, plus <b>the fog</b>: things that matter but are not sharp enough to be tickets yet.</div>
-</div>
-<div class="foot" style="margin-top:16px;font-size:19px"><b>No ticket is resolved</b> by charting, and Decisions so far stays empty.</div>
+<div class="foot" style="margin-top:18px"><b>Example of a lot of work that needs no map:</b> renaming a term in 60 files, when every step is known.</div>
 </section>
 
 <!-- 4 -->
 <section class="slide">
-<h1 class="t">The charted map: seven tickets, nothing resolved</h1>
-<p class="sub">An arrow runs from a ticket to the ticket it blocks. The two research tickets are already running in the background.</p>
-<div class="card" style="padding:10px 16px 8px"><div style="display:flex;justify-content:space-between"><h3 style="margin:0">Tickets (7, the most a charting session opens)</h3><span class="mute" style="font-size:15px">takeable 2 · running 2 · blocked 3 · closed 0</span></div><svg viewBox="-4 -26 1070 350" style="width:100%;height:auto;display:block" role="img" aria-label="Dependency graph of the seven charted tickets"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs><path class="edge open" d="M260 32.0 C294 32.0,366 32.0,398 32.0" marker-end="url(#ah)"/><path class="edge open" d="M260 200.0 C294 200.0,366 200.0,398 200.0" marker-end="url(#ah)"/><path class="edge open" d="M260 116.0 C294 116.0,766 116.0,798 116.0" marker-end="url(#ah)"/><path class="edge open" d="M660 32.0 C694 32.0,766 116.0,798 116.0" marker-end="url(#ah)"/><path class="edge open" d="M660 200.0 C694 200.0,766 116.0,798 116.0" marker-end="url(#ah)"/><g class="node running " transform="translate(0 0)"><rect width="260" height="64" rx="8"/><text class="k" x="12" y="19">research · running</text><text x="10" y="48">Retiring acceptance tests elsewhere</text></g><g class="node takeable " transform="translate(0 84)"><rect width="260" height="64" rx="8"/><text class="fr" x="4" y="-8">FRONTIER: TAKEABLE NOW</text><text class="k" x="12" y="19">grill · takeable</text><text x="10" y="48">Run-scoped guards at plan done</text></g><g class="node takeable " transform="translate(0 168)"><rect width="260" height="64" rx="8"/><text class="fr" x="4" y="-8">FRONTIER: TAKEABLE NOW</text><text class="k" x="12" y="19">errand · takeable</text><text x="10" y="48">Checks that pin exact wording</text></g><g class="node running " transform="translate(0 252)"><rect width="260" height="64" rx="8"/><text class="k" x="12" y="19">research · running</text><text x="10" y="48">Tagging work-in-progress tests</text></g><g class="node blocked " transform="translate(400 0)"><rect width="260" height="64" rx="8"/><text class="k" x="12" y="19">prototype · blocked</text><text x="10" y="48">Area folders in the Layer View</text></g><g class="node blocked " transform="translate(400 168)"><rect width="260" height="64" rx="8"/><text class="k" x="12" y="19">grill · blocked</text><text x="10" y="48" textLength="240" lengthAdjust="spacingAndGlyphs">Wording Checks that guard an agent rule</text></g><g class="node blocked " transform="translate(800 84)"><rect width="260" height="64" rx="8"/><text class="k" x="12" y="19">plan · blocked</text><text x="10" y="48">Graduation step at plan done</text></g></svg></div>
-<div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:12px;margin-top:12px">
-  <div class="card" style="padding:10px 16px"><h3>Destination</h3><span style="font-size:16px">Approved <code>/cross-plan</code> plans for the Verification Layer redesign.</span></div>
-  <div class="card" style="padding:10px 16px"><h3>Decisions so far</h3><div class="empty" style="font-size:16px">(empty: nothing is decided yet)</div></div>
-  <div class="card" style="padding:10px 16px"><h3>Not yet specified (the fog)</h3><div style="font-size:15.5px;line-height:1.35">How the Layer View tells graduated Checks from plan Checks. Whether old plans' Coverage Maps are archived.</div></div>
+<h1 class="t">The new map: six tickets, nothing decided</h1>
+<p class="sub">An arrow means "must be answered before". The research is already running in the background.</p>
+<div class="card" style="padding:14px 18px"><svg viewBox="-4 -4 900 238" style="width:100%;max-height:310px;display:block" role="img" aria-label="Which of the six tickets wait for which"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs><path class="edge" d="M280 30 C445.0 30,445.0 30,608 30" marker-end="url(#ah)"/><path class="edge" d="M280 30 C445.0 30,445.0 114,608 114" marker-end="url(#ah)"/><path class="edge" d="M280 114 C445.0 114,445.0 30,608 30" marker-end="url(#ah)"/><path class="edge" d="M280 198 C445.0 198,445.0 198,608 198" marker-end="url(#ah)"/><g class="node running" transform="translate(0 0)"><rect width="280" height="60" rx="8"/><text class="k" x="12" y="20">research · running</text><text x="12" y="45">How do other teams retire old tests?</text></g><g class="node ready" transform="translate(0 84)"><rect width="280" height="60" rx="8"/><text class="k" x="12" y="20">grill · ready</text><text x="12" y="45">What happens to temporary tests?</text></g><g class="node ready" transform="translate(0 168)"><rect width="280" height="60" rx="8"/><text class="k" x="12" y="20">errand · ready</text><text x="12" y="45">Get access to the CI dashboard</text></g><g class="node waiting" transform="translate(610 0)"><rect width="280" height="60" rx="8"/><text class="k" x="12" y="20">prototype · waiting</text><text x="12" y="45">How should old tests be retired?</text></g><g class="node waiting" transform="translate(610 84)"><rect width="280" height="60" rx="8"/><text class="k" x="12" y="20">grill · waiting</text><text x="12" y="45">Where do retired tests go?</text></g><g class="node waiting" transform="translate(610 168)"><rect width="280" height="60" rx="8"/><text class="k" x="12" y="20">grill · waiting</text><text x="12" y="45">Which tests are too slow to keep?</text></g></svg></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px;font-size:17px">
+  <div class="card" style="padding:10px 16px"><h3>Decisions so far</h3><span class="empty">(none yet)</span></div>
+  <div class="card" style="padding:10px 16px"><h3>Not yet specified (the fog)</h3>Something about the tests of plans that are already finished.</div>
+  <div class="card" style="padding:10px 16px"><h3>Out of scope</h3>Rewriting slow tests.</div>
 </div>
+<div class="foot" style="margin-top:12px"><b>Cross-map stops here.</b> It says which tickets are ready, and asks you to keep this chat open until the research is done.</div>
 </section>
 
 <!-- 5 -->
 <section class="slide">
-<div class="kind"><span class="chip research">research</span><span class="mute">Session type 1 of 5</span></div>
-<h1 class="t">Research: the facts arrive on their own, then you decide</h1>
-<p class="sub">Ticket: Retiring acceptance tests elsewhere</p>
-<div class="flow">
-  <div class="col"><div class="card"><h3>What went in</h3>
-    <div class="tk"><div class="top"><span class="chip research">research</span><span class="nm">Retiring acceptance tests elsewhere</span></div><div class="q">How do other teams retire acceptance tests after delivery?</div></div>
-    <div style="margin-top:8px;font-size:17px" class="mute">It blocks: Area folders in the Layer View.</div></div></div>
-  <div class="arr">→</div>
-  <div class="col"><div class="card grow"><h3>The session</h3><ol class="steps">
-    <li>A fresh agent claims the ticket.</li>
-    <li>Research runs <b>in the background</b>. You and other tickets carry on.</li>
-    <li>Findings arrive. The agent grills you on them, in rounds.</li>
-    <li><b>You</b> make the decision.</li></ol></div></div>
-  <div class="arr">→</div>
-  <div class="col"><div class="card"><h3>What it left behind</h3>
-    <div class="tk"><span class="bd closed">closed</span> <b>Your decision:</b> keep them, and move them into feature areas when the work is done.</div>
-    <div style="margin-top:8px;font-size:17px">Findings file: linked from the ticket.</div>
-    <div style="font-size:17px">Map: one new line in Decisions so far.</div>
-    <div style="font-size:17px">Area folders in the Layer View is no longer blocked.</div></div></div>
+<h1 class="t">Where you see it: GitHub Issues</h1>
+<p class="sub">The map is one issue, and its tickets are issues under it. A simplified drawing, not a screenshot.</p>
+<div class="two" style="grid-template-columns:1fr 1.25fr;flex:0 0 auto;align-items:start">
+  <div class="gh"><div class="hd">Verification layer redesign <span class="bd">cross-map:map</span></div><div class="bdy">
+    <h4>Destination</h4>Approved plans for what happens to a plan's tests once the plan is done.
+    <h4>Notes</h4>Every chat reads <code>GLOSSARY.md</code> first.
+    <h4>Decisions so far</h4><span class="empty">(none yet)</span>
+    <h4>Not yet specified</h4>Something about the tests of plans that are already finished.
+    <h4>Out of scope</h4>Rewriting slow tests.</div></div>
+  <div class="gh"><div class="hd">Tickets under this map</div><div class="r"><span class="chip research">research</span> <span class="bd running">running</span> <b>How do other teams retire old tests?</b></div><div class="r"><span class="chip grill">grill</span> <span class="bd ready">ready</span> <b>What happens to temporary tests?</b></div><div class="r"><span class="chip errand">errand</span> <span class="bd ready">ready</span> <b>Get access to the CI dashboard</b></div><div class="r"><span class="chip prototype">prototype</span> <span class="bd waiting">waiting</span> <b>How should old tests be retired?</b><span class="w">Waits for: How do other teams retire old tests? and What happens to temporary tests?</span></div><div class="r"><span class="chip grill">grill</span> <span class="bd waiting">waiting</span> <b>Where do retired tests go?</b><span class="w">Waits for: How do other teams retire old tests?</span></div><div class="r"><span class="chip grill">grill</span> <span class="bd waiting">waiting</span> <b>Which tests are too slow to keep?</b><span class="w">Waits for: Get access to the CI dashboard</span></div></div>
 </div>
-<div class="foot"><b>If you do not decide:</b> the ticket stays open with the findings kept.</div>
+<div class="foot" style="margin-top:14px"><b>In a public project the map is public too.</b> A project with no issue tracker gets the same map as local Markdown files.</div>
 </section>
 
 <!-- 6 -->
 <section class="slide">
-<div class="kind"><span class="chip grill">grill</span><span class="mute">Session type 2 of 5</span></div>
-<h1 class="t">Grill: you answer every question, and a lasting one becomes an ADR</h1>
-<p class="sub">Ticket: Run-scoped guards at plan done</p>
-<div class="flow">
-  <div class="col"><div class="card"><h3>What went in</h3>
-    <div class="tk"><div class="top"><span class="chip grill">grill</span><span class="nm">Run-scoped guards at plan done</span></div><div class="q">What happens to run-scoped guards when a plan is done?</div></div>
-    <div class="q-card" style="margin-top:10px;font-size:17px"><b>❓ Q1 - What happens to a guard?</b><div class="rec">➡️ Delete them. They only guard the work in progress.</div></div></div></div>
+<div class="kind"><span class="chip research">research</span><span class="mute">In the background, no chat with you</span></div>
+<h1 class="t">Research: finds the facts and closes by itself</h1>
+<p class="sub">Ticket: How do other teams retire old tests?</p>
+<div class="flow" style="min-height:380px">
+  <div class="col"><div class="card"><h3>How it starts</h3><div class="tk" style="font-size:18px">Started by the first chat, because it waits for nothing.</div></div></div>
   <div class="arr">→</div>
-  <div class="col"><div class="card grow"><h3>The session</h3><ol class="steps">
-    <li>A fresh agent claims the ticket.</li>
-    <li>It asks in rounds, each question with a recommended answer.</li>
-    <li><b>You</b> answer. The agent never answers a question for you.</li>
-    <li>The decision is lasting, so it is written down as an ADR.</li></ol></div></div>
+  <div class="col"><div class="card"><h3>What happens</h3><ol class="steps"><li><code>/cross-research</code> looks for the answer.</li><li>You can work on other tickets meanwhile.</li><li>The facts go in a file on its own branch, which is never merged.</li></ol></div></div>
   <div class="arr">→</div>
-  <div class="col"><div class="card"><h3>What it left behind</h3>
-    <div class="tk"><span class="bd closed">closed</span> <b>Decision:</b> they are deleted, not skipped.</div>
-    <div style="margin-top:8px;font-size:17px"><b>ADR</b> written: run-scoped guards are deleted.</div>
-    <div style="font-size:17px">Map: one new line in Decisions so far.</div></div></div>
+  <div class="col"><div class="card left"><h3>What is left behind</h3><div class="tk" style="font-size:18px"><span class="bd closed">closed</span> Most teams move old tests out of the main run. Few delete them.</div><p>The ticket links to the file.</p><p><b>Where do retired tests go?</b> is now <span class="bd ready">ready</span></p></div></div>
 </div>
-<div class="foot"><b>Not a lasting decision?</b> The ticket still closes with the decision and a map line. No ADR. <b>If you stop early:</b> the ticket stays open with its notes.</div>
+<div class="foot"><b>It decides nothing.</b> What <i>you</i> do with old tests is a separate ticket. <b>If it fails:</b> cross-map says what went wrong and asks whether to retry.</div>
 </section>
 
 <!-- 7 -->
 <section class="slide">
-<div class="kind"><span class="chip prototype">prototype</span><span class="mute">Session type 3 of 5</span></div>
-<h1 class="t">Prototype: three variants side by side, you pick one</h1>
-<p class="sub">Ticket: Area folders in the Layer View. The variants are throwaway.</p>
-<div class="flow wide" style="--x:0">
-  <div class="col"><div class="card"><h3>What went in</h3>
-    <div class="tk"><div class="top"><span class="chip prototype">prototype</span><span class="nm">Area folders in the Layer View</span></div><div class="q">How should Area folders look in the Layer View?</div></div></div></div>
+<div class="kind"><span class="chip errand">errand</span><span class="mute">A new chat</span></div>
+<h1 class="t">Errand: something that must be done before you can decide</h1>
+<p class="sub">Ticket: Get access to the CI dashboard</p>
+<div class="flow" style="min-height:380px">
+  <div class="col"><div class="card"><h3>How it starts</h3><div class="tk" style="font-size:18px"><code>/cross-map &lt;map&gt; Get access to the CI dashboard</code></div><p class="mute" style="font-size:17px">You may name the ticket you want.</p></div></div>
   <div class="arr">→</div>
-  <div class="col"><div class="vars">
-    <div class="var"><h4>A</h4><div class="tree">plan_12/
-  <b>guards/</b>
-  <b>areas/</b>
-plan_13/
-  <b>guards/</b></div><div class="cap">Areas inside each plan folder</div></div>
-    <div class="var pick"><h4>B · you pick this</h4><div class="tree"><b>areas/</b>
-  verification/
-  checks/
-<b>guards/</b>
-  plan_12/
-  plan_13/</div><div class="cap">Areas as top-level folders, guards in their own Area</div></div>
-    <div class="var"><h4>C</h4><div class="tree">all Checks
-  [verification]
-  [verification]
-  [checks]
-  [guard]
-  [guard]</div><div class="cap">One flat list with Area labels</div></div>
-  </div>
-  <div class="foot"><b>You pick.</b> The agent never picks a variant. If you do not pick, the ticket stays open and the variants are kept.</div></div>
+  <div class="col"><div class="card"><h3>What happens</h3><ol class="steps"><li>The ticket is marked as taken.</li><li>The agent cannot log in for you, so it gives you a checklist.</li><li>You leave this chat open and work on another ticket.</li><li>Later you say it is done and give the URL.</li></ol></div></div>
   <div class="arr">→</div>
-  <div class="col"><div class="card"><h3>What it left behind</h3>
-    <div class="tk"><span class="bd closed">closed</span> <b>You picked B</b>, because it groups guards separately.</div>
-    <div style="margin-top:8px;font-size:17px">All 3 variants kept and linked from the ticket.</div>
-    <div style="font-size:17px"><b>Never merged</b> into product code.</div>
-    <div style="font-size:17px">Map: one new line in Decisions so far.</div></div></div>
+  <div class="col"><div class="card left"><h3>What is left behind</h3><div class="tk" style="font-size:18px"><span class="bd closed">closed</span> Access works. The dashboard URL is recorded.</div><p><b>Which tests are too slow to keep?</b> is now <span class="bd ready">ready</span></p></div></div>
 </div>
+<div class="foot"><b>If the agent can do it alone,</b> it does, and the ticket closes without you. 🟡 (agreed, but unsure) The name "errand".</div>
 </section>
 
 <!-- 8 -->
 <section class="slide">
-<div class="kind"><span class="chip errand">errand</span><span class="mute">Session type 4 of 5</span></div>
-<h1 class="t">Errand: real-world work that has to happen before a decision</h1>
-<p class="sub">Ticket: Checks that pin exact wording. It unblocks Wording Checks that guard an agent rule.</p>
-<div class="flow">
-  <div class="col"><div class="card"><h3>What went in</h3>
-    <div class="tk"><div class="top"><span class="chip errand">errand</span><span class="nm">Checks that pin exact wording</span></div><div class="q">Count the Checks that pin exact wording.</div></div>
-    <div style="margin-top:8px;font-size:17px" class="mute">A decision later needs this number. Nobody can guess it.</div></div></div>
+<div class="kind"><span class="chip grill">grill</span><span class="mute">Another new chat, while the errand is still open</span></div>
+<h1 class="t">Grill: the agent asks, you decide</h1>
+<p class="sub">Ticket: What happens to temporary tests?</p>
+<div class="flow" style="min-height:380px">
+  <div class="col"><div class="card"><h3>How it starts</h3><div class="tk" style="font-size:18px"><code>/cross-map &lt;map&gt;</code></div><p class="mute" style="font-size:17px">You name no ticket, so it takes the first one that is ready. It also asks whether to free up the errand. You say no.</p></div></div>
   <div class="arr">→</div>
-  <div class="col"><div class="card grow"><h3>The session</h3><ol class="steps">
-    <li>A fresh agent claims the ticket.</li>
-    <li>It can do the work itself: it reads the Checks and counts. <b>No product code is touched.</b></li>
-    <li>It records the facts that later sessions need.</li></ol>
-    <div class="foot" style="margin-top:10px"><b>If the agent cannot do it</b> (say, it needs a dashboard login): it gives you a checklist. The ticket closes when you say it is done.</div></div></div>
+  <div class="col"><div class="card"><h3>What happens</h3><ol class="steps"><li>It asks in rounds, each question with a recommended answer.</li><li><b>You</b> decide.</li><li>A new question comes up: who can delete tests?</li><li>Cross-map stops. The next ticket gets a new chat.</li></ol></div></div>
   <div class="arr">→</div>
-  <div class="col"><div class="card"><h3>What it left behind</h3>
-    <div class="tk"><span class="bd closed">closed</span> <b>Facts:</b> 61 of 241 Checks pin exact wording. List saved.</div>
-    <div style="margin-top:8px;font-size:17px">The list of the 61 Checks: linked from the ticket.</div>
-    <div style="font-size:17px">Map: one new line in Decisions so far.</div></div></div>
+  <div class="col"><div class="card left"><h3>What is left behind</h3><div class="tk" style="font-size:18px"><span class="bd closed">closed</span> They are deleted when the plan is done.</div><p>An ADR, because the decision is lasting.</p><p>One new line on the map.</p><p>A new ticket: <b>Who can delete tests?</b></p></div></div>
 </div>
+<div class="foot"><b>If you stop before deciding:</b> the ticket stays open with its notes, and is no longer taken. Demo 07 shows this whole chat.</div>
 </section>
 
 <!-- 9 -->
 <section class="slide">
-<div class="kind"><span class="chip plan">plan</span><span class="mute">Session type 5 of 5</span></div>
-<h1 class="t">Plan: a clear part of the map becomes a real plan</h1>
-<p class="sub">Ticket: Graduation step at plan done. It waits for three other tickets to close.</p>
-<div class="flow">
-  <div class="col"><div class="card"><h3>What went in</h3>
-    <div class="tk"><div class="top"><span class="chip plan">plan</span><span class="nm">Graduation step at plan done</span></div><div class="q">Plan the graduation step at plan done.</div></div>
-    <div style="margin-top:8px;font-size:17px" class="mute">Blocked by: Run-scoped guards at plan done, Area folders in the Layer View, Wording Checks that guard an agent rule. All closed now.</div></div></div>
+<div class="kind"><span class="chip prototype">prototype</span><span class="mute">A new chat</span></div>
+<h1 class="t">Prototype: see different ways to do it, then pick</h1>
+<p class="sub">Ticket: How should old tests be retired?</p>
+<div class="flow wide" style="grid-template-columns:1fr 40px 330px;min-height:380px">
+  <div class="col"><div class="vars">
+    <div class="var" style="font-size:17px"><h4>First way</h4>Old tests move as soon as the plan is done.</div>
+    <div class="var pick" style="font-size:17px"><h4>Second way · your pick</h4>You get a list and approve it before tests move.</div>
+    <div class="var" style="font-size:17px"><h4>Third way</h4>Old tests stay where they are, with a "retired" label.</div></div>
+    <div class="card"><h3>What happens</h3><ol class="steps" style="font-size:19px"><li><code>/cross-prototype</code> makes rough examples you can try. It decides how many.</li><li>You pick the second way and ask for one change: group the list by plan.</li><li>It changes the example. <b>You say it is right.</b></li></ol></div></div>
   <div class="arr">→</div>
-  <div class="col"><div class="card grow"><h3>The session: two kinds</h3>
-    <div class="tk" style="margin-bottom:10px"><b>In the middle of the map.</b> The part is already clear, so the agent runs <code>/cross-plan</code> on it. The ticket closes when that plan is approved.</div>
-    <div class="tk"><b>The final step.</b> Every ticket is closed, so the agent turns the whole map into plans.</div></div></div>
-  <div class="arr">→</div>
-  <div class="col"><div class="card"><h3>What it left behind</h3>
-    <div class="tk"><span class="bd closed">closed</span> An approved plan for the graduation step.</div>
-    <div style="margin-top:8px;font-size:17px">The final step writes the rest: here, 3 plans in all.</div>
-    <div style="font-size:17px">Each plan links back to the decisions it came from.</div></div></div>
+  <div class="col"><div class="card left"><h3>What is left behind</h3><div class="tk" style="font-size:18px"><span class="bd closed">closed</span> The second way, grouped by plan, because you want to see the list first.</div>
+    <p>Saved files are linked, and never merged.</p><p>The vague question is now exact, so it becomes a ticket: <b>What happens to tests of finished plans?</b></p></div></div>
 </div>
+<div class="foot"><b>If none is right:</b> the ticket stays open with your reasons. The agent never picks for you.</div>
 </section>
 
 <!-- 10 -->
 <section class="slide">
-<h1 class="t">Reopening: you say a decision was wrong</h1>
-<p class="sub">No command and no ticket name. Just say it in the chat.</p>
-<div class="two">
-  <div class="col">
-    <div class="term"><div><span class="u">you</span> the decision about run-scoped guards was wrong</div><br>
-      <div class="m">cross-map</div>
-      <div>Reopened "Run-scoped guards at plan done" and put it back on the frontier.</div><br>
-      <div>"Graduation step at plan done" relied on it, so it needs a re-check.</div></div>
-    <div class="card"><h3>What happens next</h3><ol class="steps" style="font-size:16px">
-      <li>A fresh agent claims the reopened ticket and grills you again.</li>
-      <li>You decide again. The old line is replaced and marked "decided again".</li>
-      <li>The re-check flag clears when a fresh agent re-reads the decisions the plan ticket relied on.</li></ol></div>
-  </div>
-  <div class="col">
-    <div class="card"><h3>What the map shows now</h3>
-      <div class="mute" style="font-size:15px;margin-bottom:4px">Decisions so far</div>
-      <ul class="dec"><li><span class="gist old" style="display:inline">Run-scoped guards at plan done: they are deleted, not skipped.</span> <span class="bd reopened">REOPENED</span></li></ul></div>
-    <div class="card grow"><h3>Tickets</h3><div><svg viewBox="-4 -26 612 96" style="width:100%;height:auto;display:block" role="img" aria-label="The reopened ticket and the ticket that needs a re-check"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs><path class="edge open" d="M260 32.0 C294 32.0,306 32.0,338 32.0" marker-end="url(#ah)"/><g class="node takeable reo" transform="translate(0 0)"><rect width="260" height="64" rx="8"/><text class="fr" x="4" y="-8">FRONTIER: TAKEABLE NOW</text><text class="k" x="12" y="19">grill · takeable</text><text class="tg r" x="250" y="19">REOPENED</text><text x="10" y="48">Run-scoped guards at plan done</text></g><g class="node blocked " transform="translate(340 0)"><rect width="260" height="64" rx="8"/><text class="k" x="12" y="19">plan · blocked</text><text class="tg w" x="250" y="19">needs a re-check</text><text x="10" y="48">Graduation step at plan done</text></g></svg></div>
-      <div class="mute" style="font-size:15px">The reopened ticket is takeable again. Only tickets that relied on it are flagged.</div></div>
-  </div>
+<h1 class="t">Changing your mind: a decision was wrong</h1>
+<p class="sub">Say so in any cross-map chat. Nothing is deleted.</p>
+<div class="two" style="flex:0 0 auto">
+  <div class="col"><div class="term"><div><span class="u">you</span> /cross-map &lt;map&gt; the decision about temporary tests was wrong</div><br>
+      <div class="m">cross-map</div><div>Reopened "What happens to temporary tests?" Its old answer is kept.</div><br>
+      <div>One decision relied on it: "How should old tests be retired?"</div><br><div>Open a new chat to decide it again.</div></div></div>
+  <div class="col"><div class="card"><h3>In the next chat</h3><ol class="steps">
+      <li>You decide again: temporary tests are kept for 30 days, then deleted.</li>
+      <li>Cross-map asks: does "How should old tests be retired?" still hold?</li>
+      <li>You say yes, so it stays closed. If you said no, it would be reopened too.</li></ol></div>
+    <div class="card"><h3>On the map</h3><div class="gist old">What happens to temporary tests? They are deleted when the plan is done.</div><div class="gist"><span class="hl">What happens to temporary tests? They are kept for 30 days, then deleted.</span></div></div></div>
 </div>
+<div class="foot" style="margin-top:16px"><b>If you notice it while working on another ticket,</b> that ticket carries on, unless it relied on the wrong decision. Then it waits.</div>
 </section>
 
 <!-- 11 -->
 <section class="slide">
+<div class="kind"><span class="chip plan">plan</span><span class="mute">One new chat for each plan</span></div>
+<h1 class="t">Everything is decided: now the plans are written</h1>
+<p class="sub">The last decision is made, so cross-map adds one ticket for each plan the map needs.</p>
+<div class="two" style="flex:0 0 auto">
+  <div class="card"><h3>Plan ticket 1</h3><div class="big" style="font-size:23px">Plan how old tests are retired</div>
+    <p class="mute" style="margin:10px 0 4px;font-size:17px">Comes from:</p><ul class="plain" style="font-size:18px"><li>How do other teams retire old tests?</li><li>What happens to temporary tests?</li><li>How should old tests be retired?</li><li>Where do retired tests go?</li><li>Who can delete tests?</li><li>What happens to tests of finished plans?</li></ul></div>
+  <div class="card"><h3>Plan ticket 2</h3><div class="big" style="font-size:23px">Plan the removal of slow tests</div>
+    <p class="mute" style="margin:10px 0 4px;font-size:17px">Comes from:</p><ul class="plain" style="font-size:18px"><li>Get access to the CI dashboard</li><li>Which tests are too slow to keep?</li></ul></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>In each chat</h3>The agent follows <code>/cross-plan</code> with you. The ticket closes when you approve the plan, and the plan links back to its decisions.</div>
+<div class="foot" style="margin-top:14px"><b>A plan ticket can also come earlier,</b> when one part of the map is ready to plan before the rest.</div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
 <h1 class="t">What done looks like</h1>
-<p class="sub">Every ticket is closed. The final plan step has run.</p>
-<div class="two">
-  <div class="col">
-    <div class="nowline"><b>Map done.</b> <span class="mute">8 of 8 tickets closed.</span></div>
-    <div class="card"><h3>Plans from this map</h3>
-      <div class="planc"><div class="pn">Graduate Checks when their plan is done</div><div class="fr">From: <a>Retiring acceptance tests elsewhere</a>, <a>Run-scoped guards at plan done</a>, <a>Graduation step at plan done</a></div></div>
-      <div class="planc"><div class="pn">Area folders and the work-in-progress band in the Layer View</div><div class="fr">From: <a>Area folders in the Layer View</a>, <a>Graduated vs plan Checks in the Layer View</a>, <a>Tagging work-in-progress tests</a></div></div>
-      <div class="planc"><div class="pn">Stop pinning exact wording</div><div class="fr">From: <a>Checks that pin exact wording</a>, <a>Wording Checks that guard an agent rule</a></div></div>
-      <div class="mute" style="font-size:15px">Next: you review each plan, and approve it.</div></div>
-  </div>
-  <div class="col">
-    <div class="card never"><h3>What never happens</h3>
-      <ul class="plain" style="font-size:21px;line-height:1.5">
-        <li><span class="no">✗</span> A session writes product code.</li>
-        <li><span class="no">✗</span> The agent picks for you, or answers its own questions.</li>
-        <li><span class="no">✗</span> Two sessions edit one ticket (each claims its ticket first).</li>
-        <li><span class="no">✗</span> Prototype variants are merged into product code.</li>
-        <li><span class="no">✗</span> You are asked to name a ticket.</li>
-      </ul></div>
-  </div>
+<p class="sub">All ten tickets are closed: six from the first chat, two that came up on the way, and two plans.</p>
+<div class="two" style="flex:0 0 auto">
+  <div class="col"><div class="term"><div class="m">cross-map</div><div>The map is done.</div><br><div>Approved plans:</div><div>- Plan how old tests are retired</div><div>- Plan the removal of slow tests</div><br><div>To build one, open a new chat and start /cross-execute there. It cannot build from this chat.</div></div>
+    <div class="foot"><b>Not every map ends in plans.</b> If the destination was a decision or an ADR, it ends in a summary with links.</div></div>
+  <div class="card never"><h3>What never happens</h3><ul class="plain" style="font-size:21px;line-height:1.5;list-style:none;padding:0">
+    <li><span class="no">✗</span> Cross-map writes product code.</li>
+    <li><span class="no">✗</span> The agent picks for you, or answers its own questions.</li>
+    <li><span class="no">✗</span> A taken ticket is freed up without asking you.</li>
+    <li><span class="no">✗</span> Research or prototype files are merged.</li>
+    <li><span class="no">✗</span> A closed ticket or an old answer is deleted.</li></ul></div>
 </div>
 </section>
 

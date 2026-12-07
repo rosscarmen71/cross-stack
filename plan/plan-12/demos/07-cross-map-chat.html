@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cross-map: one research session, as a chat (demo)</title>
+<title>Cross-map: one grill ticket, as a chat (demo)</title>
 <style>
 :root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--code:#eff1f3;--hl:#fff8c5;--warn:#9a6700;
   --ok:#1a7f37;--bad:#cf222e;--shadow:rgba(31,35,40,.18);
@@ -75,7 +75,7 @@ h1.t{font-size:34px;line-height:1.2;margin:0 0 4px;font-weight:650}
 .m{border-radius:10px;padding:7px 12px;font-size:16.5px;line-height:1.4;transition:none}
 .m .who{display:block;font:700 11.5px ui-monospace,Menlo,monospace;color:var(--mute);margin-bottom:1px}
 .m.cm{background:var(--bg);border:1px solid var(--line)}
-.m.ag{background:color-mix(in srgb,var(--t-research) 9%,var(--card));border:1px solid color-mix(in srgb,var(--t-research) 30%,var(--line))}
+.m.ag{background:color-mix(in srgb,var(--t-grill) 9%,var(--card));border:1px solid color-mix(in srgb,var(--t-grill) 30%,var(--line))}
 .m.you.old{margin-left:0}.m.you{background:color-mix(in srgb,var(--acc) 13%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));margin-left:90px}
 .m.old{opacity:.5;font-size:12.5px;line-height:1.28;padding:3px 10px}
 .m.old .who{display:inline;font-size:10.5px;margin:0 6px 0 0}
@@ -100,84 +100,71 @@ h1.t{font-size:34px;line-height:1.2;margin:0 0 4px;font-weight:650}
 .dl a{color:var(--acc)}
 .mini{font-size:13px;color:var(--mute)}
 .legend2{margin-top:auto;font-size:13px;color:var(--mute);border-top:1px dashed var(--line);padding-top:6px}
+.bd.ready{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.bd.taken{color:#fff;background:var(--acc);border-color:var(--acc)}
+.bd.waiting{color:var(--mute);background:var(--bg)}
+.bd.ready{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.bd.taken{color:#fff;background:var(--acc);border-color:var(--acc)}
+.bd.waiting{color:var(--mute);background:var(--bg)}
+.m.old div{display:inline;margin:0 0 0 4px!important}.m.old .tkt{border:0;padding:0;background:none}.m.old br{display:none}
 </style>
 </head>
 <body>
 <div id="slides"></div>
 <div class="hint">← → to move between slides</div>
 <script>
-// Throwaway demo: a mock transcript. Nothing here is real. Sources are made up.
-const T={tag:'Tagging work-in-progress tests',wc:'Wording Checks that guard an agent rule',gv:'Graduated vs plan Checks in the Layer View'};
-const TAGQ='How do test frameworks tag work-in-progress tests?';
-const WCGIST='keep exact wording only for the 23 Checks that guard a rule an agent follows.';
-const TAGGIST='tag work-in-progress tests with a name prefix, and remove the prefix at graduation.';
-// each slide: title, step line, new messages, side-panel state
+// Throwaway demo: a mock transcript. Nothing here is real.
+const N={B:'What happens to temporary tests?',C:'Get access to the CI dashboard',D:'How should old tests be retired?',E:'Where do retired tests go?',G:'Who can delete tests?'};
+const TYPE={B:'grill',C:'errand',D:'prototype',E:'grill',G:'grill'};
+const DEC={A:['How do other teams retire old tests?','most move them out of the main run; few delete them.'],B:[N.B,'they are deleted as soon as you mark the plan as done.']};
+const q=(n,t,body,rec)=>'<div style="margin-top:6px"><b>❓ Q'+n+'</b> - <b>'+t+'</b>: '+body+'<div class="rec">➡️ '+rec+'</div></div>';
+// each slide: title, new messages, ticket states, decision lines, what changed
 const S=[
- {title:'The fresh agent claims the ticket',
-  msgs:[['cm','cross-map','A fresh agent claims <b>'+T.tag+'</b> <span class="mini">(research)</span>: '+TAGQ],
-        ['ag','research agent','Claimed. I marked it in the ticket first, so no other chat can edit it.']],
-  now:['','Working:','a fresh agent claimed '+T.tag+'.'],
-  tk:{tag:['research','claimed','this chat (a fresh agent)'],wc:['grill','takeable',''],gv:null},dec:[],changed:['tag']},
- {title:'Research runs in the background',
-  msgs:[['ag','research agent','Starting the research now, in the background. I will come back when I have findings.'],
-        ['cm','cross-map','While that runs, a fresh agent works <b>'+T.wc+'</b> <span class="mini">(grill)</span>, the next takeable ticket.']],
-  now:['','Working:','a fresh agent is on '+T.wc+'. Research '+T.tag+' runs in the background.'],
-  tk:{tag:['research','running','a background research agent'],wc:['grill','claimed','this chat (a fresh agent)'],gv:null},dec:[],changed:['tag','wc']},
- {title:'Findings arrive',
-  msgs:[['cm','cross-map','Closed <b>'+T.wc+'</b>. The fog item about graduated Checks is sharp enough: new grill <b>'+T.gv+'</b>, blocked by <b>'+T.tag+'</b>.'],
-        ['ag','research agent','Research is done. Three findings <span class="fake">(sources are made up for this demo, no real links)</span>:'
-          +'<div class="pt">1. <b>Name prefix.</b> Every runner can select tests by name, so a prefix such as <code>wip_</code> works everywhere. <span class="fake">[fake: Test Runner Handbook, ch. 4]</span></div>'
-          +'<div class="pt">2. <b>Tags or markers.</b> Precise, but each runner needs its own support and a place to declare them. <span class="fake">[fake: Notes on Test Selection]</span></div>'
-          +'<div class="pt">3. <b>A separate folder.</b> Easy to find, but moving a test loses its history. <span class="fake">[fake: A Guide to Test Layout]</span></div>']],
-  now:['','Working:','a fresh agent holds '+T.tag+' and will ask you about the findings.'],
-  tk:{tag:['research','claimed','this chat (a fresh agent)'],wc:['grill','closed',''],gv:['grill','blocked','']},dec:['wc'],changed:['tag','wc','gv','wc-d']},
- {title:'The agent grills you: one question, with a recommendation',
-  msgs:[['ag','research agent','<b>❓ Q1</b> - <b>How should a work-in-progress test be marked?</b>: with a name prefix, a tag, or a separate folder? Say "explain" or "example" and I will ask again.'
-          +'<div class="rec">➡️ A name prefix: it works in every runner and is easy to remove.</div><div class="note">Only a recommendation. The choice is yours.</div>']],
-  now:['','Asking you:','Q1 on '+T.tag+'. Nothing is decided until you answer.'],
-  tk:{tag:['research','claimed','this chat (a fresh agent)'],wc:['grill','closed',''],gv:['grill','blocked','']},dec:['wc'],changed:['now']},
- {title:'You answer; the next question follows',
-  msgs:[['you','you','Yes, a name prefix.'],
-        ['ag','research agent','<b>❓ Q2</b> - <b>When does the prefix come off?</b>: when the plan is done, or later?'
-          +'<div class="rec">➡️ At graduation, when the plan is done.</div>']],
-  now:['','Asking you:','Q2 on '+T.tag+'. It depended on your Q1 answer.'],
-  tk:{tag:['research','claimed','this chat (a fresh agent)'],wc:['grill','closed',''],gv:['grill','blocked','']},dec:['wc'],changed:['now']},
- {title:'You decide; the ticket closes',
-  msgs:[['you','you','At graduation.'],
-        ['cm','cross-map','Closed <b>'+T.tag+'</b> with your decision.'
-          +'<div class="tkt"><b>Answer:</b> you decided to tag work-in-progress tests with a name prefix, and remove it at graduation.<br><b>Findings:</b> <span class="mini">plan/map-&lt;id&gt;/research/tagging-wip-tests.md</span> (linked)</div>']],
-  now:['','Closed:',T.tag+'. The decision is yours, and the findings are linked from the ticket.'],
-  tk:{tag:['research','closed',''],wc:['grill','closed',''],gv:['grill','blocked','']},dec:['wc'],changed:['tag']},
- {title:'The map gets one line, and a blocked ticket opens up',
-  msgs:[['cm','cross-map','Added one line to Decisions so far. <b>'+T.gv+'</b> was blocked by this ticket, so it is <b>takeable</b> now. A fresh agent claims it next.']],
-  now:['next','Waiting: none.',T.gv+' is takeable.'],
-  tk:{tag:['research','closed',''],wc:['grill','closed',''],gv:['grill','takeable','']},dec:['wc','tag'],changed:['tag-d','gv','now']}
+ {title:'A new chat: you give it the map',
+  msgs:[['you','you','/cross-map &lt;link to the map&gt;'],
+        ['ag','cross-map','This is the map <b>Verification layer redesign</b>. One ticket is marked as taken: <b>'+N.C+'</b>, since yesterday. Should I free it up?']],
+  tk:{B:'ready',C:'taken',D:'waiting',E:'ready'},dec:['A'],changed:[]},
+ {title:'It takes one ticket',
+  msgs:[['you','you','No, I am doing that one in another chat.'],
+        ['ag','cross-map','I will leave it. You did not name a ticket, so I am taking the first one that is ready: <b>'+N.B+'</b> I have marked it as taken, so your other chats skip it.']],
+  tk:{B:'taken',C:'taken',D:'waiting',E:'ready'},dec:['A'],changed:['B']},
+ {title:'Round 1: every question you can answer now',
+  msgs:[['ag','cross-map',q(1,'What is a temporary test?','Which tests does this decision cover?','Any test a plan added only to protect its own work while it was being built.')
+        +q(2,'What happens to them?','When the plan is done, are they deleted, switched off or kept?','Deleted. They protect work that is finished.')]],
+  tk:{B:'taken',C:'taken',D:'waiting',E:'ready'},dec:['A'],changed:[]},
+ {title:'You answer, and round 2 follows',
+  msgs:[['you','you','Q1) yes, Q2) yes'],
+        ['ag','cross-map',q(3,'When are they deleted?','As soon as you mark the plan as done, or some time later?','As soon as you mark the plan as done.')+'<div class="note">This waited for your answer to Q2.</div>']],
+  tk:{B:'taken',C:'taken',D:'waiting',E:'ready'},dec:['A'],changed:[]},
+ {title:'You decide, and a new question comes up',
+  msgs:[['you','you','Yes. But who is allowed to delete tests in general?'],
+        ['ag','cross-map','That is a separate question, and this ticket does not need its answer. I added it to the map as a new ticket: <b>'+N.G+'</b>']],
+  tk:{B:'taken',C:'taken',D:'waiting',E:'ready',G:'ready'},dec:['A'],changed:['G']},
+ {title:'Your decision is recorded',
+  msgs:[['ag','cross-map','I closed <b>'+N.B+'</b> with your decision and added one line to the map.'
+        +'<div class="tkt"><b>Answer:</b> A temporary test is one a plan added only to protect its own work. They are deleted as soon as you mark the plan as done.<br><b>ADR:</b> saved in <code>docs/adr/</code>, because this decision is lasting. Not committed.</div>']],
+  tk:{B:'closed',C:'taken',D:'ready',E:'ready',G:'ready'},dec:['A','B'],changed:['B','D','B-d']},
+ {title:'It stops',
+  msgs:[['ag','cross-map','That is this chat\'s one ticket. Ready next: <b>'+N.D+'</b>, <b>'+N.E+'</b> and <b>'+N.G+'</b><br>To go on, open a new chat and type <code>/cross-map &lt;link to the map&gt;</code>. Add a ticket\'s name if you want a certain one.']],
+  tk:{B:'closed',C:'taken',D:'ready',E:'ready',G:'ready'},dec:['A','B'],changed:[]}
 ];
-const DEC={wc:['Wording Checks that guard an agent rule',WCGIST],tag:[T.tag,TAGGIST]};
-const NM={tag:T.tag,wc:T.wc,gv:T.gv};
-function badge(s){return '<span class="bd '+s+'">'+(s==='running'?'running in the background':s)+'</span>'}
-function chip(t){return '<span class="chip '+t+'">'+t+'</span>'}
+const META={C:s=>'your other chat',D:s=>s==='waiting'?'waits for: '+N.B:'',G:s=>'new'};
 const root=document.getElementById('slides');
 S.forEach((sl,n)=>{
   const sec=document.createElement('section');sec.className='slide';
   let chat='';
   for(let k=0;k<=n;k++)S[k].msgs.forEach(m=>{chat+='<div class="m '+m[0]+' '+(k<n?'old':'fresh')+'"><span class="who">'+m[1]+'</span>'+m[2]+'</div>'});
   let tk='';
-  ['tag','wc','gv'].forEach(id=>{const v=sl.tk[id];if(!v)return;
-    const take=v[1]==='takeable';
-    let meta=id==='gv'?(v[1]==='blocked'?'blocked by '+T.tag:''):v[2];
-    if(id==='gv'&&sl.changed.includes('gv')&&n===2)meta='new, graduated from fog · '+meta;
-    tk+='<div class="sk '+(take?'take':'')+' '+(sl.changed.includes(id)?'changed':'')+'"><div>'+chip(v[0])+' '+badge(v[1])+'</div><span class="nm">'+NM[id]+'</span><div class="meta">'+meta+'</div></div>'});
+  ['B','C','D','E','G'].forEach(id=>{const s=sl.tk[id];if(!s)return;
+    const own=id==='B'&&s==='taken'?'this chat':(META[id]?META[id](s):'');
+    tk+='<div class="sk '+(s==='ready'?'take ':'')+(sl.changed.includes(id)?'changed':'')+'"><div><span class="chip '+TYPE[id]+'">'+TYPE[id]+'</span> <span class="bd '+s+'">'+s+'</span> <span class="meta">'+own+'</span></div><span class="nm">'+N[id]+'</span></div>'});
   let dec='';
-  sl.dec.forEach(id=>{dec+='<div class="dl '+(sl.changed.includes(id+'-d')||(id==='wc'&&n===2)?'changed':'')+'"><a>'+DEC[id][0]+'</a>: '+DEC[id][1]+'</div>'});
-  if(!dec)dec='<div class="dl mini">(no lines yet for this session)</div>';
+  sl.dec.forEach(id=>{dec+='<div class="dl '+(sl.changed.includes(id+'-d')?'changed':'')+'"><a>'+DEC[id][0]+'</a> '+DEC[id][1]+'</div>'});
   sec.innerHTML=
    '<div class="head"><h1>'+(n+1)+' · '+sl.title+'</h1></div>'+
-   '<div class="body"><div class="chat"><h3>Your chat · session on one research ticket</h3>'+chat+'</div>'+
-   '<div class="side"><h3>The map, changing</h3>'+
-   '<div class="nowl '+sl.now[0]+' '+(sl.changed.includes('now')?'changed':'')+'"><b>'+sl.now[1]+'</b>'+sl.now[2]+'</div>'+
-   tk+'<h3 style="margin-top:4px">Decisions so far</h3>'+dec+
-   '<div class="legend2">Yellow = changed on this slide. Earlier chat is dimmed. Only the tickets that matter here are shown.</div></div></div>'+
+   '<div class="body"><div class="chat"><h3>Your chat</h3>'+chat+'</div>'+
+   '<div class="side"><h3>The map on GitHub</h3>'+tk+'<h3 style="margin-top:4px">Decisions so far</h3>'+dec+
+   '<div class="legend2">Yellow = changed on this slide. One ticket that does not matter here is left out.</div></div></div>'+
    '<div class="num">'+(n+1)+' / '+S.length+'</div>';
   root.appendChild(sec);
 });

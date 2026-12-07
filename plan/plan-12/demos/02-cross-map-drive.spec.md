@@ -1,32 +1,37 @@
-# Spec: Cross-map: driving a map
+# Spec: Cross-map: what one chat does with a map
 
 ## Behaviors
-- **Given** a map cross-map is driving, **when** you say in the chat that a closed decision was wrong, **then** the map marks that ticket reopened, flags every decision that depended on it as 'needs a re-check', and puts it back on the frontier.
-- **Given** a closed decision flagged 'needs a re-check', **when** the reopened decision it relied on is decided again and you say this one still holds, **then** its flag is cleared and it stays closed.
-- **Given** a closed decision flagged 'needs a re-check', **when** the reopened decision it relied on is decided again and you say this one no longer holds, **then** it is reopened too and goes back on the frontier.
-- **Given** a map cross-map is driving, **when** at least one ticket is open, unblocked and unclaimed, **then** a fresh agent claims the first one in map order, works its session, and asks you anything it needs through this chat.
-- **Given** a map cross-map is driving, **when** no ticket is takeable but some are still open, **then** cross-map says what it is waiting for: research still running, or tickets another chat has claimed.
-- **Given** a map cross-map is driving, **when** every ticket is closed, **then** the map is done and cross-map runs the final plan step.
+- **Given** a ticket you worked on in this chat, **when** you decide it and other tickets are left, **then** cross-map records the answer, adds one line to the map's decisions, adds any new tickets, and stops. The next ticket gets a new chat.
+- **Given** a ticket you worked on in this chat, **when** you decide it and only the plans are left to write, **then** cross-map records the answer, adds one ticket for each plan the map needs, and stops. Each plan gets a new chat.
+- **Given** a ticket you worked on in this chat, **when** you decide it, or approve its plan, and nothing is left, **then** the map is done, and cross-map sums it up with links. If it made plans, it reminds you to open a new chat for `/cross-execute`.
+- **Given** a ticket you are working on, **when** you stop before deciding, **then** cross-map keeps the notes on the ticket, leaves it open and no longer taken, and never decides for you.
+- **Given** a ticket you are working on, **when** it cannot be decided until a new question is answered, **then** cross-map adds that question as a ticket, makes this one wait for it with its notes kept, and stops.
+- **Given** a ticket you are working on, **when** it turns out not to be part of this map's destination, **then** cross-map closes it, lists it under out of scope and not under decisions, and stops.
+- **Given** a map, **when** no ticket is ready, or the one you named is not, **then** cross-map says what it is waiting for, or that the map is done, and works on nothing.
+- **Given** a map, **when** you say a past decision was wrong, **then** cross-map reopens it with its old answer kept, shows every decision that relied on it, and stops. You decide it again in its own chat.
 
 ## Rules
-- Cross-map drives the map from the chat you started it in, one ticket at a time, and never asks you to name a ticket.
-- Each ticket is worked by a fresh agent, which asks you anything it needs through that same chat.
-- A takeable ticket is open, every ticket blocking it is closed, and no session has claimed it. The agent claims it before any other work, so two chats never edit the same ticket.
-- "Map order" is the order the tickets are listed on the map.
-- Research tickets run in the background while other tickets are worked.
-- You can reopen any closed decision by saying so in the chat; no command or ticket name is needed.
-- After every closed ticket, the map's "decisions so far" gains a one-line summary, and fog that is now sharp enough becomes new tickets.
-- No session of any kind writes product code.
-- Research tickets run in parallel; tickets that need you run one at a time.
-- A map never has more than 7 open tickets. Fog that is sharp enough waits until a ticket closes. A reopened decision is the one exception: it comes back even when 7 are open.
-- Once a reopened decision is decided again, cross-map goes through each closed decision flagged "needs a re-check" and asks whether it still holds. A map is not done while any flag is left.
+- One chat works on one ticket, and you talk directly to the agent working on it. Research is the exception: it runs in the background.
+- A ticket is ready when it is open, everything it waits for is closed, and no chat has taken it.
+- You may name a ticket. Otherwise cross-map takes the first ready one in map order.
+- A ticket is marked as taken before any other work, and other chats skip it. You may work on several tickets at once in separate chats.
+- When a map has taken tickets, cross-map lists them and asks which to free up. It never frees one without your answer.
+- A new question goes under out of scope if it is past the destination, into the fog if it cannot be stated exactly yet, and otherwise becomes a ticket. Cross-map does not ask first. Fog that has become exact becomes tickets in the same way.
+- A research ticket starts in the background as soon as nothing blocks it. If research fails, cross-map says so and asks whether to retry.
+- Once a reopened decision is decided again, cross-map asks about each decision that relied on it whether it still holds, and reopens it if not. A map is not done while any of these is unanswered.
+- If it is unclear which decision you mean, cross-map asks.
+- If you say a past decision was wrong while working on a ticket, cross-map reopens it. The current ticket carries on, unless it relied on that decision. Then it waits, with its notes kept.
+- A ticket that stops mattering is closed with the reason. Nothing is deleted.
+- Cross-map never writes product code.
 
 ## Examples
 | Input | Expected output |
 |-------|-----------------|
-| While a prototype ticket runs, you say "the decision about area folders was wrong" | The area-folders ticket is marked reopened, the tickets that relied on it are flagged "needs a re-check", and it is back on the frontier |
-| The only open tickets are blocked by a research ticket still running | Cross-map says it is waiting for that research |
-| Every ticket of the verification-layer map is closed | Cross-map runs the final plan step |
+| `/cross-map <map>`, with one ticket still taken from yesterday | Cross-map names that ticket and asks whether to free it up, then takes the first ready ticket |
+| You decide where tests live, and "who can delete tests?" comes up | The answer is recorded, the new question becomes a ticket, and cross-map stops |
+| You cannot decide where tests live until you know who can delete them | "Who can delete tests?" becomes a ticket, and the current ticket waits for it |
+| "The decision about guards was wrong" | That decision is reopened, the decisions that relied on it are listed, and cross-map stops |
+| The only open tickets wait for research that is still running | Cross-map names the research it is waiting for |
 
 ## Not shown in the demo
-- How the map file changes as the frontier moves: see the video demo.
+- What happens inside each kind of ticket: see `03-cross-map-sessions.html`.

@@ -1,6 +1,6 @@
 # Sub-plan: Docs, glossary and ADR
 
-**plan-id:** 12  ·  **task-id:** 12.6  ·  **Date:** 2026-12-06  ·  **Status:** approved
+**plan-id:** 12  ·  **task-id:** 12.6  ·  **Date:** 2026-12-06  ·  **Status:** writing in progress
 
 **depends-on:** 12.5
 

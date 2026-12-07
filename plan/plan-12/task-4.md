@@ -1,6 +1,6 @@
 # Sub-plan: Session playbooks
 
-**plan-id:** 12  ·  **task-id:** 12.4  ·  **Date:** 2026-12-06  ·  **Status:** approved
+**plan-id:** 12  ·  **task-id:** 12.4  ·  **Date:** 2026-12-06  ·  **Status:** writing in progress
 
 **depends-on:** 12.1, 12.3
 

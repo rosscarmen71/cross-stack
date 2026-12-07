@@ -112,7 +112,7 @@
 -->
 <script type="application/json" id="tree-data">
 {
-  "title": "Cross-map: starting a run",
+  "title": "Cross-map: what happens when you start it",
   "style": "decision",
   "tree": {
     "id": "q1",
@@ -120,79 +120,70 @@
     "label": "What did you|give /cross-map?",
     "children": [
       {
-        "id": "q2",
-        "type": "question",
-        "label": "Are there any|unfinished maps?",
+        "id": "a1",
+        "type": "action",
+        "label": "Short grill: where to,|and what is undecided?",
+        "answer": "a rough idea",
+        "children": [
+          {
+            "id": "q2",
+            "type": "question",
+            "label": "Too much undecided|for one chat?",
+            "children": [
+              {
+                "id": "q2n",
+                "type": "outcome",
+                "label": "No map: ask how you|want to proceed",
+                "answer": "no"
+              },
+              {
+                "id": "q2y",
+                "type": "outcome",
+                "label": "Make the map, start|research, then stop",
+                "answer": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "type": "action",
+        "label": "Short grill: where to,|and what is undecided?",
+        "answer": "an existing plan",
         "children": [
           {
             "id": "q3",
             "type": "question",
-            "label": "Continue one|of them?",
+            "label": "Too much undecided|for one chat?",
             "children": [
               {
-                "id": "o1",
+                "id": "q3n",
                 "type": "outcome",
-                "label": "Pick up the chosen map|where it stopped (tree 02)",
-                "answer": "yes"
+                "label": "No map, plan unchanged:|ask how to proceed",
+                "answer": "no"
               },
               {
-                "id": "q4",
-                "type": "question",
-                "label": "Is the way to the|destination clear?",
-                "children": [
-                  {
-                    "id": "o2",
-                    "type": "outcome",
-                    "label": "No map: say so and point|to /cross-plan or a grill",
-                    "answer": "yes"
-                  },
-                  {
-                    "id": "o3",
-                    "type": "outcome",
-                    "label": "Chart a new map,|then drive it (tree 02)",
-                    "answer": "no"
-                  }
-                ],
-                "answer": "no"
-              }
-            ],
-            "answer": "yes"
-          },
-          {
-            "id": "q5",
-            "type": "question",
-            "label": "Is the way to the|destination clear?",
-            "children": [
-              {
-                "id": "o4",
+                "id": "q3y",
                 "type": "outcome",
-                "label": "No map: say so and point|to /cross-plan or a grill",
+                "label": "Make the map, discard the|plan, start research, stop",
                 "answer": "yes"
-              },
-              {
-                "id": "o5",
-                "type": "outcome",
-                "label": "Chart a new map,|then drive it (tree 02)",
-                "answer": "no"
               }
-            ],
-            "answer": "no"
+            ]
           }
-        ],
-        "answer": "a rough idea"
+        ]
       },
       {
-        "id": "a1",
-        "type": "action",
-        "label": "Chart a map whose destination|is the plan's goal",
-        "children": [
-          {
-            "id": "o6",
-            "type": "outcome",
-            "label": "Plan set to discarded;|drive the map (tree 02)"
-          }
-        ],
-        "answer": "a plan that is too big"
+        "id": "o5",
+        "type": "outcome",
+        "label": "Work one ticket with|you, then stop",
+        "answer": "a map"
+      },
+      {
+        "id": "o6",
+        "type": "outcome",
+        "label": "Ask for an idea|or a map",
+        "answer": "nothing"
       }
     ]
   },
@@ -200,50 +191,42 @@
     {
       "answers": {
         "q1": "a rough idea",
-        "q2": "yes",
+        "q2": "no"
+      },
+      "text": "<b>Given</b> a rough idea, <b>when</b> the short grill shows that what is undecided fits in one chat, or that nothing is undecided, <b>then</b> no map is made, and cross-map says so and asks how you want to proceed."
+    },
+    {
+      "answers": {
+        "q1": "a rough idea",
+        "q2": "yes"
+      },
+      "text": "<b>Given</b> a rough idea, <b>when</b> the short grill shows too much is undecided for one chat, <b>then</b> cross-map makes a map with a ticket for every question it can state exactly, starts the unblocked research in the background, and stops."
+    },
+    {
+      "answers": {
+        "q1": "an existing plan",
+        "q3": "no"
+      },
+      "text": "<b>Given</b> an existing plan from <code>plan/</code>, <b>when</b> the short grill shows that what is undecided fits in one chat, or that nothing is undecided, <b>then</b> no map is made, the plan is left unchanged, and cross-map says so and asks how you want to proceed."
+    },
+    {
+      "answers": {
+        "q1": "an existing plan",
         "q3": "yes"
       },
-      "text": "<b>Given</b> a rough idea of a few words or more, <b>when</b> unfinished maps exist and you choose one from the list of every unfinished map, newest first, <b>then</b> cross-map picks that map up where it stopped and drives it."
+      "text": "<b>Given</b> an existing plan from <code>plan/</code>, <b>when</b> the short grill shows too much is undecided for one chat, <b>then</b> cross-map makes a map starting from the plan's goal, sets the plan to <code>discarded</code>, starts the unblocked research in the background, and stops."
     },
     {
       "answers": {
-        "q1": "a rough idea",
-        "q2": "yes",
-        "q3": "no",
-        "q4": "yes"
+        "q1": "a map"
       },
-      "text": "<b>Given</b> a rough idea while unfinished maps exist, <b>when</b> you choose to start new and the way to the destination is already clear, <b>then</b> no map is made and cross-map points you to <code>/cross-plan</code> or a grill session."
+      "text": "<b>Given</b> a map, with or without one of its tickets, <b>when</b> you give it to cross-map in a new chat, <b>then</b> cross-map works one ticket with you, the one you named or the first takeable one, and stops."
     },
     {
       "answers": {
-        "q1": "a rough idea",
-        "q2": "yes",
-        "q3": "no",
-        "q4": "no"
+        "q1": "nothing"
       },
-      "text": "<b>Given</b> a rough idea while unfinished maps exist, <b>when</b> you choose to start new and the way to the destination is not clear, <b>then</b> a charting session makes a new map and cross-map drives it."
-    },
-    {
-      "answers": {
-        "q1": "a rough idea",
-        "q2": "no",
-        "q5": "yes"
-      },
-      "text": "<b>Given</b> a rough idea and no unfinished map, <b>when</b> the way to its destination is already clear, <b>then</b> no map is made and cross-map points you to <code>/cross-plan</code> or a grill session."
-    },
-    {
-      "answers": {
-        "q1": "a rough idea",
-        "q2": "no",
-        "q5": "no"
-      },
-      "text": "<b>Given</b> a rough idea and no unfinished map, <b>when</b> the way to its destination is not clear, <b>then</b> a charting session grills you for the destination and the frontier, writes a map in <code>plan/</code> shown in the Plan View with up to 7 tickets and their blocking wired, lists the fog, starts every unblocked research ticket in the background, resolves no ticket, and cross-map drives the map."
-    },
-    {
-      "answers": {
-        "q1": "a plan that is too big"
-      },
-      "text": "<b>Given</b> an existing plan from <code>plan/</code> that is too big to be one plan, <b>when</b> you give it to cross-map, <b>then</b> a charting session makes a map whose destination is that plan's goal, the plan's status is set to <code>discarded</code>, and cross-map drives the map."
+      "text": "<b>Given</b> no input, <b>when</b> you type <code>/cross-map</code>, <b>then</b> cross-map asks for an idea or a map and does nothing else."
     }
   ]
 }

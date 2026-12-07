@@ -112,131 +112,172 @@
 -->
 <script type="application/json" id="tree-data">
 {
-  "title": "Cross-map: driving a map",
+  "title": "Cross-map: what one chat does with a map",
   "style": "decision",
   "tree": {
-    "id": "q1",
-    "type": "question",
-    "label": "Did you just say a|decision was wrong?",
+    "id": "a0",
+    "type": "action",
+    "label": "Open the map. Any taken|tickets? Ask which to free",
     "children": [
       {
-        "id": "o1",
-        "type": "outcome",
-        "label": "Reopened; dependents|flagged 'needs a re-check';|back on the frontier",
-        "answer": "yes"
-      },
-      {
-        "id": "q4",
+        "id": "q1",
         "type": "question",
-        "label": "Closed decisions to|re-check, and the reopened|one decided again?",
+        "label": "Did you say a past|decision was wrong?",
         "children": [
-          {
-            "id": "q5",
-            "type": "question",
-            "label": "Does this one|still hold?",
-            "children": [
-              {
-                "id": "o5",
-                "type": "outcome",
-                "label": "Flag cleared;|decision stays",
-                "answer": "yes"
-              },
-              {
-                "id": "o6",
-                "type": "outcome",
-                "label": "Reopened too; back|on the frontier",
-                "answer": "no"
-              }
-            ],
-            "answer": "yes"
-          },
           {
             "id": "q2",
             "type": "question",
-            "label": "Any takeable|ticket?",
+            "label": "Is a ticket ready|to work on?",
+            "answer": "no",
             "children": [
               {
-                "id": "o2",
-                "type": "outcome",
-                "label": "A fresh agent works the|first in map order, asking|you via this chat (tree 03)",
-                "answer": "yes"
-              },
-              {
-                "id": "q3",
-                "type": "question",
-                "label": "Any ticket|still open?",
+                "id": "a1",
+                "type": "action",
+                "label": "Mark it as taken, then|work on it with you",
+                "answer": "yes",
                 "children": [
                   {
-                    "id": "o3",
-                    "type": "outcome",
-                    "label": "Say what it is waiting for:|running research, or tickets|another chat has claimed",
-                    "answer": "yes"
-                  },
-                  {
-                    "id": "o4",
-                    "type": "outcome",
-                    "label": "Map done: run the final|plan step (tree 03)",
-                    "answer": "no"
+                    "id": "q3",
+                    "type": "question",
+                    "label": "How did|it end?",
+                    "children": [
+                      {
+                        "id": "a2",
+                        "type": "action",
+                        "label": "Record the answer, add|any new tickets",
+                        "answer": "decided",
+                        "children": [
+                          {
+                            "id": "q4",
+                            "type": "question",
+                            "label": "What is left|on the map?",
+                            "children": [
+                              {
+                                "id": "o1",
+                                "type": "outcome",
+                                "label": "Stop. Next ticket|in a new chat",
+                                "answer": "more tickets"
+                              },
+                              {
+                                "id": "o2",
+                                "type": "outcome",
+                                "label": "Add one ticket per plan,|then stop",
+                                "answer": "only the plans"
+                              },
+                              {
+                                "id": "o3",
+                                "type": "outcome",
+                                "label": "Map done: sum up and|say what comes next",
+                                "answer": "nothing"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "o4",
+                        "type": "outcome",
+                        "label": "Keep the notes, leave|it open, then stop",
+                        "answer": "you stopped"
+                      },
+                      {
+                        "id": "o5",
+                        "type": "outcome",
+                        "label": "Add that ticket, make|this one wait, then stop",
+                        "answer": "needs another first"
+                      },
+                      {
+                        "id": "o6",
+                        "type": "outcome",
+                        "label": "Close it as out of|scope, then stop",
+                        "answer": "doesn't belong"
+                      }
+                    ]
                   }
-                ],
+                ]
+              },
+              {
+                "id": "o7",
+                "type": "outcome",
+                "label": "Say what it waits for, or|that the map is done",
                 "answer": "no"
               }
-            ],
-            "answer": "no"
+            ]
+          },
+          {
+            "id": "o8",
+            "type": "outcome",
+            "label": "Reopen it, show what|relied on it, then stop",
+            "answer": "yes"
           }
-        ],
-        "answer": "no"
+        ]
       }
     ]
   },
   "paths": [
     {
       "answers": {
+        "q1": "no",
+        "q2": "yes",
+        "q3": "decided",
+        "q4": "more tickets"
+      },
+      "text": "<b>Given</b> a ticket you worked on in this chat, <b>when</b> you decide it and other tickets are left, <b>then</b> cross-map records the answer, adds one line to the map's decisions, adds any new tickets, and stops. The next ticket gets a new chat."
+    },
+    {
+      "answers": {
+        "q1": "no",
+        "q2": "yes",
+        "q3": "decided",
+        "q4": "only the plans"
+      },
+      "text": "<b>Given</b> a ticket you worked on in this chat, <b>when</b> you decide it and only the plans are left to write, <b>then</b> cross-map records the answer, adds one ticket for each plan the map needs, and stops. Each plan gets a new chat."
+    },
+    {
+      "answers": {
+        "q1": "no",
+        "q2": "yes",
+        "q3": "decided",
+        "q4": "nothing"
+      },
+      "text": "<b>Given</b> a ticket you worked on in this chat, <b>when</b> you decide it, or approve its plan, and nothing is left, <b>then</b> the map is done, and cross-map sums it up with links. If it made plans, it reminds you to open a new chat for <code>/cross-execute</code>."
+    },
+    {
+      "answers": {
+        "q1": "no",
+        "q2": "yes",
+        "q3": "you stopped"
+      },
+      "text": "<b>Given</b> a ticket you are working on, <b>when</b> you stop before deciding, <b>then</b> cross-map keeps the notes on the ticket, leaves it open and no longer taken, and never decides for you."
+    },
+    {
+      "answers": {
+        "q1": "no",
+        "q2": "yes",
+        "q3": "needs another first"
+      },
+      "text": "<b>Given</b> a ticket you are working on, <b>when</b> it cannot be decided until a new question is answered, <b>then</b> cross-map adds that question as a ticket, makes this one wait for it with its notes kept, and stops."
+    },
+    {
+      "answers": {
+        "q1": "no",
+        "q2": "yes",
+        "q3": "doesn't belong"
+      },
+      "text": "<b>Given</b> a ticket you are working on, <b>when</b> it turns out not to be part of this map's destination, <b>then</b> cross-map closes it, lists it under out of scope and not under decisions, and stops."
+    },
+    {
+      "answers": {
+        "q1": "no",
+        "q2": "no"
+      },
+      "text": "<b>Given</b> a map, <b>when</b> no ticket is ready, or the one you named is not, <b>then</b> cross-map says what it is waiting for, or that the map is done, and works on nothing."
+    },
+    {
+      "answers": {
         "q1": "yes"
       },
-      "text": "<b>Given</b> a map cross-map is driving, <b>when</b> you say in the chat that a closed decision was wrong, <b>then</b> the map marks that ticket reopened, flags every decision that depended on it as 'needs a re-check', and puts it back on the frontier."
-    },
-    {
-      "answers": {
-        "q1": "no",
-        "q4": "yes",
-        "q5": "yes"
-      },
-      "text": "<b>Given</b> a closed decision flagged 'needs a re-check', <b>when</b> the reopened decision it relied on is decided again and you say this one still holds, <b>then</b> its flag is cleared and it stays closed."
-    },
-    {
-      "answers": {
-        "q1": "no",
-        "q4": "yes",
-        "q5": "no"
-      },
-      "text": "<b>Given</b> a closed decision flagged 'needs a re-check', <b>when</b> the reopened decision it relied on is decided again and you say this one no longer holds, <b>then</b> it is reopened too and goes back on the frontier."
-    },
-    {
-      "answers": {
-        "q1": "no",
-        "q4": "no",
-        "q2": "yes"
-      },
-      "text": "<b>Given</b> a map cross-map is driving, <b>when</b> at least one ticket is open, unblocked and unclaimed, <b>then</b> a fresh agent claims the first one in map order, works its session, and asks you anything it needs through this chat."
-    },
-    {
-      "answers": {
-        "q1": "no",
-        "q4": "no",
-        "q2": "no",
-        "q3": "yes"
-      },
-      "text": "<b>Given</b> a map cross-map is driving, <b>when</b> no ticket is takeable but some are still open, <b>then</b> cross-map says what it is waiting for: research still running, or tickets another chat has claimed."
-    },
-    {
-      "answers": {
-        "q1": "no",
-        "q4": "no",
-        "q2": "no",
-        "q3": "no"
-      },
-      "text": "<b>Given</b> a map cross-map is driving, <b>when</b> every ticket is closed, <b>then</b> the map is done and cross-map runs the final plan step."
+      "text": "<b>Given</b> a map, <b>when</b> you say a past decision was wrong, <b>then</b> cross-map reopens it with its old answer kept, shows every decision that relied on it, and stops. You decide it again in its own chat."
     }
   ]
 }
