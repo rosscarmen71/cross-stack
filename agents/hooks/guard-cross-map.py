@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""PreToolUse hook that keeps the chat /cross-map was started in from writing product code.
+
+Usage, from the skill's frontmatter, with the matcher "Edit|Write|MultiEdit|NotebookEdit|Bash":
+    python3 guard-cross-map.py
+
+File writes. The checkout root is the nearest folder at or above the target (after ~, .. and
+symlinks are resolved) that holds a .git entry, else CLAUDE_PROJECT_DIR when the target is inside
+it. A target outside any root is allowed. Inside a root only the paths in ALLOWED_PATHS may change.
+
+Shell commands. Checked on a best-effort basis only, so a determined command can get past them.
+  - Plain writes to a refused path are refused: redirections, tee, sed -i, rm, touch, and the
+    destination of cp, mv, install and ln (mv also its sources). Plain `cd` is followed. A path
+    with an unexpanded $ or backtick cannot be resolved and is allowed.
+  - git commit only on a branch named research/... or prototype/..., git push only to explicit
+    research/... or prototype/... branches with no force and no delete.
+  - git merge, rebase, cherry-pick, revert, am, pull and gh pr create or merge are refused.
+  - Everything else is allowed. A command that cannot be tokenised is allowed.
+
+A refused call exits with code 2 and the reason on stderr, which Claude Code shows to the agent.
+Claude Code does not apply a skill's hook to the agents the chat starts (tested on 2.1.197), so
+those agents are not covered.
+"""
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+
+ALLOWED_PATHS = (
+    re.compile(r"(maps|plan|research|prototypes)(/.*)?"),
+    re.compile(r"(.*/)?GLOSSARY(-MAP)?\.md"),
+    re.compile(r"(.*/)?docs/adr/.*"),
+)
+WRITE_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+FILE_WRITERS = {"rm": "all", "touch": "all", "tee": "all", "mv": "all", "cp": "last", "install": "last", "ln": "last"}
+GIT_REFUSED = {"merge", "rebase", "cherry-pick", "revert", "am", "pull"}
+GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix", "--config-env"}
+PUSH_VALUE_OPTIONS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
+PUSH_REFUSED_FLAGS = {"--all", "--mirror", "--tags", "--delete", "--force", "--force-with-lease", "--force-if-includes", "--follow-tags"}
+SHELLS = {"bash", "sh", "zsh", "dash"}
+WRAPPERS = {"command", "builtin", "exec", "env", "sudo", "nohup", "time", "!", "{", "}",
+            "if", "then", "else", "elif", "do", "while", "until"}
+RESEARCH_BRANCH = re.compile(r"(research|prototype)/.+")
+PUSH_TARGET = re.compile(r"(research|prototype)/[^*?\[\s]+")
+OPERATOR = re.compile(r"[();<>|&]+")
+WRAPPER_VALUE_OPTIONS = {"-u", "-g", "-C", "-U"}
+SYNTAX = {char: chr(0xE000 + i) for i, char in enumerate(";<>|&()")}
+UNMASK = str.maketrans({masked: char for char, masked in SYNTAX.items()})
+ASSIGNMENT = re.compile(r"[A-Za-z_]\w*=")
+HEREDOC = re.compile(r"(?<!<)<<(?!<)-?\s*(['\"]?)([\w.-]+)\1")
+
+NOT_CODE = (
+    "cross-map never writes product code. It may change only maps/, plan/, research/, prototypes/, "
+    "GLOSSARY.md, GLOSSARY-MAP.md and docs/adr/. Open a new chat to build."
+)
+GIT_RULE = "cross-map commits only research and prototype files, each to a branch of its own (research/... or prototype/...)."
+
+
+def deny(reason):
+    sys.stderr.write(reason + "\n")
+    sys.exit(2)
+
+
+def resolve(path, cwd):
+    if cwd is None and not path.startswith(("/", "~")):
+        return None
+    return os.path.realpath(os.path.join(cwd or "/", os.path.expanduser(path)))
+
+
+def unresolvable(path):
+    return "$" in path or "`" in path
+
+
+def checkout_root(path):
+    folder = path
+    while True:
+        if os.path.exists(os.path.join(folder, ".git")):
+            return folder
+        parent = os.path.dirname(folder)
+        if parent == folder:
+            break
+        folder = parent
+    project = os.environ.get("CLAUDE_PROJECT_DIR")
+    if project:
+        project = os.path.realpath(project)
+        if path == project or path.startswith(project + os.sep):
+            return project
+    return None
+
+
+def check_write(path, cwd):
+    target = resolve(path, cwd)
+    root = checkout_root(target) if target else None
+    if root is None:
+        return
+    rel = os.path.relpath(target, root).replace(os.sep, "/")
+    if not any(allowed.fullmatch(rel) for allowed in ALLOWED_PATHS):
+        deny(NOT_CODE)
+
+
+def strip_heredocs(text):
+    lines, kept, i = text.split("\n"), [], 0
+    while i < len(lines):
+        line = lines[i]
+        kept.append(line)
+        i += 1
+        for marker in HEREDOC.finditer(line):
+            end = next((j for j in range(i, len(lines)) if lines[j].strip() == marker.group(2)), None)
+            if end is not None:
+                i = end + 1
+    return "\n".join(kept)
+
+
+def separate_lines_and_mask_quoted_syntax(text):
+    """Drop comments, turn each unquoted newline into ; and hide shell operators that are quoted or escaped."""
+    out, quote, escaped, comment = [], None, False, False
+    for char in re.sub(r"\\\n", " ", text):
+        if comment and char != "\n":
+            continue
+        comment = False
+        if escaped:
+            escaped = False
+            char = SYNTAX.get(char, char)
+        elif char == "\\" and quote != "'":
+            escaped = True
+        elif quote:
+            quote = None if char == quote else quote
+            char = SYNTAX.get(char, char)
+        elif char in "'\"":
+            quote = char
+        elif char == "#" and (not out or out[-1][-1].isspace()):
+            comment = True
+            continue
+        elif char == "\n":
+            char = " ; "
+        out.append(char)
+    return "".join(out)
+
+
+def tokenise(command):
+    lexer = shlex.shlex(separate_lines_and_mask_quoted_syntax(strip_heredocs(command)), posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        return list(lexer)
+    except ValueError:
+        return None
+
+
+def segments(tokens):
+    """Yield (words, redirect targets) for each command in the token list."""
+    words, redirects, i = [], [], 0
+    while i < len(tokens):
+        token = tokens[i]
+        i += 1
+        if not OPERATOR.fullmatch(token):
+            words.append(token.translate(UNMASK))
+        elif "(" in token or ")" in token or not ("<" in token or ">" in token):
+            yield words, redirects
+            words, redirects = [], []
+        else:
+            target = tokens[i].translate(UNMASK) if i < len(tokens) else None
+            i += 1
+            duplicates_fd = token.endswith("&") and target is not None and re.fullmatch(r"\d+|-", target)
+            if ">" in token and target is not None and not duplicates_fd:
+                redirects.append(target)
+            if words and words[-1].isdigit():
+                words.pop()
+    yield words, redirects
+
+
+def operands(args, value_options=()):
+    found, options, i = [], True, 0
+    while i < len(args):
+        arg = args[i]
+        i += 1
+        if options and arg == "--":
+            options = False
+        elif options and arg in value_options:
+            i += 1
+        elif not options or arg == "-" or not arg.startswith("-"):
+            found.append(arg)
+    return found
+
+
+def option_value(args, short, long):
+    for i, arg in enumerate(args):
+        if arg == short and i + 1 < len(args):
+            return args[i + 1]
+        if arg.startswith(long + "="):
+            return arg.split("=", 1)[1]
+    return None
+
+
+def strip_wrappers(words):
+    wrapped = False
+    while words:
+        if ASSIGNMENT.match(words[0]) or words[0] in WRAPPERS:
+            wrapped, skip = True, 1
+        elif wrapped and words[0].startswith("-"):
+            skip = 2 if words[0] in WRAPPER_VALUE_OPTIONS else 1
+        else:
+            break
+        words = words[skip:]
+    return words
+
+
+def change_dir(args, cwd):
+    found = operands(args)
+    path = found[0] if found else "~"
+    if cwd is None or unresolvable(path) or path == "-":
+        return None
+    return resolve(path, cwd)
+
+
+def current_branch(folder):
+    if folder is None:
+        return None
+    try:
+        result = subprocess.run(
+            ["git", "-C", folder, "symbolic-ref", "--short", "HEAD"],
+            capture_output=True, text=True, timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def check_commit(folder):
+    branch = current_branch(folder)
+    if branch is None:
+        deny("cross-map cannot tell which folder and branch this commit is on. Use a literal path, as in git -C <path> commit. " + GIT_RULE)
+    if not RESEARCH_BRANCH.fullmatch(branch):
+        deny(GIT_RULE + " This folder is on branch " + branch + ".")
+
+
+def refused_push_flag(arg):
+    if arg.split("=")[0] in PUSH_REFUSED_FLAGS:
+        return True
+    return re.fullmatch(r"-[A-Za-z]+", arg) is not None and bool(set(arg[1:]) & {"f", "d"})
+
+
+def check_push(args):
+    for arg in args:
+        if refused_push_flag(arg):
+            deny(GIT_RULE + " " + arg + " is not allowed: no force, delete, --all, --mirror or --tags.")
+    found = operands(args, PUSH_VALUE_OPTIONS)
+    if len(found) < 2:
+        deny(GIT_RULE + " Push with an explicit remote and branch.")
+    for refspec in found[1:]:
+        destination = re.sub(r"^refs/heads/", "", refspec.split(":")[-1])
+        if refspec.startswith(("+", ":")) or not PUSH_TARGET.fullmatch(destination):
+            deny(GIT_RULE + " Cannot push " + refspec + ".")
+
+
+def check_git(args, cwd):
+    folder, i = cwd, 0
+    while i < len(args) and args[i].startswith("-"):
+        option = args[i].split("=")[0]
+        if option in ("--git-dir", "--work-tree"):
+            folder = None
+        if option == "-C":
+            path = args[i + 1] if i + 1 < len(args) else None
+            folder = None if folder is None or path is None or unresolvable(path) else resolve(path, folder)
+        i += 2 if option in GIT_VALUE_OPTIONS and "=" not in args[i] else 1
+    if i >= len(args):
+        return
+    subcommand, rest = args[i], args[i + 1:]
+    if subcommand in GIT_REFUSED:
+        deny(GIT_RULE + " git " + subcommand + " is not allowed.")
+    if subcommand == "commit":
+        check_commit(folder)
+    if subcommand == "push":
+        check_push(rest)
+
+
+def written_paths(name, args):
+    if FILE_WRITERS[name] == "all":
+        return operands(args)
+    directory = option_value(args, "-t", "--target-directory")
+    return [directory] if directory else operands(args)[-1:]
+
+
+def sed_in_place_files(args, cwd):
+    in_place = any(arg.startswith("--in-place") or re.fullmatch(r"-[A-Za-z]*i.*", arg) for arg in args)
+    if not in_place:
+        return []
+    return [arg for arg in operands(args) if arg and not unresolvable(arg) and os.path.exists(resolve(arg, cwd) or "")]
+
+
+def check_bash(command, cwd):
+    tokens = tokenise(command)
+    if tokens is None:
+        return
+    for words, redirects in segments(tokens):
+        for target in redirects:
+            if not unresolvable(target):
+                check_write(target, cwd)
+        words = strip_wrappers(words)
+        if not words:
+            continue
+        name, args = os.path.basename(words[0]), words[1:]
+        paths = []
+        if name in ("cd", "pushd"):
+            cwd = change_dir(args, cwd)
+        elif name == "popd":
+            cwd = None
+        elif name in FILE_WRITERS:
+            paths = written_paths(name, args)
+        elif name == "sed":
+            paths = sed_in_place_files(args, cwd)
+        elif name == "git":
+            check_git(args, cwd)
+        elif name == "gh":
+            if operands(args, {"-R", "--repo"})[:2] in (["pr", "create"], ["pr", "merge"]):
+                deny(GIT_RULE + " It does not open or merge pull requests.")
+        elif name == "eval":
+            check_bash(" ".join(args), cwd)
+        elif name in SHELLS:
+            for i, arg in enumerate(args[:-1]):
+                if re.fullmatch(r"-[A-Za-z]*c[A-Za-z]*", arg):
+                    check_bash(args[i + 1], cwd)
+                    break
+        for path in paths:
+            if not unresolvable(path):
+                check_write(path, cwd)
+
+
+def main():
+    try:
+        data = json.load(sys.stdin)
+    except ValueError:
+        return
+    tool_input = data.get("tool_input") or {}
+    cwd = data.get("cwd") or os.getcwd()
+    if data.get("tool_name") in WRITE_TOOLS:
+        path = tool_input.get("file_path") or tool_input.get("notebook_path")
+        if path:
+            check_write(path, cwd)
+    elif data.get("tool_name") == "Bash":
+        check_bash(tool_input.get("command") or "", cwd)
+
+
+if __name__ == "__main__":
+    main()
