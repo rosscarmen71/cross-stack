@@ -2,7 +2,7 @@
 
 ## When To Use
 
-The ticket's question needs a decision from the user, and talking is enough to make it. This is the default kind.
+The ticket's question needs a decision from the user, and talking is enough to make it. This is the default type.
 
 ## Steps
 

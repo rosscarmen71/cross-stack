@@ -4,7 +4,7 @@ Each block below is one piece of text that a ticket holds. `../trackers/` says w
 
 ## The ticket's text
 
-Only the question. The name, the kind, what it waits for and whether it is taken are stored separately.
+Only the question. The name, the type, what it waits for and whether it is taken are stored separately.
 
 ```markdown
 ## Question
