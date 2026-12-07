@@ -24,7 +24,7 @@ An idea has arrived with too much undecided for one chat. Find the way to its **
 * **One ticket per chat.** Research is the exception: it runs in the background beside the ticket.
 * **Nothing is deleted.** Closed tickets, old answers and struck-through lines stay.
 * **Commit only research and prototype files**, each on a branch of its own that is never merged ([Files on their own branch](#files-on-their-own-branch)). Never commit anything else, and never open a PR. Plans, ADRs and glossary entries stay uncommitted for the user.
-* **Show names, never bare numbers.** Write every map and ticket as its name with the link inside it.
+* **Show names, never bare numbers.** Write every map and ticket as its name with the link inside it, in tables and "waits for" lists too. A ticket's name is its question or errand in a few plain words, such as "How do people log in?". A map's name is a short title, such as "Verification layer redesign".
 
 ## The Map
 
@@ -71,9 +71,9 @@ GOALS:
 * Know the destination and what is undecided, and make a map only if one is needed.
 
 STEPS:
-1. **Settle the destination.** Call the Skill tool for `grilling` and `domain-modeling`, and ask what the user wants to have at the end: plans, a decision, an ADR or a change. Keep it short. For an existing plan, start from its goal.
+1. **Settle the destination.** Call the Skill tool for `grilling` and `domain-modeling`, and ask what the user wants to have at the end: plans, a decision, an ADR or a change. Keep it short, but always ask and wait for the answer, even when it looks obvious. For an existing plan, start from its goal.
 2. **Find what is undecided.** Grill again, this time across the whole effort and deep on nothing. Look for the open questions and what each has to wait for. Do not settle them here.
-3. **Decide whether a map is needed.** You decide this, only now, and the same way for an idea and for a plan. Never take the user's word, or the fact that a plan exists, as proof of size. A map is needed when too much is undecided for one chat. A lot of work with nothing left to decide needs no map.
+3. **Decide whether a map is needed.** You decide this, only now, and the same way for an idea and for a plan. Until then, do not say that a map is or is not needed. Never take the user's word, or the fact that a plan exists, as proof of size. A map is needed when too much is undecided for one chat. A lot of work with nothing left to decide needs no map.
    * **Not needed:** say so and why, and ask how the user wants to proceed. Make nothing, leave an existing plan unchanged, and stop.
 4. **Make the map** with its destination, notes, fog and out of scope. Decisions so far is empty.
 5. **Make the tickets:** one for every question you can state exactly. Then add what each waits for. A decision that needs an outside fact is two tickets: the research, and the decision that waits for it.
