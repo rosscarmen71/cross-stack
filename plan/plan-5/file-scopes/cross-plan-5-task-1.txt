@@ -1,2 +1,0 @@
-skills/cross-research/playbooks/scope-narrow.md
-skills/cross-research/playbooks/scope-broad.md

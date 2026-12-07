@@ -1,8 +1,0 @@
-docs/principles.md
-docs/images/build.py
-docs/images/principle-*.svg
-docs/skill-catalogue.md
-docs/plan-files.md
-docs/workflow.md
-README.md
-GLOSSARY.md

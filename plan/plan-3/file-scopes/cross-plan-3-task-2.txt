@@ -1,4 +1,0 @@
-skills/cross-plan/playbooks-demos/decision-tree.md
-skills/cross-plan/playbooks-demos/spec.md
-skills/cross-plan/playbooks-demos/interactive-prototype.md
-skills/cross-plan/playbooks-demos/slides.md

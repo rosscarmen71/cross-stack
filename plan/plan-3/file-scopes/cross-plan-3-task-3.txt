@@ -1,4 +1,0 @@
-plan/plan-3/task-3-demos/01-cross-plan-revision-loop.html
-plan/plan-3/task-3-demos/01-cross-plan-revision-loop.spec.md
-plan/plan-3/task-3-demos/02-task-agent-loop.html
-plan/plan-3/task-3-demos/02-task-agent-loop.spec.md

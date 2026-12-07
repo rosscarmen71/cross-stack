@@ -1,7 +1,0 @@
-README.md
-GLOSSARY.md
-docs/README.md
-docs/skill-catalogue.md
-docs/architecture.md
-docs/picking-a-skill.md
-docs/adr/0008-research-runs-in-a-background-agent-with-a-fixed-brief.md

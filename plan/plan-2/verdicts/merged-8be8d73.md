@@ -1,6 +1,0 @@
-- **Verified:** cross/plan-2 at 8be8d73742cc6a5e1929568997a29fd95bcc423e, in /Users/carmenross/Desktop/Cross_Skills
-- **Baseline:** baseline.md (commit e18f42a). V1.md and V2.md not used: their commits are not ancestors of 8be8d73 (PRs rebased).
-- **Checks:** 69 run, 37 pass, 32 fail (each failure re-run alone, none flaky). test_task_1_principles 13/13 · Target · pass. test_task_2_plan_view 16/16 · Target · pass. All 8 guards · Baseline · pass. 32 Checks of P1, Tasks 2.3, 2.4, 2.5 · neither · fail.
-- **Failures:** test_plan_level.test_research_stand_in_is_a_web_research_sub_agent · P1 · `expected: unfinished work`. 6 test_task_3_grill_what Checks · Task 2.3 · `expected: unfinished work`. 11 test_task_4_cross_plan Checks · Task 2.4 · `expected: unfinished work`. 14 test_task_5_docs Checks · Task 2.5 · `expected: unfinished work`. All failed at the Baseline too; no Baseline pass regressed.
-- **Checks that contradict the plan:** none. Notes: open spec conflict (demo 02 `file://` snapshot vs Task 2.2 "server needed"; Check and code follow Task 2.2). Port 8765 held by pid 42654; serve-plan.py (lines 128-141) moved to 8766 and test_runs_without_port_flag_as_step_0_does passed.
-- **Result:** pass with expected failures

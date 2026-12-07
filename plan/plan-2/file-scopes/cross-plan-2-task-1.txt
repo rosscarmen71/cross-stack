@@ -1,6 +1,0 @@
-skills/principle-get-specific/SKILL.md
-skills/principle-get-sharp/SKILL.md
-skills/principle-get-measurable/SKILL.md
-skills/principle-clarify-first/SKILL.md
-skills/principle-prefer-visual-explanation/SKILL.md
-skills/principle-demonstrate-understanding/SKILL.md

@@ -1,6 +1,0 @@
-- **Verified:** cross/plan-2 at 5a5fb7d032bef5ba19514d45f96f9daf883f0d6c, in /Users/carmenross/Desktop/Cross_Skills
-- **Baseline:** merged-8be8d73.md (commit 8be8d73, an ancestor of 5a5fb7d). V3.md and V4.md not used: their commits are not ancestors (PRs rebased).
-- **Checks:** 69 run, 55 pass, 14 fail (each failure re-run alone, none flaky). test_task_3_grill_what 7/7 · Target · pass. test_task_4_cross_plan 14/14 · Target · pass. test_plan_level.test_research_stand_in_is_a_web_research_sub_agent · Target · pass. test_plan_level guards, test_task_1_principles 13/13, test_task_2_plan_view 16/16 (serve-plan.py moved to 8766 since pid 42654 holds 8765), test_task_5_docs 2 guards · Baseline · pass. 14 other test_task_5_docs Checks · neither · fail.
-- **Failures:** the 14 test_task_5_docs Checks · Task 2.5 · `expected: unfinished work` (docs/principles.md missing; catalogue has no link; GLOSSARY lacks the five terms; plan-files.md has no Context row; workflow.md does not mention the Plan View). All failed at the Baseline; no Baseline pass broke.
-- **Checks that contradict the plan:** none (open spec conflict on the `file://` Plan View unchanged; Check and code follow Task 2.2).
-- **Result:** pass with expected failures

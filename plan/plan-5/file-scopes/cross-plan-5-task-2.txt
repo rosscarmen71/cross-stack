@@ -1,7 +1,0 @@
-skills/cross-research/playbooks/conjure-principles.md
-skills/cross-research/playbooks/conjure-best-practices.md
-skills/cross-research/playbooks/conjure-standards.md
-skills/cross-research/playbooks/conjure-examples.md
-skills/cross-research/playbooks/conjure-options.md
-skills/cross-research/playbooks/conjure-explanation.md
-skills/cross-research/playbooks/conjure-answer.md
