@@ -9,7 +9,7 @@ A decision waits for a fact from outside this project, such as documentation, an
 ## Steps
 
 1. Take the ticket before anything else.
-2. Make its branch, `research/<ticket-name>`, as `SKILL.md` says. Keep its temporary folder until step 4.
+2. Make its branch, as `SKILL.md` says. Keep its temporary folder until step 4.
 3. Call the Skill tool for `cross-research`. It runs in the background and asks the user nothing. Several research tickets can run at once, each with its own call.
 
    ```
@@ -18,8 +18,8 @@ A decision waits for a fact from outside this project, such as documentation, an
    Context: <the map's destination and the answers this ticket relies on, pasted in>
    Save: <the temporary folder>/research
    ```
-4. **It succeeds:** commit and push the saved file on its branch, and close the ticket without the user.
-5. **It fails:** tell the user what went wrong, and ask whether to retry. Until they answer, the ticket stays open and is no longer taken.
+4. **It succeeds:** commit and push the saved file on its branch. Close the ticket without the user, as step 3.7 of `SKILL.md` says for a settled ticket, then update the rest of the map as step 3.9 says. Do this in a charting chat too.
+5. **It fails:** add notes, tell the user what went wrong, and ask whether to retry. Keep the ticket open and taken until they say yes, so that no other chat starts it again without asking.
 
 ## Leaves Behind
 

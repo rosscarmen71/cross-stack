@@ -8,7 +8,7 @@
 
 ## Decisions so far
 
-<!-- One line per closed ticket, added when it closes. Empty in a new map.
+<!-- One line per ticket that closed with an answer. Empty in a new map.
 - [<ticket name>](<link>) <the answer in one line>
 A reopened decision keeps its line, struck through. Its new answer gets a new line below:
 - ~~[<ticket name>](<link>) <the old answer>~~ (reopened)

@@ -4,23 +4,26 @@
 Usage, from the skill's frontmatter, with the matcher "Edit|Write|MultiEdit|NotebookEdit|Bash":
     python3 guard-cross-map.py
 
-File writes. The checkout root is the nearest folder at or above the target (after ~, .. and
-symlinks are resolved) that holds a .git entry, else CLAUDE_PROJECT_DIR when the target is inside
-it. A target outside any root is allowed. Inside a root only the paths in ALLOWED_PATHS may change.
+File writes. A target's roots are the nearest folder at or above it (after ~, .. and symlinks are
+resolved) that holds a .git entry, and CLAUDE_PROJECT_DIR when the target is inside it: a project
+can be a subfolder of a repository. A target outside any root is allowed. Inside a root only the
+paths in ALLOWED_PATHS may change.
 
 Shell commands. Checked on a best-effort basis only, so a determined command can get past them.
-  - Plain writes to a refused path are refused: redirections, tee, sed -i, rm, touch, and the
+  - Plain writes to a refused path are refused: redirections, tee, sed -i, rm, touch, git rm, git mv, and the
     destination of cp, mv, install and ln (mv also its sources). Plain `cd` is followed. A path
     with an unexpanded $ or backtick cannot be resolved and is allowed.
   - git commit only on a branch named research/... or prototype/..., git push only to explicit
     research/... or prototype/... branches with no force and no delete.
-  - git merge, rebase, cherry-pick, revert, am, pull and gh pr create or merge are refused.
+  - git merge, rebase, cherry-pick, revert, am, pull, apply, restore, reset and gh pr create, new or
+    merge are refused.
   - Everything else is allowed. A command that cannot be tokenised is allowed.
 
 A refused call exits with code 2 and the reason on stderr, which Claude Code shows to the agent.
 Claude Code does not apply a skill's hook to the agents the chat starts (tested on 2.1.197), so
 those agents are not covered.
 """
+import glob
 import json
 import os
 import re
@@ -35,7 +38,7 @@ ALLOWED_PATHS = (
 )
 WRITE_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 FILE_WRITERS = {"rm": "all", "touch": "all", "tee": "all", "mv": "all", "cp": "last", "install": "last", "ln": "last"}
-GIT_REFUSED = {"merge", "rebase", "cherry-pick", "revert", "am", "pull"}
+GIT_REFUSED = {"merge", "rebase", "cherry-pick", "revert", "am", "pull", "apply", "restore", "reset"}
 GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix", "--config-env"}
 PUSH_VALUE_OPTIONS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
 PUSH_REFUSED_FLAGS = {"--all", "--mirror", "--tags", "--delete", "--force", "--force-with-lease", "--force-if-includes", "--follow-tags"}
@@ -73,30 +76,26 @@ def unresolvable(path):
     return "$" in path or "`" in path
 
 
-def checkout_root(path):
-    folder = path
-    while True:
+def project_roots(path):
+    roots, folder = [], path
+    while folder != os.path.dirname(folder):
         if os.path.exists(os.path.join(folder, ".git")):
-            return folder
-        parent = os.path.dirname(folder)
-        if parent == folder:
+            roots.append(folder)
             break
-        folder = parent
+        folder = os.path.dirname(folder)
     project = os.environ.get("CLAUDE_PROJECT_DIR")
     if project:
         project = os.path.realpath(project)
         if path == project or path.startswith(project + os.sep):
-            return project
-    return None
+            roots.append(project)
+    return roots
 
 
 def check_write(path, cwd):
     target = resolve(path, cwd)
-    root = checkout_root(target) if target else None
-    if root is None:
-        return
-    rel = os.path.relpath(target, root).replace(os.sep, "/")
-    if not any(allowed.fullmatch(rel) for allowed in ALLOWED_PATHS):
+    roots = project_roots(target) if target else []
+    inside = [os.path.relpath(target, root).replace(os.sep, "/") for root in roots]
+    if inside and not any(allowed.fullmatch(rel) for allowed in ALLOWED_PATHS for rel in inside):
         deny(NOT_CODE)
 
 
@@ -270,6 +269,10 @@ def check_git(args, cwd):
     subcommand, rest = args[i], args[i + 1:]
     if subcommand in GIT_REFUSED:
         deny(GIT_RULE + " git " + subcommand + " is not allowed.")
+    if subcommand in ("rm", "mv"):
+        for path in operands(rest):
+            if not unresolvable(path):
+                check_write(path, folder)
     if subcommand == "commit":
         check_commit(folder)
     if subcommand == "push":
@@ -287,7 +290,7 @@ def sed_in_place_files(args, cwd):
     in_place = any(arg.startswith("--in-place") or re.fullmatch(r"-[A-Za-z]*i.*", arg) for arg in args)
     if not in_place:
         return []
-    return [arg for arg in operands(args) if arg and not unresolvable(arg) and os.path.exists(resolve(arg, cwd) or "")]
+    return [arg for arg in operands(args) if arg and not unresolvable(arg) and glob.glob(resolve(arg, cwd) or "")]
 
 
 def check_bash(command, cwd):
@@ -314,7 +317,7 @@ def check_bash(command, cwd):
         elif name == "git":
             check_git(args, cwd)
         elif name == "gh":
-            if operands(args, {"-R", "--repo"})[:2] in (["pr", "create"], ["pr", "merge"]):
+            if operands(args, {"-R", "--repo"})[:2] in (["pr", "create"], ["pr", "new"], ["pr", "merge"]):
                 deny(GIT_RULE + " It does not open or merge pull requests.")
         elif name == "eval":
             check_bash(" ".join(args), cwd)

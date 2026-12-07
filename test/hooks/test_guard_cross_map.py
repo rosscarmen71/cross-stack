@@ -449,5 +449,25 @@ class RefusedCommands(HookCase):
         self.assertIn("prototype", result.stderr)
 
 
+class SubfolderProjectsAndFileCommands(HookCase):
+    def test_project_in_a_subfolder_of_a_repo(self):
+        project = os.path.join(self.root, "packages", "app")
+        write_file(os.path.join(project, "src", "app.py"))
+        for rel in ("plan/plan-1.md", "maps/m/map.md"):
+            path = os.path.join(project, rel)
+            self.assert_allowed(self.run_hook("Write", {"file_path": path}, project, CLAUDE_PROJECT_DIR=project), rel)
+        path = os.path.join(project, "src", "app.py")
+        self.assert_product_refused(self.run_hook("Write", {"file_path": path}, project, CLAUDE_PROJECT_DIR=project))
+
+    def test_globs_and_git_file_commands_on_product_code(self):
+        self.all_product_refused([
+            "sed -i '' s/a/b/ src/*.py", "git rm src/app.py", "git mv src/app.py src/b.py", "git mv src/app.py plan/b.py",
+        ])
+        self.all_allowed(["sed -i '' s/a/b/ plan/*.md", "git rm plan/x.md", "git mv plan/x.md plan/y.md"])
+
+    def test_git_commands_that_rewrite_files_or_history(self):
+        self.all_git_refused(["git apply plan/fix.patch", "git restore src/app.py", "git reset --hard HEAD~1", "gh pr new --fill"])
+
+
 if __name__ == "__main__":
     unittest.main()

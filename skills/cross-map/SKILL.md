@@ -20,7 +20,7 @@ An idea has arrived with too much undecided for one chat. Find the way to its **
 
 * **Never write product code.** No ticket does, and a map's Notes cannot allow it. The pull to just build it means it is time to finish the map. A hook refuses such edits for the rest of this chat. When it refuses, do not look for another way in: tell the user to open a new chat to build.
 * **Pass that rule on.** The hook does not reach agents you start. Use a read-only agent (`Explore`) to look things up, and tell any other agent: "Change no file in the project, and commit and push nothing." The agents that `/cross-research` and `/cross-prototype` start follow their own rules.
-* **The user decides.** Never answer your own question, pick a prototype, or close a ticket that needs the user without their answer. Only research, and an errand you can do yourself, close without them. Silence is not an answer.
+* **The user decides.** Never answer your own question, pick a prototype, or close a ticket that needs the user without their answer. Only research, and an errand you can do yourself, close without them. This covers closing a ticket as past the destination or no longer needed too: say why, and close it on their yes. Silence is not an answer.
 * **One ticket per chat.** Research is the exception: it runs in the background beside the ticket.
 * **Nothing is deleted.** Closed tickets, old answers and struck-through lines stay.
 * **Commit only research and prototype files**, each on a branch of its own that is never merged ([Files on their own branch](#files-on-their-own-branch)). Never commit anything else, and never open a PR. Plans, ADRs and glossary entries stay uncommitted for the user.
@@ -30,9 +30,9 @@ An idea has arrived with too much undecided for one chat. Find the way to its **
 
 The map is an index. It has five sections, in this order: Destination, Notes, Decisions so far, Not yet specified, Out of scope. A full answer lives only in its ticket, and the map holds one line and a link. Open tickets are not listed in its text.
 
-* **Where it lives.** If the project's remote is on GitHub with issues turned on, follow `trackers/github.md`. If `gh` is missing or not logged in there, ask the user to fix that and stop. With no GitHub Issues, follow `trackers/local.md`. A map given as a file path is always local.
+* **Where it lives.** If the project's remote is on GitHub with issues turned on (`gh repo view --json hasIssuesEnabled`), follow `trackers/github.md`. If `gh` is missing or not logged in there, ask the user to fix that and stop. With no GitHub Issues, follow `trackers/local.md`. A map given as a file path is always local.
 * **How it is written.** Follow `templates/map.md` and `templates/ticket.md`.
-* **Ready, waiting, taken, closed.** A ticket is ready when it is open, everything it waits for is closed, and no chat has taken it.
+* **Ready, waiting, taken, closed.** A ticket is ready when it is open, everything it waits for is closed, and no chat has taken it. A prototype ticket is not ready while the `cross-prototype` skill is not installed, and a research ticket is not ready while `playbooks/research.md` says research is switched off. Tell the user what those wait for.
 * **Five kinds of ticket,** each with its own playbook. Read only the one you need:
 
 | Kind | Use it when | Playbook |
@@ -62,7 +62,7 @@ A question should fit one chat of about 100K tokens. Split it when it looks bigg
 | A rough idea | Step 2 |
 | One existing plan from `plan/` | Step 2 |
 | A map, with or without one of its tickets | Step 3 |
-| A map, and the user says a decision on it was wrong | [When a decision was wrong](#when-a-decision-was-wrong), then stop |
+| A map, and the user says a decision on it was wrong | Steps 3.1 and 3.2, then [When a decision was wrong](#when-a-decision-was-wrong), then stop |
 | Nothing | Ask for an idea or a map, and do nothing else |
 
 ## 2. Chart A Map
@@ -88,7 +88,7 @@ GOALS:
 
 STEPS:
 1. **Read the map** and the list of its tickets. Read a ticket in full only when you need it. Follow the map's Notes, including the skills they name.
-2. **Taken tickets.** If any are taken, list them by name and ask which to free up. Wait for the answer. Never free one without it: another chat may be working on it.
+2. **Taken tickets.** If any open tickets are taken, list them by name and ask which to free up. Wait for the answer. Never free one without it: another chat may be working on it.
 3. **Start research** that is ready, following `playbooks/research.md`.
 4. **Choose the ticket:** the one the user named, or the first ready one in map order that is not research. If none is ready, or the named one is not, say what it is waiting for and stop. If no open ticket is left, go to step 4.
 5. **Take it** before any other work on it.
@@ -103,9 +103,9 @@ STEPS:
    | It is past the destination | Close it with the reason, and list it under Out of scope, not under Decisions so far |
    | It no longer matters | Close it with the reason |
 
-8. **Re-check, if this ticket was a reopened decision.** Once it is decided again, ask about each closed decision that relied on it whether it still holds. On yes, add the re-check to that ticket. On no, reopen it.
-9. **Update the rest of the map.** Place every new question and any fog that is now exact. Close tickets that the answer made pointless, with the reason. Start research that is now ready.
-10. **If no open ticket is left, go to step 4. Otherwise stop.** Say what was recorded, name the tickets that are ready, and say to open a new chat with `/cross-map <map>` for the next one.
+8. **Re-check, if this ticket was a reopened decision.** Once it is decided again, ask about each closed decision that relied on it, directly or through another one, whether it still holds. On yes, add the re-check to that ticket. On no, reopen it.
+9. **Update the rest of the map.** Place every new question and any fog that is now exact. Name any ticket that the answer made pointless, and close it with the reason if the user agrees. Start research that is now ready.
+10. **If no open ticket is left, go to step 4. Otherwise stop.** Say what was recorded, name the tickets that are ready, and say to open a new chat with `/cross-map <map>` for the next one. If research is running, ask the user to keep this chat open until it is done.
 
 ## 4. Finish The Map
 
@@ -113,7 +113,7 @@ GOALS:
 * End with what the destination asked for, and nothing undecided.
 
 STEPS:
-1. **Check that everything is decided.** Fog that is left becomes tickets, or goes to Out of scope if it is past the destination. A closed decision still needs a re-check when one it relied on has a newer answer, and neither an answer nor a re-check was added to it since. Ask about each of these now. If anything is open after this, stop as in step 3.10.
+1. **Check that everything is decided.** Fog that is left becomes tickets, or goes to Out of scope if it is past the destination. A closed decision still needs a re-check when one it relied on, directly or through another one, has a newer answer, and neither an answer nor a re-check was added to it since. Ask about each of these now. If anything is open after this, stop as in step 3.10.
 2. **Plans still to write.** If the destination is one or more plans, or a change, add one plan ticket for each plan the map still needs, named after what it plans, and stop. Each is written in a new chat.
 3. **Otherwise the map is done.** Sum it up with links: the plans, or the decision or ADR it was for. If the map is an issue, close it with the summary as a comment.
 4. **If the map made plans,** remind the user to open a new chat for `/cross-execute`. It cannot build from this one, and you never start it.
@@ -132,18 +132,18 @@ The user can say this in any cross-map chat.
 
 Research and prototype files go on a branch that holds nothing else. The user's branch and folder are not touched.
 
-1. From the project folder, with `<branch>` as `research/<ticket-name>` or `prototype/<ticket-name>`, make a temporary folder with `mktemp -d` and use its printed path, written out, as `<temp>`:
+1. From the project folder, with `<branch>` as `research/<map-name>-<ticket-name>` or `prototype/<map-name>-<ticket-name>`, in lowercase letters, digits and `-` only, make a temporary folder with `mktemp -d` and use its printed path, written out, as `<temp>`. Run each command below on its own, because the hook checks the folder before a command runs:
 
    ```sh
    git worktree add --orphan -b <branch> <temp>/files
    ```
 
 2. Put the files in `<temp>/files/research/` or `<temp>/files/prototypes/`.
-3. Commit, push and remove the temporary folder. Skip the push if the project has no remote.
+3. Commit, push and remove the temporary folder. Skip the push if the project has no remote. If the project's own commit checks refuse the commit, tell the user. Never skip those checks.
 
    ```sh
    git -C <temp>/files add .
-   git -C <temp>/files commit -m "<research or prototype>: <ticket name>"
+   git -C <temp>/files commit -m 'Add files for <branch>'
    git push origin <branch>
    git worktree remove <temp>/files
    ```

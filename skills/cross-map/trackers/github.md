@@ -8,7 +8,7 @@ Run every command from the project folder. `<map>` and `<ticket>` are issue numb
 | Ticket | A sub-issue of the map. Its title is the ticket's name. |
 | Kind | The ticket's label: `cross-map:grill`, `cross-map:prototype`, `cross-map:research`, `cross-map:plan` or `cross-map:errand` |
 | Waits for | GitHub's own "blocked by" |
-| Taken | Assigned to someone |
+| Taken | Open and assigned to someone |
 | Notes, answer, reason, re-check | Comments on the ticket |
 | Map order | The order of the sub-issues |
 
@@ -35,10 +35,10 @@ These are the only labels a map and its tickets carry.
 
 ## Write
 
-Pass every text with `--body-file -` and a quoted heredoc (`<<'EOF'`), so nothing in it is expanded.
+Pass every text with `--body-file -` and a quoted heredoc (`<<'EOF'`), so the shell expands nothing in it. Put every name in single quotes for the same reason, and write an apostrophe in it as `'\''`.
 
-* **Make the map:** `gh issue create --title "<name>" --label "cross-map:map" --body-file -`
-* **Make a ticket:** `gh issue create --title "<name>" --label "cross-map:<kind>" --parent <map> --body-file -`
+* **Make the map:** `gh issue create --title '<name>' --label "cross-map:map" --body-file -`
+* **Make a ticket:** `gh issue create --title '<name>' --label "cross-map:<kind>" --parent <map> --body-file -`
 * **Make it wait:** `gh issue edit <ticket> --add-blocked-by <other ticket>`. Make all the tickets first, then add what they wait for, because each needs its number.
 * **Take it:** read the ticket, and only if nobody is assigned run `gh issue edit <ticket> --add-assignee @me`.
 * **Free it:** `gh issue edit <ticket> --remove-assignee <login>`

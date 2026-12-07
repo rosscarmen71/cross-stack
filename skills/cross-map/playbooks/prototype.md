@@ -6,7 +6,7 @@ The ticket's question is easier to react to than to describe: how something shou
 
 ## Steps
 
-1. Check that the `cross-prototype` skill is installed. If it is not, say that this ticket waits for it, free the ticket and stop. Never prototype in another way.
+1. Check that the `cross-prototype` skill is installed. If it is not, this ticket is not ready: say that it waits for that skill. Never prototype in another way.
 2. Call the Skill tool for `cross-prototype`:
 
    ```
@@ -17,7 +17,7 @@ The ticket's question is easier to react to than to describe: how something shou
 
    That skill decides how many ways to show, asks the user before it builds, and revises with them. Every question it asks goes to the user.
 3. The result is right only when the user says so.
-4. If the user saved it to the project's `prototypes/` folder, also put a copy on the branch `prototype/<ticket-name>`, as `SKILL.md` says. If they saved it into a plan, link that folder instead.
+4. If the user saved it, in a plan or in the project's `prototypes/` folder, also put a copy on its own branch, as `SKILL.md` says, and link to that. Leave the saved folder where it is.
 
 ## Leaves Behind
 
