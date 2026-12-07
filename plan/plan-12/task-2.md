@@ -1,6 +1,6 @@
 # Sub-plan: Map page
 
-**plan-id:** 12  ·  **task-id:** 12.2  ·  **Date:** 2026-12-06  ·  **Status:** writing in progress
+**plan-id:** 12  ·  **task-id:** 12.2  ·  **Date:** 2026-12-06  ·  **Status:** discarded
 
 **depends-on:** 12.1
 
