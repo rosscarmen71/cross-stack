@@ -1,7 +1,7 @@
 
 # Plan: Cross-plan v2: delta, research, architecture, plan dependencies
 
-**id:** 6  ·  **Date:** 2026-12-02  ·  **Status:** approved
+**id:** 6  ·  **Date:** 2026-12-02  ·  **Status:** discarded
 
 **depends-on plans:** 4, 5
 

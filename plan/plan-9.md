@@ -1,7 +1,7 @@
 
 # Plan: Cross-verification v2: a visible layer, pstack decisions, tests at the seams
 
-**id:** 9  ·  **Date:** 2026-12-02  ·  **Status:** approved
+**id:** 9  ·  **Date:** 2026-12-02  ·  **Status:** discarded
 
 **depends-on plans:** 6, 7, 8
 

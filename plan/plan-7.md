@@ -1,7 +1,7 @@
 
 # Plan: Cross-execute v2: pstack decisions and fixes, PR flow, git sync
 
-**id:** 7  ·  **Date:** 2026-12-02  ·  **Status:** approved
+**id:** 7  ·  **Date:** 2026-12-02  ·  **Status:** discarded
 
 **depends-on plans:** 4, 5, 6, 17
 

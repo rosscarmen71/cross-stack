@@ -1,7 +1,7 @@
 
 # Plan: Rethink the agent hierarchy
 
-**id:** 15  ·  **Date:** 2026-12-03  ·  **Status:** approved
+**id:** 15  ·  **Date:** 2026-12-03  ·  **Status:** discarded
 
 **depends-on plans:** 7, 9, 11, 14, 17, 18
 

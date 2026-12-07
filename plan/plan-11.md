@@ -1,7 +1,7 @@
 
 # Plan: Standard practice research with schools of thought
 
-**id:** 11  ·  **Date:** 2026-12-03  ·  **Status:** approved
+**id:** 11  ·  **Date:** 2026-12-03  ·  **Status:** discarded
 
 **Depends-on Plans:** 18
 

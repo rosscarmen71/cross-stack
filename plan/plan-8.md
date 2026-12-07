@@ -1,7 +1,7 @@
 
 # Plan: Deep modules everywhere: the design philosophy and `/cross-design`
 
-**id:** 8  ·  **Date:** 2026-12-02  ·  **Status:** approved
+**id:** 8  ·  **Date:** 2026-12-02  ·  **Status:** discarded
 
 **depends-on plans:** 4, 6, 7
 

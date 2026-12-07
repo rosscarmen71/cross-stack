@@ -1,7 +1,7 @@
 
 # Plan: Cross mode: one entry point for every cross skill
 
-**id:** 13  ·  **Date:** 2026-12-03  ·  **Status:** writing in progress
+**id:** 13  ·  **Date:** 2026-12-03  ·  **Status:** discarded
 
 >Note: all plans within a project must have a unique numeric `id`.
 

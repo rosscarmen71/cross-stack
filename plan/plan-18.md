@@ -1,7 +1,7 @@
 
 # Plan: Best-practices research with schools of thought
 
-**id:** 18  ·  **Date:** 2026-12-03  ·  **Status:** approved
+**id:** 18  ·  **Date:** 2026-12-03  ·  **Status:** discarded
 
 >Note: all plans within a project must have a unique numeric `id`.
 

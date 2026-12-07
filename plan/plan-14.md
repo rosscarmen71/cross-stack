@@ -1,7 +1,7 @@
 
 # Plan: Keep one living Verification Layer as plans change it
 
-**id:** 14  ·  **Date:** 2026-12-03  ·  **Status:** approved
+**id:** 14  ·  **Date:** 2026-12-03  ·  **Status:** discarded
 
 **depends-on plans:** 9
 
