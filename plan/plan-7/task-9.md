@@ -2,7 +2,7 @@
 
 **plan-id:** 7  ·  **task-id:** 7.9  ·  **Date:** 2026-12-02  ·  **Status:** approved
 
-**depends-on:** 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8
+**depends-on:** 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8
 
 ## Goal
 The 7 docs that describe cross-execute's PR and fix flow describe plan 7's, the life-cycle SVG is rebuilt, and the catalogue lists the new skills.

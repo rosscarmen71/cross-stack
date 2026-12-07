@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 17 · Demo B · Before → after skill map</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--code:#eff1f3;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700;--okbg:#dafbe1;--badbg:#ffebe9;--warnbg:#fff8c5}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--code:#262c36;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--okbg:#12261e;--badbg:#2d1214;--warnbg:#2e2400}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;height:100vh;overflow:hidden}
+.slide{display:none;position:absolute;inset:0;padding:40px 60px 60px;overflow:auto}
+.slide.on{display:block}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:24px;margin:0 0 18px}
+.k{color:var(--mute);font-size:15px}
+.num{position:fixed;bottom:16px;right:24px;color:var(--mute);font-size:14px}
+.hint{position:fixed;bottom:16px;left:24px;color:var(--mute);font-size:13px}
+.row{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;flex:1;min-width:220px}
+.box h3{margin:0 0 8px;font-size:16px}
+.ok{border-color:var(--ok);background:var(--okbg)}.bad{border-color:var(--bad);background:var(--badbg)}.warn{border-color:var(--warn);background:var(--warnbg)}
+.arrow{align-self:center;font-size:30px;color:var(--mute)}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.88em}
+.chips span{display:inline-block;background:var(--code);border-radius:12px;padding:2px 10px;margin:3px 3px;font:13px ui-monospace,Menlo,monospace}
+.chips.x span{text-decoration:line-through;opacity:.7}
+table{border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:5px 12px;text-align:left}
+.bar{display:inline-block;height:10px;background:var(--acc);border-radius:3px;vertical-align:middle}
+.bar.p{background:var(--line)}
+ul.check{list-style:none;padding:0}ul.check li{margin:6px 0}ul.check li:before{content:"☐  ";color:var(--acc)}
+</style>
+</head>
+<body>
+
+<section class="slide on">
+<h1>Plan 17 · Integrate pstack</h1>
+<p class="k">Demo B: where every pstack skill lives before and after this plan</p>
+<div class="row" style="margin-top:30px">
+  <div class="box"><h3>pstack plugin</h3>Written for Cursor.<br>Good at problem-solving.</div>
+  <div class="arrow">→</div>
+  <div class="box ok"><h3>Cross_Skills</h3>Adapted for Claude Code,<br>full pstack behavior kept.</div>
+  <div class="arrow">→</div>
+  <div class="box"><h3>Any project</h3>Anyone who runs the README's Install steps.</div>
+</div>
+<p style="margin-top:30px"><b>Why:</b> the stack is bad at problem-solving, and pstack problem-solves well.</p>
+</section>
+
+<section class="slide">
+<h2>Before: three places, none complete</h2>
+<div class="row">
+  <div class="box warn"><h3>Cross_Skills/skills</h3>32 pstack skills copied, several cut down.<br><code>why</code> 808 → 7 lines<br><code>architect</code> 191 → 9 lines</div>
+  <div class="box bad"><h3>Pstack_Based_Software_Factory</h3>~20 skills linked: <code>how</code>, <code>reflect</code>, <code>swarm</code>…<br><b>Deleted 2026-12-03</b> (old, broken). <code>/how</code> is now "Unknown skill".</div>
+  <div class="box warn"><h3>pstack plugin</h3>Installed. Skills show as <code>pstack:…</code>.<br>Written for Cursor: <code>.mdc</code> rules, <code>generalPurpose</code>, <code>mcps/</code> folder.</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>After: one place</h2>
+<div class="row">
+  <div class="box ok" style="flex:2"><h3>Cross_Skills</h3>Every in-scope pstack skill and agent, adapted for Claude Code.<br>Each one records the pstack commit it came from, and is credited with pstack's license.<br><span class="k">Skills in <code>skills/&lt;name&gt;/</code>, agents in <code>agents/&lt;name&gt;/</code>.</span></div>
+  <div class="arrow">→</div>
+  <div class="box"><h3>README Install</h3>links into <code>~/.claude/skills</code> and <code>~/.claude/agents</code></div>
+  <div class="arrow">→</div>
+  <div class="box"><h3>Any project</h3>in Claude Code</div>
+</div>
+<div class="row" style="margin-top:18px">
+  <div class="box bad"><h3>pstack plugin</h3>Uninstalled. No skill appears twice in the skill list.</div>
+  <div class="box bad"><h3>Factory</h3>Gone (already done).</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>New in Cross_Skills: 24 skills + 2 agents</h2>
+<h3>Problem-solving (14)</h3>
+<div class="chips"><span>how</span><span>figure-it-out</span><span>blast-radius</span><span>correct</span><span>sharpen</span><span>swarm</span><span>reflect</span><span>recall</span><span>benchmark-checklist</span><span>statechart</span><span>create-formal-verification-skill</span><span>maintain-formal-verification-skill</span><span>show-me-your-work</span><span>teach</span></div>
+<h3>Communication (6 + 1 agent)</h3>
+<div class="chips"><span>bro</span><span>ketchup</span><span>ketchup-video</span><span>unslop</span><span>technical-writing</span><span>no-comments</span><span>agent: comment-sicko</span></div>
+<h3>Mode (1 + 1 agent)</h3>
+<div class="chips"><span>poteto-mode</span><span>agent: poteto-agent</span></div>
+<h3>From Cursor's cursor-team-kit, which pstack relies on (3)</h3>
+<div class="chips"><span>control-ui</span><span>control-cli</span><span>deslop</span></div>
+<p class="k"><code>blast-radius</code> and <code>sharpen</code> already sit unchanged in <code>third-party/pstack</code>; they get adapted too.</p>
+</section>
+
+<section class="slide">
+<h2>Restored: 32 skills already copied get their full behavior back</h2>
+<table>
+<tr><th>skill</th><th>pstack lines</th><th>Cross_Skills today</th><th></th></tr>
+<tr><td><code>why</code></td><td>808</td><td>7</td><td><span class="bar" style="width:2px"></span><span class="bar p" style="width:298px"></span></td></tr>
+<tr><td><code>architect</code></td><td>191</td><td>9</td><td><span class="bar" style="width:14px"></span><span class="bar p" style="width:286px"></span></td></tr>
+<tr><td><code>principle-boundary-discipline</code></td><td>34</td><td>10</td><td><span class="bar" style="width:88px"></span><span class="bar p" style="width:212px"></span></td></tr>
+<tr><td><code>principle-prove-it-works</code></td><td>22</td><td>10</td><td><span class="bar" style="width:135px"></span><span class="bar p" style="width:165px"></span></td></tr>
+<tr><td><code>interrogate</code></td><td>31</td><td>29</td><td><span class="bar" style="width:280px"></span><span class="bar p" style="width:20px"></span> <span class="k">all behaviors kept (Demo F)</span></td></tr>
+<tr><td>…27 others</td><td colspan="3" class="k">mostly 55–100% of the original; every one is checked against its original</td></tr>
+</table>
+<p class="k">Lines include each skill's reference files. Blue = what is in Cross_Skills today.</p>
+</section>
+
+<section class="slide">
+<h2>What pstack leaned on in Cursor, and what replaces it</h2>
+<table>
+<tr><th>Cursor</th><th>used for</th><th>after</th></tr>
+<tr><td><code>control-ui</code>, <code>control-cli</code></td><td>drive the real app to prove a fix works</td><td><b>adapted</b> into Cross_Skills</td></tr>
+<tr><td><code>deslop</code></td><td>strip AI slop from code</td><td><b>adapted</b> into Cross_Skills</td></tr>
+<tr><td><code>create-skill</code> (built in)</td><td>write and edit skills</td><td>Claude Code's <code>skill-creator</code></td></tr>
+<tr><td>Bugbot</td><td>automated PR review comments</td><td><code>/code-review</code>, Claude's GitHub review</td></tr>
+<tr><td>chat transcripts <code>~/.cursor/projects</code></td><td><code>recall</code>, <code>reflect</code></td><td><code>~/.claude/projects/&lt;project&gt;/</code></td></tr>
+<tr><td>Task tool, AskQuestion, <code>.mdc</code>, grok models</td><td>agents, questions, models</td><td>Agent tool, AskUserQuestion, <code>~/.claude/rules</code>, Claude models</td></tr>
+<tr><td>cloud machines</td><td>multi-phase plans, shipping</td><td>run <b>locally</b>, and say so</td></tr>
+<tr><td><code>poteto-mode</code>'s Orchestrate playbook</td><td>multi-day agent programs on cloud machines</td><td><b>adapted</b>: workers run locally in worktrees</td></tr>
+</table>
+</section>
+
+<section class="slide">
+<h2>Left out: gone once the plugin is uninstalled</h2>
+<div class="chips x"><span>poteto-help</span><span>setup-pstack</span><span>automate-me</span><span>typescript-best-practices</span><span>make-bot-ui</span><span>benny (automation)</span></div>
+<p>These are pstack's own setup and help, a personal-style generator, one language's rules, a chat-bot UI kit, and a Slack automation for Cursor.</p>
+</section>
+
+<section class="slide">
+<h2>Untouched</h2>
+<div class="row">
+  <div class="box"><h3>Cross skills</h3><code>/cross-plan</code>, <code>/cross-execute</code>, <code>/cross-research</code>… do not call any adapted skill. Everything that works today still works.</div>
+  <div class="box"><h3>Two mode skills</h3><code>/poteto-mode</code> (adapted) and <code>/cross-mode</code> (yours, unchanged) both exist. Merging them is a later plan.</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>What done looks like</h2>
+<ul class="check">
+<li>24 new skills (21 pstack + 3 cursor-team-kit) + 2 agents in Cross_Skills; the README install makes them work in a fresh project</li>
+<li>32 copied skills do everything their pstack original does</li>
+<li>Nothing Cursor-only left; every name a skill uses exists in Cross_Skills</li>
+<li>Words follow <code>GLOSSARY.md</code></li>
+<li>Plugin uninstalled; no skill appears twice</li>
+<li>Missing tool → stop, give the install command, change nothing</li>
+<li>Every adapted skill credited and records its pstack commit</li>
+<li>Cross skills and <code>cross-mode</code> untouched</li>
+<li>S1 <code>/why</code>, S2 <code>/how</code>, S3 <code>/correct</code> behave as in Demo A</li>
+</ul>
+</section>
+
+<div class="num" id="num"></div><div class="hint">← → to move</div>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i));document.getElementById('num').textContent=(i+1)+' / '+S.length}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});go(0);
+</script>
+</body>
+</html>

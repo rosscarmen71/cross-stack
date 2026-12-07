@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 17 · Demo C · Anatomy of an adapted skill</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--code:#eff1f3;--ok:#1a7f37;--bad:#cf222e;--okbg:#dafbe1;--badbg:#ffebe9;--hl:#fff8c5}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--code:#262c36;--ok:#3fb950;--bad:#f85149;--okbg:#12261e;--badbg:#2d1214;--hl:#3a3000}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;height:100vh;overflow:hidden}
+.slide{display:none;position:absolute;inset:0;padding:40px 60px 60px;overflow:auto}
+.slide.on{display:block}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:24px;margin:0 0 6px}
+.k{color:var(--mute);font-size:15px}
+.num{position:fixed;bottom:16px;right:24px;color:var(--mute);font-size:14px}
+.hint{position:fixed;bottom:16px;left:24px;color:var(--mute);font-size:13px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.side h3{margin:0 0 6px;font-size:15px}
+pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:13px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.before pre{border-color:var(--bad)}.after pre{border-color:var(--ok)}
+del{background:var(--badbg);text-decoration:none;color:var(--bad)}
+ins{background:var(--okbg);text-decoration:none;color:var(--ok)}
+mark{background:var(--hl);color:inherit}
+.rule{display:inline-block;background:var(--acc);color:#fff;border-radius:10px;padding:1px 9px;font-size:13px;margin-right:6px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.88em}
+ol li{margin:8px 0}
+</style>
+</head>
+<body>
+
+<section class="slide on">
+<h1>Anatomy of an adapted skill</h1>
+<p class="k">Demo C: pstack's <code>why</code> next to the adapted <code>why</code>. Every adapted skill follows the same pattern.</p>
+<ol style="margin-top:24px">
+<li><span class="rule">1</span>Runs in <b>Claude Code</b>, with nothing Cursor-only left</li>
+<li><span class="rule">2</span>Every skill, agent, principle and tool it names <b>exists in Cross_Skills or is built into Claude Code</b></li>
+<li><span class="rule">3</span>Keeps <b>every behavior</b> of the pstack original</li>
+<li><span class="rule">4</span>Uses the words in <code>GLOSSARY.md</code></li>
+<li><span class="rule">+</span>Records the <b>pstack commit</b> it came from, and is <b>credited</b> with pstack's license</li>
+</ol>
+</section>
+
+<section class="slide">
+<h2><span class="rule">1</span>Claude Code, not Cursor</h2>
+<div class="pair">
+<div class="side before"><h3>pstack original</h3><pre>Every spawn is <del>`generalPurpose` with
+`readonly: false` (agent mode). Do not use
+readonly/Ask mode.</del>
+
+Before spawning investigators, list the
+available MCPs <del>from the Cursor environment.
+… inspect the `mcps/` directory Cursor
+exposes</del> for enabled MCP servers.
+
+<del>Set `model` to that line's value in the
+`pstack-models.mdc` rule</del></pre></div>
+<div class="side after"><h3>adapted</h3><pre>Every investigator is <ins>a Claude Code
+agent that can use MCP tools</ins>; it writes
+nothing.
+
+Before spawning investigators, list the
+available MCPs <ins>from the MCP tools in this
+session (tool names start with `mcp__`)</ins>.
+
+<ins>Set `model` from the `why investigators`
+line of `~/.claude/rules/pstack-models.md`</ins></pre></div>
+</div>
+<p class="k">Check: no adapted file contains <code>.mdc</code>, <code>generalPurpose</code>, <code>readonly</code>, <code>mcps/</code> or "Cursor".</p>
+</section>
+
+<section class="slide">
+<h2><span class="rule">2</span>Every name it uses exists (here or in Claude Code)</h2>
+<div class="pair">
+<div class="side before"><h3>pstack original</h3><pre>Pick each subagent's reasoning level
+and fast or standard speed for the job,
+per the Subagents section of the
+<del>**poteto-mode**</del> skill.
+
+Read <del>`references/epistemics.md`</del></pre>
+<p class="k">Today in Cross_Skills: <code>poteto-mode</code> does not exist; <code>references/</code> was dropped.</p></div>
+<div class="side after"><h3>adapted</h3><pre>Pick each subagent's reasoning level
+and fast or standard speed for the job,
+per the Subagents section of the
+<ins>**poteto-mode**</ins> skill.   <span style="color:var(--ok)">✓ skills/poteto-mode exists</span>
+
+Read <ins>`references/epistemics.md`</ins>  <span style="color:var(--ok)">✓ file exists</span></pre></div>
+</div>
+<p class="k">Check: every skill, agent, principle and file an adapted skill names resolves to a path in Cross_Skills, or is built into Claude Code (<code>skill-creator</code>, <code>/code-review</code>, <code>/simplify</code>, <code>/run</code>, the Agent tool, AskUserQuestion, chat transcripts). Example: pstack's "Cursor's built-in <code>create-skill</code>" becomes <code>skill-creator</code>.</p>
+</section>
+
+<section class="slide">
+<h2><span class="rule">3</span>Every behavior kept</h2>
+<div class="pair">
+<div class="side before"><h3>Cross_Skills <code>why</code> today (7 lines)</h3><pre>Answer from the record, not the code:
+read the commits and PR discussions
+that introduced the target and each
+later change, and other sources if the
+trail is thin. Cite what the authors
+wrote, mark your own inferences as
+inferences, and say what the record
+does not answer.</pre></div>
+<div class="side after"><h3>adapted <code>why</code> (pstack's full flow)</h3><pre><ins>Step 1</ins> Understand the target and question
+<ins>Step 2</ins> Build the code anchor (blame, log,
+       PR bodies via gh)
+<ins>Step 3</ins> One investigator per evidence
+       source, in parallel; skips need a
+       written reason
+<ins>Step 4</ins> One synthesizer, epistemics rules
+<ins>Step 5</ins> Present without rewriting the
+       confidence language
+<ins>+</ins> Preserve / Change / Avoid / Risk
+<ins>+</ins> references/: investigator, synthesizer,
+  epistemics, sources/…</pre></div>
+</div>
+<p class="k">Check: each behavior of the original is listed and found in the adapted skill. Demo A shows the result.</p>
+</section>
+
+<section class="slide">
+<h2><span class="rule">4</span>Your words</h2>
+<div class="pair">
+<div class="side before"><h3>pstack wording</h3><pre>keep each worker's <del>artifact</del>
+add a <del>regression test</del>
+the <del>test</del> passes  <span style="color:var(--mute)">(generic word)</span></pre></div>
+<div class="side after"><h3>GLOSSARY.md wording</h3><pre>keep each worker's <ins>Evidence</ins>
+add a <ins>Guard Check</ins>
+the <ins>Check</ins> passes</pre></div>
+</div>
+<p class="k">These pairs are real <code>GLOSSARY.md</code> entries (Evidence, Guard Check, Check); <code>figure-it-out</code> and <code>swarm</code> say "artifact" today. Check: no adapted skill uses a word <code>GLOSSARY.md</code> says to avoid.</p>
+</section>
+
+<section class="slide">
+<h2><span class="rule">+</span>Where it came from, and credit</h2>
+<div class="pair">
+<div class="side after"><h3>skills/third-party/pstack/</h3><pre>THIRD_PARTY_LICENSE.md   MIT, © 2026 Lauren Tan
+<mark>ADAPTED.md               the credits table</mark>
+claude-code.md           conversion table, for
+                         whoever updates a skill</pre></div>
+<div class="side after"><h3>ADAPTED.md</h3><pre>Source: pstack's GitHub URL
+
+| name    | source path    | version | commit  |
+<mark>| why     | skills/why     | 0.15.36 | 05b4917 |</mark>
+<mark>| how     | skills/how     | 0.15.36 | 05b4917 |</mark>
+<mark>| reflect | skills/reflect | 0.15.36 | 05b4917 |</mark>
+…one row per adapted skill and agent</pre></div>
+</div>
+<p class="k"><code>skills/third-party/cursor-team-kit/</code> has the same two files. A later check can list which adapted skills are behind their source.</p>
+</section>
+
+<div class="num" id="num"></div><div class="hint">← → to move</div>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i));document.getElementById('num').textContent=(i+1)+' / '+S.length}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});go(0);
+</script>
+</body>
+</html>

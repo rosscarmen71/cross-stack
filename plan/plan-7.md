@@ -3,7 +3,7 @@
 
 **id:** 7  ·  **Date:** 2026-12-02  ·  **Status:** approved
 
-**depends-on plans:** 4, 5, 6
+**depends-on plans:** 4, 5, 6, 17
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -53,7 +53,6 @@ This plan runs after plans 5 and 6.
 
 ## Permissions
 - Checks that need real PRs use one fixed sandbox repo the user creates once, `cross-stack-sandbox` on the user's GitHub account. There they may open, close and merge PRs and create and delete branches, nothing else. No Check creates or deletes a repo, and no Check touches any other repo on GitHub.
-- Task 7.1 may copy pstack's skill text (including `correct`) into the repo, as long as the notice in `skills/third-party/pstack/THIRD_PARTY_LICENSE.md` stays and covers the new copies.
 - Task 7.9: may run `docs/images/build.py`, but only `docs/images/task-life-cycle.svg` may end up changed; any other SVG that changes is put back.
 
 >Note: the `permissions` field is optional. It covers only how the code may be edited: which files may be changed, what kinds of change are allowed, installing dependencies, destructive edits and similar. Record a permission here only if the user explicitly forbids something (for example a file that must not be changed) or explicitly allows something an Execution Sub-agent would normally have to ask for. Each entry is a plain sentence in the user's words, and every entry is a hard rule for every agent in the run. Anything not listed here is an undecided choice, handled by the Execution Agent's `Undecided choices` Run Setting. How work is shipped (commits, branches, pushing, PRs) and how a run handles problems never go here: they belong to the Execution Agent.
@@ -140,7 +139,7 @@ Measured on 2026-12-02, before plans 5 and 6 finish. Plan 6 Task 6.5 also edits 
 - Every Judge verdict, pass or fail, is saved as `plan/plan-<id>/verdicts/<task-id>-attempt-<n>.md`; the PR's Fixes section is written from them.
 - Plan 7 builds `skills/weigh-options/SKILL.md` as plan 9 describes it (3 options scored against the caller's rubric, one picked, "chose X over Y, Z because …" recorded, no sub-agents), for plan 9 to reuse. Behaviour- or structure-changing decisions use `/weigh-options` by default and `arena` when there are several real ways to build it (`feature.md:18`); `/best-options` is never used mid-run.
   - **Why:** plan 7 runs first and needs a light tool; plan 9 asked whether plan 7 would make one.
-- `correct` is copied from pstack 0.15.36 into `skills/correct/` the way `arena` was: the adapter link points to `../third-party/pstack/claude-code.md` and references to `poteto-mode` are removed. `blast-radius` is used from `skills/third-party/pstack/blast-radius` unchanged.
+- `correct` and `blast-radius` are used from `skills/correct/` and `skills/blast-radius/`, where plan 17 puts them.
 - `skills/architect`, `skills/arena`, `skills/interrogate` and `skills/why` are recopied from pstack 0.15.36 with only those two adapter edits; `why` keeps pstack's text and falls back to git history when no outside sources exist.
 - `/cross-research` and `/cross-prototype` are wired in directly at the two moments; the plan dependency on plans 4, 5 and 6 is the "only once finished" guard.
 - The Judge's verdict gains one line per Fix Attempt: "reshaped only to fit a Check? yes/no + why". A yes counts as a failed attempt.
@@ -152,7 +151,7 @@ Measured on 2026-12-02, before plans 5 and 6 finish. Plan 6 Task 6.5 also edits 
 - **NN · No Check weakened.** **Verify by:** a guard Check: the earlier plans' behaviour Checks are byte-identical before and after.
 - **NN · No reshaping to fit.** No fix is reshaped only to fit a Check, and every fix verdict has the "reshaped?" line. **Verify by:** a sample Task with a planted reword-only fix; the verdict says yes and the attempt counts as failed.
 - **NN · No watching.** The run never checks GitHub between the user's messages: no polling, no `/loop`, no background watcher. **Verify by:** no poll, `/loop` or `watch-pr` in `skills/cross-execute` or `agents/`; the sample run makes no `gh` call without a message.
-- **NN · Faithful copies.** `architect`, `arena`, `interrogate`, `why` and `correct` differ from pstack 0.15.36 only by the repo's adapter edits listed in Task 7.1 (adapter link, `poteto-mode` references, `disable-model-invocation`). **Verify by:** diff each against pstack 0.15.36.
+- **NN · Faithful copies.** `architect`, `arena`, `interrogate`, `why` and `correct` are the versions plan 17 delivers (its NN1 and ADR 0021). **Verify by:** plan 17 is `done`, and no Task of plan 7 changes these five skills.
 - **NN · No heavy filter mid-run.** `/best-options` is never called during a run. **Verify by:** it is not named in `skills/cross-execute` or `agents/`.
 - **NN · Earlier Checks still pass.** Every earlier Check that checks behaviour still passes. Guards that only froze files for an earlier plan's run (plan 1's frozen docs and only-gain-lines guards) may be rescoped by a Verification Handler to that plan's own run, never weakened, and each rescoped guard is listed in the `.V` PR. **Verify by:** the whole layer run before and after; the `.V` PR body lists every rescoped guard.
 - Defaults the Execution Agent may adjust (not non-negotiable): a 40-line cap on PR text that excludes visuals, Tradeoffs and Fixes; ❌ banner `❌ Not passing: <passed>/<total> Checks. <n> fix attempts failed on <k> Check(s).`; chat line `✔ #<n> <id> merged. Branch <b> deleted here and on GitHub. Starting <next>.`; `/weigh-options` rubric: smallest change, fits the plan, fits the existing code, easy to undo.
@@ -184,16 +183,16 @@ Measured on 2026-12-02, before plans 5 and 6 finish. Plan 6 Task 6.5 also edits 
 
 | id | Title | Sub-plan | File scope | depends-on | Parallel |
 |----|-------|----------|------------|------------|----------|
-| 7.1 | Recopy the pstack skills | `plan/plan-7/task-1.md` | `skills/architect/SKILL.md`<br>`skills/architect/references/`<br>`skills/arena/SKILL.md`<br>`skills/interrogate/SKILL.md`<br>`skills/why/SKILL.md`<br>`skills/why/references/`<br>`skills/correct/SKILL.md` |  | yes |
 | 7.2 | Write /weigh-options | `plan/plan-7/task-2.md` | `skills/weigh-options/SKILL.md` |  | yes |
 | 7.3 | PR titles and the body template | `plan/plan-7/task-3.md` | `skills/cross-execute/templates/pr-body.md`<br>`skills/cross-execute/playbooks/opening-a-pr.md` |  | yes |
 | 7.4 | The Verification Layer PR | `plan/plan-7/task-4.md` | `skills/cross-execute/SKILL.md`<br>`skills/cross-execute/playbooks/new-branch.md`<br>`skills/cross-execute/playbooks/handle-verification.md` | 7.3 | no |
 | 7.5 | Hands-on by default, merges on any message | `plan/plan-7/task-5.md` | `agents/cross-execute-chef/AGENT.md`<br>`skills/cross-execute/SKILL.md`<br>`skills/cross-execute/playbooks/handle-task.md`<br>`skills/cross-execute/playbooks/shipping.md` | 7.4 | no |
 | 7.6 | Branch cleanup | `plan/plan-7/task-6.md` | `skills/cross-execute/playbooks/cleanup.md`<br>`skills/cross-execute/playbooks/merge.md`<br>`skills/cross-execute/SKILL.md`<br>`skills/cross-execute/playbooks/handle-verification.md` | 7.5 | no |
-| 7.7 | The fix ladder | `plan/plan-7/task-7.md` | `skills/cross-execute/playbooks/bug-fix.md`<br>`skills/cross-execute/playbooks/handle-task.md`<br>`skills/cross-execute/playbooks/handle-verification.md`<br>`skills/cross-execute/SKILL.md`<br>`agents/cross-judge-chef/AGENT.md` | 7.1, 7.3, 7.6 | no |
+| 7.7 | The fix ladder | `plan/plan-7/task-7.md` | `skills/cross-execute/playbooks/bug-fix.md`<br>`skills/cross-execute/playbooks/handle-task.md`<br>`skills/cross-execute/playbooks/handle-verification.md`<br>`skills/cross-execute/SKILL.md`<br>`agents/cross-judge-chef/AGENT.md` | 7.3, 7.6 | no |
 | 7.8 | Decisions, research and prototypes | `plan/plan-7/task-8.md` | `skills/cross-execute/playbooks/feature.md`<br>`skills/cross-execute/playbooks/prototype.md`<br>`skills/cross-execute/playbooks/refactoring.md`<br>`skills/cross-execute/playbooks/handle-task.md`<br>`agents/cross-execute-chef/AGENT.md` | 7.2, 7.7 | no |
-| 7.9 | Docs match the skills | `plan/plan-7/task-9.md` | `docs/workflow.md`<br>`docs/execution-settings.md`<br>`docs/when-it-asks-you.md`<br>`docs/images/build.py`<br>`docs/images/task-life-cycle.svg`<br>`docs/skill-catalogue.md`<br>`README.md` | 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8 | no |
+| 7.9 | Docs match the skills | `plan/plan-7/task-9.md` | `docs/workflow.md`<br>`docs/execution-settings.md`<br>`docs/when-it-asks-you.md`<br>`docs/images/build.py`<br>`docs/images/task-life-cycle.svg`<br>`docs/skill-catalogue.md`<br>`README.md` | 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8 | no |
 
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-06: Task 7.1 (Recopy the pstack skills) was removed at the user's request. Plan 17 now owns `architect`, `arena`, `interrogate`, `why` and `correct`, so plan 7 waits for plan 17.

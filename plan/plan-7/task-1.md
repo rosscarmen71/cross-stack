@@ -1,6 +1,6 @@
 # Sub-plan: Recopy the pstack skills
 
-**plan-id:** 7  ·  **task-id:** 7.1  ·  **Date:** 2026-12-02  ·  **Status:** approved
+**plan-id:** 7  ·  **task-id:** 7.1  ·  **Date:** 2026-12-02  ·  **Status:** discarded
 
 **depends-on:** 
 

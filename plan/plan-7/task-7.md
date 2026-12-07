@@ -2,7 +2,7 @@
 
 **plan-id:** 7  ·  **task-id:** 7.7  ·  **Date:** 2026-12-02  ·  **Status:** approved
 
-**depends-on:** 7.1, 7.3, 7.6
+**depends-on:** 7.3, 7.6
 
 ## Goal
 Judge-found failures are fixed along the Fix Ladder by a fresh sub-agent per attempt, with every verdict saved, the Judge marking reshaping, re-breaks reverted, a ❌ PR when the ladder runs out, and `correct` with a `.C` PR for repeated mistakes.
@@ -35,7 +35,7 @@ Judge-found failures are fixed along the Fix Ladder by a fresh sub-agent per att
 - `bug-fix.md` takes pstack's missing rules (`poteto-mode/playbooks/bug-fix.md`, `principle-fix-root-causes`, `principle-attack-the-premise`) and the three rungs.
 - `handle-task.md` and `handle-verification.md` spawn a fresh Execution Sub-agent per attempt and save every verdict as `verdicts/<task-id>-attempt-<n>.md`.
 - `agents/cross-judge-chef/AGENT.md`: the verdict gains `Re-broken:` and `Reshaped only to fit a Check?` lines.
-- `interrogate` adversaries run as `cross-runner-chef`; `blast-radius` from `skills/third-party/pstack/blast-radius`.
+- `interrogate` adversaries run as `cross-runner-chef`; `blast-radius` from `skills/blast-radius`.
 
 ### How out of scope
 - `swarm` and `figure-it-out` (not used).

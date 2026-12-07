@@ -281,6 +281,10 @@ _Avoid_: prerequisites, blockers
 The status of a plan that was asked to run while a plan it depends on, or a running plan touching its files, was not done. It starts only on the user's yes.
 _Avoid_: blocked, waiting, pending
 
+**Adapted Skill**:
+A skill or agent taken from another source and changed only where it breaks this repo's rules, so it keeps every behavior of the original.
+_Avoid_: ported skill, forked skill, vendored skill
+
 ## Relationships
 
 Which work is merged where:
