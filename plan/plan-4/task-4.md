@@ -1,6 +1,6 @@
 # Sub-plan: /cross-execute reuses saved prototypes
 
-**plan-id:** 4  ·  **task-id:** 4.4  ·  **Date:** 2026-12-02  ·  **Status:** in progress
+**plan-id:** 4  ·  **task-id:** 4.4  ·  **Date:** 2026-12-02  ·  **Status:** approved
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
@@ -8,7 +8,7 @@
 
 
 ## Goal
-Make `/cross-execute`'s Prototype playbook reuse a saved prototype's verdict, share `/cross-prototype`'s REAL/DUMMY and verdict conventions, and allow calling `/cross-prototype`.
+Make `/cross-execute`'s Prototype playbook reuse a saved prototype's verdict, share `/cross-prototype`'s REAL/DUMMY and verdict conventions, and bring the user in through `/cross-prototype` in a `hands-on` run.
 
 ## Why
 - **Why the user wants this:** Inherited from the plan: a prototype mainly strengthens the how, by proving with real code how something could be built; it is expensive, so it always asks first.
@@ -23,7 +23,7 @@ Make `/cross-execute`'s Prototype playbook reuse a saved prototype's verdict, sh
 
 
 ## Final State
-`skills/cross-execute/playbooks/prototype.md` has a step 1b (reuse), a sentence in step 3 (conventions) and a sentence in step 6 (or call `/cross-prototype`).
+`skills/cross-execute/playbooks/prototype.md` has a step 1b (reuse), a step 1c (`hands-on` hands a `/cross-prototype` call to the main agent, `hands-off` never calls it) and a sentence in step 3 (conventions).
 
 ### Final Verification
 - `plan/plan-4/task-4-demos/01-execute-playbook-edits.spec.md`: the three additions and where they go. Playbook: `spec`.
@@ -32,7 +32,7 @@ Make `/cross-execute`'s Prototype playbook reuse a saved prototype's verdict, sh
 
 
 ## Current Delta
-- `prototype.md` has no reuse check, no REAL/DUMMY marking, no shared verdict format and no option to call `/cross-prototype`.
+- `prototype.md` has no reuse check, no REAL/DUMMY marking, no shared verdict format and no way to bring the user in through `/cross-prototype`.
 
 
 

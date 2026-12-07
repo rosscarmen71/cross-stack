@@ -286,7 +286,7 @@ A quick drawing of the options of one interview question, shown to help the user
 _Avoid_: mockup, wireframe, demo
 
 **Prototype**:
-Working code, partly dummy where it does not matter, that shows one or more ways *how* a result could be built. Unlike a `Demo`, which shows only *what*. Made by `/cross-prototype` and, when saved, kept with every option in a `prototypes/` folder.
+Working code, partly dummy where it does not matter, that shows one or more ways *how* a result could be built. Unlike a `Demo`, which shows only *what*. Made by `/cross-prototype` and, when saved, kept in a `prototypes/` folder with only the picked option.
 _Avoid_: spike, demo, mockup, proof of concept
 
 **Best-Option Filter**:

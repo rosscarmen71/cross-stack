@@ -1,6 +1,6 @@
 # Sub-plan: /grill-how offers /cross-prototype
 
-**plan-id:** 4  ·  **task-id:** 4.2  ·  **Date:** 2026-12-02  ·  **Status:** in progress
+**plan-id:** 4  ·  **task-id:** 4.2  ·  **Date:** 2026-12-02  ·  **Status:** approved
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
@@ -39,7 +39,7 @@ Add the one "Offer a prototype" Non-Negotiable bullet to `skills/grill-how/SKILL
 
 
 ## How 
-- Plan `how` Q7: the bullet text is fixed there. It is appended as the last bullet of `## Non-Negotiables`.
+- Plan `how` Q7: the bullet text is fixed in `plan/plan-4/task-2-demos/01-grill-how-bullet.spec.md`. It is appended as the last bullet of `## Non-Negotiables`.
 
 ### How out of scope
 - none

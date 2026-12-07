@@ -123,12 +123,12 @@
         "answer": "demo given",
         "id": "a1",
         "type": "action",
-        "label": "Demo fixes the what",
+        "label": "Demo is the what",
         "children": [
           {
-            "id": "a1b",
+            "id": "l1",
             "type": "action",
-            "label": "Find usual approaches;|pick N options, say why",
+            "label": "Find approaches, unless|one was named",
             "children": [
               {
                 "id": "q21",
@@ -155,31 +155,73 @@
       },
       {
         "answer": "no demo",
-        "id": "a2",
-        "type": "action",
-        "label": "/grill-what finds the what;|written to README",
+        "id": "q3",
+        "type": "question",
+        "label": "Can it state the what|without guessing?",
         "children": [
           {
-            "id": "a2b",
+            "answer": "yes",
+            "id": "a2",
             "type": "action",
-            "label": "Find usual approaches;|pick N options, say why",
+            "label": "States the what|in one sentence",
             "children": [
               {
-                "id": "q22",
-                "type": "question",
-                "label": "Person says yes|to build?",
+                "id": "l2",
+                "type": "action",
+                "label": "Find approaches, unless|one was named",
                 "children": [
                   {
-                    "answer": "yes",
-                    "id": "o2y",
-                    "type": "outcome",
-                    "label": "Build starts|(tree 02)"
-                  },
+                    "id": "q22",
+                    "type": "question",
+                    "label": "Person says yes|to build?",
+                    "children": [
+                      {
+                        "answer": "yes",
+                        "id": "o2y",
+                        "type": "outcome",
+                        "label": "Build starts|(tree 02)"
+                      },
+                      {
+                        "answer": "no / not now",
+                        "id": "o2n",
+                        "type": "outcome",
+                        "label": "Nothing built,|nothing saved"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "answer": "no",
+            "id": "a3",
+            "type": "action",
+            "label": "/grill-what|finds the what",
+            "children": [
+              {
+                "id": "l3",
+                "type": "action",
+                "label": "Find approaches, unless|one was named",
+                "children": [
                   {
-                    "answer": "no / not now",
-                    "id": "o2n",
-                    "type": "outcome",
-                    "label": "Nothing built,|nothing saved"
+                    "id": "q23",
+                    "type": "question",
+                    "label": "Person says yes|to build?",
+                    "children": [
+                      {
+                        "answer": "yes",
+                        "id": "o3y",
+                        "type": "outcome",
+                        "label": "Build starts|(tree 02)"
+                      },
+                      {
+                        "answer": "no / not now",
+                        "id": "o3n",
+                        "type": "outcome",
+                        "label": "Nothing built,|nothing saved"
+                      }
+                    ]
                   }
                 ]
               }
@@ -188,10 +230,10 @@
         ]
       },
       {
-        "answer": "referenced, but missing or unclear",
-        "id": "o3",
+        "answer": "demo missing",
+        "id": "o4",
         "type": "outcome",
-        "label": "Stops and asks|which demo was meant"
+        "label": "Says it can't find|the file and waits"
       }
     ]
   },
@@ -201,7 +243,7 @@
         "q1": "demo given",
         "q21": "yes"
       },
-      "text": "<b>Given</b> a call with a demo, <b>when</b> the agent has proposed its options with a one-line reason for the number and the person says yes, <b>then</b> the demo fixes the what and the build starts, with only the how prototyped."
+      "text": "<b>Given</b> a call with a demo, <b>when</b> the agent has proposed its options and the person says yes, <b>then</b> the demo is the what and the build starts."
     },
     {
       "answers": {
@@ -213,22 +255,40 @@
     {
       "answers": {
         "q1": "no demo",
+        "q3": "yes",
         "q22": "yes"
       },
-      "text": "<b>Given</b> a call with no demo, <b>when</b> /grill-what has defined the what and the person says yes to the proposed options, <b>then</b> the what is written into the prototype README and the build starts."
+      "text": "<b>Given</b> a call with no demo and a clear request, <b>when</b> the agent has stated the what in one sentence and the person says yes to it and to the proposed options, <b>then</b> the build starts and no interview is run."
     },
     {
       "answers": {
         "q1": "no demo",
+        "q3": "yes",
         "q22": "no / not now"
       },
-      "text": "<b>Given</b> a call with no demo, <b>when</b> /grill-what has defined the what but the person does not say yes to the proposed options, <b>then</b> nothing is built and nothing is saved."
+      "text": "<b>Given</b> a call with no demo and a clear request, <b>when</b> the person does not say yes to the stated what and the proposed options, <b>then</b> nothing is built and nothing is saved."
     },
     {
       "answers": {
-        "q1": "referenced, but missing or unclear"
+        "q1": "no demo",
+        "q3": "no",
+        "q23": "yes"
       },
-      "text": "<b>Given</b> a call that references a demo, <b>when</b> that demo is missing or unclear, <b>then</b> it stops and asks which demo was meant, and builds nothing."
+      "text": "<b>Given</b> a call with no demo whose what can't be stated without guessing, <b>when</b> /grill-what has defined the what and the person says yes to the proposed options, <b>then</b> the build starts."
+    },
+    {
+      "answers": {
+        "q1": "no demo",
+        "q3": "no",
+        "q23": "no / not now"
+      },
+      "text": "<b>Given</b> a call with no demo whose what can't be stated without guessing, <b>when</b> /grill-what has defined the what but the person does not say yes to the proposed options, <b>then</b> nothing is built and nothing is saved."
+    },
+    {
+      "answers": {
+        "q1": "demo missing"
+      },
+      "text": "<b>Given</b> a call that references a demo, <b>when</b> that demo does not exist, <b>then</b> it says it can't find that file, builds nothing and waits."
     }
   ]
 }

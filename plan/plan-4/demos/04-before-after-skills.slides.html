@@ -18,16 +18,19 @@ code{background:var(--code);padding:1px 5px;border-radius:4px}table{border-colla
 <tr><td>2</td><td><code>skills/cross-prototype/</code></td><td>new skill (the folder is empty today)</td></tr>
 <tr><td>3</td><td><code>skills/grill-how/SKILL.md</code></td><td>offers /cross-prototype; <code>grill-how-with-docs</code> gets it too, because it calls grill-how</td></tr>
 <tr><td>4</td><td><code>skills/cross-research/SKILL.md</code></td><td>the <code>prototypes</code> type is removed and hands off (a1)</td></tr>
-<tr><td>5</td><td><code>skills/cross-execute/playbooks/prototype.md</code></td><td>reuses saved verdicts, shares conventions, may call /cross-prototype (b1, Q11)</td></tr>
+<tr><td>5</td><td><code>skills/cross-execute/playbooks/prototype.md</code></td><td>reuses saved verdicts, shares conventions, brings you in through /cross-prototype in a hands-on run</td></tr>
 <tr><td>6</td><td><code>plan/plan-&lt;id&gt;/prototypes/…</code></td><td>what a saved prototype looks like</td></tr>
 <tr><td>7</td><td>—</td><td>what done looks like</td></tr></table></section><section class="slide"><h2>04 · Before and after: skills touched · slide 2</h2><h1>/cross-prototype: new</h1><div class="two"><div class="box before"><b>Before</b><pre>skills/cross-prototype/     (empty folder)</pre><code>/cross-prototype</code> → unknown skill</div>
 <div class="box after"><b>After</b><pre>skills/cross-prototype/
-└── SKILL.md   (+ whatever it needs)</pre>Can be started by:<ul><li>a person: <code>/cross-prototype &lt;anything&gt;</code></li><li><code>/grill-how</code>, <code>/grill-how-with-docs</code></li><li>any agent with a <code>Caller:</code> line</li><li><code>/cross-execute</code></li></ul></div></div><div class="note">The flow is in demos 01 and 02, and a full run is in demo 03.</div></section><section class="slide"><h2>04 · Before and after: skills touched · slide 3</h2><h1>/grill-how (and /grill-how-with-docs)</h1><div class="two"><div class="box before"><b>Before</b><br>Non-Negotiables: only how, never what, flag what changes, ground answers in the codebase, push for specifics, always ask why.<br><br>No mention of prototypes.</div>
-<div class="box after"><b>After</b>: one more Non-Negotiable<pre><span class="add">- Offer a prototype: when a how question is
-  (proposed trigger, see the note below)
-  offer /cross-prototype with a yes/no. Never
-  run it without a yes.</span></pre>/grill-how-with-docs: <b>no edit</b>. It calls /grill-how, so it gets the offer too.</div></div>
-<div class="note"><b>Open:</b> when exactly should it offer? This deck proposes: when a how question has 2 or more real approaches and the codebase sets no pattern, or when the user says "not sure", "options" or "try it".</div></section><section class="slide"><h2>04 · Before and after: skills touched · slide 4</h2><h1>/cross-research (a1)</h1><div class="two"><div class="box before"><b>Before</b><pre>8 Output Types: answer, options, best-practices,
+├── SKILL.md
+├── templates/prototype-readme.md
+└── playbooks/  shape-logic, shape-visual</pre>The agent you are talking to builds it. No new agent.<br><br>Can be started by:<ul><li>a person: <code>/cross-prototype &lt;anything&gt;</code></li><li><code>/grill-how</code>, <code>/grill-how-with-docs</code></li><li>any agent with a <code>Caller:</code> line</li><li><code>/cross-execute</code>, in a hands-on run</li></ul></div></div><div class="note">The flow is in demos 01 and 02, and a full run is in demo 03.</div></section><section class="slide"><h2>04 · Before and after: skills touched · slide 3</h2><h1>/grill-how (and /grill-how-with-docs)</h1><div class="two"><div class="box before"><b>Before</b><br>Non-Negotiables: only how, never what, flag what changes, ground answers in the codebase, push for specifics, always ask why.<br><br>No mention of prototypes.</div>
+<div class="box after"><b>After</b>: one more Non-Negotiable<pre><span class="add">- Offer a prototype: when a how question has 2
+  or more real approaches and seeing them run
+  would help the user choose, or the user says
+  "try it", offer /cross-prototype with a yes/no.
+  Never run it without a yes.</span></pre>/grill-how-with-docs: <b>no edit</b>. It calls /grill-how, so it gets the offer too.</div></div>
+<div class="note">"Side or bottom panel?" gets the offer, because you would see the difference. "What should we name this folder?" does not, even if you say "not sure": it gets a clearer explanation instead.</div></section><section class="slide"><h2>04 · Before and after: skills touched · slide 4</h2><h1>/cross-research (a1)</h1><div class="two"><div class="box before"><b>Before</b><pre>8 Output Types: answer, options, best-practices,
 standards, principles, explanation, examples,
 prototypes
 "try it", "build a quick version" → prototypes
@@ -37,35 +40,29 @@ order: … → answer → prototypes</pre></div>
   <span class="add">the report ends with:
   "This needs /cross-prototype: &lt;the question&gt;"
   and the main agent asks the user (yes/no)</span>
-order: … → explanation → answer</pre></div></div><div class="note">The empty research playbooks are <b>out of scope</b>. The only files touched are the type list, the inference rule, the order and the description. <code>conjure-prototypes.md</code> is deleted.</div></section><section class="slide"><h2>04 · Before and after: skills touched · slide 5</h2><h1>/cross-execute prototype.md (b1, Q11)</h1><div class="two"><div class="box before"><b>Before</b><ol><li>Scope the decision</li><li>Gather references</li><li>Build throwaway variants in scratch</li><li>Variants behind a switcher</li><li>Verify on the matching surface</li><li>Decide; report</li></ol></div>
-<div class="box after"><b>After</b><ol><li>Scope the decision</li><li class="add">Check <code>plan/plan-&lt;id&gt;/prototypes/*/README.md</code>: if a saved prototype already answers this decision, reuse its verdict and stop</li><li>Gather references</li><li>Build throwaway variants <span class="add">(same real/dummy marking and verdict format as /cross-prototype)</span></li><li>…unchanged…</li><li class="add">Or call /cross-prototype instead, which pauses the run to ask the user</li></ol></div></div></section><section class="slide"><h2>04 · Before and after: skills touched · slide 6</h2><h1>A saved prototype</h1><div class="two"><div class="box"><pre>plan/plan-5/prototypes/
+order: … → explanation → answer</pre></div></div><div class="note">The empty research playbooks are <b>out of scope</b>. The only files touched are the type list, the inference rule, the order and the description. <code>conjure-prototypes.md</code> is deleted.</div></section><section class="slide"><h2>04 · Before and after: skills touched · slide 5</h2><h1>/cross-execute prototype.md</h1><div class="two"><div class="box before"><b>Before</b><ol><li>Scope the decision</li><li>Gather references</li><li>Build throwaway variants in scratch</li><li>Variants behind a switcher</li><li>Verify on the matching surface</li><li>Decide; report</li></ol></div>
+<div class="box after"><b>After</b><ol><li>Scope the decision</li><li class="add">Check <code>plan/plan-&lt;id&gt;/prototypes/*/README.md</code>: if a saved prototype already answers this decision, reuse its verdict and stop</li><li class="add">No saved answer: a hands-on run pauses and your chat offers /cross-prototype; a hands-off run carries on below and never calls it</li><li>Gather references</li><li>Build throwaway variants <span class="add">(same real/dummy marking and verdict format as /cross-prototype)</span></li><li>…the rest is unchanged…</li></ol></div></div></section><section class="slide"><h2>04 · Before and after: skills touched · slide 6</h2><h1>A saved prototype</h1><div class="two"><div class="box"><pre>plan/plan-5/prototypes/
 └── 01-plan-view-refresh/
     ├── README.md
-    ├── option-a-polling/
-    │   ├── serve.py
-    │   └── page.html
     └── option-b-sse/
         ├── serve.py
         ├── page.html
         └── watch.py</pre>With no plan picked, it goes to <code>prototypes/01-…/</code> at the project root instead.</div>
 <div class="box"><b>README.md</b><pre># Prototype: How the Plan View refreshes
-Question: how does the page learn plan-N.md changed?
-Demo: plan/plan-5/demos/01-live-refresh.html
-Called by: grill-how (plan 5, step 3)
+Question:  how does the page learn plan-N.md changed?
+Demo:      plan/plan-5/demos/01-live-refresh.html
+Picked:    B, the server announces. Why: "feels right"
+Rejected:  A, the page checks. Why: "noticeable delay"
+Run:       python3 option-b-sse/serve.py
+REAL:      file watch, announcement, page listener
+DUMMY:     none
+Sources:   &lt;links&gt;
 
-## Options
-| | Approach | Run | Real | Dummy |
-| A | polling 500ms | python3 option-a-polling/serve.py
-|   | fetch loop, re-render | plan rendering |
-| B | SSE | python3 option-b-sse/serve.py
-|   | real serve-plan.py, watch, stream | plan rendering |
-
-## Verdict
-Picked: B. Why: ~40 ms lag vs ~400 ms; no new dependency.
-Plan link: specs (2 how lines in plan-5.md)</pre></div></div></section><section class="slide"><h2>04 · Before and after: skills touched · slide 7</h2><h1>What done looks like</h1><table><tr><th>Check</th><th>Done when</th></tr>
+The real build may start from the REAL parts, which must
+pass the same tests and review. Never reuse DUMMY parts.</pre></div></div></section><section class="slide"><h2>04 · Before and after: skills touched · slide 7</h2><h1>What done looks like</h1><table><tr><th>Check</th><th>Done when</th></tr>
 <tr><td>new skill</td><td><code>/cross-prototype</code> runs the flow in demos 01 and 02</td></tr>
 <tr><td>/grill-how</td><td>offers it, yes/no, and never runs it without a yes; /grill-how-with-docs does the same through /grill-how</td></tr>
 <tr><td>/cross-research</td><td>7 types; a "try it" request ends with the /cross-prototype pointer</td></tr>
-<tr><td>/cross-execute</td><td>reuses a matching saved verdict; can call /cross-prototype</td></tr>
-<tr><td>saved folder</td><td>README plus every option, in the plan folder or project <code>prototypes/</code></td></tr></table></section><div class="hint">← → to move</div><div class="num" id="n"></div><script>const s=[...document.querySelectorAll('.slide')];let i=0;function go(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach((x,k)=>x.classList.toggle('on',k===i));document.getElementById('n').textContent=(i+1)+' / '+s.length;}
+<tr><td>/cross-execute</td><td>reuses a matching saved verdict; otherwise hands-on brings you in, hands-off decides alone</td></tr>
+<tr><td>saved folder</td><td>README plus the picked option only, in the plan folder or project <code>prototypes/</code></td></tr></table></section><div class="hint">← → to move</div><div class="num" id="n"></div><script>const s=[...document.querySelectorAll('.slide')];let i=0;function go(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach((x,k)=>x.classList.toggle('on',k===i));document.getElementById('n').textContent=(i+1)+' / '+s.length;}
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1);});go(0);</script></body></html>

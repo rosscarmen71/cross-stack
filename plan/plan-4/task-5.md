@@ -1,6 +1,6 @@
 # Sub-plan: The docs know /cross-prototype
 
-**plan-id:** 4  ·  **task-id:** 4.5  ·  **Date:** 2026-12-02  ·  **Status:** in progress
+**plan-id:** 4  ·  **task-id:** 4.5  ·  **Date:** 2026-12-02  ·  **Status:** approved
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
@@ -8,7 +8,7 @@
 
 
 ## Goal
-Make the six docs list `/cross-prototype` and say research has seven Output Types.
+Make the docs list `/cross-prototype` and say research has seven Output Types.
 
 ## Why
 - **Why the user wants this:** Inherited from the plan: a prototype mainly strengthens the how, by proving with real code how something could be built; it is expensive, so it always asks first.
@@ -24,7 +24,7 @@ Make the six docs list `/cross-prototype` and say research has seven Output Type
 
 
 ## Final State
-`README.md`, `docs/skill-catalogue.md`, `docs/picking-a-skill.md`, `docs/architecture.md`, the pick-a-skill diagram and `GLOSSARY.md` agree with the new skill set.
+`README.md`, `docs/skill-catalogue.md`, `docs/picking-a-skill.md`, the pick-a-skill diagram and `GLOSSARY.md` agree with the new skill set.
 
 ### Final Verification
 - `plan/plan-4/task-5-demos/01-doc-edits.spec.md`: each doc edit, and the new diagram node. Playbook: `spec`.
@@ -33,7 +33,7 @@ Make the six docs list `/cross-prototype` and say research has seven Output Type
 
 
 ## Current Delta
-- No doc names `/cross-prototype`; `GLOSSARY.md` line 137 says eight Output Types, including `prototypes`; README's agents install loop has only `cross-research-chef`.
+- No doc names `/cross-prototype`; the `GLOSSARY.md` `Output Type` entry says eight, including `prototypes`.
 
 
 

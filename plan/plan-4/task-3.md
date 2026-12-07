@@ -1,6 +1,6 @@
 # Sub-plan: /cross-research hands off to /cross-prototype
 
-**plan-id:** 4  ·  **task-id:** 4.3  ·  **Date:** 2026-12-02  ·  **Status:** in progress
+**plan-id:** 4  ·  **task-id:** 4.3  ·  **Date:** 2026-12-02  ·  **Status:** approved
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

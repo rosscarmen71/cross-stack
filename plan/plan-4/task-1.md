@@ -1,6 +1,6 @@
-# Sub-plan: Write /cross-prototype and its builder
+# Sub-plan: Write /cross-prototype
 
-**plan-id:** 4  ·  **task-id:** 4.1  ·  **Date:** 2026-12-02  ·  **Status:** in progress
+**plan-id:** 4  ·  **task-id:** 4.1  ·  **Date:** 2026-12-02  ·  **Status:** approved
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
@@ -8,7 +8,7 @@
 
 
 ## Goal
-Write the `/cross-prototype` skill, its README template, its two shape playbooks and the background `cross-prototype-chef` agent, so a run follows the flow of the plan's demos 01–03.
+Write the `/cross-prototype` skill, its README template, and its two shape playbooks, and delete the background `cross-prototype-chef` agent, so a run follows the flow of the plan's demos 01–03.
 
 ## Why
 - **Why the user wants this:** Inherited from the plan: a prototype mainly strengthens the how, by proving with real code how something could be built; it is expensive, so it always asks first.
@@ -21,31 +21,31 @@ Write the `/cross-prototype` skill, its README template, its two shape playbooks
 - `GLOSSARY.md` and ADR 0010 (already written in step 3.1).
 
 ## Permissions
-- None beyond the plan's.
+- (From the plan.) This Task may delete `agents/cross-prototype-chef/AGENT.md`.
 
 
 ## Final State
-`skills/cross-prototype/` holds `SKILL.md`, `templates/prototype-readme.md`, `playbooks/shape-logic.md` and `playbooks/shape-visual.md`, and `agents/cross-prototype-chef/AGENT.md` exists. Together they define every rule of the plan's Final Verification that concerns the skill itself.
+`skills/cross-prototype/` holds `SKILL.md`, `templates/prototype-readme.md`, `playbooks/shape-logic.md` and `playbooks/shape-visual.md`, and `agents/cross-prototype-chef/` does not exist. Together they define every rule of the plan's Final Verification that concerns the skill itself.
 
 ### Final Verification
-- `plan/plan-4/task-1-demos/01-skill-files.slides.html` (+ `.spec.md`): one slide per file, giving its purpose and required sections, the brief, the three builder phases and the SKILL.md steps. Playbook: `slides`.
+- `plan/plan-4/task-1-demos/01-skill-files.slides.html` (+ `.spec.md`): the files, the SKILL.md steps, who does what, the two playbooks and the README template. Playbook: `slides`.
 - The plan's global demos 01, 02 and 03 hold for this Task: every path and moment in them is defined in these files.
-- Plan non-negotiables N1–N9 and N12–N16 are each stated in `SKILL.md`, `AGENT.md` or a playbook, as the task demo's spec maps.
+- Plan non-negotiables N1–N9 and N12–N17 are each stated in `SKILL.md` or a playbook, as the task demo's spec maps.
 
 
 
 ## Current Delta
-- `skills/cross-prototype/` is empty; `agents/cross-prototype-chef/` does not exist.
+- On `cross/plan-4`, the four skill files and `agents/cross-prototype-chef/AGENT.md` exist and follow the design from before the 2026-12-07 revision. `SKILL.md` hands proposing, building and revising to the background agent, always runs `/grill-what` with no demo, saves every option, asks "link or specs?" and edits only `how`. `shape-logic.md` prints to the terminal only, `shape-visual.md` allows a variant switcher, and the README template is a full record. None of them is on `main`.
 
 
 
 ## How 
-- Plan `how` items Q1–Q6, Q10, Q13–Q18, Q20, Q21, N8, N9, N12, N13, N16 and the two preferences (cleanup, opus/medium) apply here.
-- `AGENT.md` frontmatter mirrors `agents/cross-research-chef/AGENT.md`: `name`, `description`, `model: opus`, `effort: medium`, `background: true`.
+- Plan `how` items Q2–Q6, Q15–Q18, Q20, Q21, every item marked 2026-12-07 that concerns the skill itself, N8, N9, N12, N13 and N16 apply here.
+- Start from the files on `cross/plan-4`: change what the revision changes and keep the rest.
 - `SKILL.md` frontmatter: `name: cross-prototype`, a `description` that holds the Q21 trigger phrases, `disable-model-invocation: false`.
 
 ### How out of scope
-- Installing the agent into `~/.claude/agents/` (the README install loop is Task 4.5).
+- none
 
 
 

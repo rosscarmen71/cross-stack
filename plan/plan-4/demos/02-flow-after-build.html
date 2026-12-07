@@ -117,7 +117,7 @@
   "tree": {
     "id": "b1",
     "type": "action",
-    "label": "Build options: decided part real,|rest may be dummy; ≤300 lines / 5 files",
+    "label": "Build options: decided|part real, ≤600 lines",
     "children": [
       {
         "id": "b2",
@@ -143,21 +143,21 @@
                 "children": [
                   {
                     "answer": "into a plan",
-                    "id": "l",
+                    "id": "c",
                     "type": "question",
-                    "label": "Link it, or|pull specs?",
+                    "label": "Did the person|change the what?",
                     "children": [
                       {
-                        "answer": "link (polished)",
-                        "id": "ol",
+                        "answer": "no",
+                        "id": "on",
                         "type": "outcome",
-                        "label": "plan/plan-N/prototypes/nn-slug/|+ one how line links it"
+                        "label": "Winner saved; how|updated after a yes"
                       },
                       {
-                        "answer": "specs (rough)",
-                        "id": "os",
+                        "answer": "yes",
+                        "id": "oy",
                         "type": "outcome",
-                        "label": "plan/plan-N/prototypes/nn-slug/|+ how specs pointing back"
+                        "label": "Winner saved; how, what,|demo updated after a yes"
                       }
                     ]
                   },
@@ -165,7 +165,7 @@
                     "answer": "project prototypes/",
                     "id": "op",
                     "type": "outcome",
-                    "label": "prototypes/nn-slug/|at project root"
+                    "label": "Winner saved in|project prototypes/"
                   },
                   {
                     "answer": "don't save",
@@ -192,24 +192,24 @@
       "answers": {
         "v": "approves",
         "s": "into a plan",
-        "l": "link (polished)"
+        "c": "no"
       },
-      "text": "<b>Given</b> an approved prototype, <b>when</b> the person saves it into a plan they pick and chooses link, <b>then</b> the README and every option are saved to plan/plan-N/prototypes/&lt;nn&gt;-&lt;slug&gt;/ and one line in that plan's how links to it."
+      "text": "<b>Given</b> an approved prototype whose what did not change, <b>when</b> the person saves it into a plan they pick and says yes to the old → new list, <b>then</b> the README and the picked option are saved to plan/plan-N/prototypes/&lt;nn&gt;-&lt;slug&gt;/, that plan's how gets specs that link back to it, and any how line the pick contradicts is replaced."
     },
     {
       "answers": {
         "v": "approves",
         "s": "into a plan",
-        "l": "specs (rough)"
+        "c": "yes"
       },
-      "text": "<b>Given</b> an approved prototype, <b>when</b> the person saves it into a plan they pick and chooses specs, <b>then</b> the README and every option are saved to plan/plan-N/prototypes/&lt;nn&gt;-&lt;slug&gt;/ and that plan's how gets specs drawn from it, each pointing back to it."
+      "text": "<b>Given</b> an approved prototype in which the person changed the what, <b>when</b> the person saves it into a plan they pick and says yes to the old → new list, <b>then</b> the README and the picked option are saved to plan/plan-N/prototypes/&lt;nn&gt;-&lt;slug&gt;/, and that plan's how, its what, its demo and any affected task are updated to match."
     },
     {
       "answers": {
         "v": "approves",
         "s": "project prototypes/"
       },
-      "text": "<b>Given</b> an approved prototype, <b>when</b> the person picks project prototypes/, <b>then</b> the README and every option are saved to prototypes/&lt;nn&gt;-&lt;slug&gt;/ at the project root and no plan file is touched."
+      "text": "<b>Given</b> an approved prototype, <b>when</b> the person picks project prototypes/, <b>then</b> the README and the picked option are saved to prototypes/&lt;nn&gt;-&lt;slug&gt;/ at the project root and no plan file is touched."
     },
     {
       "answers": {

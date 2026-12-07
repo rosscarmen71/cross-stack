@@ -14,43 +14,23 @@ code{background:var(--code);padding:1px 5px;border-radius:4px}table{border-colla
 .box{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--card)}.before{border-color:var(--bad-b);background:var(--bad)}.after{border-color:var(--ok-b);background:var(--ok)}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px}.real{background:var(--ok);color:var(--ok-b);border:1px solid var(--ok-b)}.dummy{background:var(--warn);color:var(--warn-b);border:1px solid var(--warn-b)}
 .note{border-left:4px solid var(--acc);padding:6px 12px;margin:12px 0;color:var(--mute);font-size:14.5px}.del{text-decoration:line-through;color:var(--bad-b)}.add{color:var(--ok-b);font-weight:600}
-</style></head><body><section class="slide"><h2>Task 4.1 · /cross-prototype files · slide 1</h2><h1>Task 4.1: the five files</h1><pre>skills/cross-prototype/
-├── SKILL.md                       the main agent's steps: ask, loop, save
+</style></head><body><section class="slide"><h2>Task 4.1 · /cross-prototype files · slide 1</h2><h1>Task 4.1: the four files</h1><pre>skills/cross-prototype/
+├── SKILL.md                       every step: the agent you talk to runs it all
 ├── templates/prototype-readme.md  the README every saved prototype has
 └── playbooks/
-    ├── shape-logic.md             code/algorithm options, terminal output
-    └── shape-visual.md            options with a page, switchable variants
-agents/cross-prototype-chef/
-└── AGENT.md                       the background builder: PROPOSE, BUILD, REVISE</pre></section><section class="slide"><h2>Task 4.1 · /cross-prototype files · slide 2</h2><h1>SKILL.md: proposed steps</h1><table><tr><th>Step</th><th>Does</th><th>Rules it carries</th></tr>
-<tr><td>1 Take the input</td><td>reads Caller / Request / Demo / Context; stops if there's no Request</td><td>Q2</td></tr>
-<tr><td>2 Settle the what</td><td>a demo fixes it; with no demo, run /grill-what; with a missing demo, stop and ask</td><td>D3, Q7, N6</td></tr>
-<tr><td>3 Propose</td><td>start cross-prototype-chef (PROPOSE) with the brief</td><td>Q4, Q13, Q14, N8, N9</td></tr>
-<tr><td>4 Ask first</td><td>show the proposal: options, REAL/DUMMY, size, why N, new deps; yes / no / change</td><td>N1, N12, N14, Q10b</td></tr>
-<tr><td>5 Build</td><td>resume the chef (BUILD) with the approved list</td><td>N3, N5, N7, N15, N16</td></tr>
-<tr><td>6 Show and revise</td><td>open pages, paste run commands and output, REAL/DUMMY; resume (REVISE) until a verdict</td><td>Q17</td></tr>
-<tr><td>7 Save question</td><td>after approval: 4 answers; copy to prototypes/&lt;nn&gt;-&lt;slug&gt;/, fill README verdict</td><td>N2, Q5, Q6, N13</td></tr>
-<tr><td>8 Link or specs</td><td>append to the picked plan's how</td><td>N4, Q18</td></tr>
-<tr><td>9 Clean up</td><td>delete scratch when nothing is kept</td><td>Q5</td></tr></table>
-<div class="note">Same shape as /cross-research: numbered steps with GOALS and STEPS, Non-Negotiables at the top, principles announced with 📖.</div></section><section class="slide"><h2>Task 4.1 · /cross-prototype files · slide 3</h2><h1>AGENT.md: the builder</h1><div class="two"><div class="box"><b>Frontmatter</b><pre>name: cross-prototype-chef
-model: opus
-effort: medium
-background: true</pre><b>Brief (5 items, inline)</b><ol><li>Request</li><li>The what: demo paths, or the /grill-what result</li><li>Context</li><li>Scratch folder</li><li>Absolute paths: SKILL.md, the 2 playbooks, the README template</li></ol></div>
-<div class="box"><b>Phases</b><ul><li><b>PROPOSE</b>: look up the usual approaches (own search terms), return the options, sizes, REAL/DUMMY, why N, new deps</li><li><b>BUILD</b> (resumed with the approved list): build in scratch and report run commands, output and sizes</li><li><b>REVISE</b> (resumed with a request): change only what was asked, then report again</li></ul><b>Rules</b>: may read project files; writes only to scratch; never asks the user; never edits the project; never calls /cross-research.</div></div></section><section class="slide"><h2>Task 4.1 · /cross-prototype files · slide 4</h2><h1>The two shape playbooks</h1><div class="two"><div class="box"><b>shape-logic.md</b><br>For algorithms, data flow, back-end choices.<ul><li>one folder per option, one run command</li><li>prints its output to the terminal on a sample input</li><li>the same sample input for every option, so they can be compared</li><li>python3 standard library, or what's already installed</li></ul></div>
-<div class="box"><b>shape-visual.md</b><br>For anything with a page.<ul><li>one page per option, or one page with a variant switcher</li><li>opens as a local file, or through a python3 stdlib server</li><li>works in Chrome and Safari on macOS</li><li>a log as well, when there is behavior behind the page</li></ul></div></div><div class="note">The builder reads only the playbook for the shape it is building.</div></section><section class="slide"><h2>Task 4.1 · /cross-prototype files · slide 5</h2><h1>templates/prototype-readme.md</h1><pre># Prototype: &lt;how question&gt;
-Question: &lt;one line&gt;
-Demo: &lt;path or "none (what from /grill-what, below)"&gt;
-Called by: &lt;Caller or "person"&gt;
+    ├── shape-logic.md             logic options: a page to click, or the terminal
+    └── shape-visual.md            layout and interaction options, one tab each
 
-## What (only with no demo)
-&lt;the /grill-what result&gt;
+<span class="del">agents/cross-prototype-chef/AGENT.md</span>   deleted: no background builder</pre><div class="note">All five files exist on <code>cross/plan-4</code> in their old form. This Task revises four and deletes the fifth.</div></section><section class="slide"><h2>Task 4.1 · /cross-prototype files · slide 2</h2><h1>SKILL.md: the steps</h1><table><tr><th>Step</th><th>Does</th><th>Rules it carries</th></tr><tr><td>1 Take the input</td><td>reads Caller / Request / Demo / Context; stops if there's no Request</td><td>Q2</td></tr><tr><td>2 Settle the what</td><td>a demo is the what; with no demo, one sentence, or /grill-what when it would have to guess; with a missing demo, says so and waits</td><td>N6</td></tr><tr><td>3 Find approaches</td><td>skipped when the person named one; project code, then at most 5 web searches; best 3–4 + "also considered"; the deeper look, marked off</td><td>Q4, N8, N9</td></tr><tr><td>4 Ask first</td><td>options, REAL/DUMMY, size, why N, new deps, the one-sentence what; yes / no / change</td><td>N1, N12, N14</td></tr><tr><td>5 Build</td><td>builds the approved options in scratch, tiny or on a copy; stops and asks when one won't fit</td><td>N3, N5, N7, N13, N15, N16</td></tr><tr><td>6 Show and revise</td><td>opens each option in its own tab; run commands, output, REAL/DUMMY; mixes; names any change to the what</td><td>Q17, N6</td></tr><tr><td>7 Save question</td><td>after approval: 4 answers; copies the README and the picked option only</td><td>N2, N13, N17, Q5, Q6</td></tr><tr><td>8 Update the plan</td><td>specs that link back, plus everything else the choices affect; one old → new list, one yes</td><td>N4, Q18</td></tr><tr><td>9 Clean up and return</td><td>deletes the scratch folder; returns the verdict and every plan file changed</td><td>Q5</td></tr></table><div class="note">Same shape as /cross-research: numbered steps with GOALS and STEPS, Non-Negotiables at the top, principles announced with 📖.</div></section><section class="slide"><h2>Task 4.1 · /cross-prototype files · slide 3</h2><h1>Who does what</h1><div class="two"><div class="box "><b>The agent you are talking to</b><ul><li>looks up approaches with its own search terms</li><li>asks you, builds, shows and revises</li><li>saves, and updates the picked plan after your yes</li></ul></div><div class="box "><b>A background agent that needs a prototype</b><ul><li>never builds or asks you itself</li><li>hands the call (<code>Caller:</code>, <code>Request:</code>, <code>Demo:</code>, <code>Context:</code>) to the main agent</li><li>gets back the verdict, the saved folder and the plan files changed</li></ul></div></div></section><section class="slide"><h2>Task 4.1 · /cross-prototype files · slide 4</h2><h1>The two shape playbooks</h1><div class="two"><div class="box "><b>shape-logic.md</b><br>For algorithms, data flow, back-end choices.<ul><li>a clickable page whenever there is something to press or watch: buttons, and the state shown after each press</li><li>the terminal only for things like speed comparisons</li><li>the same sample input for every option, so they can be compared</li><li>one folder and one run command per option</li></ul></div><div class="box "><b>shape-visual.md</b><br>For layout and interaction.<ul><li>3 options by default, 5 at most, different in layout or interaction</li><li>starts on a copy of the existing page when there is one</li><li>one browser tab per option, no switcher</li><li>opens as a local file, or through a python3 stdlib server, in Chrome and Safari on macOS</li></ul></div></div><div class="note">Only the playbook for the shape being built is read.</div></section><section class="slide"><h2>Task 4.1 · /cross-prototype files · slide 5</h2><h1>templates/prototype-readme.md (🟡 unsure)</h1><pre># Prototype: &lt;how question&gt;
+Question:  &lt;one line&gt;
+Demo:      &lt;path, or "none. What: &lt;one sentence&gt;"&gt;
+Picked:    &lt;option&gt;. Why: &lt;the person's reason&gt;
+Rejected:  &lt;option&gt;. Why: &lt;the person's reason&gt;   (one line each)
+Run:       &lt;one-line command&gt;
+REAL:      &lt;parts&gt;
+DUMMY:     &lt;parts&gt;
+Sources:   &lt;links&gt;
 
-## Approaches considered
-| Approach | Size | Built? | Why / why not |   + sources
-
-## Options
-| Option | Folder | Run | REAL | DUMMY | Lines / files |
-
-## Verdict
-Picked: &lt;option&gt;. Why: &lt;user's reason&gt;.
-Plan link: &lt;link | specs | none&gt;</pre></section><div class="hint">← → to move</div><div class="num" id="n"></div><script>const s=[...document.querySelectorAll('.slide')];let i=0;function go(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach((x,k)=>x.classList.toggle('on',k===i));document.getElementById('n').textContent=(i+1)+' / '+s.length;}
+The real build may start from the REAL parts, which must
+pass the same tests and review. Never reuse DUMMY parts.</pre><div class="note">One screen. /cross-execute reads the Picked line as the verdict. When the prototype is saved outside a plan and the person changed the what, one more line says so.</div></section><div class="hint">← → to move</div><div class="num" id="n"></div><script>const s=[...document.querySelectorAll('.slide')];let i=0;function go(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach((x,k)=>x.classList.toggle('on',k===i));document.getElementById('n').textContent=(i+1)+' / '+s.length;}
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1);});go(0);</script></body></html>

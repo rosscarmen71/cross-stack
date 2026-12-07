@@ -1,7 +1,7 @@
 | id | label        | covers                                   | files    | waits-for          | run by    | status      |
 |----|--------------|------------------------------------------|----------|--------------------|-----------|-------------|
-| T1 | task         | Task 4.1                                 | Road Map |                    | sub-agent | done        |
-| V1 | verification | Checks of Task 4.1                       |          | T1                 | with T1   | done        |
+| T1 | task         | Task 4.1                                 | Road Map |                    | sub-agent | pending     |
+| V1 | verification | Checks of Task 4.1                       |          | T1                 | with T1   | pending     |
 | T2 | task         | Task 4.2                                 | Road Map | V1                 | sub-agent | pending     |
 | V2 | verification | Checks of Task 4.2                       |          | T2                 | with T2   | pending     |
 | T3 | task         | Task 4.3                                 | Road Map | V1                 | sub-agent | pending     |
@@ -16,6 +16,8 @@
 | E1 |              | ship the run                             |          | V7                 | sub-agent | pending     |
 
 Plan branch: `cross/plan-4`, started from `main`.
+
+2026-12-07: T1 and V1 are reopened (`done` → `pending`) because the plan was revised. `test/plan_4/` on the plan branch still checks the old design and must be updated by a Verification Handler before T1 runs.
 
 ## Needs human
 
