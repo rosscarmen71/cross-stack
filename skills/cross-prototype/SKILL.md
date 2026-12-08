@@ -15,7 +15,7 @@ Paths below are relative to this file's real location (resolve the symlink first
 
 * **Nothing before go.** Build, install, sign up for and pay for nothing until the user says go to your proposal. This holds when they typed the command, named the way to do it, or said yes to another skill's offer.
 * **The user decides.** Say which version you would choose and why, but never pick. Silence is not a verdict. "I like B" is not a pick until they confirm it.
-* **Never touch the project or real data.** Read any project file you need. Write only in the folder that `prototype.py start` prints. The one exception is the lines the user says yes to adding to their plan (step 6).
+* **Never touch the project or real data.** Read any project file you need. Write only in the folder that `prototype.py start` prints, your own test scripts and test copies too (in `<folder>/scratch/`), so that they are deleted with the rest. The one exception is the lines the user says yes to adding to their plan (step 6).
 * **Save and delete only with `prototype.py`.** Never commit, push, copy out or remove a session's folder by hand. If it fails, pass on its reason and fix the cause. Never work around it.
 * **Build it yourself, in this chat.** Start no agent to build a version. If you are a background agent, build nothing: hand the question back to the main agent.
 * **Never show a broken version as if it worked.** Open and try every version yourself first. Fix what fails, or say plainly that it does not work.
@@ -45,15 +45,17 @@ STEPS:
 1. **Work out the goal** from the request, or from a demo if there is one. Ask only when you cannot make a fair guess. If the user points to a demo that does not exist, say that you can't find it and wait. Never guess what was in it, and never change a demo without the user.
 2. **Choose the kind of question** and read only its playbook. If a request holds more than one, propose the one the others depend on first.
 
-   | Question | Playbook |
-   |---|---|
-   | How should it look? | `playbooks/look.md` |
-   | Which way should it work? | `playbooks/way.md` |
-   | Does this one idea work? | `playbooks/idea.md` |
+   | Question | Such as | Playbook |
+   |---|---|---|
+   | How should it look? | "How should a to-do list look?" | `playbooks/look.md` |
+   | Which way should it work? | "Should it save by itself or with a Save button?" | `playbooks/way.md` |
+   | Does this one idea work? | "Can I reorder a list by dragging?" | `playbooks/idea.md` |
 
-3. **Find ways to do it**, unless the user named the way. Look at the project, and do a quick web search.
+   When the user names one idea, they ask about that idea only. Never add other ways to compare it with.
+
+3. **Find ways to do it**, unless the user named the way. Do both, every time: look at the project, and do a quick web search, even when you already know some ways.
 4. **Choose the versions.** They must be really different: switching later would mean rewriting code, not changing a setting. If there is only one sensible way, say so and propose one. Never add filler.
-5. **Show the proposal** and wait:
+5. **Show the proposal** and wait. Keep it to these parts, short enough to read in half a minute. Leave out sources, how it would be coded, and which version you expect to win:
 
    > **Here is what I'd build. Nothing is built yet.**
    >
@@ -98,7 +100,7 @@ There is no time limit.
 
 ## 3. Let Them Try
 
-Open the versions in the user's browser (`python3 -m webbrowser "file://<page>"`). Say where they are, list 2 to 4 things to try, and say which you would choose and why. End by leaving the choice to them.
+Open the versions in the user's browser (`python3 -m webbrowser "file://<page>"`). Say that they are open, list 2 to 4 things to try, and say in a sentence which you would choose and why. End by leaving the choice to them. Keep it that short: leave out file paths and how you tested, and mention only what does not work or what you could not check.
 
 Then follow what they say, for as long as they like:
 
@@ -112,11 +114,11 @@ Then follow what they say, for as long as they like:
 | Reject them all | Step 5 |
 | Move on without deciding | Pick nothing and save nothing. Say that the versions stay until this chat ends and are then deleted |
 
-**If the folder is gone,** the chat ended and was reopened. Say: "The versions were deleted when the chat ended. Do you want me to make them again? They may not come out exactly the same." On yes, build the same versions again from step 2. On no, nothing is kept.
+**Check that the folder is still there before every change.** If it is gone, the chat ended and was reopened. Never make the folder again by hand. Say: "The versions were deleted when the chat ended. Do you want me to make them again? They may not come out exactly the same." On yes, build the same versions again from step 2. On no, nothing is kept.
 
 ### Too Big
 
-Before a version goes over 600 lines or 5 files, build nothing more and ask, every time. Say how big it would get, which choice you would make, and offer:
+Before a version goes over 600 lines or 5 files, build nothing more and ask, every time. This comes first, also when the change alters the goal. Say how big it would get and which choice you would make, and always offer all three:
 
 * **Cut it down**, and what is lost.
 * **Let it grow** to a size you name. A yes covers only that size: ask again before going over it.
