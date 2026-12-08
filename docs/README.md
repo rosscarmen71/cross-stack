@@ -16,6 +16,7 @@
 * [When It Stops And Asks You](when-it-asks-you.md)
 * [What Ends Up On Disk](plan-files.md)
 * [Show A Plan From Your Terminal](show-plan.md)
+* [Show A Saved Prototype Again](show-prototype.md)
 
 ## How It Works
 * [Architecture](architecture.md)

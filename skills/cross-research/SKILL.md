@@ -1,6 +1,6 @@
 ---
 name: cross-research
-description: Return researched findings backed by sources, as one or more Output Types (answer, options, best-practices, standards, principles, explanation, examples, prototypes), for a Research Request from the user or from another skill. Use when someone says "I don't know what to do", "not sure", "not sold on this", "get into the weeds", "come up with examples", "explain", "research" or "what does this mean". Not for "teach me" requests, which belong to a future /cross-teach.
+description: Return researched findings backed by sources, as one or more Output Types (answer, options, best-practices, standards, principles, explanation, examples), for a Research Request from the user or from another skill. Use when someone says "I don't know what to do", "not sure", "not sold on this", "get into the weeds", "come up with examples", "explain", "research" or "what does this mean". Not for "teach me" requests, which belong to a future /cross-teach.
 disable-model-invocation: false
 ---
 
@@ -90,7 +90,7 @@ STEPS:
 2. **Give each part exactly one Research Scope, set by the outcome wanted, not by the material read:**
    * `narrow`: the findings serve one specific task, choice or problem. Anything for a specific task or a specific choice is narrow, including the background reading done to get there.
    * `broad`: a sourced finding about a field, not yet tied to a decision. Research to get grounded in a field.
-3. **Give each part at least one Output Type.** These are the only 8:
+3. **Give each part at least one Output Type.** These are the only 7:
    * `answer`: one direct answer, with evidence.
    * `options`: viable choices compared, with a recommendation.
    * `best-practices`: what practitioners do, and why.
@@ -98,16 +98,15 @@ STEPS:
    * `principles`: the underlying ideas that guide decisions.
    * `explanation`: why a finding is what it is (not a lesson).
    * `examples`: real cases, with references.
-   * `prototypes`: throwaway builds that try an idea.
 4. **Keep the given types, then infer.** Every type in `Outputs:` stays and is marked as given. Infer the rest from the wording:
    * "come up with examples", "different ways", "what do others do" → `examples`.
    * "get into the weeds", "dig into" → first `principles`, `best-practices` and `standards`, then the types asked for.
    * "not sold on this", "is this how it's done", "would I need …" → `standards`, then `examples`.
    * "does X guarantee …", "why", "what does this mean", "explain" → `explanation`.
    * "what are my choices", "which approach" → `options`; "which one should I use", "tell me" → `answer`.
-   * "try it", "build a quick version" → `prototypes`.
+   * "try it", "build a quick version" → no type of its own. Research the rest of the request, end the report by naming the question for `/cross-prototype`, and ask the user yes or no. Never start it without a yes.
 5. **None fits.** When no type fits a part cleanly, pick the closest one, mark it as the closest fit, and say so in the brief and the report.
-6. **Order the types in each part** so that what grounds comes before what builds on it: `principles` → `best-practices` → `standards` → `examples` → `options` → `explanation` → `answer` → `prototypes`.
+6. **Order the types in each part** so that what grounds comes before what builds on it: `principles` → `best-practices` → `standards` → `examples` → `options` → `explanation` → `answer`.
 7. **Order the parts.** Broad parts run before the narrow parts that use them, and their findings are passed on to those narrow parts.
 
 ## 4. Check Earlier Results

@@ -17,7 +17,7 @@ The ticket's question is easier to react to than to describe: how something shou
 
    That skill decides how many ways to show, asks the user before it builds, and revises with them. Every question it asks goes to the user.
 3. The result is right only when the user says so.
-4. If the user saved it, in a plan or in the project's `prototypes/` folder, also put a copy on its own branch, as `SKILL.md` says, and link to that. Leave the saved folder where it is.
+4. `/cross-prototype` saves it on a branch of its own. Link to that branch from the ticket, and save nothing again.
 
 ## Leaves Behind
 

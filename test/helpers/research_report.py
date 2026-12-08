@@ -18,7 +18,7 @@ plan/plan-5/task-1-demos/01-narrow-vs-broad.html:
 import re
 from urllib.parse import urlparse
 
-TYPES = ["principles", "best-practices", "standards", "examples", "options", "explanation", "answer", "prototypes"]
+TYPES = ["principles", "best-practices", "standards", "examples", "options", "explanation", "answer"]
 CONFIDENCE = ("high", "medium", "low")
 KINDS = ("primary", "practitioner", "forum")
 NOTICES = {

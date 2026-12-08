@@ -198,7 +198,7 @@ The agent that carries out one `Research Request` in the background from a fixed
 _Avoid_: research chef, researcher, research orchestrator
 
 **Output Type**:
-One of the eight forms a `Research Request`'s findings can take: `answer`, `options`, `best-practices`, `standards`, `principles`, `explanation`, `examples` or `prototypes`. Each has its own playbook.
+One of the seven forms a `Research Request`'s findings can take: `answer`, `options`, `best-practices`, `standards`, `principles`, `explanation` or `examples`. Each has its own playbook.
 _Avoid_: result type, deliverable, format
 
 **Research Scope**:

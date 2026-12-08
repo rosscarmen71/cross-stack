@@ -165,7 +165,7 @@ class Docs(Check):
         self.note("Output Type entry lists: %r" % listed)
         self.assertEqual(sorted(listed), sorted(OUTPUT_TYPES))
         in_skill = [t for t in OUTPUT_TYPES if re.search(r"`%s`" % re.escape(t), skill)]
-        self.assertEqual(in_skill, OUTPUT_TYPES, "SKILL.md does not use the glossary's 8 Output Types")
+        self.assertEqual(in_skill, OUTPUT_TYPES, "SKILL.md does not use the glossary's 7 Output Types")
         self.assertTrue(re.search(r"`narrow`", defs["Research Scope"]) and re.search(r"`broad`", defs["Research Scope"]))
         self.assertTrue(re.search(r"`narrow`", skill) and re.search(r"`broad`", skill), "SKILL.md does not use "
                         "the glossary's two Research Scopes")

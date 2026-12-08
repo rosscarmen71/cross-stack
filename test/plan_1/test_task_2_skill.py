@@ -113,7 +113,7 @@ class SkillFile(Check):
             r"agent caller|Caller:", r"(ask|asks) nothing|no questions", r"assumptions", r"closed",
         ], "step 2")
 
-    def test_step_3_defines_scope_by_outcome_and_lists_the_eight_output_types_once(self):
+    def test_step_3_defines_scope_by_outcome_and_lists_the_seven_output_types_once(self):
         body = self.step(3)
         self.assertContainsAll(body, [r"`?narrow`?", r"`?broad`?", r"outcome|serves?\b", r"exactly one|one scope|a single scope", r"at least one|≥ ?1",
                                       r"broad.*(before|first).*narrow|narrow.*after.*broad", r"closest",
@@ -126,7 +126,7 @@ class SkillFile(Check):
                                                    "standard", "best-practice", "explanations"]:
                 typed.setdefault(m.group(1), []).append(item)
         self.note("listed types: %r" % sorted(typed))
-        self.assertEqual(sorted(typed), sorted(OUTPUT_TYPES), "step 3 does not list exactly the 8 Output Types "
+        self.assertEqual(sorted(typed), sorted(OUTPUT_TYPES), "step 3 does not list exactly the 7 Output Types "
                          "with a one-line meaning each")
         twice = [t for t, items in typed.items() if len(items) > 1]
         self.assertEqual(twice, [], "Output Types listed more than once: %r" % twice)

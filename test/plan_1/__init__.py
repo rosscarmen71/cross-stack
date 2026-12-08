@@ -8,8 +8,7 @@ from test.helpers.base import FIXTURES, path
 
 AGENT = "agents/cross-research-chef/AGENT.md"
 SKILL = "skills/cross-research/SKILL.md"
-OUTPUT_TYPES = ["answer", "options", "best-practices", "standards", "principles", "explanation", "examples",
-                "prototypes"]
+OUTPUT_TYPES = ["answer", "options", "best-practices", "standards", "principles", "explanation", "examples"]
 PLAYBOOKS = ["scope-broad.md", "scope-narrow.md"] + ["conjure-%s.md" % t for t in OUTPUT_TYPES]
 # _Avoid_ words of the glossary's four research terms that can only be a synonym of them.
 AVOID = [r"research prompt", r"research task", r"\bresearchers?\b", r"orchestrator", r"result type", r"deliverable",

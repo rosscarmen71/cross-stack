@@ -19,7 +19,7 @@ An idea has arrived with too much undecided for one chat. Find the way to its **
 ## Non-Negotiables
 
 * **Never write product code.** No ticket does, and a map's Notes cannot allow it. The pull to just build it means it is time to finish the map. A hook refuses such edits for the rest of this chat. When it refuses, do not look for another way in: tell the user to open a new chat to build.
-* **Pass that rule on.** The hook does not reach agents you start. Use a read-only agent (`Explore`) to look things up, and tell any other agent: "Change no file in the project, and commit and push nothing." The agents that `/cross-research` and `/cross-prototype` start follow their own rules.
+* **Pass that rule on.** The hook does not reach agents you start. Use a read-only agent (`Explore`) to look things up, and tell any other agent: "Change no file in the project, and commit and push nothing." The agents that `/cross-research` starts follow their own rules.
 * **The user decides.** Never answer your own question, pick a prototype, or close a ticket that needs the user without their answer. Only research, and an errand you can do yourself, close without them. This covers closing a ticket as past the destination or no longer needed too: say why, and close it on their yes. Silence is not an answer.
 * **One ticket per chat.** Research is the exception: it runs in the background beside the ticket.
 * **Nothing is deleted.** Closed tickets, old answers and struck-through lines stay.
@@ -166,15 +166,15 @@ The user can say this in any cross-map chat.
 
 ## Files On Their Own Branch
 
-Research and prototype files go on a branch that holds nothing else. The user's branch and folder are not touched.
+Research files go on a branch that holds nothing else. The user's branch and folder are not touched. `/cross-prototype` saves its own files.
 
-1. From the project folder, with `<branch>` as `research/<map-name>-<ticket-name>` or `prototype/<map-name>-<ticket-name>`, in lowercase letters, digits and `-` only, make a temporary folder with `mktemp -d` and use its printed path, written out, as `<temp>`. Run each command below on its own, because the hook checks the folder before a command runs:
+1. From the project folder, with `<branch>` as `research/<map-name>-<ticket-name>`, in lowercase letters, digits and `-` only, make a temporary folder with `mktemp -d` and use its printed path, written out, as `<temp>`. Run each command below on its own, because the hook checks the folder before a command runs:
 
    ```sh
    git worktree add --orphan -b <branch> <temp>/files
    ```
 
-2. Put the files in `<temp>/files/research/` or `<temp>/files/prototypes/`.
+2. Put the files in `<temp>/files/research/`.
 3. Commit, push and remove the temporary folder. Skip the push if the project has no remote. If the project's own commit checks refuse the commit, tell the user. Never skip those checks.
 
    ```sh

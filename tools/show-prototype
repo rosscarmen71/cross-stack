@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Show a saved prototype again: list them, or open one in the browser.
+
+    show-prototype            list the project's saved prototypes
+    show-prototype calendar   open the pick of "calendar", and its note
+
+Run it anywhere inside a git project. Prototypes are kept on side branches named
+prototype/<name> (saved by skills/cross-prototype/tools/prototype.py). It opens a
+temporary copy of their files, so the project's files, index and checked-out branch never
+change. Listing also fetches origin's prototype/* branches into remote-tracking refs, which
+adds only git objects and those refs. Python 3 standard library only.
+"""
+
+import argparse
+import fcntl
+import html
+import importlib.util
+import os
+import re
+import shutil
+import sys
+import tempfile
+import webbrowser
+from pathlib import Path
+
+PROGRAM = Path(__file__).resolve().parent.parent / "skills/cross-prototype/tools/prototype.py"
+
+sys.dont_write_bytecode = True
+_spec = importlib.util.spec_from_file_location("prototype", PROGRAM)
+prototype = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(prototype)
+git, line, Failed, parse_note = prototype.git, prototype.line, prototype.Failed, prototype.parse_note
+
+COPY_PREFIX = "show-prototype-"
+COPY_MARKER = ".made-by-show-prototype"
+COPY_LOCK = ".lock"
+NO_GITHUB = "Couldn't check GitHub, so this shows only what is on this computer."
+NO_GIT = ("show-prototype: this folder is not in a git project. Without git, the prototypes are where you put them: "
+          "a folder per prototype with note.md and, next to it, pick/index.html. Open those in your browser.")
+PREFIXES = ("refs/heads/prototype/", "refs/remotes/origin/prototype/")
+
+
+def fetch_from_origin(project):
+    """Update the remote-tracking copies of origin's prototype/* branches. Returns False when that failed."""
+    if not prototype.has_origin(project):
+        return True
+    try:
+        git(project, "-c", "gc.auto=0", "-c", "maintenance.auto=false", "fetch", "--quiet", "--no-tags",
+            "--no-write-fetch-head", "--no-recurse-submodules", "origin",
+            "+refs/heads/prototype/*:refs/remotes/origin/prototype/*", timeout=10)
+        return True
+    except Failed:
+        return False
+
+
+def read_objects(project, command, specs):
+    """The answer of `git cat-file <command>` for each spec: (type, content) or None when it is missing."""
+    if not specs:
+        return []
+    out = git(project, "cat-file", command, data="".join(spec + "\n" for spec in specs).encode())
+    found, at = [], 0
+    for _ in specs:
+        end = out.index(b"\n", at)
+        header = out[at:end].split()
+        if header[-1] == b"missing":
+            found.append(None)
+            at = end + 1
+            continue
+        size = int(header[2]) if command == "--batch" else -1
+        found.append((header[1].decode(), out[end + 1:end + 1 + size]))
+        at = end + 2 + size
+    return found
+
+
+def saved_prototypes(project):
+    """{name: {"ref", "date", "question", "pick", "has_pick", "time"}} for the prototype/* branches that hold a note.
+    A branch made for anything else, or a name that exists both here and on GitHub, never crashes this."""
+    rows = line(git(project, "for-each-ref", "--format=%(refname) %(committerdate:unix)",
+                    "refs/heads/prototype", "refs/remotes/origin/prototype")).splitlines()
+    candidates = []
+    for row in rows:
+        ref, when = row.rsplit(" ", 1)
+        for prefix in PREFIXES:
+            if ref.startswith(prefix) and prototype.NAME.fullmatch(ref[len(prefix):]):
+                candidates.append((prefix != PREFIXES[0], ref[len(prefix):], ref, int(when)))
+    candidates.sort()
+    notes = read_objects(project, "--batch", ["%s:prototypes/%s/note.md" % (c[2], c[1]) for c in candidates])
+    pages = read_objects(project, "--batch-check", ["%s:prototypes/%s/pick/index.html" % (c[2], c[1]) for c in candidates])
+    found = {}
+    for (_, name, ref, when), note, page in zip(candidates, notes, pages):
+        info = parse_note(note[1].decode("utf-8", "replace")) if note and note[0] == "blob" else None
+        if info and name not in found:
+            found[name] = dict(info, ref=ref, time=when, has_pick=bool(page and page[0] == "blob"),
+                               question=prototype.one_line(info["question"]))
+    return found
+
+
+def pick_name(pick):
+    """B (Board) -> Board"""
+    match = re.fullmatch(r"[A-Z] \((.*)\)", pick or "")
+    return prototype.one_line(match.group(1) if match else pick or "")
+
+
+def list_prototypes(found, checked):
+    if not found:
+        print("No saved prototypes in this project yet. /cross-prototype saves one when you pick a version.")
+    else:
+        newest = sorted(sorted(found), key=lambda name: (found[name]["date"], found[name]["time"]), reverse=True)
+        width = max(map(len, newest))
+        for name in newest:
+            item = found[name]
+            pick = "none picked" if not item["pick"] else pick_name(item["pick"]) + ("" if item["has_pick"] else " (only a note)")
+            print("%-*s  %s  %s\n    %s" % (width, name, item["date"], pick, item["question"]))
+        print("\nOpen one with: show-prototype <name>")
+    if not checked:
+        print(NO_GITHUB)
+
+
+# The temporary copy
+
+def delete_old_copies():
+    """Delete the copies earlier runs made, except one that a run is still making (it holds the lock)."""
+    me = os.getuid()
+    for name in os.listdir(tempfile.gettempdir()):
+        folder = os.path.join(tempfile.gettempdir(), name)
+        try:
+            if (not name.startswith(COPY_PREFIX) or os.path.islink(folder) or os.lstat(folder).st_uid != me
+                    or not os.path.isfile(os.path.join(folder, COPY_MARKER))):
+                continue
+            lock = os.open(os.path.join(folder, COPY_LOCK), os.O_RDONLY)
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                shutil.rmtree(folder)
+            finally:
+                os.close(lock)
+        except OSError:
+            pass
+
+
+def make_copy_folder():
+    """A new folder in the temporary files. The returned lock stays held until this run ends."""
+    folder = Path(tempfile.mkdtemp(prefix=COPY_PREFIX))
+    lock = os.open(folder / COPY_LOCK, os.O_CREAT | os.O_RDWR, 0o600)
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    (folder / COPY_MARKER).write_text("Made by show-prototype. It deletes this folder the next time it runs.\n")
+    return folder, lock
+
+
+def copy_files(project, name, ref, folder):
+    """Write what the branch holds for this prototype to folder/files, without links or anything outside it."""
+    prefix = "prototypes/%s/" % name
+    files = {}
+    for path, (mode, content) in prototype.read_commit(project, ref).items():
+        if path.startswith(prefix) and mode in ("100644", "100755") and not {"", ".", "..", ".git"} & set(path.split("/")):
+            files[path[len(prefix):]] = (mode, content)
+    prototype.write_tree(folder / "files", files)
+
+
+# The page
+
+def inline(text):
+    parts, at = [], 0
+    for found in re.finditer(r"\\([^A-Za-z0-9\s])|\*\*([^*\n]+)\*\*|`([^`\n]+)`", text):
+        parts.append(html.escape(text[at:found.start()]))
+        escaped, bold, code = found.groups()
+        parts.append(html.escape(escaped) if escaped else "<b>%s</b>" % html.escape(bold) if bold else
+                     "<code>%s</code>" % html.escape(code))
+        at = found.end()
+    return "".join(parts) + html.escape(text[at:])
+
+
+def note_html(note):
+    """The note as the few kinds of block that prototype.py writes. Anything in it is escaped."""
+    out = []
+    for block in note.replace("\r\n", "\n").strip().split("\n\n"):
+        rows = block.split("\n")
+        if block.startswith("# "):
+            out.append("<h3>%s</h3>" % inline(block[2:]))
+        elif block.startswith("## "):
+            out.append("<h4>%s</h4>" % inline(block[3:]))
+        elif all(row.startswith("    ") for row in rows):
+            out.append("<pre>%s</pre>" % html.escape("\n".join(row[4:] for row in rows)))
+        elif all(row.startswith("- ") for row in rows):
+            out.append("<ul>%s</ul>" % "".join("<li>%s</li>" % inline(row[2:]) for row in rows))
+        else:
+            out.append("<p>%s</p>" % inline(" ".join(rows)))
+    return "\n".join(out)
+
+
+PAGE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%(title)s</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--dim:#62626a;--line:#d8d8d4;--box:#f1f1ee}
+@media(prefers-color-scheme:dark){:root{--bg:#18181a;--card:#222225;--ink:#f0f0f2;--dim:#a5a5ad;--line:#3c3c42;--box:#2c2c30}}
+*{box-sizing:border-box}html,body{height:100%%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+#tabs{display:flex;align-items:center;gap:4px;padding:8px 8px 0;background:var(--box);border-bottom:1px solid var(--line)}
+#tabs button{font:inherit;color:var(--dim);border:0;border-radius:8px 8px 0 0;padding:6px 14px;background:none;cursor:pointer}
+#tabs button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+#tabs button:focus-visible{outline:2px solid #3b82d6;outline-offset:-2px}
+#tabs p{margin:0 0 0 auto;padding:0 8px 6px;color:var(--dim);font-size:13px}
+iframe{flex:1;min-height:0;border:0;background:#fff}
+main{flex:1;overflow:auto;padding:24px}
+.w{max-width:560px;margin:auto}.w h3{margin:0 0 12px;font-size:21px}.w h4{margin:18px 0 2px}.w p{margin:0}.w ul{margin:0;padding-left:20px}
+pre{margin:6px 0;padding:8px 10px;background:var(--box);border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px ui-monospace,monospace}
+code{font:13px ui-monospace,monospace;background:var(--box);padding:1px 5px;border-radius:4px}
+</style></head><body>
+%(tabs)s
+%(pick)s
+<main id="note"%(note_hidden)s><div class="w">
+%(note)s
+</div></main>
+<script>
+var tabs = document.querySelectorAll('#tabs button');
+Array.prototype.forEach.call(tabs, function (button) {
+  button.onclick = function () {
+    var pick = button.dataset.t === 'pick';
+    document.getElementById('pick').hidden = !pick;
+    document.getElementById('note').hidden = pick;
+    Array.prototype.forEach.call(tabs, function (other) { other.setAttribute('aria-pressed', other === button); });
+  };
+});
+</script></body></html>
+"""
+
+
+def write_page(folder, item, note):
+    pick = pick_name(item["pick"])
+    tabs = pick_html = ""
+    if item["has_pick"]:
+        tabs = ('<div id="tabs"><button data-t="pick" aria-pressed="true">%s</button>'
+                '<button data-t="note" aria-pressed="false">The note</button>'
+                '<p>A temporary copy. Your project is not changed.</p></div>' % html.escape(pick))
+        pick_html = '<iframe id="pick" src="files/pick/index.html" title="%s"></iframe>' % html.escape(pick)
+    page = PAGE % {"title": html.escape(item["question"]), "tabs": tabs, "pick": pick_html, "note": note_html(note),
+                   "note_hidden": " hidden" if item["has_pick"] else ""}
+    (folder / "index.html").write_text(page, encoding="utf-8")
+
+
+def open_prototype(project, name, item, show):
+    folder, lock = make_copy_folder()
+    copy_files(project, name, item["ref"], folder)
+    note = (folder / "files/note.md").read_text(encoding="utf-8", errors="replace")
+    write_page(folder, item, note)
+    url = (folder / "index.html").as_uri()
+
+    opened = show and webbrowser.open(url)
+    if item["has_pick"]:
+        what = "%s and its note" % pick_name(item["pick"])
+        said = "Opened %s in your browser." % what if opened else what[0].upper() + what[1:] + ":"
+    else:
+        said = ("None was picked" if not item["pick"] else "Only the note was kept, not the code")
+        said += ", so there is only a note." + (" Opened it in your browser." if opened else "")
+    if show and not opened:
+        said += "\nNo browser could be started. Open this address yourself:"
+    print("%s\n%s\n%s" % (item["question"], said, url))
+    os.close(lock)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="show-prototype", description="List a project's saved prototypes, or open one in the browser.")
+    parser.add_argument("name", nargs="?", help="the prototype to open, as listed; leave it out to list them")
+    parser.add_argument("--no-open", action="store_true", help="print the page's address, but do not open it")
+    args = parser.parse_args()
+
+    delete_old_copies()
+    try:
+        project = Path.cwd().resolve()
+        if not prototype.has_git(project):
+            return NO_GIT
+        if args.name is None:
+            checked = fetch_from_origin(project)
+            return list_prototypes(saved_prototypes(project), checked)
+        found, checked = saved_prototypes(project), True
+        if args.name not in found:
+            checked = fetch_from_origin(project)
+            found = saved_prototypes(project)
+        if args.name not in found:
+            return ('show-prototype: no prototype "%s" in this project. Run show-prototype to list them.%s'
+                    % (args.name, "" if checked else "\n" + NO_GITHUB))
+        open_prototype(project, args.name, found[args.name], not args.no_open)
+    except Failed as error:
+        return "show-prototype: %s" % error
+
+
+if __name__ == "__main__":
+    sys.exit(main())
