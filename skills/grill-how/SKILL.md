@@ -36,6 +36,7 @@ The session is done when the frontier is empty: every branch of the design tree 
 - **Flag `what` changes**: if an answer would change `what` the user wants, that is a red flag. Stop, tell the user it changes `what`, and return it under **What changes** so the caller can re-grill `what`. Do not quietly apply it.
 - **Ground recommendations in the codebase**: base every recommended answer on the project's existing patterns and conventions, found by a sub-agent. Present the real options with a one-line trade-off each, and say clearly when a recommendation breaks an existing convention.
 - **Push for specific and comparable**: push back on every vague answer until it is as specific as the user will agree to. The goal is that the finished work can be clearly **compared** against it to tell whether it was followed. Measurable is good when it fits, but most `how` decisions are not numeric. Stop pushing only when it is specific, or the user explicitly says it is good enough.
+- **Offer a prototype**: when a question has 2 or more really different answers and seeing them run would help the user choose, or the user says "try it", offer `/cross-prototype` with a yes/no. Never run it without a yes.
 - **Always ask why**: after every decision the user makes about `how`, ask why. Record the reason only if it is substantive, meaning it could inform decisions later. If the user skips the question or gives a trivial answer, move on.
 
 ## Return

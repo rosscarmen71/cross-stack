@@ -16,12 +16,14 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 | `/cross-verification` | You want the Checks for a plan without running it | The Checks and a Coverage Map. `/cross-execute` normally runs this for you |
 | `/grill-what` | You have an idea and want it pinned down | A list of decisions and a "done when" list |
 | `/grill-how` | What you want is settled and the approach is not | A list of directions for building it |
+| `/cross-prototype` | It's easier to choose by trying it than by talking about it | Small versions that really run, then your pick and a note |
 | `/grill-non-negotiables` | You want to find the requirements you will not trade away | Each one made specific, with a way to verify it |
 | `/grill-with-docs` | You want a general interview that also updates `GLOSSARY.md` and decision records | Decisions, plus the updated files |
 | `/cross-research` | You want a question answered or options compared with sources, not from memory | Findings as Output Types, in chat |
 
 `/cross-map`, `/cross-plan`, `/arena` and `/create-verification-skill` can only be started by you typing them. Claude will not start them on its own. The one exception is a plan ticket on a map you started, which follows `/cross-plan` with you.
 `/cross-research` can also be started by another skill, with a `Caller:` line.
+`/cross-prototype` can too, and it builds nothing until you say go.
 
 ## What the two main skills call for you
 

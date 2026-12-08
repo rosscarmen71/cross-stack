@@ -28,6 +28,7 @@ The repo also holds the supporting skills this relies on: interview ("grilling")
 | [`/cross-verification`](skills/cross-verification/SKILL.md) | Nothing; `/cross-execute` runs it | The **Verification Layer**: every Check, and a **Coverage Map** listing which Checks prove which requirement |
 | [`/cross-execute`](skills/cross-execute/SKILL.md) | Choose the settings, answer if an agent gets stuck, approve the result | A **Plan Branch** holding all the work, and one pull request |
 | [`/cross-research`](skills/cross-research/SKILL.md) | Answer a few questions; read the findings | Findings as one or more **Output Types**, in chat; saved to `research/` on request |
+| [`/cross-prototype`](skills/cross-prototype/SKILL.md), when something is easier to try than to describe | Say go to its proposal, try the versions, pick one or none | Your pick and a note of the decision, on a side branch that is never merged |
 
 ## A walk-through
 
@@ -96,7 +97,8 @@ The Execution Agent first writes down everything the run will do and what each e
 ├── docs/                           the guides and diagrams, starting at workflow.md
 │   └── adr/                        six decision records: why it works this way
 ├── tools/
-│   └── show-plan                   terminal command: a plan, its Sub-plans and all demos on one page
+│   ├── show-plan                   terminal command: a plan, its Sub-plans and all demos on one page
+│   └── show-prototype              terminal command: list saved prototypes and open one
 └── skills/
     ├── cross-map/                  find the way through an effort with too much undecided
     │   ├── templates/  trackers/   what a map and a ticket hold, on GitHub or as local files
@@ -110,6 +112,9 @@ The Execution Agent first writes down everything the run will do and what each e
     │   └── playbooks/              one file per kind of work (see below)
     ├── cross-research/             answer a Research Request with sourced findings
     │   └── playbooks/              one per Research Scope and per Output Type
+    ├── cross-prototype/            try small running versions before deciding
+    │   ├── templates/  tools/      the page that flips between versions, the note, and saving and deleting
+    │   └── playbooks/              one per kind of question
     ├── grill-*/  domain-modeling/  interview skills, and glossary and ADR upkeep
     ├── principle-*/                working principles the other skills cite
     ├── architect/  arena/  interrogate/  why/  tdd/  ...   adapted from pstack
@@ -181,13 +186,34 @@ show-plan 12     # open plan 12
 
 **[See the guide and demo: `docs/show-plan.md`](docs/show-plan.md)**
 
+### `show-prototype`: look at a saved prototype again
+
+Lists the prototypes that `/cross-prototype` saved in a project, and opens one in your browser with its note. Your project does not change.
+
+**When to use it:** to try a pick again, or to read why you picked it or why you rejected every version.
+
+**How to use it:** set it up once, from the root of this repo, then open a new terminal:
+
+```sh
+echo "alias show-prototype='$PWD/tools/show-prototype'" >> ~/.zshrc
+```
+
+In any project with saved prototypes:
+
+```sh
+show-prototype                   # list them
+show-prototype todo-list-look    # open one
+```
+
+**[See the guide: `docs/show-prototype.md`](docs/show-prototype.md)**
+
 ## Status
 
 This is a work in progress.
 
 - `/cross-execute` has not yet been run end to end on a real plan. The hook has been tested with sample calls only.
 - Claude Code does not apply a sub-agent's hook to the agents that sub-agent starts (tested on 2.1.197), so `arena` and `interrogate` agents are started as `cross-runner-chef`, which carries the hook itself. Agents starting agents three levels deep, the frontmatter hooks and the hook's `agent_type` input were confirmed by the same test.
-- `/cross-map` has not yet been used on a real effort. Its research tickets are switched off until `/cross-research` is ready (the note at the top of [`research.md`](skills/cross-map/playbooks/research.md)), and its prototype tickets wait for `/cross-prototype`. Its hook does not reach agents started from the chat (tested on 2.1.197), so those are held by instructions only.
+- `/cross-map` has not yet been used on a real effort. Its research tickets are switched off until `/cross-research` is ready (the note at the top of [`research.md`](skills/cross-map/playbooks/research.md)). Its hook does not reach agents started from the chat (tested on 2.1.197), so those are held by instructions only.
 - [`merge.md`](skills/cross-execute/playbooks/merge.md) is a first adaptation of pstack's merge-conflict rules and has not been reviewed.
 - `architect` is a two-line version of pstack's skill, and `interrogate` is behind pstack's current one.
 - `skills/cross-mode/SKILL.md` is empty.
@@ -207,6 +233,7 @@ docs/
 ├── when-it-asks-you.md     every moment a run stops for you, and where your answer leads
 ├── plan-files.md           every file the stack writes in your project, and who reads it
 ├── show-plan.md            see a whole plan and its demos on one page, from your terminal
+├── show-prototype.md       list saved prototypes and open one, from your terminal
 ├── architecture.md         the skills, the agents and who may touch what
 ├── task-life-cycle.md      what happens to one Task, from Sub-plan to merge
 ├── judge-decision.md       what each Judge verdict leads to, and when a run stops for you
@@ -223,6 +250,7 @@ docs/
 | When will it stop and ask me something? | [`when-it-asks-you.md`](docs/when-it-asks-you.md) |
 | What are all these files in `plan/`? | [`plan-files.md`](docs/plan-files.md) |
 | How do I look through a plan and its demos? | [`show-plan.md`](docs/show-plan.md) |
+| How do I look at a saved prototype again? | [`show-prototype.md`](docs/show-prototype.md) |
 | How do the pieces fit together? | [`architecture.md`](docs/architecture.md) |
 | What does an agent do with one Task? | [`task-life-cycle.md`](docs/task-life-cycle.md) |
 | What happens when a Check fails? | [`judge-decision.md`](docs/judge-decision.md) |
