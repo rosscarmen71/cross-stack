@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototype versions</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--dim:#62626a;--line:#d8d8d4;--bad:#b3372f}
+@media(prefers-color-scheme:dark){:root{--bg:#18181a;--card:#222225;--ink:#f0f0f2;--dim:#a5a5ad;--line:#3c3c42;--bad:#ff9a90}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;display:flex;flex-direction:column}
+#stage{flex:1 1 0;min-height:80px;position:relative}
+.slot{position:absolute;inset:0;visibility:hidden;overflow:auto}
+.slot.cur{visibility:visible}
+.slot iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.broken{margin:24px;padding:24px;border:1px dashed var(--bad);border-radius:12px;overflow-wrap:anywhere}
+.broken b{color:var(--bad)}
+.broken[hidden]{display:none}
+#bar{flex:none;max-height:40vh;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px 16px 4px;border-top:1px solid var(--line);background:var(--card)}
+#bar[hidden]{display:none}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+button:hover{border-color:var(--dim)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid #3b82d6;outline-offset:2px}
+#fake{flex:none;max-height:25vh;overflow:auto;text-align:center;color:var(--dim);font-size:14px;padding:6px 16px 12px;background:var(--card);overflow-wrap:anywhere}
+#bar[hidden]+#fake{border-top:1px solid var(--line);padding-top:12px}
+</style></head><body>
+<div id="stage"></div>
+<div id="bar" role="group" aria-label="Versions"></div>
+<div id="fake"></div>
+<!--
+  HOW TO FILL IN THIS TEMPLATE
+  Copy this file and edit ONLY the version blocks below (and this comment). Never change the HTML,
+  CSS or script around them. Keep every block above the script at the bottom of the page.
+
+  One block per version, 1 to 5, each between its two comment lines:
+  - data-letter: "A", "B", ... in order.
+  - data-name: the button text after the letter. Escape " as &quot; and & as &amp;.
+  - data-fake: one sentence on what is made up in this version. It shows under the page as "Fake: ...".
+  - the content of the template: any HTML, CSS and script. Each version runs in its own iframe, so its
+    styles, scripts and errors do not touch the other versions. A version that throws while loading or
+    running shows "Version X has stopped working." and the others keep working.
+  - data-src="b/index.html" (optional): show that file instead of the content. It runs alone: it has no
+    `prototype` below, and its errors and arrow keys are not seen by this page. Raise data-rev="2" (any
+    new value) each time that file changes, so a page that is open reloads it.
+  The page checks its own file every second. Added, removed, renamed and changed versions show up in an
+  open page, which stays on the version the user is looking at. A version you did not change keeps its state.
+
+  Shared made-up data: what is added in one version must be there when the user flips to another, and
+  must survive an edit of a version. Every version's script has a global `prototype`:
+  - prototype.data: one object shared by all versions and kept while the page is open. Never replace it,
+    set fields on it. Keep to strings, numbers, arrays and plain objects.
+  - prototype.changed(): call it after you change prototype.data.
+  - prototype.watch(fn): runs fn now, and again each time any version calls prototype.changed().
+    Draw the version inside fn.
+  A version looks like this (the first line seeds the data only once):
+    const d = prototype.data; d.todos ??= ['Buy milk'];
+    prototype.watch(() => { list.textContent = d.todos.join(', ') });
+    addButton.onclick = () => { d.todos.push(input.value); prototype.changed() };
+-->
+<!-- version A -->
+<template data-letter="A" data-name="First idea" data-fake="Replace this with what is made up in version A.">
+  <p>Version A. Replace this with the first version.</p>
+</template>
+<!-- end version A -->
+<!-- version B -->
+<template data-letter="B" data-name="Second idea" data-fake="Replace this with what is made up in version B.">
+  <p>Version B. Replace this with the second version.</p>
+</template>
+<!-- end version B -->
+<!-- version C -->
+<template data-letter="C" data-name="Third idea" data-fake="Replace this with what is made up in version C.">
+  <p>Version C. Replace this with the third version.</p>
+</template>
+<!-- end version C -->
+<script>
+(() => {
+  const read = root => {
+    const seen = new Set(), out = [];
+    for (const t of root.querySelectorAll('template[data-letter]')) {
+      const d = t.dataset, letter = d.letter.trim();
+      if (!letter || seen.has(letter)) continue;
+      seen.add(letter);
+      out.push({ letter, name: d.name || '', fake: d.fake || '', src: d.src || '', rev: d.rev || '', html: d.src ? '' : t.innerHTML });
+    }
+    return out;
+  };
+
+  // The page loads itself in a hidden frame and posts back its version blocks. A file caught half written
+  // never reaches this script (an unfinished script does not run), so the open page is not blanked.
+  if (window.name === '__switcher_probe') {
+    parent.postMessage({ switcherVersions: read(document) }, '*');
+    return;
+  }
+
+  const $ = id => document.getElementById(id);
+  const shared = { data: {}, busy: false };
+  const tokens = new Map();
+  let slots = new Map(), order = [], cur = '', barKey = null, token = 0;
+
+  const boot = t => '<!doctype html><meta charset="utf-8"><script>' +
+    'var prototype=parent.__switcher.api(' + t + ');' +
+    'addEventListener("error",function(e){parent.__switcher.broke(' + t + ',e.message)});' +
+    'addEventListener("unhandledrejection",function(e){parent.__switcher.broke(' + t + ',e.reason)});' +
+    'addEventListener("keydown",function(e){parent.__switcher.key(e)});<\/script>';
+
+  const broke = (t, why) => {
+    const s = tokens.get(t);
+    if (!s || s.broken) return;
+    s.broken = String((why && why.message) || why || 'unknown error');
+    render();
+  };
+  const run = (s, fn) => { try { fn(); } catch (e) { broke(s.token, e); } };
+  const changed = () => {
+    if (shared.busy) return;
+    shared.busy = true;
+    try { for (const s of slots.values()) if (!s.broken) for (const fn of [...s.watchers]) run(s, fn); }
+    finally { shared.busy = false; }
+  };
+
+  const unmount = s => {
+    if (s.frame) s.frame.remove();
+    tokens.delete(s.token);
+    s.watchers = [];
+  };
+  const mount = s => {
+    unmount(s);
+    s.token = ++token;
+    s.broken = '';
+    tokens.set(s.token, s);
+    const f = document.createElement('iframe');
+    if (s.v.src) f.src = s.v.src; else f.srcdoc = boot(s.token) + s.v.html;
+    s.frame = f;
+    s.el.prepend(f);
+  };
+  const newSlot = () => {
+    const el = document.createElement('div');
+    el.className = 'slot';
+    el.innerHTML = '<div class="broken" role="alert" hidden><b></b><br>The other versions still work. Tell Claude, and it can fix this version or drop it.' +
+      '<details><summary>Details for Claude</summary><code></code></details></div>';
+    $('stage').append(el);
+    return { el, watchers: [] };
+  };
+
+  function apply(list) {
+    const next = new Map(), was = Math.max(0, order.indexOf(cur));
+    for (const v of list) {
+      const s = slots.get(v.letter) || newSlot(), key = JSON.stringify([v.src, v.rev, v.html]);
+      s.v = v;
+      if (s.key !== key) { s.key = key; mount(s); }
+      next.set(v.letter, s);
+    }
+    for (const [letter, s] of slots) if (!next.has(letter)) { unmount(s); s.el.remove(); }
+    slots = next;
+    order = list.map(v => v.letter);
+    if (!slots.has(cur)) cur = order[Math.min(was, order.length - 1)];
+    render();
+  }
+
+  function render() {
+    const label = v => v.name ? v.letter + ': ' + v.name : v.letter;
+    for (const s of slots.values()) {
+      const on = s.v.letter === cur, box = s.el.querySelector('.broken');
+      s.el.classList.toggle('cur', on);
+      s.frame.title = label(s.v);
+      s.frame.style.visibility = s.broken ? 'hidden' : '';
+      box.hidden = !s.broken;
+      box.querySelector('b').textContent = 'Version ' + s.v.letter + ' has stopped working.';
+      box.querySelector('code').textContent = s.broken;
+    }
+    const bar = $('bar'), key = order.map(l => label(slots.get(l).v)).join('\n');
+    bar.hidden = order.length < 2;
+    if (bar.hidden) { bar.replaceChildren(); barKey = null; }
+    else if (key !== barKey) {
+      barKey = key;
+      const had = bar.contains(document.activeElement) && document.activeElement.dataset.letter;
+      bar.replaceChildren(...order.map(l => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.letter = l;
+        b.textContent = label(slots.get(l).v);
+        b.onclick = () => go(l);
+        return b;
+      }));
+      if (had) focusBar(had);
+    }
+    for (const b of bar.children) b.setAttribute('aria-pressed', b.dataset.letter === cur);
+    $('fake').textContent = 'Fake: ' + (slots.get(cur).v.fake.trim() || 'everything here is made up.');
+  }
+  const focusBar = l => [...$('bar').children].find(b => b.dataset.letter === l)?.focus();
+  const go = l => { cur = l; render(); focusBar(l); };
+
+  const editing = e => {
+    const t = e.composedPath()[0];
+    return !!t && t.nodeType === 1 && (t.isContentEditable || /^(SELECT|TEXTAREA)$/.test(t.tagName) ||
+      (t.tagName === 'INPUT' && !/^(button|checkbox|image|reset|submit)$/.test(t.type)));
+  };
+  // The decision waits one tick so that the version's own handlers get to call preventDefault first.
+  const key = e => {
+    if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+        order.length < 2 || editing(e)) return;
+    setTimeout(() => {
+      if (e.defaultPrevented) return;
+      go(order[(order.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length]);
+    });
+  };
+  document.addEventListener('keydown', key);
+
+  window.__switcher = {
+    broke, key,
+    api: t => {
+      const s = tokens.get(t);
+      return { data: shared.data, changed, watch: fn => { s.watchers.push(fn); run(s, fn); } };
+    }
+  };
+
+  let probe = null, last = null;
+  const again = () => { if (probe) probe.remove(); probe = null; setTimeout(check, 1000); };
+  const check = () => {
+    probe = document.createElement('iframe');
+    probe.name = '__switcher_probe';
+    probe.hidden = true;
+    probe.src = location.href.replace(/[?#].*$/, '') + '?' + Date.now();
+    last = setTimeout(again, 5000);
+    document.body.append(probe);
+  };
+  addEventListener('message', e => {
+    const list = e.data && e.data.switcherVersions;
+    if (!probe || e.source !== probe.contentWindow || !Array.isArray(list)) return;
+    clearTimeout(last);
+    if (list.length) apply(list);
+    again();
+  });
+
+  apply(read(document));
+  setTimeout(check, 1000);
+})();
+</script>
+</body></html>
