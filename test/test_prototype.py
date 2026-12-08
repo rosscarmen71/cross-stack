@@ -5,6 +5,7 @@ for the chat, and asserts what a user can find afterwards: in the temporary file
 remote and in the project. The real ~/.cache/cross-prototype is never used.
 """
 import http.server
+import contextlib
 import importlib.util
 import json
 import os
@@ -96,7 +97,9 @@ class PrototypeCheck(Check):
         for chat in self.chats:
             self.end_chat(chat)
         for pid in self.helpers():
-            os.kill(pid, signal.SIGKILL)
+            # A helper stops by itself once its chat has ended, perhaps just now.
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
         for folder, folders, _ in os.walk(self.top):
             for name in folders:
                 if not os.path.islink(os.path.join(folder, name)):
