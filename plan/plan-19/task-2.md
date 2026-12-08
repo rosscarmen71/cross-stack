@@ -1,6 +1,6 @@
 # Sub-plan: The A/B/C buttons
 
-**plan-id:** 19  ·  **task-id:** 19.2  ·  **Date:** 2026-12-07  ·  **Status:** approved
+**plan-id:** 19  ·  **task-id:** 19.2  ·  **Date:** 2026-12-07  ·  **Status:** in progress
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
