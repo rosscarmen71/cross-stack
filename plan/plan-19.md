@@ -1,7 +1,7 @@
 
 # Plan: Write cross-prototype
 
-**id:** 19  ·  **Date:** 2026-12-07  ·  **Status:** in progress
+**id:** 19  ·  **Date:** 2026-12-07  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 

@@ -1,6 +1,6 @@
 # Sub-plan: show-prototype
 
-**plan-id:** 19  ·  **task-id:** 19.4  ·  **Date:** 2026-12-07  ·  **Status:** in progress
+**plan-id:** 19  ·  **task-id:** 19.4  ·  **Date:** 2026-12-07  ·  **Status:** done
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
