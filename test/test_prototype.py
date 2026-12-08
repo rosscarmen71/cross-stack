@@ -323,7 +323,9 @@ class Verdicts(PrototypeCheck):
         good = SWITCHER % ""
         for page in (good.replace("<!-- end version B -->\n", ""), good.replace("<!-- end version A -->\n", ""),
                      good.replace("version C", "version B"), good.replace("version B", "version D"),
-                     SWITCHER % ' data-src="b/index.html"', SWITCHER % ' data-src="c/index.html"'):
+                     SWITCHER % ' data-src="b/index.html"', SWITCHER % ' data-src="c/index.html"',
+                     good.replace("<!-- version A -->", "<!--version A-->").replace("<!-- end version A -->", "<!--end version A-->"),
+                     good.replace("<!-- end version B -->\n<!-- version C -->\n", "").replace("end version C", "end version B")):
             self.write(folder + "/versions/index.html", page)
             files = tree(folder + "/versions")
             self.run_program("save", folder, "--pick", "B", ok=False)
@@ -499,6 +501,20 @@ class FailedSaves(PrototypeCheck):
         self.run_program("save", folder, "--pick", "B")
         self.assertEqual(self.prototypes(self.remote), ["prototype/calendar"])
 
+    def test_commit_hook_kept_in_the_project_itself_is_not_skipped(self):
+        project = self.project()
+        folder = self.versions(project)
+        for hooks in (".husky", "./tools/git hooks"):
+            self.write(os.path.join(project, hooks, "pre-commit"), "#!/bin/sh\necho 'found a password'\nexit 1\n", 0o755)
+            self.git(project, "config", "core.hooksPath", hooks)
+            self.assertIn("found a password", self.refused(project, folder))
+
+    def test_files_shared_between_versions_are_not_lost(self):
+        project = self.project()
+        folder = self.versions(project)
+        self.write(folder + "/versions/shared/theme.css", "p{}")
+        self.assertIn("shared", self.refused(project, folder))
+
     def test_commit_hook_that_changes_the_pick_keeps_everything(self):
         project = self.project()
         folder = self.versions(project)
@@ -511,7 +527,7 @@ class FailedSaves(PrototypeCheck):
         project = self.project()
         folder = self.versions(project)
         self.git(project, "branch", "prototype")
-        self.refused(project, folder)
+        self.assertIn("rename", self.refused(project, folder))
 
     def test_pick_that_would_not_be_complete_is_refused(self):
         project = self.project()

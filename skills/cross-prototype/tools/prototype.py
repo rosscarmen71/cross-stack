@@ -427,6 +427,11 @@ def read_pick(folder, letter):
     for path in (versions, own, page):
         if path.is_symlink():
             raise Failed("%s is a link. Replace it with a copy." % path)
+    shared = [entry.name for entry in versions.iterdir()
+              if not re.fullmatch("[A-Za-z]|index.html", entry.name) and entry.name not in NOT_KEPT]
+    if shared:
+        raise Failed("%s would be lost, because only version %s's own folder is kept. Give each version that uses it "
+                     "a copy in its own folder." % (join(sorted(shared)), letter))
     own_files = read_tree(own) if own.is_dir() else {}
     cut = cut_switcher(page.read_bytes(), letter) if page.is_file() else None
     if cut is None:
@@ -434,6 +439,11 @@ def read_pick(folder, letter):
             raise Failed("Version %s was not found. It is not in versions/index.html, and there is no %s/index.html."
                          % (letter, own))
         return own_files
+    letters = [mark.decode("utf-8", "replace").upper() for mark in
+               re.findall(rb"<template\b[^>]*?\sdata-letter\s*=\s*[\"']?\s*([^\"'\s>]+)", cut[0], re.IGNORECASE)]
+    if letters != [letter]:
+        raise Failed("With only version %s left, versions/index.html would still hold the versions %s. Put every version "
+                     "between its own two marker lines, as templates/switcher.html shows." % (letter, join(letters) or "(none)"))
     files = {"index.html": ("100644", cut[0])}
     files.update({"%s/%s" % (letter.lower(), path): entry for path, entry in own_files.items()})
     tag = re.search(rb"<template\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>", cut[1])
@@ -493,6 +503,17 @@ def on_branch(name, files):
     return {"prototypes/%s/%s" % (name, path): entry for path, entry in files.items()}
 
 
+def commit_checks(project):
+    """Git options that make the project's commit checks run in another folder too."""
+    try:
+        hooks = os.fsdecode(git(project, "config", "--type=path", "--get", "core.hooksPath")).rstrip("\n")
+    except Failed:
+        return []
+    # Git looks for a relative path, such as Husky's, in the folder of the commit, where the project's files are not.
+    top = os.fsdecode(git(project, "rev-parse", "--show-toplevel")).rstrip("\n")
+    return ["-c", "core.hooksPath=" + os.path.join(top, hooks)]
+
+
 def commit_files(project, folder, name, files):
     """Commit files, and nothing else, on this session's private branch. Returns the commit."""
     # An empty commit to start from works in every git version, also in a project with no commits yet.
@@ -508,7 +529,7 @@ def commit_files(project, folder, name, files):
              for path, (mode, content) in files.items()]
     git(work, "update-index", "-z", "--index-info", data=b"".join(index))
     try:
-        git(work, "commit", "--quiet", "-m", "chore: save prototype " + name, timeout=300)
+        git(work, *commit_checks(project), "commit", "--quiet", "-m", "chore: save prototype " + name, timeout=300)
     except Failed as error:
         raise Failed("Git, or the project's own commit checks, refused the save:\n%s" % error)
     commit = line(git(work, "rev-parse", "HEAD"))
@@ -522,6 +543,9 @@ def commit_files(project, folder, name, files):
 def save_on_branch(folder, session, kept):
     save = session["save"]
     project, taken = save["project"], taken_names(save["project"])
+    if branch_commit(project, "prototype"):
+        raise Failed("The project has a branch named \"prototype\", so git cannot make one named \"prototype/...\". "
+                     "Ask the user whether they want to rename that branch.")
     for name in numbered(session["name"]):
         if name in taken:
             continue
