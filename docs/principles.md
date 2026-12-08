@@ -120,7 +120,7 @@ A follow-up costs one message. A wrong assumption costs a rebuilt plan and a use
 
 ## principle-prefer-visual-explanation
 
-> Apply whenever you explain, compare or propose something to the user that can be drawn: options, a flow, a before and after, a structure or a layout.
+> Apply whenever you explain, compare, propose or ask the user something that can be drawn: options, a situation or problem, a flow, a before and after, a structure or a layout.
 
 ### What it does
 Whenever something the agent explains, compares or proposes can be drawn, the reply contains a visual plus text that says what it shows. It picks the lightest form that carries the idea: a table to compare options, ASCII or a diagram for a flow or a structure, a before and after for a change, an HTML mockup when layout, color or motion matter. A visual is left out only when none makes sense, such as a yes or no or a single fact.
@@ -129,7 +129,8 @@ Whenever something the agent explains, compares or proposes can be drawn, the re
 Most people understand a picture with an example faster than a paragraph. Prose makes the reader build the picture in their head, and they often build the wrong one. A visual lets them see the difference at a glance and point at what is wrong. In cross-plan it starts at step 0, with the Plan View that shows the plan and its demos on one page as they are written.
 
 ### What it asks of the agent
-- Ask "can this be drawn?" before every explanation, comparison or proposal.
+- Ask "can this be drawn?" before every explanation, comparison, proposal and question, each one on its own.
+- Draw the situation or problem behind a question too, one small picture per case with its result, not only the options.
 - If yes, include the lightest visual that carries it, plus text on what to notice. The two say the same thing.
 - Skip the visual only when none makes sense, never because text was quicker.
 
@@ -229,6 +230,7 @@ A Check on internals can pass while the screen is blank. Only a Check that looks
 ### What it asks of the agent
 - For user-facing behavior, write `final verification` items a Judge can check by driving the real surface.
 - Capture the action and the state that follows it, not only the final screen.
+- When the user judges a result, show the capture, expected and actual side by side, instead of describing it.
 - Fall back to internal Checks only when the surface cannot be driven, and record why.
 
 ### How it gets that across

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opening a saved prototype again</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--dim:#62626a;--line:#d8d8d4;--box:#f1f1ee;--act:#1d1d1f;--actink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#18181a;--card:#222225;--ink:#f0f0f2;--dim:#a5a5ad;--line:#3c3c42;--box:#2c2c30;--act:#f0f0f2;--actink:#18181a}}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;text-align:left}button:hover{border-color:var(--dim)}button.on{background:var(--act);color:var(--actink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #3b82d6;outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line)}header h1{font-size:16px;margin:0;flex:1}header label{color:var(--dim)}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr}
+#left{display:flex;flex-direction:column;min-height:0;padding:16px;gap:12px;border-right:1px solid var(--line)}#modes{display:flex;gap:8px}
+#log{flex:1;min-height:0;overflow:auto;border-radius:12px;padding:14px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:12px}
+.term#log{display:block;background:#17181b;color:#e8e8ea;font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.term .in{color:#83d9a8}
+.you{align-self:flex-end;background:var(--box);border-radius:12px;padding:8px 12px;max-width:85%}.bot ul{margin:4px 0;padding-left:20px}
+form{display:flex;gap:8px}form input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}form input.mono{font-family:ui-monospace,monospace;font-size:13px}
+#tries{display:flex;flex-wrap:wrap;gap:8px}#tries span{width:100%;color:var(--dim);font-size:13px}
+#right{display:flex;flex-direction:column;min-height:0;padding:16px;gap:12px}#browser{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+#tabs{display:flex;gap:4px;padding:8px 8px 0;background:var(--box)}#tabs button{border:0;border-radius:8px 8px 0 0;padding:6px 14px;background:none;color:var(--dim)}#tabs .on{background:var(--card);color:var(--ink)}
+#page{flex:1;overflow:auto;padding:24px}.empty{height:100%;display:grid;place-items:center;color:var(--dim)}#safe{color:var(--dim);font-size:14px;margin:0}
+.w{max-width:480px;margin:auto}.w h3{margin:0 0 12px;font-size:21px}.w h4{margin:14px 0 2px}.w p{margin:0}.row{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);background:var(--card)}.row.done span{text-decoration:line-through;color:var(--dim)}.drag{cursor:grab;touch-action:none;user-select:none}.drag.held{background:var(--box);cursor:grabbing}.grip{color:var(--dim)}
+code{font:13px ui-monospace,monospace;background:var(--box);padding:1px 5px;border-radius:4px}
+@media(max-width:760px){html,body{height:auto}.cols{display:block}#left{border-right:0}#log{min-height:260px}#browser{min-height:400px}}
+</style></head><body>
+<header><h1>Opening a saved prototype again</h1><label>Project: <select id="proj"><option value="my-app">my-app (3 saved)</option><option value="new-app">new-app (none saved)</option></select></label></header>
+<div class="cols"><section id="left"><div id="modes"><button data-m="term">With the tool</button><button data-m="chat">By asking in chat</button></div>
+<div id="log" aria-live="polite"></div><form id="f"><input id="i" autocomplete="off" spellcheck="false" aria-label="Type here"><button>Send</button></form><div id="tries"></div></section>
+<section id="right"><div id="browser"><div id="tabs"></div><div id="page"></div></div><p id="safe">Your project: no change. The prototype opens from a temporary copy.</p></section></div>
+<script>
+const $=id=>document.getElementById(id);
+function h(t,p={},...k){const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==='cls')e.className=v;else if(a in e)e[a]=v;else e.setAttribute(a,v)}e.append(...k.flat());return e}
+const SAVED=[
+ {id:'todo-list-dragging',date:'2026-12-05',q:'Can I reorder a to-do list by dragging?',pick:'Drag to reorder',why:'It felt natural straight away',page:dragPage},
+ {id:'todo-list-look',date:'2026-12-03',q:'How should a to-do list look?',pick:'List',why:'I can see everything at once',page:listPage},
+ {id:'todo-list-saving',date:'2026-12-01',q:'Should a to-do list save by itself or with a Save button?',pick:null,why:'I could never tell if it had saved',page:null}];
+let mode='term',open=null,tab='page',logs={term:[],chat:[]},asking=false;
+const items=()=>$('proj').value==='my-app'?SAVED:[];
+const out=t=>logs[mode].push(['out',t]);
+function show(p){open=p;tab=p.page?'page':'note'}
+function listText(){return items().map(p=>`${p.id.padEnd(20)} ${p.date}  ${p.pick||'none picked'}\n    ${p.q}`).join('\n')+'\n\nOpen one with: show-prototype <name>'}
+function term(c){const[cmd,arg]=c.trim().split(/\s+/);
+  if(cmd!=='show-prototype')return out(`command not found: ${cmd}`);
+  if(!items().length)return out('No saved prototypes in this project yet. /cross-prototype saves one when you pick a version.');
+  if(!arg)return out(listText());
+  const p=items().find(x=>x.id===arg);if(!p)return out(`show-prototype: no prototype "${arg}" in this project. Run show-prototype to list them.`);
+  show(p);out(p.page?`${p.q}\nOpened ${p.pick} and its note in your browser.`:`${p.q}\nNone was picked, so there is only a note. Opened it in your browser.`)}
+function chat(t){const s=t.toLowerCase();if(!items().length)return out('There are no saved prototypes in this project yet.');
+  const hit=items().find(p=>s.includes(p.id.split('-').pop().slice(0,3)));
+  if(hit&&!/what prototypes/.test(s)){asking=false;show(hit);return out(hit.page?`I opened ${hit.pick} and its note in your browser.`:'None was picked that time, so there is only a note. I opened it in your browser.')}
+  if(/what prototypes|which prototypes|list/.test(s)&&!/to-do list/.test(s)){return out({t:'You have three saved prototypes:',l:items().map(p=>`${p.q} ${p.pick?'You picked '+p.pick+'.':'You picked none.'}`)})}
+  asking=true;out({t:'Which one do you mean?',l:['How it looks','Dragging to reorder','How it saves']})}
+const TRY={term:()=>items().length?['show-prototype','show-prototype todo-list-look','show-prototype todo-list-dragging','show-prototype todo-list-saving','show-prototype calendar']:['show-prototype'],
+ chat:()=>!items().length?['What prototypes do I have?']:asking?['How it looks','Dragging to reorder','How it saves']:['What prototypes do I have?','Show me the to-do list prototype','Show me the dragging prototype']};
+function send(t){if(!t.trim())return;logs[mode].push(['in',t]);mode==='term'?term(t):chat(t);render()}
+let todo=[['Book the dentist',0],['Buy birthday present',0],['Water the plants',0],['Pay the phone bill',1]];
+function listPage(){return h('div',{cls:'w'},h('h3',{},'To-do'),todo.map(i=>h('label',{cls:'row'+(i[1]?' done':'')},h('input',{type:'checkbox',checked:!!i[1],onchange:()=>{i[1]=i[1]?0:1;page()}}),h('span',{},i[0]))))}
+let order=['Book the dentist','Buy birthday present','Water the plants','Pay the phone bill'];
+function dragPage(){const box=h('div');order.forEach(t=>{const r=h('div',{cls:'row drag'},h('span',{cls:'grip'},'⠿'),h('span',{cls:'t'},t));
+  r.onpointerdown=e=>{e.preventDefault();r.classList.add('held');const mv=e=>{for(const o of box.children){if(o===r)continue;const b=o.getBoundingClientRect(),mid=b.top+b.height/2,after=r.compareDocumentPosition(o)&4;if(after&&e.clientY>mid)o.after(r);else if(!after&&e.clientY<mid){o.before(r);break}}};
+   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);r.classList.remove('held');order=[...box.querySelectorAll('.t')].map(x=>x.textContent)};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)};box.append(r)});
+  return h('div',{cls:'w'},h('h3',{},'Drag to reorder'),box)}
+function notePage(){const p=open;return h('div',{cls:'w'},h('h3',{},p.q),h('h4',{},'Decision'),h('p',{},p.pick||'None of them'),h('h4',{},p.pick?'Why it won':'What was wrong'),h('p',{},p.why),h('h4',{},'Saved'),h('p',{},p.date+', on the side branch ',h('code',{},'prototype/'+p.id)))}
+function page(){$('page').replaceChildren(!open?h('div',{cls:'empty'},'Your browser. Nothing is open yet.'):tab==='note'?notePage():open.page())}
+function render(){document.querySelectorAll('#modes button').forEach(b=>{b.className=b.dataset.m===mode?'on':'';b.setAttribute('aria-pressed',b.dataset.m===mode)});
+  const T=mode==='term';$('log').className=T?'term':'';$('i').className=T?'mono':'';$('i').placeholder=T?'Type a command':'Type a message';
+  $('log').replaceChildren(...(logs[mode].length?logs[mode].map(([w,t])=>T?h('div',{cls:w},(w==='in'?`${$('proj').value} % `:'')+t+(w==='out'?'\n\n':'')):w==='in'?h('div',{cls:'you'},t):h('div',{cls:'bot'},t.t?[t.t,h('ul',{},t.l.map(x=>h('li',{},x)))]:t)):[h('div',{},T?'A terminal in your project. No chat is needed.':'A chat in your project.')]));
+  $('tries').replaceChildren(h('span',{},'Click one, or type your own:'),...TRY[mode]().map(t=>h('button',{onclick:()=>send(t)},t)));
+  const tb=open?[...(open.page?[['page',open.pick]]:[]),['note','The note']]:[];$('tabs').replaceChildren(...(tb.length?tb.map(([k,n])=>h('button',{cls:tab===k?'on':'',onclick:()=>{tab=k;render()}},n)):[h('button',{cls:'on'},'New tab')]));page();$('log').scrollTop=1e6}
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;asking=false;render()});
+$('f').onsubmit=e=>{e.preventDefault();const t=$('i').value;$('i').value='';send(t)};
+$('proj').onchange=()=>{open=null;logs={term:[],chat:[]};asking=false;render()};render();
+</script></body></html>

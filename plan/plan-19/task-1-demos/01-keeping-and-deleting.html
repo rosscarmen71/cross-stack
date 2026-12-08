@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What is kept and deleted, step by step</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--dim:#62626a;--line:#d8d8d4;--bad:#b3372f;--good:#1f7a4a;--goodbg:#eaf6ef;--box:#f1f1ee}
+@media(prefers-color-scheme:dark){:root{--bg:#18181a;--card:#222225;--ink:#f0f0f2;--dim:#a5a5ad;--line:#3c3c42;--bad:#ff9a90;--good:#83d9a8;--goodbg:#1d3327;--box:#2c2c30}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:28px 24px 60px}h1{font-size:26px;margin:0 0 4px}.dim{color:var(--dim)}p{margin:0 0 14px}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;cursor:pointer;text-align:left}button:hover{border-color:var(--dim)}button.on{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid #3b82d6;outline-offset:2px}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 24px}
+#now{font-size:21px;min-height:64px;margin:0 0 14px}#places{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.place{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:150px}.place h2{font-size:16px;margin:0}.place small{color:var(--dim);display:block;margin-bottom:12px}
+.items{display:flex;flex-wrap:wrap;gap:8px}.items b{min-width:64px;text-align:center;padding:12px 14px;border-radius:8px;background:var(--goodbg);color:var(--good)}.items b.gone{background:none;border:1px dashed var(--bad);color:var(--bad);text-decoration:line-through}.items span{color:var(--dim)}
+#nav{display:flex;gap:8px;align-items:center;margin:18px 0}#msg{border-left:4px solid var(--ink);padding:4px 16px;min-height:60px}#msg small{display:block;color:var(--dim)}
+@media(max-width:640px){#places{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>What is kept and deleted, step by step</h1><p class="dim">You're choosing a calendar, and Claude has made A, B and C. Choose a situation, then click "Next step".</p>
+<div id="tabs"></div><p id="now" aria-live="polite"></p><div id="places"></div>
+<div id="nav"><button id="back">Back</button><button id="next">Next step</button><span class="dim" id="n"></span></div><div id="msg"></div>
+</main><script>
+const ABC=['A','B','C'],gone=a=>a.map(x=>'-'+x),start=t=>({t,temp:ABC,saved:[],hub:[]});
+const S=[
+['You pick B',[start('You\'re trying all three.'),{t:'You pick B. B and the note are saved first.',temp:ABC,saved:['B','The note'],hub:[]},{t:'It checks that the saved B is complete, and puts it on GitHub.',temp:ABC,saved:['B','The note'],hub:['B','The note']},{t:'Only now are the temporary files deleted.',temp:gone(ABC),saved:['B','The note'],hub:['B','The note'],m:'B and the note are saved. A and C are deleted.'}]],
+['You reject all three',[start('You\'re trying all three.'),{t:'You say "they\'re all too busy". The note is saved first.',temp:ABC,saved:['The note'],hub:['The note']},{t:'Then all three are deleted.',temp:gone(ABC),saved:['The note'],hub:['The note'],m:'The note says what was wrong. A, B and C are deleted.'}]],
+['The chat ends',[start('You\'re trying all three, and you haven\'t picked.'),{t:'You close the chat, or it crashes. All three are deleted.',temp:gone(ABC),saved:[],hub:[]},{t:'You reopen the chat.',temp:[],saved:[],hub:[],m:'The versions were deleted when the chat ended. Do you want me to make them again? They may not come out exactly the same.'}]],
+['Saving goes wrong',[start('You\'re trying all three.'),{t:'You pick B, but your disk is full, so B can\'t be saved.',temp:ABC,saved:['-B'],hub:[]},{t:'Nothing is deleted. All three still work.',temp:ABC,saved:[],hub:[],m:'I couldn\'t save B because your disk is full. Nothing was deleted: A, B and C still work. Free up some space and tell me to try again.'}]],
+['No internet',[start('You\'re trying all three.'),{t:'You pick B. B and the note are saved on your computer.',temp:ABC,saved:['B','The note'],hub:[]},{t:'There\'s no internet, so they can\'t go to GitHub yet.',temp:ABC,saved:['B','The note'],hub:['-B','-The note']},{t:'B is safe on your computer, so the temporary files are deleted.',temp:gone(ABC),saved:['B','The note'],hub:[],m:'B and the note are saved on your computer, but not on GitHub yet, because there\'s no internet. Tell me to try again when you\'re back online. A and C are deleted.'}]],
+['Two chats at once',[{t:'Chat 1 has a calendar: A, B and C. Chat 2 has a menu: A and B.',temp:['Calendar A','Calendar B','Calendar C','Menu A','Menu B'],saved:[],hub:[]},{t:'You close chat 2. Only its menu versions are deleted.',temp:['Calendar A','Calendar B','Calendar C','-Menu A','-Menu B'],saved:[],hub:[]},{t:'Chat 1 carries on as if nothing happened.',temp:['Calendar A','Calendar B','Calendar C'],saved:[],hub:[]}]]];
+let s=0,i=0;const $=x=>document.getElementById(x);
+const place=(h,d,a,none)=>`<div class="place"><h2>${h}</h2><small>${d}</small><div class="items">${a.length?a.map(x=>x[0]==='-'?`<b class="gone">${x.slice(1)}</b>`:`<b>${x}</b>`).join(''):`<span>${none}</span>`}</div></div>`;
+function draw(){const f=S[s][1][i];$('tabs').replaceChildren(...S.map(([n],k)=>{const b=document.createElement('button');b.textContent=n;b.className=k===s?'on':'';b.setAttribute('aria-pressed',k===s);b.onclick=()=>{s=k;i=0;draw()};return b}));
+$('now').textContent=f.t;$('places').innerHTML=place('Temporary files','Where the versions are while you try them',f.temp,'Empty')+place('Saved on your computer','On a side branch, not in your project folder',f.saved,'Nothing')+place('GitHub','If your project is on GitHub',f.hub,'Nothing')+place('Your project','Your real files and data',[],'No change');
+$('back').disabled=!i;$('next').disabled=i===S[s][1].length-1;$('n').textContent=`Step ${i+1} of ${S[s][1].length}`;$('msg').innerHTML=f.m?`<small>Claude tells you:</small>${f.m}`:'';$('msg').style.visibility=f.m?'':'hidden'}
+$('back').onclick=()=>{i--;draw()};$('next').onclick=()=>{i++;draw()};draw();
+</script></body></html>

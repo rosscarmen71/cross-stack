@@ -286,7 +286,7 @@ A quick drawing of the options of one interview question, shown to help the user
 _Avoid_: mockup, wireframe, demo
 
 **Prototype**:
-Working code, partly dummy where it does not matter, that shows one or more ways *how* a result could be built. Unlike a `Demo`, which shows only *what*. Made by `/cross-prototype` and, when saved, kept in a `prototypes/` folder with only the picked option.
+Working code, partly dummy where it does not matter, that shows one or more ways *how* a result could be built. Unlike a `Demo`, which shows only *what*. Made by `/cross-prototype` and kept on a branch of its own that is never merged, with only the picked version and a note of the decision.
 _Avoid_: spike, demo, mockup, proof of concept
 
 **Best-Option Filter**:
@@ -319,7 +319,7 @@ _Avoid_: component, unit, piece
 
 **Interface**:
 Everything a caller must know to use a module: its inputs, outputs, errors and the order it must be called in. It is the module's test surface.
-_Avoid_: API, door, signature
+_Avoid_: API, door (that is a skill, see `Door`), signature
 
 **Adapter**:
 One concrete thing that sits behind a seam. One adapter makes a hypothetical seam; two make a real one.
@@ -400,6 +400,14 @@ _Avoid_: backlog, todo
 **Errand**:
 Real-world work that must happen before a decision on a `Map` can be made, such as getting access to a service. It never builds anything, and it is not a `Task`.
 _Avoid_: task, chore
+
+**Door**:
+A skill that opens only when the user types its slash command or says yes to an offer, or as a step of another `Door` the user already opened. Each has one job that no other `Door` does.
+_Avoid_: entry point, main skill, command
+
+**Part**:
+A skill that agents may use at any time while they work, without asking the user, such as `interrogate`, `architect` or `arena`. The user can type it too.
+_Avoid_: helper (that is a `Helper`, an agent), sub-skill, building block
 
 ## Relationships
 

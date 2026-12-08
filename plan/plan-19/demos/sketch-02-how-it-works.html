@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The four questions, in pictures</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--dim:#62626a;--line:#d8d8d4;--bad:#b3372f;--good:#1f7a4a;--goodbg:#eaf6ef;--box:#f1f1ee}
+@media(prefers-color-scheme:dark){:root{--bg:#18181a;--card:#222225;--ink:#f0f0f2;--dim:#a5a5ad;--line:#3c3c42;--bad:#ff9a90;--good:#83d9a8;--goodbg:#1d3327;--box:#2c2c30}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:36px 24px 80px}
+h1{font-size:29px;margin:0 0 4px}h2{font-size:23px;margin:52px 0 4px}h3{font-size:18px;margin:0 0 12px}p{margin:0 0 16px;max-width:72ch}.dim{color:var(--dim)}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.v{display:flex;gap:8px;margin:8px 0}.v b{flex:1;text-align:center;padding:14px 0;border-radius:8px;background:var(--goodbg);color:var(--good)}.v b.gone{background:none;border:1px dashed var(--bad);color:var(--bad);text-decoration:line-through}
+.s{background:var(--box);border-radius:8px;padding:10px 14px}.a{text-align:center;color:var(--dim);line-height:26px}.q{border-left:4px solid var(--ink);padding:4px 16px;margin-top:20px;font-weight:600}
+.pg{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);max-width:560px}.pg>#p{padding:18px;min-height:150px}.bar{display:flex;gap:8px;justify-content:center;padding:12px;border-top:1px solid var(--line);background:var(--box)}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 16px;cursor:pointer}button.on{background:var(--ink);color:var(--bg)}
+.cal{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.cal i{height:34px;background:var(--box);border-radius:5px}.cal i.e{background:var(--good)}
+.app{display:grid;grid-template-columns:64px 1fr;gap:10px}.app .side{background:var(--box);border-radius:6px;font-size:13px;padding:8px;color:var(--dim)}
+@media(max-width:700px){.flow,.two{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>The four questions, in pictures</h1><p class="dim">The same example each time: you're choosing a calendar, and Claude made three versions, A, B and C. Only question 2 needs an answer from you.</p>
+
+<h2>1. Saving and deleting what?</h2><p>The versions. A, B and C are files on your computer. You pick B, so B is saved and A and C are deleted.</p>
+<div class="flow"><div class="card"><h3>You're trying them</h3><div class="v"><b>A</b><b>B</b><b>C</b></div></div><div class="card"><h3>You pick B</h3><div class="v"><b class="gone">A</b><b>B</b><b class="gone">C</b></div></div><div class="card"><h3>What's left</h3><div class="v"><b>B</b><b>The note</b></div></div></div>
+
+<h2>2. What if the chat ends before you pick?</h2><p>You already decided this for closing the chat: A, B and C are deleted, and if you reopen it, Claude offers to make them again. The open question is a <b>crash</b>, when the chat stops by accident.</p>
+<div class="two"><div class="card"><h3>Option 1: a crash is different</h3><div class="s">The chat crashes</div><div class="a">↓</div><div class="v"><b>A</b><b>B</b><b>C</b></div><div class="a">↓</div><div class="s">You reopen it. They're still there, so you carry on.</div><p class="dim" style="margin:14px 0 0">The catch: this way may not notice when you close a chat normally in VS Code. Then A, B and C would sit on your computer until you next use /cross-prototype.</p></div>
+<div class="card"><h3>Option 2: every ending is the same</h3><div class="s">The chat crashes</div><div class="a">↓</div><div class="v"><b class="gone">A</b><b class="gone">B</b><b class="gone">C</b></div><div class="a">↓</div><div class="s">You reopen it. "They were deleted. Make them again?"</div><p class="dim" style="margin:14px 0 0">The catch: after a crash you wait while they're made again, and they may come out slightly different.</p></div></div>
+<div class="q">After a crash, should A, B and C still be there (1), or be deleted like any other ending (2)?</div>
+
+<h2>3. What is the "switcher"?</h2><p>The row of buttons under the page that flips between versions. Click A, B and C here. You used the same thing in demo 1.</p>
+<div class="pg"><div id="p"></div><div class="bar" id="b"></div></div>
+
+<h2>4. What are the versions made of?</h2><p>You already settled this one. It depends on whether the calendar belongs on a page you already have.</p>
+<div class="two"><div class="card"><h3>On an empty page</h3><div class="cal" id="c1"></div><p class="dim" style="margin:14px 0 0">For something new that stands on its own. Quicker to make.</p></div><div class="card"><h3>On a copy of your page</h3><div class="app"><div class="side">Menu<br>Inbox<br>Settings</div><div class="cal" id="c2"></div></div><p class="dim" style="margin:14px 0 0">For something that goes on a page you already have, so you see it in its real place. Your real page isn't touched.</p></div></div>
+<script>
+const cal=e=>Array.from({length:15},(_,i)=>`<i class="${e.includes(i)?'e':''}"></i>`).join('');c1.innerHTML=c2.innerHTML=cal([2,6,13]);
+const V={A:`<b>A: Month</b><div class="cal" style="margin-top:10px">${cal([2,6,13])}</div>`,B:'<b>B: List</b><p style="margin:10px 0 0">Mon: Dentist<br>Wed: Lunch with Sam<br>Fri: Pay rent</p>',C:'<b>C: Today only</b><p style="font-size:28px;margin:14px 0 0">Dentist, 3 pm</p>'};
+function go(k){p.innerHTML=V[k];b.innerHTML='';for(const x in V){const e=document.createElement('button');e.textContent=x;e.className=x===k?'on':'';e.onclick=()=>go(x);b.append(e)}}go('A');
+</script></main></body></html>
