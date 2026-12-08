@@ -337,6 +337,14 @@ _Avoid_: cohesion, encapsulation
 The approved output of `/cross-design`: a module map with each module's interface, what it hides, and which tests sit at which seam.
 _Avoid_: architecture doc, blueprint, spec
 
+**Shaping Work**:
+Work in which the best shape is still being worked out: making something new, designing or organizing. `Deep Modules` lead.
+_Avoid_: architecture work, strategic work
+
+**Settled Work**:
+Work whose shape is already decided: fixing a bug, building an approved design or a quick implementation. The smallest change that really solves it leads.
+_Avoid_: tactical work, small change (it can be large)
+
 **Depends-on Plans**:
 The plans that must be `done` before a plan may run: plans whose output it uses, plans that change the same files, or plans the user names.
 _Avoid_: prerequisites, blockers
@@ -406,8 +414,16 @@ A skill that opens only when the user types its slash command or says yes to an 
 _Avoid_: entry point, main skill, command
 
 **Part**:
-A skill that agents may use at any time while they work, without asking the user, such as `interrogate`, `architect` or `arena`. The user can type it too.
+A skill that agents may use while they work, without asking the user. Some may be used whenever they fit, such as the principles, and expensive ones only at a `Named Step`, such as `swarm` or `arena`. The user can type it too.
 _Avoid_: helper (that is a `Helper`, an agent), sub-skill, building block
+
+**Named Step**:
+A step in a skill's own text that says which `Part` to use there. An agent's guess that a `Part` might help is not one.
+_Avoid_: trigger, hook
+
+**Typed Skill**:
+A skill that runs only when the user types its slash command, such as `why` or `reflect`. Agents may mention it but never start it, not even as a step of another skill.
+_Avoid_: manual skill, `Door` (that can also open on a yes to an offer)
 
 ## Relationships
 
