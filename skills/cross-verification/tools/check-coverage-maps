@@ -1,0 +1,446 @@
+#!/usr/bin/env python3
+"""Check that a one-set Verification Layer's Coverage Maps match its real Checks, and trace them.
+
+    check-coverage-maps <verification home>                  exit 0 only when the maps match the Checks
+    check-coverage-maps <verification home> --plan 12        what became of each Check plan 12 touched
+    check-coverage-maps <verification home> --task 12.3      the run command of each Check of Task 12.3
+    check-coverage-maps <verification home> --check <check>  a Check's Area, labels and full history
+
+The real Checks are what the Layer File's `List all` command prints, run from the project root, so it works with
+any test framework. History is compared with each map at --base, by default where the current branch left the
+project's main branch (git merge-base), so an edit already committed on a branch is still caught.
+It never writes a file. Python 3 standard library only.
+"""
+
+import argparse
+import re
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+CHECKS_COLUMNS = ("Check", "Requires today", "Run", "Evidence", "Labels")
+HISTORY_COLUMNS = ("Date", "Check", "What happened", "By", "Why")
+LAYER_KEYS = ("Framework", "Run all", "List all", "Verify skill", "Evidence")
+
+ENTERS = ("added", "sorted in", "moved in")
+LEAVES = ("removed", "last result")
+WHAT_HAPPENED = ENTERS + ("reused", "changed", "repaired", "kept after drop") + LEAVES
+
+LABEL_FORMS = (
+    r"plan (?P<plan>\d+)(?: · (?P<task>\d+(?:\.\d+)*))?",
+    r"by hand",
+    r"run-only · plan (?P<plan>\d+)",
+    r"(?P<skill>[a-z][a-z0-9-]*) · \d{4}-\d{2}-\d{2}",
+)
+HISTORY_FIX = "  History is only ever added to: put the old row back and add a new one."
+
+
+def label_match(label):
+    for form in LABEL_FORMS:
+        hit = re.fullmatch(form, label)
+        if hit:
+            return hit
+    return None
+
+
+def labels_of(cell):
+    return [part.strip() for part in cell.split(";") if part.strip()]
+
+
+def plan_of(label):
+    hit = label_match(label)
+    return hit.groupdict().get("plan") if hit else None
+
+
+def short(check):
+    return check.rsplit("::", 1)[-1]
+
+
+@dataclass
+class Table:
+    columns: tuple
+    rows: list
+
+    def problems(self, name, expected):
+        out = ['the %s table is missing the "%s" column.' % (name, c) for c in expected if c not in self.columns]
+        out += ['the %s table has an extra "%s" column.' % (name, c) for c in self.columns if c not in expected]
+        if not out and self.columns != expected:
+            out.append("the %s table's columns are out of order: %s." % (name, ", ".join(expected)))
+        return out
+
+
+@dataclass
+class CoverageMap:
+    path: Path
+    area: str = ""
+    checks: list = field(default_factory=list)
+    history: list = field(default_factory=list)
+    shape: list = field(default_factory=list)
+    base: "CoverageMap" = None
+
+    @property
+    def listed(self):
+        return [row["Check"] for row in self.checks]
+
+
+def cells(line):
+    return tuple(c.strip() for c in line.strip().strip("|").split("|"))
+
+
+def read_table(lines, at):
+    """The Markdown table starting at lines[at], and the index after it."""
+    end = at
+    while end < len(lines) and lines[end].startswith("|"):
+        end += 1
+    if end - at < 2:
+        return None, end
+    columns = cells(lines[at])
+    rows = [dict(zip(columns, cells(line) + ("",) * len(columns))) for line in lines[at + 2:end]]
+    return Table(columns, rows), end
+
+
+def parse_map(path, text):
+    cmap = CoverageMap(path)
+    lines = [line.rstrip() for line in text.splitlines() if line.strip()]
+    i = 0
+
+    def expect(pattern, what):
+        nonlocal i
+        hit = re.fullmatch(pattern, lines[i]) if i < len(lines) else None
+        if hit:
+            i += 1
+        else:
+            cmap.shape.append("has no %s where the fixed shape puts it." % what)
+        return hit
+
+    title = expect(r"# Coverage Map: (.+)", "`# Coverage Map: <Area name>` title")
+    cmap.area = title.group(1).strip() if title else path.stem
+    expect(r"\*\*Area:\*\* .+", "`**Area:**` line")
+    expect(r"\*\*Run:\*\* `.+`", "`**Run:**` line")
+    for heading, columns, name in (("## Checks", CHECKS_COLUMNS, "Checks"), ("## History", HISTORY_COLUMNS, "History")):
+        if not expect(re.escape(heading), "`%s` table" % heading):
+            continue
+        table, i = read_table(lines, i)
+        if table is None:
+            cmap.shape.append("the %s table has no header row." % name)
+            continue
+        cmap.shape += table.problems(name, columns)
+        if name == "Checks":
+            cmap.checks = table.rows
+        else:
+            cmap.history = table.rows
+    cmap.shape += ['has "%s", which is not part of the fixed shape.' % line for line in lines[i:]]
+    for n, row in enumerate(cmap.history, 1):
+        if row.get("What happened") not in WHAT_HAPPENED:
+            cmap.shape.append('history row %d says "%s" happened, which is not one of: %s.'
+                              % (n, row.get("What happened"), ", ".join(WHAT_HAPPENED)))
+        if not label_match(row.get("By", "")):
+            cmap.shape.append('history row %d is by "%s", which is not a label.' % (n, row.get("By")))
+    for row in (r for r in cmap.checks if "Labels" in r):
+        for label in labels_of(row["Labels"]) or [""]:
+            if not label_match(label):
+                cmap.shape.append('"%s" has the label "%s", which is not a label.' % (row["Check"], label))
+    return cmap
+
+
+def parse_layer(text):
+    """The Layer File's values by key, and its shape problems."""
+    lines = [line.rstrip() for line in text.splitlines() if line.strip()]
+    problems, values = [], {}
+    if not lines or lines[0] != "# Verification Layer":
+        problems.append("does not start with `# Verification Layer`.")
+    keys = []
+    for line in lines[1:]:
+        hit = re.fullmatch(r"\*\*([^*]+):\*\* *(.*)", line)
+        if not hit:
+            problems.append('has "%s", which is not part of the fixed shape.' % line)
+            continue
+        keys.append(hit.group(1))
+        command = re.match(r"`([^`]+)`", hit.group(2))
+        values[hit.group(1)] = command.group(1) if command else hit.group(2)
+    if tuple(keys) != LAYER_KEYS:
+        problems.append("its lines must be exactly, in order: %s." % ", ".join("**%s:**" % k for k in LAYER_KEYS))
+    if not re.search(r"check-coverage-maps \S+$", values.get("Run all", "")):
+        problems.append("Run all does not end with `check-coverage-maps <verification home>`.")
+    return values, problems
+
+
+class Git:
+    def __init__(self, folder):
+        self.folder = folder
+        top = self.run("rev-parse", "--show-toplevel")
+        self.top = Path(top) if top else None
+
+    def run(self, *args):
+        proc = subprocess.run(["git", "-C", str(self.folder), *args], capture_output=True, text=True)
+        return proc.stdout.strip() if proc.returncode == 0 else None
+
+    def main_branch(self):
+        remote = self.run("symbolic-ref", "--short", "refs/remotes/origin/HEAD")
+        if remote:
+            return remote
+        return next((b for b in ("main", "master") if self.run("rev-parse", "--verify", "--quiet", b)), None)
+
+    def default_base(self):
+        main = self.main_branch()
+        return (self.run("merge-base", "HEAD", main) if main else None) or self.run("rev-parse", "--verify", "HEAD")
+
+    def show(self, base, path):
+        return self.run("show", "%s:%s" % (base, path.resolve().relative_to(self.top).as_posix()))
+
+
+@dataclass
+class Layer:
+    home: Path
+    root: Path
+    values: dict
+    maps: list
+    problems: list
+    notes: list
+    base_label: str = ""
+
+
+def load(home, base_arg):
+    home = home.resolve()
+    git = Git(home)
+    root = git.top or home.parent
+    problems, notes = [], []
+    layer_file = home / "coverage" / "layer.md"
+    if not layer_file.is_file():
+        return Layer(home, root, {}, [], ["✗ %s has no coverage/layer.md, so it does not use the one set." % home], notes)
+    values, shape = parse_layer(layer_file.read_text(encoding="utf-8"))
+    problems += ["✗ layer.md: %s" % p for p in shape]
+    maps = [parse_map(p, p.read_text(encoding="utf-8")) for p in sorted((home / "coverage").glob("*.md"))
+            if p.name != "layer.md"]
+    for cmap in maps:
+        problems += ["✗ %s: %s" % (cmap.path.name, p) for p in cmap.shape]
+    base = base_arg or (git.default_base() if git.top else None)
+    label = ""
+    if git.top is None:
+        notes.append("Note: %s is not in git, so the rule that history is only added to was not checked." % home)
+    elif base is None:
+        notes.append("Note: no commit to compare with, so the rule that history is only added to was not checked.")
+    else:
+        label = base_arg or base[:7]
+        for cmap in maps:
+            old = git.show(base, cmap.path)
+            cmap.base = parse_map(cmap.path, old) if old is not None else None
+            problems += history_problems(cmap, label)
+    return Layer(home, root, values, maps, problems, notes, label)
+
+
+def history_problems(cmap, label):
+    """The first base history row that is not where it was, since rows are only ever added at the bottom."""
+    if cmap.base is None:
+        return []
+    for n, row in enumerate(cmap.base.history, 1):
+        now = cmap.history[n - 1] if n <= len(cmap.history) else None
+        if now == row:
+            continue
+        where = "history row %d (%s, %s)" % (n, row.get("Date"), short(row.get("Check", "")))
+        if row in cmap.history:
+            what = "moved"
+        elif now and (now.get("Date"), now.get("Check")) == (row.get("Date"), row.get("Check")):
+            what = "changed"
+        else:
+            what = "removed"
+        return ["✗ %s: %s was %s since %s." % (cmap.area, where, what, label), HISTORY_FIX]
+    return []
+
+
+def last_move(history, check):
+    moves = [row["What happened"] for row in history
+             if row.get("Check") == check and row.get("What happened") in ENTERS + LEAVES]
+    return moves[-1] if moves else None
+
+
+def list_all(layer):
+    command = layer.values.get("List all")
+    if not command:
+        return None, "✗ layer.md: there is no List all command, so the real Checks cannot be listed."
+    proc = subprocess.run(command, shell=True, cwd=str(layer.root), capture_output=True, text=True)
+    if proc.returncode != 0:
+        return None, "✗ layer.md: List all (`%s`) failed: %s" % (command, (proc.stderr or proc.stdout).strip()[-300:])
+    return [line.strip() for line in proc.stdout.splitlines() if line.strip()], None
+
+
+def gone_problems(cmap, where, label):
+    """Checks that left this map with no removed or last result row: listed at the base, or live by its history."""
+    at_base = cmap.base.listed if cmap.base else []
+    live = [r["Check"] for r in cmap.history if last_move(cmap.history, r.get("Check")) in ENTERS]
+    out = []
+    for check in dict.fromkeys(at_base + live):
+        if check in where or last_move(cmap.history, check) in LEAVES:
+            continue
+        if check in at_base:
+            out.append('✗ %s: "%s" was in the Checks table at %s and is gone, with no removed or last result row.'
+                       % (cmap.area, check, label))
+        else:
+            out.append('✗ %s: "%s" is gone from the Checks table, with no removed or last result row.'
+                       % (cmap.area, check))
+    return out
+
+
+def area_of_file(layer, check):
+    rel = layer.home.relative_to(layer.root).as_posix() if layer.home != layer.root else ""
+    for cmap in layer.maps:
+        if check.startswith("%s/" % "/".join(p for p in (rel, cmap.path.stem) if p)):
+            return cmap.area
+    return check.split("::", 1)[0]
+
+
+def match_problems(layer, real):
+    out = []
+    where = {}
+    for cmap in layer.maps:
+        for check in cmap.listed:
+            where.setdefault(check, []).append(cmap)
+    for cmap in layer.maps:
+        for check in cmap.listed:
+            if check not in real:
+                out.append('✗ %s: "%s" is listed, but no such Check exists.' % (cmap.area, check))
+            move = last_move(cmap.history, check)
+            if move is None:
+                out.append('✗ %s: "%s" has no added, sorted in or moved in history row.' % (cmap.area, check))
+            elif move in LEAVES:
+                out.append('✗ %s: "%s" is still listed after its %s row.' % (cmap.area, check, move))
+        out += gone_problems(cmap, where, layer.base_label)
+    for check, maps in where.items():
+        if len(maps) > 1:
+            out.append("✗ %s is listed in %d maps: %s." % (check, len(maps), " and ".join(m.path.name for m in maps)))
+    for check in real:
+        if check not in where:
+            out.append("✗ %s: %s exists, but no map lists it." % (area_of_file(layer, check), check))
+    return out
+
+
+def check(layer):
+    problems = list(layer.problems)
+    if layer.maps or layer.values:
+        real, failure = list_all(layer)
+        problems += [failure] if failure else match_problems(layer, real)
+    for note in layer.notes:
+        print(note)
+    if problems:
+        print("\n".join(problems))
+        count = sum(1 for p in problems if p.startswith("✗"))
+        print("%d problem%s. The layer does not pass until they are fixed." % (count, "" if count == 1 else "s"))
+        return 1
+    print("✓ %d Areas, %d Checks, maps match" % (len(layer.maps), sum(len(m.checks) for m in layer.maps)))
+    return 0
+
+
+def rows_by(layer, keep):
+    """(map, check, rows) for every Check with a history row that keep() accepts, in map then history order."""
+    out = []
+    for cmap in layer.maps:
+        seen = []
+        for row in cmap.history:
+            if keep(row) and row["Check"] not in seen:
+                seen.append(row["Check"])
+        out += [(cmap, c, [r for r in cmap.history if r.get("Check") == c]) for c in seen]
+    return out
+
+
+def who(by):
+    plan = plan_of(by)
+    return "plan %s" % plan if plan and not by.startswith("run-only") else by
+
+
+def trace_plan(layer, plan):
+    by_plan = lambda row: plan_of(row.get("By", "")) == plan
+    touched = rows_by(layer, by_plan)
+    if not touched:
+        print("Plan %s touched no Check in %s." % (plan, layer.home))
+        return 1
+    run_only = [t for t in touched if any(r["By"].startswith("run-only") for r in t[2] if by_plan(r))]
+    kept = [t for t in touched if t not in run_only]
+    made = [t for t in kept if any(r["What happened"] in ENTERS for r in t[2] if by_plan(r))]
+    still = [t for t in made if t[1] in t[0].listed]
+    width = max(len(t[0].area) for t in touched)
+    name = max(len(short(t[1])) for t in touched)
+    print("Plan %s · %d Check%s made, %d still in the set" % (plan, len(made), "" if len(made) == 1 else "s", len(still)))
+    for cmap, check, rows in kept:
+        first = next(r for r in rows if by_plan(r))
+        after = rows[rows.index(first) + 1:]
+        parts = ["%s %s" % (first["What happened"], first["Date"])]
+        reason = first["Why"] if first["What happened"] in LEAVES else None
+        for row in after:
+            if row["What happened"] in LEAVES:
+                parts.append("%s %s by %s:" % (row["What happened"], row["Date"], who(row["By"])))
+                reason = row["Why"]
+            else:
+                parts.append("%s by %s" % (row["What happened"], who(row["By"])))
+        print("  %-*s  %-*s  %s" % (width, cmap.area, name, short(check), ", ".join(parts)))
+        if reason:
+            print("  %s  %s" % (" " * width, reason if reason.startswith('"') else '"%s"' % reason))
+    if run_only:
+        print("Run-only, deleted when it finished:")
+        for cmap, check, rows in run_only:
+            last = [r for r in rows if r["What happened"] == "last result"]
+            result = "last result: %s" % last[-1]["Why"] if last else "still in the set"
+            print("  %-*s  %-*s  %s" % (width, cmap.area, name, short(check), result))
+    return 0
+
+
+def trace_task(layer, task):
+    commands = []
+    for cmap in layer.maps:
+        for row in cmap.checks:
+            for label in labels_of(row.get("Labels", "")):
+                hit = label_match(label)
+                if hit and hit.groupdict().get("task") == task and row["Run"] not in commands:
+                    commands.append(row["Run"])
+    if not commands:
+        print("No Check in %s is labelled with Task %s." % (layer.home, task), file=sys.stderr)
+        return 1
+    print("\n".join(commands))
+    return 0
+
+
+def trace_check(layer, check):
+    for cmap in layer.maps:
+        rows = [r for r in cmap.history if r.get("Check") == check]
+        listed = next((r for r in cmap.checks if r["Check"] == check), None)
+        if not rows and not listed:
+            continue
+        print("Area: %s" % cmap.area)
+        print("Requires today: %s" % (listed["Requires today"] if listed else "nothing, it is no longer in the set"))
+        print("Labels: %s" % (listed["Labels"] if listed else "none"))
+        print("History:")
+        for r in rows:
+            print("  %s  %s  %s  %s" % (r["Date"], r["What happened"], r["By"], r["Why"]))
+        return 0
+    print("No map in %s lists or remembers %s." % (layer.home, check))
+    return 1
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="check-coverage-maps",
+                                     description="Check that a one-set layer's Coverage Maps match its real Checks.")
+    parser.add_argument("home", help="the verification home, the folder that holds coverage/layer.md")
+    parser.add_argument("--base", help="the commit whose history every map must start with "
+                                       "(default: where this branch left the project's main branch)")
+    query = parser.add_mutually_exclusive_group()
+    query.add_argument("--plan", help="what became of each Check this plan touched")
+    query.add_argument("--task", help="the run command of each Check labelled with this Task, one per line")
+    query.add_argument("--check", help="a Check's Area, what it requires today, its labels and its history")
+    args = parser.parse_args()
+
+    home = Path(args.home)
+    if not home.is_dir():
+        print("check-coverage-maps: %s is not a folder." % home)
+        return 1
+    layer = load(home, args.base)
+    if args.plan:
+        return trace_plan(layer, re.sub(r"^plan\s*", "", args.plan))
+    if args.task:
+        return trace_task(layer, args.task)
+    if args.check:
+        return trace_check(layer, args.check)
+    return check(layer)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,6 +1,6 @@
 # Plan: One set of tests
 
-**id:** 32  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 32  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -154,3 +154,5 @@ In a project that uses the one set, `/cross-verification` files every Check by A
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-09: Plan 32 built on branch `worktree-plan-32`, which holds main and the unmerged `worktree-plan-28` (What Changes From Before). Tasks run one after another, one commit each.
+- 2026-12-09: Task 32.1 built. The `Check` cells of a History table hold the full Check id: the `…::` in demo 02's slide 3 is a shortening for the slide, and a shortened id could not be matched with `List all`. `--plan` prints full Check names where slide 6 cuts one with `…`. As part of "the fixed shape", the checker also refuses a `What happened` word or a label that is not one of the plan's forms.

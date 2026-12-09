@@ -1,6 +1,6 @@
 # Sub-plan: The Coverage Map and its checker
 
-**plan-id:** 32  ·  **task-id:** 32.1  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 32  ·  **task-id:** 32.1  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 **depends-on:** 
 
