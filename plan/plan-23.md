@@ -142,3 +142,7 @@ Measured on 2026-12-09 in the user's folder at `d90f0c3`.
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-09: Plans 20, 21 and 22 were merged into main first, at the user's choice, so plan 23 builds on the pstack skills and the locked doors. The merge left `rules/cross-doors.md` naming `sharpen` and missing plan 22's skills; fixed on main in `2903f02`. Task 23.1 also lists the principle as a part there, so `test/test_doors.py` passes.
+- 2026-12-09: Tasks 23.1 to 23.4 built on branch `worktree-plan-23`, one commit each. Plan 22 had already rewritten the README's third-party line, so the note on the added line went to its pstack bullet instead.
+- 2026-12-09: Plan 1's `test_hard_codes_no_paths` refused the research agent's new line. The user chose to let that test allow the principle's installed path only, so all 7 agents keep the same line.
+- 2026-12-09: The user chose to skip the live runs, because `claude` is not logged in inside a test home folder. The live-run lines of the final verification, NN2, NN3, NN5 and NN6 were not run. The new test, its failing run on a broken copy, and the line-only diff of every changed skill and agent stand in their place.
