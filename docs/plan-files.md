@@ -106,6 +106,8 @@ Every Judge replies in the same form, saved under `verdicts/`:
 - **Checks:** one line each: name · Baseline or Target · pass or fail
 - **Failures:** one block each: the Check, the requirement, the Task that owns it, the kind of failure, what was observed, and the cause in the code with file and line
 - **Checks that contradict the plan:** none
+- **Breaks:** one line each: the Non-negotiable, the break tried, and the Checks that failed on it
+- **Needs your eye:** one line each: the Check, its item, the path to its picture and the path to its demo
 - **Result:** pass | pass with expected failures | problem
 ```
 
