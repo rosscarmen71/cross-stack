@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 23 · Demo 2: Who gets the line</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dde5; --ok:#1f7a4d; --okbg:#e9f6ef; --no:#8a8f9c; --nobg:#f1f2f5; --acc:#2b5fd9; --accbg:#eef3ff; --new:#9a6a00; --newbg:#fff6dd; }
+  html, body { margin:0; height:100%; }
+  body { font: 18px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:#eef0f4; }
+  .slide { display:none; box-sizing:border-box; width: min(1100px, 96vw); min-height: 640px; margin: 3vh auto; background:#fff; border-radius: 14px; box-shadow: 0 4px 24px #0001; padding: 40px 56px 60px; position:relative; }
+  .slide.on { display:block; }
+  .num { position:absolute; bottom: 18px; right: 28px; color: var(--mute); font-size: 14px; }
+  .hint { position:absolute; bottom: 18px; left: 56px; color: var(--mute); font-size: 13px; }
+  h1 { font-size: 34px; margin: 0 0 6px; } h2 { font-size: 27px; margin: 0 0 16px; }
+  .sub { color: var(--mute); margin-top: 0; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0 18px; }
+  .chip { font-family: ui-monospace, Menlo, monospace; font-size: 14px; padding: 4px 10px; border-radius: 6px; background: var(--okbg); color: var(--ok); border: 1px solid #bfe3cf; }
+  .chip.no { background: var(--nobg); color: var(--no); border-color: var(--line); }
+  .chip.new { background: var(--newbg); color: var(--new); border-color: #f0dca0; }
+  .grp { font-size: 15px; font-weight: 600; color: var(--mute); margin-top: 14px; }
+  .cols { display:flex; gap: 22px; } .cols > div { flex:1; }
+  pre { background:#f7f8fb; border-radius: 8px; padding: 14px 16px; font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; margin: 6px 0; }
+  .add { background: var(--okbg); color: var(--ok); display:block; }
+  .big { font-size: 22px; } .box { border: 2px solid var(--acc); background: var(--accbg); border-radius: 12px; padding: 16px 20px; margin: 16px 0; }
+  ul { margin-top: 6px; } li { margin: 6px 0; }
+  .legend span { margin-right: 14px; font-size: 14px; }
+  .red { color:#a3322a; font-weight:600; } .green { color: var(--ok); font-weight:600; }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <h1>Who reads "work like a professional"?</h1>
+  <p class="sub">Plan 23 · demo 2</p>
+  <div class="box big">Every skill and every agent in the stack reads <code>principle-work-like-a-professional</code> once, when it starts. Nothing else in them changes.</div>
+  <ul>
+    <li><b>Slide 2:</b> what the added line looks like</li>
+    <li><b>Slides 3–5:</b> every skill and agent that gets it</li>
+    <li><b>Slide 6:</b> what doesn't get it, and why</li>
+    <li><b>Slide 7:</b> skills written later</li>
+    <li><b>Slide 8:</b> what done looks like</li>
+  </ul>
+  <div class="legend"><span><span class="chip">name</span> gets the line</span><span><span class="chip new">name</span> arrives with Plan: The pstack skills, then gets the line</span><span><span class="chip no">name</span> doesn't</span></div>
+  <div class="hint">Click here, then use ← →</div><div class="num">1 / 8</div>
+</section>
+
+<section class="slide">
+  <h2>What the line looks like</h2>
+  <div class="cols">
+    <div>
+      <p><b>A skill that already names principles</b>, such as <code>grill-what</code>: one more name in its list.</p>
+<pre>**Principles:** `principle-get-specific`, `principle-get-measurable`,
+`principle-get-sharp`, `principle-clarify-first`,
+`principle-prefer-visual-explanation`, <span class="add">`principle-work-like-a-professional`.</span>
+
+Before the first round, read each principle named above in full…</pre>
+    </div>
+    <div>
+      <p><b>A skill or agent that names none</b>, such as <code>why</code>: one new line under its title.</p>
+<pre># Why
+
+<span class="add">Before anything else, read `principle-work-like-a-professional` in full,
+print `📖 Applying principle-work-like-a-professional`, and tell every
+agent you start to read it too. It holds throughout.</span>
+
+…the rest of the skill, unchanged…</pre>
+    </div>
+  </div>
+  <p>The last part, <i>"tell every agent you start to read it too"</i>, is how helpers like Explore and general-purpose get it, since they have no file of their own to change.</p>
+  <div class="num">2 / 8</div>
+</section>
+
+<section class="slide">
+  <h2>Your own skills</h2>
+  <div class="grp">The cross skills</div>
+  <div class="chips"><span class="chip">cross-plan</span><span class="chip">cross-execute</span><span class="chip">cross-verification</span><span class="chip">cross-map</span><span class="chip">cross-mode</span><span class="chip">cross-prototype</span><span class="chip">cross-research</span></div>
+  <div class="grp">Interviews and docs</div>
+  <div class="chips"><span class="chip">grill-what</span><span class="chip">grill-what-with-docs</span><span class="chip">grill-how</span><span class="chip">grill-how-with-docs</span><span class="chip">grill-non-negotiables</span><span class="chip">grill-with-docs</span><span class="chip">domain-modeling</span></div>
+  <p><code>cross-plan</code> also names it in step 0 and in its list of principles, as applying to every step.</p>
+  <div class="num">3 / 8</div>
+</section>
+
+<section class="slide">
+  <h2>The skills you took from pstack and Matt Pocock</h2>
+  <p class="sub">Your answer to Q2: one line each, nothing else changes.</p>
+  <div class="grp">Already here</div>
+  <div class="chips"><span class="chip">why</span><span class="chip">architect</span><span class="chip">arena</span><span class="chip">interrogate</span><span class="chip">tdd</span><span class="chip">in-your-own-words</span><span class="chip">create-verification-skill</span><span class="chip">maintain-verification-skill</span><span class="chip">blast-radius</span></div>
+  <div class="grp">Arriving with Plan: The pstack skills</div>
+  <div class="chips"><span class="chip new">how</span><span class="chip new">correct</span><span class="chip new">reflect</span><span class="chip new">recall</span><span class="chip new">bro</span><span class="chip new">ketchup</span><span class="chip new">teach</span><span class="chip new">swarm</span><span class="chip new">figure-it-out</span><span class="chip new">show-me-your-work</span><span class="chip new">no-comments</span><span class="chip new">unslop</span><span class="chip new">technical-writing</span><span class="chip new">benchmark-checklist</span></div>
+  <div class="grp">Matt Pocock</div>
+  <div class="chips"><span class="chip">grilling</span><span class="chip">grill_me</span><span class="chip">wayfinder</span><span class="chip">improve-codebase-architecture</span></div>
+  <div class="num">4 / 8</div>
+</section>
+
+<section class="slide">
+  <h2>The agents</h2>
+  <p>They can't see the chat that started them, so each reads it at its own start.</p>
+  <div class="chips"><span class="chip">cross-execute-chef</span><span class="chip">cross-execute-sub-chef</span><span class="chip">cross-judge-chef</span><span class="chip">cross-verification-chef</span><span class="chip">cross-research-chef</span><span class="chip">cross-runner-chef</span><span class="chip new">comment-sicko</span></div>
+  <div class="grp">Helpers with no file of their own</div>
+  <div class="chips"><span class="chip">Explore</span><span class="chip">general-purpose</span><span class="chip">Plan</span></div>
+  <p>These get it through the skill or agent that starts them, which tells them to read it (slide 2).</p>
+  <div class="num">5 / 8</div>
+</section>
+
+<section class="slide">
+  <h2>What doesn't get the line</h2>
+  <div class="grp">The principles themselves</div>
+  <div class="chips"><span class="chip no">principle-get-sharp</span><span class="chip no">principle-clarify-first</span><span class="chip no">principle-fix-root-causes</span><span class="chip no">… and the other 32</span></div>
+  <p>A principle is something a skill reads. It doesn't start anything itself.</p>
+  <div class="grp">A plain chat</div>
+  <div class="chips"><span class="chip no">you type no skill</span></div>
+  <p>No principle is read there, as Plan: The pstack skills settled.</p>
+  <div class="grp">Scripts</div>
+  <div class="chips"><span class="chip no">guard-cross-map.py</span><span class="chip no">guard-verification-layer.py</span><span class="chip no">show-plan</span></div>
+  <p>The hooks and tools are programs, not agents.</p>
+  <div class="num">6 / 8</div>
+</section>
+
+<section class="slide">
+  <h2>Skills written later</h2>
+  <p>Someone writes <code>/cross-design</code> and forgets the line:</p>
+<pre>$ the tests
+<span class="red">✗ skills/cross-design/SKILL.md doesn't read principle-work-like-a-professional at its start</span></pre>
+  <p>They add the line:</p>
+<pre>$ the tests
+<span class="green">✓ all 41 skills and 7 agents read principle-work-like-a-professional</span></pre>
+  <p>The test checks every skill and agent in the stack, apart from the principles.</p>
+  <div class="num">7 / 8</div>
+</section>
+
+<section class="slide">
+  <h2>What done looks like</h2>
+  <ul>
+    <li><code>skills/principle-work-like-a-professional/SKILL.md</code> exists, with the settled rules, and you can type it.</li>
+    <li>Every skill and agent on slides 3–5 reads it at its start. Nothing else in them changes.</li>
+    <li>A test fails when one doesn't, and passes now.</li>
+    <li>The 3 test situations, plus you typing it yourself, pass two judges on different models (demo 1). You read the results too.</li>
+    <li><code>docs/principles.md</code> and <code>docs/skill-catalogue.md</code> have an entry for it.</li>
+  </ul>
+  <div class="num">8 / 8</div>
+</section>
+
+<script>
+  const s = [...document.querySelectorAll('.slide')]; let i = 0;
+  const show = n => { i = Math.max(0, Math.min(s.length - 1, n)); s.forEach((x, k) => x.classList.toggle('on', k === i)); };
+  document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+  show(0);
+</script>
+</body>
+</html>
