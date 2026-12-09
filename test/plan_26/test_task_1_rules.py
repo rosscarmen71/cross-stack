@@ -5,7 +5,7 @@ An interview's observable surface is the instruction text an agent follows, so t
 import re
 import unittest
 
-from test.helpers.base import Check, read, section
+from test.helpers.base import Check, read, run_scoped, section
 from test.plan_26 import (CP_CLARIFY_NEW, CP_EXPLAIN_NEW, DECIDED, FACTS_NEW, INTERVIEWS, NEW_PRINCIPLE,
                           NEW_PRINCIPLE_TEXT, baseline_text, expected_text, files_of, head)
 
@@ -29,6 +29,7 @@ class InterviewRules(Check):
         self.assertEqual(text, NEW_PRINCIPLE_TEXT, "principle-ask-only-real-choices differs from task-1.md Other Specs")
         self.assertRegex(text, r"(?m)^disable-model-invocation: true$")
 
+    @run_scoped
     def test_every_changed_skill_file_is_its_baseline_with_only_the_named_lines_changed(self):
         """Must-have 1 for this Task's skill files: Other Specs word for word, every other line kept in order."""
         bad = []
@@ -131,6 +132,7 @@ class InterviewRules(Check):
         self.assertIn("ask the same question again", clarify.lower().replace("asks the same", "ask the same"))
         self.assertIsNotNone(read("docs/images/principle-ask-only-real-choices.svg"))
 
+    @run_scoped
     def test_catalogue_lists_the_new_principle_and_no_longer_calls_grilling_unchanged(self):
         text = self.require("docs/skill-catalogue.md")
         mine = text.split("are mine:")[1].split("<details>")[0]
