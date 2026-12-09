@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 26 · Demo 03: every file it changes</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #23262e; font: 18px/1.5 -apple-system, system-ui, sans-serif; }
+  .slide { display: none; box-sizing: border-box; width: min(1100px, 96vw); min-height: 88vh; margin: 3vh auto; background: #fafaf7; color: #222; border-radius: 10px; padding: 32px 44px; position: relative; }
+  .slide.on { display: block; }
+  .num { position: absolute; right: 22px; bottom: 14px; color: #999; font-size: .85rem; }
+  h2 { margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .82rem; background: #fff; }
+  th, td { border: 1px solid #ddd; padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: #f0f0ea; }
+  td.t { background: #fdf1f1; } td.a { background: #eef9f0; }
+  code { background: #eee; padding: 0 4px; border-radius: 4px; font-size: .85em; }
+  .gone { text-decoration: line-through; color: #b3261e; }
+  .tag { font-size: .72rem; font-weight: 600; padding: 1px 7px; border-radius: 9px; background: #fff1c2; color: #7a5a00; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .box { background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 10px 14px; font-size: .9rem; }
+  .hint { color: #888; font-size: .8rem; text-align: center; }
+  ul { margin-top: .3rem; }
+</style>
+</head>
+<body>
+
+<section class="slide">
+<h2>Plan 26: Interviews: every file it changes</h2>
+<div class="grid">
+<div class="box"><b>Changed</b><ul>
+<li>the four interviews: <code>grill-what</code>, <code>grill-how</code>, <code>grill-non-negotiables</code>, <code>grilling</code></li>
+<li><code>domain-modeling</code></li>
+<li><code>principle-clarify-first</code></li>
+<li><code>/cross-plan</code>: three lines, and its plan template</li>
+<li><code>/cross-execute</code>: one stopgap step</li>
+<li>the guides and old tests that describe these</li></ul></div>
+<div class="box"><b>Removed</b><ul>
+<li><code>grill-what-with-docs</code>, <code>grill-how-with-docs</code>, <code>grill-with-docs</code></li>
+<li><code>grill_me</code>, in this project and in your skills folder</li></ul>
+<b>Not changed</b><ul><li><code>/cross-map</code>, any pstack skill</li></ul></div>
+</div>
+<p><span class="tag">settled later</span> Each rule is written once and the interviews point to it. <i>Which</i> file holds each rule is a "how" question, settled in step 3. These slides show what each skill does, not where the words sit.</p>
+<p class="hint">click the slide, then use ← →</p>
+<div class="num">1</div></section>
+
+<section class="slide">
+<h2>Removed</h2>
+<table>
+<tr><th>What</th><th>Where</th><th>What replaces it</th></tr>
+<tr><td class="gone">grill-what-with-docs</td><td><code>skills/</code> and the link in <code>~/.claude/skills/</code></td><td><code>grill-what</code>. Docs are handled by <code>domain-modeling</code>'s new rule</td></tr>
+<tr><td class="gone">grill-how-with-docs</td><td>same</td><td><code>grill-how</code></td></tr>
+<tr><td class="gone">grill-with-docs</td><td>same</td><td><code>grilling</code></td></tr>
+<tr><td class="gone">grill_me (project copy)</td><td><code>skills/third-party/matt_pocock/grill_me/</code></td><td><code>grilling</code></td></tr>
+<tr><td class="gone">grill_me (your own)</td><td><code>~/.claude/skills/grill_me/</code>, a real folder</td><td><code>grilling</code>. A copy is saved first at <code>plan/plan-26/your-grill_me/SKILL.md</code></td></tr>
+<tr><td class="gone">the line in <code>/cross-plan</code> step 3.1 that runs <code>/grill-how-with-docs</code></td><td><code>skills/cross-plan/SKILL.md</code></td><td>runs <code>grill-how</code> and <code>domain-modeling</code></td></tr>
+</table>
+<div class="num">2</div></section>
+
+<section class="slide">
+<h2>The four interviews: today → after</h2>
+<table>
+<tr><th>Rule</th><th>grill-what</th><th>grill-how</th><th>grill-non-negotiables</th><th>grilling</th></tr>
+<tr><td>Asks about every vague word; keeps it if you say there's no specific meaning</td><td class="t">pushes on vague answers</td><td class="t">pushes on vague answers</td><td class="t">pushes on vague non-negotiables</td><td class="t">no</td></tr>
+<tr><td>Splits a broad question without being asked</td><td class="t">no</td><td class="t">no</td><td class="t">no</td><td class="t">no</td></tr>
+<tr><td>Explains with a picture, then asks again; a second confusion gets a new explanation and an offer of an outside one</td><td class="t">explains, always offers research</td><td class="t">no</td><td class="t">no</td><td class="t">no</td></tr>
+<tr><td>Offers research only when outside facts would help; reads 1–2 trusted pages itself</td><td class="t">offers with every explanation; never reads without a yes</td><td class="t">—</td><td class="t">—</td><td class="t">—</td></tr>
+<tr><td>Looks up quick facts itself</td><td class="t" colspan="4">sends a helper for every fact</td></tr>
+<tr><td>Draws questions that can be drawn</td><td class="a">yes, already</td><td class="t">no</td><td class="t">no</td><td class="t">no</td></tr>
+<tr><td>2–4 good, clearly different choices, max 5</td><td class="t" colspan="4">no rule</td></tr>
+<tr><td>You decide what you'd notice; it decides the rest and lists it, hard-to-undo first</td><td class="t" colspan="2">every decision put to you</td><td class="t">every undecided choice put to you</td><td class="t">every decision put to you</td></tr>
+</table>
+<p>After plan 26, every cell in every column is "yes".</p>
+<div class="num">3</div></section>
+
+<section class="slide">
+<h2><code>domain-modeling</code>: today → after</h2>
+<div class="grid">
+<div class="box"><b>Today</b><br>"When a term is resolved, update <code>GLOSSARY.md</code> right there. Don't batch these up." ADRs are offered when a decision is hard to reverse, surprising and a real trade-off, and written straight away.</div>
+<div class="box"><b>After</b><br>Same tests for what counts as a word or a big decision. Where the text goes changes:
+<ul><li><b>While a plan is written:</b> into the plan's <code>New Words And Decisions</code> section, exact text, records with no number.</li>
+<li><b>No plan:</b> shown in full at the end, written only on your yes (all, none, or some).</li></ul>
+Challenging terms, inventing edge cases and checking the code are unchanged.</div>
+</div>
+<p><code>/cross-map</code>'s grill playbook says "write it up as <code>domain-modeling</code> says", so map chats follow the new rule with no change to <code>/cross-map</code>.</p>
+<div class="num">4</div></section>
+
+<section class="slide">
+<h2><code>principle-clarify-first</code> and <code>/cross-plan</code>'s research line</h2>
+<table>
+<tr><th>Where</th><th>Today</th><th>After</th></tr>
+<tr><td><code>principle-clarify-first</code></td><td class="t">Offer research whenever you explain, give options, are asked a question, or the user says "I don't understand". Research never runs without a yes.</td><td class="a">Offer research when outside facts would help, or the recommendation is only a guess, and say so. A second confusion gets an offer of an outside explanation. Reading 1–2 trusted pages needs no yes; a big search still does.</td></tr>
+<tr><td><code>/cross-plan</code> non-negotiable "Explain with a visual, and offer research"</td><td class="t">"…offers research in the same reply. Research never runs without the user's yes."</td><td class="a">Explains with a visual; offers research as <code>principle-clarify-first</code> now says.</td></tr>
+<tr><td><code>/cross-plan</code>'s Principles entry for <code>clarify-first</code></td><td class="t">"…offer research before recommending; research runs only on the user's yes."</td><td class="a">Matches the new principle.</td></tr>
+<tr><td><code>docs/principles.md</code> and its picture</td><td class="t">describe the old rule</td><td class="a">describe the new one</td></tr>
+</table>
+<div class="num">5</div></section>
+
+<section class="slide">
+<h2><code>/cross-plan</code>: the waiting words</h2>
+<div class="grid">
+<div class="box"><b>Plan template</b> <code>templates/plan.md</code><br>Gains a last section, <code>New Words And Decisions</code>, with a note on what goes there: exact glossary entries (new or changed) and full decision records with no number.</div>
+<div class="box"><b>Step 3.1</b><br>Runs <code>grill-how</code> and <code>domain-modeling</code> instead of <code>/grill-how-with-docs</code>.</div>
+<div class="box"><b>Two plans at once</b><br>Before saving a word or decision, <code>/cross-plan</code> reads the <code>New Words And Decisions</code> of every other plan that isn't approved yet, and asks you when two clash.</div>
+<div class="box"><b>Stopgap in <code>/cross-execute</code></b><br>When it lists a run's entries (step 3.1), a plan with waiting words gets one more entry: add them to <code>GLOSSARY.md</code> and <code>docs/adr/</code> on the plan's branch, records numbered then, before shipping. So they arrive when you merge. Plan: PRs you can review replaces it.</div>
+<div class="box"><b>Not here</b><br>Demo minimums, gaps, Tasks and everything else in <code>/cross-plan</code> belong to Plan: /cross-plan.</div>
+</div>
+<div class="num">6</div></section>
+
+<section class="slide">
+<h2>Guides and old tests</h2>
+<table>
+<tr><th>File</th><th>Change</th></tr>
+<tr><td><code>docs/skill-catalogue.md</code></td><td>Removes the rows for the wrappers and <code>grill_me</code>; <code>grilling</code> is no longer "unchanged"</td></tr>
+<tr><td><code>docs/picking-a-skill.md</code></td><td>Removes <code>/grill-with-docs</code></td></tr>
+<tr><td><code>docs/images/build.py</code>, <code>calls.svg</code>, <code>pick-a-skill.svg</code></td><td>Drawn without the removed skills</td></tr>
+<tr><td><code>docs/principles.md</code>, <code>principle-clarify-first.svg</code></td><td>The new research rule</td></tr>
+<tr><td><code>test/plan_1/test_plan_level.py</code></td><td>Its fixed fingerprints of <code>cross-plan</code> and the grill skills allow this plan's lines</td></tr>
+<tr><td><code>test/plan_2/test_plan_level.py</code></td><td>"grill-how and grill-how-with-docs gain only Principles: lines": changed, since this plan changes grill-how and removes the wrapper</td></tr>
+<tr><td><code>test/plan_2/test_task_3_grill_what.py</code></td><td>Its expectations about research offers match the new rule</td></tr>
+<tr><td>plan 23's test that 41 skills read the professional principle</td><td>Counts the skills that still exist</td></tr>
+</table>
+<div class="num">7</div></section>
+
+<section class="slide">
+<h2>What does not change</h2>
+<ul>
+<li>How questions are worded and drawn in detail: Map: Interview questions that are clear the first time.</li>
+<li><code>/cross-map</code>'s files. Map chats change only through <code>grilling</code> and <code>domain-modeling</code>.</li>
+<li>Which PR carries the waiting words, and record numbers across plans: Plan: PRs you can review, which replaces the stopgap.</li>
+<li>Anything else in <code>/cross-plan</code>: Plan: /cross-plan.</li>
+<li>Every pstack skill, and the pstack plugin.</li>
+<li><code>improve-codebase-architecture</code>, which still calls <code>grilling</code> and <code>domain-modeling</code>.</li>
+</ul>
+<div class="num">8</div></section>
+
+<section class="slide">
+<h2>What done looks like</h2>
+<ol>
+<li>The four interviews behave as demo 01's "After" chats, and none of the 12 failures from round 2 happens.</li>
+<li>A plan holds its new words and decisions in full, and your glossary and records change only when it's merged (demo 02).</li>
+<li>An interview with no plan writes only what you say yes to.</li>
+<li>The four removed skills can't be started, and are named nowhere but old plans and old tests' saved copies.</li>
+<li>Your own <code>grill_me</code> is kept as a copy in this plan's folder.</li>
+</ol>
+<div class="num">9</div></section>
+
+<script>
+const s = [...document.querySelectorAll('.slide')]; let i = 0;
+function go(k) { i = Math.max(0, Math.min(s.length - 1, k)); s.forEach((x, n) => x.classList.toggle('on', n === i)); }
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+go(0);
+</script>
+</body>
+</html>

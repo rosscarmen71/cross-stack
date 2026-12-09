@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 26 · Demo 04: tricky cases and failures</title>
+<style>
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; color: #222; background: #fafaf7; }
+  h1 { font-size: 1.5rem; margin-bottom: .2rem; }
+  h2 { margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: .3rem; }
+  .sub { color: #666; margin-top: 0; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .tabs button { font: inherit; font-size: .85rem; border: 1px solid #bbb; background: #fff; border-radius: 16px; padding: 4px 12px; cursor: pointer; }
+  .tabs button.on { background: #2c3e7a; color: #fff; border-color: #2c3e7a; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .side { border-radius: 8px; padding: 10px 12px; }
+  .side.yes { background: #eef9f0; border: 1px solid #9fd3ad; }
+  .side.no { background: #fdeeee; border: 1px solid #e2a5a5; }
+  .side h4 { margin: 0 0 .3rem; }
+  .chat { font-family: ui-monospace, monospace; font-size: .8rem; background: #1e1e1e; color: #ddd; border-radius: 6px; padding: 8px 10px; margin-top: 6px; white-space: pre-wrap; }
+  .you { color: #8fd0ff; } .ai { color: #f5d67a; } .note { color: #9a9a9a; font-style: italic; }
+  .fails { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .fail { background: #fff; border: 1px solid #ddd; border-left: 4px solid #b3261e; border-radius: 6px; padding: 6px 10px; font-size: .9rem; }
+  code { background: #eee; padding: 0 4px; border-radius: 4px; font-size: .88em; }
+</style>
+</head>
+<body>
+<h1>Plan 26 · Demo 04: tricky cases and failures</h1>
+<p class="sub">You agreed in round 2 where each case lands. Click a case.</p>
+
+<h2>Tricky cases</h2>
+<div class="tabs" id="tabs"></div>
+<div id="case"></div>
+
+<h2>It has failed if…</h2>
+<div class="fails" id="fails"></div>
+
+<script>
+const C = [
+{ t: "1. A word your glossary has",
+  y: ["It uses the glossary's meaning", `<span class="you">you:</span> add a sketch for each option
+<span class="ai">ai:</span> (Sketch = a quick drawing of one
+question's options, as your glossary says.)
+Next: …`],
+  n: ["It asks anyway", `<span class="you">you:</span> add a sketch for each option
+<span class="ai">ai:</span> What do you mean by "sketch"?`],
+  note: "It asks only if you seem to mean something different from the glossary." },
+{ t: "2. You say no, with no plan",
+  y: ["Nothing is written", `<span class="ai">ai:</span> Add these to your glossary?
+  Sketch: a quick drawing of…
+<span class="you">you:</span> no
+<span class="ai">ai:</span> OK, nothing written. The decisions
+are still in this chat.`],
+  n: ["It writes anyway, or asks again", `<span class="you">you:</span> no
+<span class="ai">ai:</span> Are you sure? It's useful to…`] },
+{ t: "3. A word changes later in the plan",
+  y: ["Only the newest text is in the plan", `## New Words And Decisions
+### Glossary: Sketch (new)
+A quick drawing … (your new wording)`],
+  n: ["Both versions are left", `### Glossary: Sketch (new)
+A quick drawing of one option…
+### Glossary: Sketch (new)
+A quick drawing of all options…`] },
+{ t: "4. Another plan has the word",
+  y: ["It asks you which, before saving", `<span class="ai">ai:</span> Plan 27 says "Sketch" means a drawing
+of one option. You just used it for a drawing
+of all of them. Which one?`],
+  n: ["It saves both", `<span class="note">(plan 26 and plan 27 each define
+"Sketch" differently, and clash when merged)</span>`] },
+{ t: "5. A plan is dropped",
+  y: ["Its waiting words go with it", `<span class="note">GLOSSARY.md: unchanged
+docs/adr/: unchanged
+nothing to undo</span>`],
+  n: ["Someone cleans up the glossary", `<span class="note">GLOSSARY.md still has "Color Tag",
+from a plan that was never built</span>`] },
+{ t: "6. You ask for an explanation",
+  y: ["A picture, then the same question", `<span class="you">you:</span> I don't get what a seam is
+<span class="ai">ai:</span> [drawing of two pieces and where
+they meet] … So, Q2 again: …`],
+  n: ["A research offer every time", `<span class="you">you:</span> I don't get what a seam is
+<span class="ai">ai:</span> A seam is… Want me to research
+seams? (yes/no)`],
+  note: "Research is offered only if an outside fact would help." },
+];
+const F = [
+ "It asks you to define a word you already defined, in this chat or in the glossary.",
+ "It lets a vague word of yours through without asking what you mean.",
+ "You say \"too broad\" and the next round isn't split into smaller questions.",
+ "It offers research with an explanation when no outside fact would help.",
+ "It runs a big search without your yes, or sends a helper agent just to open one file.",
+ "grill-how, grill-non-negotiables or grilling asks a question that could be drawn, with no drawing.",
+ "It shows more than 5 choices, or a choice that's only there to fill space.",
+ "It asks you about a choice you'd never notice, like a file name.",
+ "A hard-to-undo pick isn't first on its \"I decided these\" list, or a pick is missing from the list.",
+ "GLOSSARY.md or docs/adr/ changes while a plan is being written.",
+ "An interview with no plan writes them without your yes.",
+ "Any of the four removed skills can still be started, or is still named anywhere outside old plans and old tests' saved copies.",
+];
+const tabs = document.getElementById('tabs');
+C.forEach((c, k) => { const b = document.createElement('button'); b.textContent = c.t; b.onclick = () => show(k); tabs.appendChild(b); });
+function show(k) {
+  const c = C[k]; [...tabs.children].forEach((b, n) => b.classList.toggle('on', n === k));
+  document.getElementById('case').innerHTML = `<div class="pair">
+    <div class="side yes"><h4>✓ ${c.y[0]}</h4><div class="chat">${c.y[1]}</div></div>
+    <div class="side no"><h4>✗ ${c.n[0]}</h4><div class="chat">${c.n[1]}</div></div></div>
+    ${c.note ? `<p>${c.note}</p>` : ''}`;
+}
+show(0);
+document.getElementById('fails').innerHTML = F.map((f, k) => `<div class="fail"><b>${k + 1}.</b> ${f}</div>`).join('');
+</script>
+</body>
+</html>

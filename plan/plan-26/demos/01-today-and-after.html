@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 26 · Demo 01: interviews, today and after</title>
+<style>
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; max-width: 1150px; margin: 1.5rem auto; padding: 0 1rem; color: #222; background: #fafaf7; }
+  h1 { font-size: 1.5rem; margin-bottom: .2rem; }
+  .sub { color: #666; margin-top: 0; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
+  .tabs button { font: inherit; font-size: .85rem; border: 1px solid #bbb; background: #fff; border-radius: 16px; padding: 4px 12px; cursor: pointer; }
+  .tabs button.on { background: #2c3e7a; color: #fff; border-color: #2c3e7a; }
+  .meta { background: #f4f6fb; border-radius: 8px; padding: 8px 12px; }
+  .meta b { color: #2c3e7a; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .col h3 { margin: 0 0 6px; font-size: 1rem; }
+  .col.today h3 { color: #8a2a2a; }
+  .col.after h3 { color: #1b5e2b; }
+  .chat { font-family: ui-monospace, monospace; font-size: .8rem; background: #1e1e1e; color: #ddd; border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; min-height: 220px; }
+  .you { color: #8fd0ff; } .ai { color: #f5d67a; } .note { color: #9a9a9a; font-style: italic; } .pic { color: #9ee6a8; }
+  .file { font-family: ui-monospace, monospace; font-size: .78rem; background: #fff; border: 1px solid #bbb; border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; margin-top: 8px; }
+  .why { margin-top: 12px; font-size: .92rem; }
+  .nav { margin-top: 16px; display: flex; gap: 8px; }
+  .nav button { font: inherit; padding: 4px 14px; cursor: pointer; }
+  code { background: #eee; padding: 0 4px; border-radius: 4px; font-size: .88em; }
+</style>
+</head>
+<body>
+<h1>Plan 26 · Demo 01: interviews, today and after</h1>
+<p class="sub">Pretend chats. One running example: you're planning <b>colors for your calendar</b>. Click a scene, or use ← →.</p>
+<div class="tabs" id="tabs"></div>
+<div id="scene"></div>
+<div class="nav"><button id="prev">← previous</button><button id="next">next →</button> <span id="count" style="align-self:center;color:#666"></span></div>
+
+<script>
+const S = [
+{ t: "1. A vague word", who: "grill-what", when: "You use a word that could mean many things.",
+  today: `<span class="you">you:</span> the colors should be subtle
+<span class="ai">ai:</span> Got it. Q2: who sees the calendar? …
+<span class="note">(sometimes asks, sometimes doesn't)</span>`,
+  after: `<span class="you">you:</span> the colors should be subtle
+<span class="ai">ai:</span> What does "subtle" mean to you?
+<span class="pic">  [ a ] pale fill, dark text   ▒▒ Dentist
+  [ b ] white, colored left edge ▌ Dentist
+  [ c ] colored text only          Dentist</span>
+  ➡️ I'd pick (a).
+<span class="you">you:</span> no specific meaning, just not loud
+<span class="ai">ai:</span> OK, I'll keep "subtle" as you said it.`,
+  why: "Asks every time. If you say there's no specific meaning, it keeps your word and moves on." },
+
+{ t: "2. \"Too broad\"", who: "grill-how", when: "You say the question is too broad, or answer vaguely.",
+  today: `<span class="ai">ai:</span> Q1: How should colors work?
+<span class="you">you:</span> that's too broad
+<span class="ai">ai:</span> Fair. How should colors work, in
+     terms of storage and display?`,
+  after: `<span class="ai">ai:</span> Q1: How should colors work?
+<span class="you">you:</span> that's too broad
+<span class="ai">ai:</span> Splitting it:
+  Q1a. Who picks an event's color: you, or
+       the calendar, by type?   ➡️ you
+  Q1b. Can two events share a color? ➡️ yes
+  Q1c. What color is an event you never
+       colored?                 ➡️ grey`,
+  why: "The next round is small questions, each with a recommendation, without you having to ask." },
+
+{ t: "3. Missing background", who: "grill-non-negotiables", when: "You don't know something the question needs.",
+  today: `<span class="ai">ai:</span> Is WCAG AA contrast a non-negotiable?
+<span class="you">you:</span> I don't know what that is
+<span class="ai">ai:</span> WCAG is a set of accessibility
+     guidelines… Want me to research
+     WCAG? (yes/no)`,
+  after: `<span class="ai">ai:</span> Must text on a colored event always
+     be easy to read?
+<span class="you">you:</span> I don't know what that means here
+<span class="ai">ai:</span> <span class="pic">  ✓ easy       ✗ hard
+  ▓▓ Dentist   ░░ Dentist  (pale text
+               on pale yellow)</span>
+     So: must every color keep the text as
+     easy to read as the left one? ➡️ yes`,
+  why: "A picture, then the same question again. No research offer: nothing from outside is needed to answer." },
+
+{ t: "4. Lost a second time", who: "grilling (a /cross-map ticket)", when: "You don't understand the same topic twice.",
+  today: `<span class="ai">ai:</span> [explains "saving colors" again,
+     same way, longer]`,
+  after: `<span class="you">you:</span> I still don't get the saving part
+<span class="ai">ai:</span> Different way, then: think of each
+     event as a sticky note. Option (a)
+     writes "red" on the note. Option (b)
+     writes "#e53935". Same result today;
+     (a) lets you rename "red" later.
+     If it would help, I can look for a
+     good outside explanation. Want that?`,
+  why: "A second confusion usually means missing information. It explains differently, and offers an outside explanation." },
+
+{ t: "5. A question a professional would know", who: "grill-how", when: "It isn't sure what a professional would do.",
+  today: `<span class="ai">ai:</span> How many colors should you be able to
+     pick from? Want me to research
+     calendar color palettes? (yes/no)`,
+  after: `<span class="ai">ai:</span> How many colors should you be able to
+     pick from?
+     I read Google's Material Design color
+     guidance: it uses 11 for events.
+     ➡️ 11, from that list.
+<span class="note">(one or two trusted pages: no yes needed.
+ A big comparison of many calendar apps
+ would still ask first.)</span>`,
+  why: "Reads one or two trusted pages itself, and names the page, so you can tell a sourced answer from a guess." },
+
+{ t: "6. A quick fact", who: "any interview", when: "A question needs one fact from your project.",
+  today: `<span class="note">(starts a helper agent to open one file,
+ waits for it, then asks)</span>
+<span class="ai">ai:</span> Your calendar already has a "category"
+     field. Should colors follow it?`,
+  after: `<span class="note">(opens the file itself)</span>
+<span class="ai">ai:</span> Your calendar already has a "category"
+     field. Should colors follow it?
+<span class="note">(a big search across many folders still
+ goes to a helper)</span>`,
+  why: "Quick lookups are done by the agent itself." },
+
+{ t: "7. Multiple choice", who: "any interview", when: "It gives you options.",
+  today: `<span class="ai">ai:</span> Where should the color picker go?
+  (a) in the event window
+  (b) in the event window, at the top
+  (c) in settings
+  (d) a right-click menu
+  (e) a keyboard shortcut
+  (f) a floating toolbar`,
+  after: `<span class="ai">ai:</span> Where should the color picker go?
+<span class="pic">  (a) in the event window  ➡️ recommended
+  (b) a right-click menu on the event
+  (c) in settings, one color per type</span>
+     I'd pick (a): it's where you already
+     edit the event.`,
+  why: "2 to 4 good, clearly different choices, never more than 5, no near-copies, and a recommendation." },
+
+{ t: "8. Drawing in every interview", who: "grill-how, grill-non-negotiables, grilling", when: "A question can be drawn.",
+  today: `<span class="ai">ai:</span> Should the color show as a full
+     background fill, a left border, or a
+     small dot next to the title?
+<span class="note">(only grill-what draws today)</span>`,
+  after: `<span class="ai">ai:</span> How should the color show?
+<span class="pic">  (a) ▓▓▓ Dentist ▓▓▓
+  (b) ▌ Dentist
+  (c) ● Dentist</span>
+     ➡️ (b)`,
+  why: "Every interview draws. The sketch rule is written once, and the others point to it." },
+
+{ t: "9. Who decides what", who: "grill-non-negotiables", when: "Choices come up that you'd never notice.",
+  today: `<span class="ai">ai:</span> Q4: name of the color field?
+<span class="ai">ai:</span> Q5: which file holds the color code?
+<span class="ai">ai:</span> Q6: save colors as words or codes?
+<span class="ai">ai:</span> Q7: default color: grey or white?`,
+  after: `<span class="ai">ai:</span> Q4: default color: grey or white?
+<span class="pic">  (a) ░ Dentist   (b) □ Dentist</span>  ➡️ (a)
+
+     I decided these. Tell me if any is wrong:
+     ⚠ hard to undo: colors are saved as
+       words (red, blue…), so a new color
+       is one line later.
+     • the field is called "color"
+     • the code goes in calendar-colors.js`,
+  why: "You decide what you'd see. It decides the rest, and lists it in the read-back, hard-to-undo picks first." },
+
+{ t: "10. A new word, while planning", who: "/cross-plan", when: "You settle a word or a big decision during a plan.",
+  today: `<span class="you">you:</span> call it a "Color Tag"
+<span class="ai">ai:</span> Added to GLOSSARY.md.
+<span class="note">(your glossary changes now, before the
+ plan is approved. Drop the plan, and
+ the word is still there.)</span>`,
+  after: `<span class="you">you:</span> call it a "Color Tag"
+<span class="ai">ai:</span> Saved in the plan, under New Words
+     And Decisions.`,
+  file: `plan-30.md
+…
+## New Words And Decisions
+### Glossary: Color Tag (new)
+**Color Tag**:
+The color you give one event…
+_Avoid_: label, category`,
+  why: "The exact text waits in the plan. Your glossary changes only when you merge the plan. Drop the plan, and nothing is left to clean up." },
+
+{ t: "11. A new word, no plan", who: "/grill-what typed alone, or a /cross-map ticket", when: "There's no plan to hold it.",
+  today: `<span class="ai">ai:</span> Added "Color Tag" to GLOSSARY.md and
+     wrote docs/adr/0043-….md.
+<span class="note">(written during the chat, without asking)</span>`,
+  after: `<span class="ai">ai:</span> We settled one new word. Add it to
+     your glossary?
+       Color Tag: the color you give one
+       event… Avoid: label, category
+<span class="you">you:</span> yes
+<span class="ai">ai:</span> Added to GLOSSARY.md.`,
+  why: "Shows the exact text at the end, and writes it only on your yes. A no writes nothing." },
+
+{ t: "12. Two plans at once", who: "/cross-plan", when: "Another unfinished plan already has the word.",
+  today: `<span class="note">(doesn't look. Both plans say "Color
+ Tag", with different meanings, and
+ clash when built.)</span>`,
+  after: `<span class="ai">ai:</span> Plan 31, not finished yet, says a
+     "Color Tag" belongs to a type of
+     event. You just used it for one
+     event. Which one?`,
+  why: "/cross-plan reads the words and decisions waiting in other unfinished plans, and asks you when two clash." },
+];
+let i = 0;
+const tabs = document.getElementById('tabs');
+S.forEach((s, k) => { const b = document.createElement('button'); b.textContent = s.t; b.onclick = () => show(k); tabs.appendChild(b); });
+function show(k) {
+  i = (k + S.length) % S.length; const s = S[i];
+  [...tabs.children].forEach((b, n) => b.classList.toggle('on', n === i));
+  document.getElementById('scene').innerHTML = `
+    <div class="meta"><b>${s.t}</b> · <code>${s.who}</code> · ${s.when}</div>
+    <div class="cols">
+      <div class="col today"><h3>Today</h3><div class="chat">${s.today}</div></div>
+      <div class="col after"><h3>After plan 26</h3><div class="chat">${s.after}</div>${s.file ? `<div class="file">${s.file}</div>` : ''}</div>
+    </div>
+    <p class="why">${s.why}</p>`;
+  document.getElementById('count').textContent = `${i + 1} of ${S.length}`;
+}
+document.getElementById('prev').onclick = () => show(i - 1);
+document.getElementById('next').onclick = () => show(i + 1);
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+show(0);
+</script>
+</body>
+</html>
