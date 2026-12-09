@@ -4,6 +4,8 @@ import ast
 import os
 import re
 import shutil
+import subprocess
+import sys
 import unittest
 
 from test.helpers.base import Check, path
@@ -55,8 +57,6 @@ class TheFiles(PageCheck):
     def test_page_defaults_to_the_report_path_ending_html(self):
         report = os.path.join(self.tmp, "03-login.md")
         shutil.copy(os.path.join(path("test/fixtures/plan-30/samples"), "login.md"), report)
-        import subprocess
-        import sys
         subprocess.run([sys.executable, path(SCRIPT), report], check=True, capture_output=True, timeout=60)
         self.assertTrue(os.path.isfile(os.path.join(self.tmp, "03-login.html")))
 
