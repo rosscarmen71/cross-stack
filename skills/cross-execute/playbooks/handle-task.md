@@ -75,9 +75,9 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    4. **When the attempts run out**, or nothing is left to try that differs, stop the Task: report `needs-human` with the lines from step 3 as "What was tried", and start no later item.
 
    **Review a changed Check** (`principle-maker-never-has-the-last-word`). Nothing relies on a Verification Handler's commit until a fresh reviewer approves it. A reply of `done, wording only` or `already covered` starts no reviewer.
-   1. Start a fresh `cross-judge-chef` with the commit, your worktree, the paths to the plan and the Sub-plan, and "review a changed Check". Wait for its reply. Never open its reasons.
+   1. Start a fresh `cross-judge-chef` with the commit, your worktree, the paths to the plan and the Sub-plan, and "review a changed Check". Wait for its reply. Never open the reasons.
    2. **`approved`:** go on.
-   3. **`rejected`, or any reply other than `approved`:** undo the commit with `git revert`. Start a fresh Verification Handler with the same brief plus the path to the reasons, `check-reviews/<commit>.md` in the Evidence folder, and review its change the same way. Each rejected redo counts as one fix attempt at the verification point it belongs to. When the attempts run out, stop as step 4 of the fix loop says.
+   3. **`rejected`:** a reviewer that replies with anything other than `approved` or `rejected` counts as `rejected`. Undo the commit with `git revert`. Start a fresh Verification Handler with the same brief plus the path to the reasons, `check-reviews/<commit>.md` in the Evidence folder, and review its change the same way. Each rejected redo counts as one fix attempt at the verification point it belongs to. When the attempts run out, stop as step 4 of the fix loop says.
    4. **A reviewer that cannot run** is started again once, fresh. If it still cannot run, stop and report `needs-human`. The change is never relied on unreviewed.
 
 ### 5. Wrap Up
