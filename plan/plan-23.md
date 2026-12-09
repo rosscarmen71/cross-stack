@@ -1,7 +1,7 @@
 
 # Plan: Work like a professional
 
-**id:** 23  ·  **Date:** 2026-12-08  ·  **Status:** approved
+**id:** 23  ·  **Date:** 2026-12-08  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 
