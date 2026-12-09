@@ -175,7 +175,8 @@ def prepare(run):
         later = os.path.join(PRACTICE, "shelf-later")
         copy_in(os.path.join(later, "main"), project)
         layer = os.path.join(project, "test", "coverage", "layer.md")
-        open(layer, "w").write(checker_line(open(layer).read()))
+        text = checker_line(open(layer).read())
+        open(layer, "w").write(text)
         git(project, "init", "-q", "-b", "main")
         commit(project, "Shelf in main: plans 1 and 2, and Task 3.1")
         for branch in ("plan-3", "plan-4"):
