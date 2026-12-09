@@ -1,6 +1,6 @@
 # Plan: Tests you can trust
 
-**id:** 34  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 34  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -157,3 +157,7 @@ Line numbers are from today's text. Plan 32 changes some of the same lines first
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-09: Plan 34 built on branch `worktree-plan-34`, stacked on `stack/base-32` (plan 32 unmerged, with main merged in). Its worktree is `.claude/worktrees/plan-34`, not `.cross-worktrees/`, so the builder hook could not enforce the builder rules. Builders were briefed with those rules instead, and read nothing under `test/`. The Verification Layer (45 Checks, commit e271f84) was built by a Verification Handler and confirmed by two fresh judges.
+- 2026-12-09: Task 34.1 built. V1 passed after 1 of 3 fix attempts, which matched the How's wording and kept step 3's numbering. "When it is tricky" is an unnumbered paragraph under step 3.3, so no step is renumbered. Step 6.3 asks its three questions of every changed existing Check. `principle-never-weaken-a-check` L9 is left word for word because the How does not name it.
+- 2026-12-09: Task 34.2 built. 2 of 3 fix attempts were used, both on wording and word order. "Break every Non-negotiable" is a bullet under the judge's step 6, so no step is renumbered. `judge-decision.svg` was redrawn by hand. `docs/images/build.py`, which draws it, is outside the File scope, so the plan 1 guard `test_guard_build_py_regenerates_every_committed_svg_unchanged` now fails. That is `needs-human`: widen the scope to port the drawing into `verdict()`, or accept the hand-drawn svg.
+- 2026-12-09: Closing line. Done: the layer, T1 with V1, and T2. Not done: V2 and V3 (one judge at c4b137f): every plan 34 Check passes, but the build.py guard fails, so `needs-human`. Practice runs 1 to 3 and the two-judge scoring were not run, because they need a live Claude session in a signed-in test home. That is `needs-human`. Shipped as one PR, not merged.

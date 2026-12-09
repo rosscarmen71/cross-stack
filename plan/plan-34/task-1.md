@@ -1,6 +1,6 @@
 # Sub-plan: `/cross-verification` writes Checks you can trust
 
-**plan-id:** 34  ·  **task-id:** 34.1  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 34  ·  **task-id:** 34.1  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 **depends-on:** 
 
