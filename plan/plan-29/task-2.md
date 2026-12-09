@@ -1,6 +1,6 @@
 # Sub-plan: Critiquing a skill
 
-**plan-id:** 29  ·  **task-id:** 29.2  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 29  ·  **task-id:** 29.2  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

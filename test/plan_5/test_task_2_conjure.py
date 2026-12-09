@@ -1,6 +1,9 @@
 """Task 5.2 (plan/plan-5/task-2.md): the 7 conjure playbooks each hold their Output Type's trigger wording, its
 "look first / then" sources and its section shape, and restate no shared rule of the scope playbooks.
 
+Altered for Task 27.1 (plan/plan-27/task-1.md): the section shape of answer, principles, explanation and examples
+moved word for word to playbooks/templates/<type>.md, and their ## Output Shape points to it.
+
 The expected values per type are the Rules table of plan/plan-5/task-2-demos/01-section-shapes.spec.md, which
 copies plan 5 `how` -> "Where each type looks first", SKILL.md step 3.4 and 01-sample-reports.spec.md -> Rules."""
 import re
@@ -75,8 +78,16 @@ SHARED_RULES = {
 }
 
 
+# Kinds whose section shape lives in playbooks/templates/<type>.md (Task 27.1).
+TEMPLATED = ["answer", "principles", "explanation", "examples"]
+
+
 def path_of(t):
     return "%s/conjure-%s.md" % (FOLDER, t)
+
+
+def template_of(t):
+    return "%s/templates/%s.md" % (FOLDER, t)
 
 
 class ConjureFiles(Check):
@@ -155,7 +166,8 @@ def _steps(t):
 
 def _shape(t):
     def test(self):
-        body = flat(h2_body(self.require(path_of(t)), "Output Shape"))
+        body = flat(self.require(template_of(t)) if t in TEMPLATED else h2_body(self.require(path_of(t)),
+                                                                                "Output Shape"))
         _, _, _, shape, ending = SHAPES[t]
         self.assertContainsAll(body, shape + ending, "conjure-%s.md ## Output Shape" % t)
         self.assertContainsAll(body, [r"\bends? with|ending|\bend\b"], "conjure-%s.md ## Output Shape ending" % t)
@@ -164,14 +176,27 @@ def _shape(t):
                                           r"practice|case)", r"maximum|max\b|at most|still hold|both"],
                                    "conjure-%s.md ## Output Shape (minimums only in broad, >= 1 in narrow, "
                                    "maximums in both)" % t)
-    test.__doc__ = ("FV: ## Output Shape of conjure-%s.md matches its row in 01-sample-reports.spec.md -> Rules "
-                    "(counts, contents, ending; minimums only in broad parts)." % t)
+    test.__doc__ = ("FV: ## Output Shape of conjure-%s.md (or its template, Task 27.1) matches its row in "
+                    "01-sample-reports.spec.md -> Rules (counts, contents, ending; minimums only in broad parts)." % t)
+    return test
+
+
+def _pointer(t):
+    def test(self):
+        body = flat(h2_body(self.require(path_of(t)), "Output Shape")).strip()
+        self.note("## Output Shape of conjure-%s.md: %r" % (t, body))
+        want = ("Lay out the section as templates/%s.md gives. When the sources show camps, show each with the camp "
+                "block in source-rules.md." % t)
+        self.assertEqual(body, want, "conjure-%s.md ## Output Shape is not the pointer to its template" % t)
+    test.__doc__ = ("Task 27.1: ## Output Shape of conjure-%s.md is only the pointer to templates/%s.md plus the camps "
+                    "line." % (t, t))
     return test
 
 
 def _no_shared(t):
     def test(self):
-        raw = re.sub(r"(?ms)^\s*```.*?^\s*```", "", self.require(path_of(t)))
+        whole = self.require(path_of(t)) + ("\n" + self.require(template_of(t)) if t in TEMPLATED else "")
+        raw = re.sub(r"(?ms)^\s*```.*?^\s*```", "", whole)
         pointers = [l for l in raw.splitlines() if re.search(r"scope playbook", l, re.I)]
         self.note("lines that point to the scope playbook (not counted as restating): %r" % pointers)
         text = flat("\n".join(l for l in raw.splitlines() if l not in pointers))
@@ -194,6 +219,8 @@ for _t in TYPES:
     setattr(ConjureFiles, "test_%s_steps_look_first_then" % _n, _steps(_t))
     setattr(ConjureFiles, "test_%s_output_shape_matches_spec_row" % _n, _shape(_t))
     setattr(ConjureFiles, "test_%s_restates_no_shared_rule" % _n, _no_shared(_t))
+    if _t in TEMPLATED:
+        setattr(ConjureFiles, "test_%s_output_shape_points_to_its_template" % _n, _pointer(_t))
 
 
 if __name__ == "__main__":

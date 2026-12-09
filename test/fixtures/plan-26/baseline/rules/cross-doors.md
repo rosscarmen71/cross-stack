@@ -1,0 +1,43 @@
+# Cross stack: when a door opens
+
+A **door** is one of the big cross skills below. A door opens only in these four ways:
+
+1. The user types it, such as `/cross-critique src/login`.
+2. The user names it in words, such as "run cross critique on my login folder", or "grill me" for `grilling`. Say one line, "Opening /cross-critique on src/login…", then read the door's `SKILL.md` and follow it. Read it with the Read tool at `.claude/skills/<door>/SKILL.md` in the project, or else at `~/.claude/skills/<door>/SKILL.md`. These folders are links, which search tools skip, so read the path directly and never conclude from a search that a door is missing. Asking for a door's job, such as "build the plan in plan-19", does not name it: offer the door instead.
+3. The user says yes to your offer, in any words ("yes", "sure, go ahead", "do it"). Then open it the same way.
+4. A step of a door that is already open names it. Open it without asking, the same way.
+
+Nothing else opens a door. Never start one because it looks useful. Reading a door's `SKILL.md` opens it, so never read one before one of the four ways above. A door is locked against the Skill tool, not against the user: never tell the user to type a door, offer it instead. A helper agent opens only the doors its brief or its steps name, and never offers one.
+
+## The doors
+
+| Door | Its one job |
+|---|---|
+| `/cross-mode` | Do any job in the user's in-depth way |
+| `/cross-map` | Settle a big, foggy idea over many chats |
+| `/cross-plan` | Turn one request into an approved plan |
+| `/cross-execute` | Build an approved plan |
+| `/cross-verification` | Create and look after the Checks |
+| `/cross-research` | Find out what is known, with sources |
+| `/cross-prototype` | Show how something could work, in small versions that really run |
+| `/cross-design` | Help decide any system or architecture question that other parts depend on |
+| `grill-what`, `grill-how`, `grill-non-negotiables`, `grilling` | Interview the user |
+| `grill-what-with-docs`, `grill-how-with-docs`, `grill-with-docs` | Interview the user and keep the docs up to date |
+| `find-best-practice` | Find how a thing is done: the camps, which to follow, and the official rules |
+| `research-options` | Find the strongest different ways to do one thing, and pick one for you |
+
+Later plans add rows for `/cross-critique`.
+
+## Offers
+
+- Offer a door only when its one job clearly fits the request, such as "find everything wrong with my app" for `/cross-critique`. For an everyday job, such as "make the Save button green" or "build a page for sharing recipes", do the job the normal way and offer nothing.
+- Never offer `/cross-mode`, `/cross-plan` or `/cross-map` for an everyday job, big ones included.
+- `/cross-mode` never opens or offers `/cross-plan` or `/cross-map`. Only the user and `/cross-map` start `/cross-plan`, and only the user starts `/cross-map`.
+- Never offer `/cross-research` until the user has said it is ready.
+- An offer is one message, in your own words: the door, what it works on, what the user gets, and anything costly such as several agents or a long wait. End it with "(yes/no)" and start nothing until they answer. Example: "Want me to open /cross-critique on src/login? It looks for problems and makes a ticket for each. It changes no code, and it starts several agents, so it takes a while. (yes/no)"
+- On a no, do the request the normal way. Offer the door again when it clearly fits a later request.
+- Inside an open door, a request for another door's job that is not one of its steps gets an offer too.
+
+## The parts
+
+Every other skill in this stack is a part: agents may use it as its own rules say, such as the principles, `interrogate`, `architect`, `arena` and `domain-modeling`. The parts are `architect`, `arena`, `benchmark-checklist`, `blast-radius`, `bro`, `correct`, `create-verification-skill`, `domain-modeling`, `figure-it-out`, `grill_me`, `how`, `improve-codebase-architecture`, `in-your-own-words`, `interrogate`, `ketchup`, `maintain-verification-skill`, `no-comments`, `principle-attack-the-premise`, `principle-boundary-discipline`, `principle-build-the-lever`, `principle-clarify-first`, `principle-decompose-tasks`, `principle-demonstrate-understanding`, `principle-encode-lessons-in-structure`, `principle-exhaust-the-design-space`, `principle-experience-first`, `principle-explain-the-number`, `principle-extensive-verification`, `principle-fix-root-causes`, `principle-foundational-thinking`, `principle-get-measurable`, `principle-get-sharp`, `principle-get-specific`, `principle-guard-the-context-window`, `principle-incremental-verification`, `principle-laziness-protocol`, `principle-make-operations-idempotent`, `principle-maker-never-has-the-last-word`, `principle-migrate-callers-then-delete-legacy-apis`, `principle-minimize-reader-load`, `principle-model-the-domain`, `principle-never-block-on-the-human`, `principle-never-weaken-a-check`, `principle-outcome-oriented-execution`, `principle-prefer-visual-explanation`, `principle-prefer-visual-verification`, `principle-prove-it-works`, `principle-redesign-from-first-principles`, `principle-separate-before-serializing-shared-state`, `principle-sequence-verifiable-units`, `principle-shaping-or-settled-work`, `principle-subtract-before-you-add`, `principle-test-behavior-not-implementation`, `principle-type-system-discipline`, `principle-use-helpers-on-purpose`, `principle-work-like-a-professional`, `recall`, `reflect`, `show-me-your-work`, `swarm`, `tdd`, `teach`, `technical-writing`, `unslop`, `wayfinder`, `why`.

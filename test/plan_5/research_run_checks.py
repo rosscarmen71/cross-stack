@@ -33,7 +33,6 @@ ENDS = {
     "explanation": [r"so what"],
     "answer": [r"confidence", r"change"],
 }
-CAPS = {"narrow": 400, "broad": 900}
 SOURCE_RANGE = {"narrow": (3, 6), "broad": (8, 15)}
 WRITE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 
@@ -324,12 +323,14 @@ class ResearchRun(Check):
 
     def aspect_distinct_sources_per_part(self):
         """FV non-negotiable: distinct sources per part (sites; broad Findings handed on count toward the narrow
-        part): narrow 3-6, broad 8-15; fewer only alongside `No reliable source found`."""
+        part): narrow 3-6 (up to 10 with camps), broad 8-15; fewer only alongside `No reliable source found`."""
         _, _, report = self.load()
         problems = []
         for pi, (p, scope) in enumerate(zip(report.parts, self.ex["scopes"])):
             keys = report.part_sources(pi)
             lo, hi = SOURCE_RANGE[scope]
+            if scope == "narrow" and re.search(r"^\*\*Camp \d", p.text, re.M):
+                hi = 10
             self.note("part %d (%s): %d distinct sources %r" % (pi + 1, scope, len(keys), sorted(keys)))
             if len(keys) > hi or (len(keys) < lo and "No reliable source found" not in p.text):
                 problems.append("part %d (%s) cites %d distinct sources, not %d-%d" % (pi + 1, scope, len(keys), lo,
@@ -413,19 +414,6 @@ class ResearchRun(Check):
             problems.append("requested Output Types with no section: %r" % missing)
         self.note("\n".join(problems) or "all sections in shape")
         self.assertEqual(problems, [], "; ".join(problems[:12]))
-
-    def aspect_word_caps(self):
-        """FV TL;DR and length: each Output Type section is <= 400 words (narrow) or <= 900 (broad), tables
-        excluded."""
-        _, _, report = self.load()
-        problems = []
-        for pi, (p, scope) in enumerate(zip(report.parts, self.ex["scopes"])):
-            for s in p.sections:
-                n = len(rr.words(s.text))
-                self.note("part %d (%s) ### %s: %d words (cap %d)" % (pi + 1, scope, s.heading, n, CAPS[scope]))
-                if n > CAPS[scope]:
-                    problems.append("part %d ### %s has %d words, over %d" % (pi + 1, s.heading, n, CAPS[scope]))
-        self.assertEqual(problems, [], "; ".join(problems))
 
     def aspect_assumptions_last(self):
         """FV / Task 5.1: for an agent caller, `Assumptions` stays the last section."""

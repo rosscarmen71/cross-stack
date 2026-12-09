@@ -10,6 +10,8 @@ from test.plan_3 import CROSS_PLAN_DELTA, NEW_FILES as PLAN_3_NEW_FILES
 from test.plan_5 import NEW_CONTENT as PLAN_5_PLAYBOOKS
 
 PLAN_24_DELTA = ["skills/cross-plan/SKILL.md", "skills/grill-how/SKILL.md"]
+PLAN_26_DELTA = ["skills/cross-plan/SKILL.md", "skills/grill-what/SKILL.md", "skills/grill-how/SKILL.md",
+                 "skills/grill-non-negotiables/SKILL.md", "skills/cross-plan/templates/plan.md"]
 
 
 def ignored(rel):
@@ -63,7 +65,8 @@ class PlanLevel(Check):
         Current Delta and Road Map). Their exact content is held by test/plan_3. Altered for plan 3. Altered for
         plan 24 (plan/plan-24.md How): it also allows plan 24's lines in skills/cross-plan/SKILL.md and
         skills/grill-how/SKILL.md. That those files only gain lines is checked by
-        plan/plan-24/evidence/check_additions_only.py."""
+        plan/plan-24/evidence/check_additions_only.py. Altered for plan 26 (plan/plan-26.md Current Delta): it also
+        allows plan 26's lines in the five files of PLAN_26_DELTA, whose exact text is held by test/plan_26."""
         before = snapshot()["protected_skills_sha256"]
         now = {}
         for top in ("skills/cross-plan", "skills/grill-what", "skills/grill-how", "skills/grill-non-negotiables"):
@@ -74,9 +77,9 @@ class PlanLevel(Check):
                         now[rel] = sha(rel)
         changed = sorted(k for k in set(before) | set(now) if before.get(k) != now.get(k))
         self.note("files checked: %d\nchanged, added or removed: %r" % (len(now), changed))
-        allowed = sorted(set(CROSS_PLAN_DELTA) | set(PLAN_24_DELTA))
+        allowed = sorted(set(CROSS_PLAN_DELTA) | set(PLAN_24_DELTA) | set(PLAN_26_DELTA))
         self.assertEqual(changed, allowed,
-                         "protected skills changed other than plans 3 and 24's delta %r: %r" % (allowed, changed))
+                         "protected skills changed other than plans 3, 24 and 26's delta %r: %r" % (allowed, changed))
 
     @run_scoped
     def test_guard_no_new_file_outside_the_research_agent_definition(self):

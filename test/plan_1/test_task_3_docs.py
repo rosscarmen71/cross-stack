@@ -45,7 +45,9 @@ class Docs(Check):
         self.assertIn("skills/cross-research/SKILL.md", [m for m in re.findall(r"\]\(([^)]+)\)", self.raw_row(
             text, "/cross-research", r"^Overview$"))], "the row does not link skills/cross-research/SKILL.md")
         self.assertEqual(c[1:], ["Answer a few questions; read the findings",
-                                 "Findings as one or more Output Types, in chat; saved to research/ on request"])
+                                 "The key points in chat, with a link, and the whole report as a drawn Report Page that opens by itself; another "
+                                 "skill gets the text only. Saved to research/ on request or with \"save that\" later, which git skips on this "
+                                 "computer"])
 
     def raw_row(self, text, first, heading):
         part = section(text, heading, level=2) or ""
@@ -100,8 +102,8 @@ class Docs(Check):
         part = text[text.find("**The cross skills**"):text.find("**Interview skills**")]
         c = self.row(part, r"^cross-research$", "The cross skills table")
         self.assertIn("../skills/cross-research/SKILL.md", part, "the row does not link the skill")
-        self.assertEqual(c[1], "Answers a Research Request with sourced findings: standards, best practices, options, "
-                               "examples. Runs in a background Research Agent.")
+        self.assertEqual(c[1], "Answers a Research Request with sourced findings of six kinds: answer, options, "
+                               "best-practice, principles, explanation, examples. Runs in a background Research Agent.")
 
     def test_architecture_agents_table_has_a_research_agent_row_and_adr_0008_sentence(self):
         text = self.require("docs/architecture.md")
@@ -129,8 +131,8 @@ class Docs(Check):
         text = self.require("docs/picking-a-skill.md")
         part = section(text, r"^The skills you call yourself$", level=2) or ""
         c = self.row(part, r"^/cross-research$", "The skills you call yourself")
-        self.assertEqual(c[1:], ["You want a question answered or options compared with sources, not from memory",
-                                 "Findings as Output Types, in chat"])
+        self.assertEqual(c[1:], ["You want something found out with sources, and aren't sure which kind of research",
+                                 "One report"])
         only = [l for l in text.splitlines() if re.search(r"can only be started by you", l)]
         self.note("only-you sentence: %r" % only)
         self.assertTrue(only, "the sentence about skills only you can start is gone")
@@ -165,7 +167,7 @@ class Docs(Check):
         self.note("Output Type entry lists: %r" % listed)
         self.assertEqual(sorted(listed), sorted(OUTPUT_TYPES))
         in_skill = [t for t in OUTPUT_TYPES if re.search(r"`%s`" % re.escape(t), skill)]
-        self.assertEqual(in_skill, OUTPUT_TYPES, "SKILL.md does not use the glossary's 7 Output Types")
+        self.assertEqual(in_skill, OUTPUT_TYPES, "SKILL.md does not use the glossary's 6 Output Types")
         self.assertTrue(re.search(r"`narrow`", defs["Research Scope"]) and re.search(r"`broad`", defs["Research Scope"]))
         self.assertTrue(re.search(r"`narrow`", skill) and re.search(r"`broad`", skill), "SKILL.md does not use "
                         "the glossary's two Research Scopes")
