@@ -1,5 +1,3 @@
-"""Plan 25's must-haves that hold across the whole skill: nothing written into the project, temp folder only,
-no /cross-research, and the copied skills it uses left as they are."""
 import hashlib
 import os
 import re

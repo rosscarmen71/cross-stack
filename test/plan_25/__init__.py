@@ -1,4 +1,3 @@
-"""Checks for plan 25 (plan/plan-25.md): the /cross-design door."""
 import re
 
 from test.helpers.base import read
@@ -15,12 +14,10 @@ TEXT_FILES = (SKILL,) + PLAYBOOKS
 
 
 def flat(text):
-    """Text with line breaks and repeated spaces folded, so a sentence wrapped over lines still matches."""
     return re.sub(r"\s+", " ", text or "")
 
 
 def h2(text, title_regex):
-    """The body of the first `## ` heading matching title_regex, up to the next `## `."""
     lines = (text or "").splitlines()
     out, inside = [], False
     for line in lines:
