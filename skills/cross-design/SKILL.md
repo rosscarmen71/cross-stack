@@ -17,7 +17,7 @@ Paths below are relative to this file's real location (resolve the symlink first
 ## Non-Negotiables
 
 * **Never change a file in the project.** Read anything. Write no code, design file, picture, glossary word or decision record into it, and offer none. Run nothing that changes it: no commit, no branch, no `git worktree add`, no install.
-* **Pages and sketches go only in the system's temp folder.** Each session gets one folder, `<tmp>/cross-design-<YYYYMMDD-HHMMSS>/`, where `<tmp>` is `$TMPDIR`, or `/tmp` when it is unset. Every file you or a helper writes goes there.
+* **Pages and sketches go only in the system's temp folder.** Each session gets one folder, `<tmp>/cross-design-<YYYYMMDD-HHMMSS>/`, where `<tmp>` is `$TMPDIR`, or `/tmp` when it is unset. Every file you or a helper writes goes there, briefs and grounding notes included, never loose in the temp folder or a scratchpad.
 * **The user decides.** Recommend, never pick. Push back at most once per choice, then go with theirs.
 * **Never invent a problem.** "Nothing is wrong" and "there is only one good way" are real answers. Never pad a list to reach a number.
 * **Never reach the parts of `architect` that write code.** Use only its grounding (Phase A) and sketching (Phase B). Never take Phase C's default of going straight on, and never run Phase D or E.
