@@ -1,7 +1,7 @@
 # Conjure Principles
 
 ## When To Use
-The brief gives a part the Output Type `principles`: given by the caller, inferred, or as the closest fit. It is inferred from "get into the weeds" or "dig into", where it runs first, before `best-practices` and `standards`.
+The brief gives a part the Output Type `principles`: given by the caller, inferred, or as the closest fit. It is inferred from "get into the weeds" or "dig into", where it runs first, before `best-practice`.
 
 A `principles` section gives the underlying ideas that guide decisions in the part's topic.
 
@@ -17,20 +17,7 @@ This file is read by the researcher sub-agent for one part's `principles` sectio
 7. **Write the section** in the Output Shape below, then run the Checks.
 
 ## Output Shape
-```
-### principles
-
-<Finding F<n>: the principle's rule in one line, with its sources>
-  Why it holds: <one line, sourced>
-<… one Finding per principle>
-
-Bearing on the request: <which principles, by Finding id, bear on the request, and how>
-```
-
-* **Count:** 3–7 principles in a `broad` part. In a `narrow` part, at least 1 principle and at most 7.
-* **Each principle:** a one-line rule, why it holds, and its source.
-* **Ends with:** which principles bear on the request, named by Finding id.
-* **Closest fit:** when the brief marks `principles` as the closest fit, the heading reads `### principles (closest fit)`.
+Lay out the section as `templates/principles.md` gives. When the sources show camps, show each with the camp block in `source-rules.md`.
 
 ## Checks
 Before handing the section back, check each line. Fix any that fails.

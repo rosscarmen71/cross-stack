@@ -186,16 +186,12 @@ The agent that carries out one `Research Request` in the background from a fixed
 _Avoid_: research chef, researcher, research orchestrator
 
 **Output Type**:
-One of the seven forms a `Research Request`'s findings can take: `answer`, `options`, `best-practices`, `standards`, `principles`, `explanation` or `examples`. Each has its own playbook.
+One of the six kinds a `Research Request`'s findings can take: `answer`, `options`, `best-practice`, `principles`, `explanation` or `examples`. Each has its own playbook, except that find-best-practice does best-practice and research-options does options.
 _Avoid_: result type, deliverable, format
 
 **Research Scope**:
-Whether the findings of a `Research Request` serve one specific task, choice or problem (`narrow`) or ground a field without a decision attached yet (`broad`). Set by the outcome wanted, not by the material read.
+Whether the findings of a `Research Request` serve one specific task, choice or problem (`narrow`) or ground a field without a decision attached yet, as when brainstorming (`broad`). Set by the outcome wanted, not by the material read.
 _Avoid_: scope (alone; collides with `File Scope`), breadth, depth
-
-**Kind**:
-The label on an `Output Type` section that says how settled the topic is: `SCHOOLS OF THOUGHT`, `CONSENSUS`, `EMERGING`, `THIN EVIDENCE`, or `FIELD` for a field-wide result whose areas each have their own Kind.
-_Avoid_: status, verdict, category
 
 **Output Template**:
 The file that lays out one `Output Type`'s section, which the Research Agent fills in for every run of that type.
