@@ -59,6 +59,13 @@
 
 
 
+## What Changes From Before
+- <⚠ if the user did not directly ask for it> **<what>:** today <how it works now>. After: <how it works then>.
+
+> Note: the `what changes from before` field lists every way the project will work differently from today once the plan is done, including older tests the plan changes. Changes the user did not directly ask for are marked ⚠ and go first. Approving the plan approves this list.
+
+
+
 ## How 
 - <item> or <specification> or <rule> etc.
 - <item> or <specification> or <rule> etc.
@@ -77,10 +84,10 @@
 
 ## Road Map
 
-| id | Title | Sub-plan | File scope | depends-on | Parallel |
-|----|-------|----------|------------|------------|----------|
-| <plan-id>.<n> | <title> | `plan/plan-<id>/task-<n>.md` | <paths, folders or globs, separated by `<br>`> | <task ids, or empty> | <yes or no> |
+| id | Title | After this you can | Sub-plan | File scope | depends-on | Parallel |
+|----|-------|--------------------|----------|------------|------------|----------|
+| <plan-id>.<n> | <title> | <one line on what the user can use or see once the `Task` is done> | `plan/plan-<id>/task-<n>.md` | <paths, folders or globs, separated by `<br>`> | <task ids, or empty> | <yes or no> |
 
-> Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
+> Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for. `After this you can` is one line on what the user can use or see once the `Task` is done.
 
 ### Road map evolution
