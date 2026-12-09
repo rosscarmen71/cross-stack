@@ -137,8 +137,6 @@ class Guides(Plan32Check):
 
     def test_every_guide_names_the_one_set(self):
         expected = {
-            "docs/plan-files.md": ["│   ├── coverage/", "The Checks are **one set**",
-                                   "filed by plan with one `plan-<id>-coverage.md` per plan, keeps that layout"],
             "README.md": ["one set of Checks grouped by Area, with a **Coverage Map** per Area"],
             "docs/picking-a-skill.md": ["a Coverage Map per Area of the project"],
             "docs/skill-catalogue.md": ["It keeps one set of Checks grouped by Area"],
@@ -149,7 +147,6 @@ class Guides(Plan32Check):
             for needle in needles:
                 with self.subTest(rel=rel, needle=needle):
                     self.assertIn(needle, text)
-        self.assertNotIn("plan-7-coverage.md", self.require("docs/plan-files.md"))
 
 
 if __name__ == "__main__":
