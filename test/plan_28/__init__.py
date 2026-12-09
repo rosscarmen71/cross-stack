@@ -81,6 +81,19 @@ REPLACED = {
     BUILD: ['    d.n("m", 1, 0, "step", "Demo menu: at least 3 ideas")'],
 }
 
+# The `Principles:` lines the How extends, as (the line before the build, the rule added at its end).
+PRINCIPLES_ADDED = [
+    ("Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-prefer-visual-explanation`.",
+     "principle-ask-only-real-choices"),
+    ("Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-get-specific`, `principle-clarify-first`.",
+     "principle-ask-only-real-choices"),
+    ("Principles: `principle-get-specific`, `principle-prefer-visual-explanation`.", "principle-shaping-or-settled-work"),
+    ("Principles: `principle-clarify-first`, `principle-exhaust-the-design-space`, `principle-experience-first`, `principle-prefer-visual-explanation`, `principle-shaping-or-settled-work`.",
+     "principle-ask-only-real-choices"),
+    ("Principles: `principle-prefer-visual-explanation`.", "principle-ask-only-real-choices"),
+]
+PRINCIPLES_LINES = [old[:-1] + ", `%s`." % rule for old, rule in PRINCIPLES_ADDED]
+
 # Edits `Other Specs` states in a sentence, as (task, file, the full line after the build).
 PROSE = [
     (1, PRINCIPLES_DOC, 'In cross-plan this is the demo menu: only good, clearly different ideas, then after each '
@@ -99,6 +112,15 @@ PROSE = [
                     "what it waits for | Step 4 |"),
     (4, PLAN_TEMPLATE, "| id | Title | After this you can | Sub-plan | File scope | depends-on | Parallel |"),
     (4, PLAN_TEMPLATE, "`After this you can` is one line on what the user can use or see once the `Task` is done."),
+]
+
+
+# Lines the build adds that no passage quotes: the road map's separator and placeholder row must widen with the
+# new column for the table to stay a table.
+TABLE_ROWS = [
+    "|----|-------|--------------------|----------|------------|------------|----------|",
+    "| <plan-id>.<n> | <title> | <one line on what the user can use or see once the `Task` is done> | "
+    "`plan/plan-<id>/task-<n>.md` | <paths, folders or globs, separated by `<br>`> | <task ids, or empty> | <yes or no> |",
 ]
 
 
