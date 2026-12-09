@@ -63,6 +63,7 @@ If a requirement has no Check, the Coverage Map says so with a reason, and the r
 | Final State | A description of the finished result | Step 1 |
 | Final Verification | Every demo, rule and spec that must hold | Steps 1 and 3 |
 | Current Delta | The gap between the code today and the final state | Step 2 |
+| What Changes From Before | Every way the project will work differently from today, surprises first | Step 2 |
 | How | The directions you gave for building it | Step 3 |
 | Context | One-line, tagged facts you gave that fit no other section but could affect decisions | Steps 0 to 3 |
 | Road Map | One row per Task: its Sub-plan, the files it may touch, what it waits for | Step 4 |

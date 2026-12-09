@@ -153,7 +153,7 @@ STEPS:
 
 ## 2. Identify The Delta
 
-Principles: `principle-get-specific`, `principle-prefer-visual-explanation`.
+Principles: `principle-get-specific`, `principle-prefer-visual-explanation`, `principle-shaping-or-settled-work`.
 
 GOALS:
 * Fill in the `current delta` field of the plan created in step 0.
@@ -162,9 +162,10 @@ GOALS:
 * Identify what needs to happen to close the difference between the current state and the intended state.
 
 STEPS:
+0. **Study unfamiliar code first.** For code the change touches that you have not studied in this chat, open `../how/SKILL.md` and follow it on that code before reading on. Skip code you already know (`principle-shaping-or-settled-work`).
 1. **Identify the behavioral difference.** Read the code base and identify the differences between the demos and defined final state, and the current behavior and state of the project.
 2. **Pinpoint the differences.** Identify what in the existing code base needs to be added, changed or removed to close the delta between the current and intended final state.
-3. Record your findings in the `current delta` field of the plan created in step 0.
+3. Record your findings in the `current delta` field of the plan created in step 0. Then fill in `What Changes From Before`: every way the project will work differently from today, as today → after. Mark ⚠ and put first every change the user did not directly ask for. Where a Check already proves what the plan asks for, say that it is reused, not copied.
 
 ## 3. Scope The `How`
 
@@ -177,11 +178,13 @@ GOALS:
 * Optional: Add any scope restrictions identified in this section to the `out of scope` field in the plan created in step 0.
 * Optional: Add any explicit permissions, or restrictions of permissions, that the user mentions about how the code may be edited to the `permissions` field in the plan created in step 0.
 
+>**Note: to check a fact, or a choice the user would not notice, you may write throwaway code in the system's temp folder, never in the project, and delete it when the check is done. A choice the user would notice, shown by building versions, is a prototype and needs their yes.**
+
 STEPS:
 
 ### 3.1. Grill The `How`
 
-Principles: `principle-clarify-first`, `principle-exhaust-the-design-space`, `principle-experience-first`, `principle-prefer-visual-explanation`, `principle-shaping-or-settled-work`.
+Principles: `principle-clarify-first`, `principle-exhaust-the-design-space`, `principle-experience-first`, `principle-prefer-visual-explanation`, `principle-shaping-or-settled-work`, `principle-ask-only-real-choices`.
 
 GOALS:
 * Fill in the `how` field and the "why this approach" part of the `why` field of the plan created in step 0.
@@ -190,6 +193,7 @@ STEPS:
 0. **Review the notes in the `how` field of the plan template.**
 1. **Determine `how` to close the delta.** Run the **`/grill-how-with-docs`** skill to get specifications for how the user wants to update the code base to reach the intended final result. Input all known information about `what` the plan must do, the current delta, and every `how` item marked `(from initial request)`. Add the output list of specs to the `how` list in the plan created in step 0, and the reasons the user gives to the "why this approach" part of the `why` field.
 2. If the returned list has any **What changes**, go back to section 1 (Define The `What`) and apply them through `/grill-what` and the 1.3 revision loop. Then redo section 2 (Identify The Delta) for anything the change affects, before continuing.
+3. **Every gap gets a decision.** Do not leave 3.1 while an item of `current delta` has no decision in `how`. Before moving on, show the user one table of every gap, its decision and who decided it (the user, or you), with your hard-to-undo picks first, marked ⚠ (`principle-ask-only-real-choices`). Change what the user objects to.
 
 ### 3.2. Interrogate For Non-Negotiables
 
@@ -378,7 +382,7 @@ GOALS:
 * The user has reviewed and accepted the plan created in step 0 and its global demos.
 
 STEPS:
-1. Show the user the plan created in step 0.
+1. Show the user the plan created in step 0, starting with `What Changes From Before`, its ⚠ items on top.
 2. Show the user every global demo by running the `Show User Steps` in each demo's playbook.
 3. **Explicitly ask the user if they want any changes.** If they do, follow step 6.4, then continue from here.
 
@@ -440,4 +444,4 @@ Read the leaf skill in full whenever you apply one. Each entry says when it appl
 * **`principle-prefer-visual-verification`**: step 1.4. Write `final verification` items that drive the real surface the user sees, so a Judge can capture it.
 * **`principle-test-behavior-not-implementation`**: steps 1.4, 4 and 4.4. Every `final verification` item, for the plan and for each `Task`, describes what the user can observe, not how the code does it.
 * **`principle-decompose-tasks`**: steps 4, 4.1, 4.2 and 4.5. Break the plan into modular `Tasks` that verify on their own, and mark which run in sequence and which in parallel.
-* **`principle-shaping-or-settled-work`**: steps 3, 3.1, 4, 4.1 and 4.4. Working out how to build it is Shaping Work: the better-organized way first and recommended, and the user chooses. Making the Tasks is Settled Work: tidying the user agreed to is a Task of its own, and goes first.
+* **`principle-shaping-or-settled-work`**: steps 2, 3, 3.0, 3.1, 4, 4.1 and 4.4. Working out how to build it is Shaping Work: the better-organized way first and recommended, and the user chooses. Making the Tasks is Settled Work: tidying the user agreed to is a Task of its own, and goes first.

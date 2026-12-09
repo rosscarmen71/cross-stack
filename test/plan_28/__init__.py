@@ -5,9 +5,14 @@ The exact text each Task adds is read from the `Other Specs` of its Sub-plan (pl
 Checks compare the skill with the approved words, not with a copy typed here. Prose edits that `Other Specs`
 describes in a sentence rather than quotes are listed in PROSE."""
 import collections
+import os
 import re
+import shutil
+import tempfile
 
-from test.helpers.base import Check, read
+from test.helpers.base import Check, path, read
+from test.helpers.cdp import Browser
+from test.helpers.plan_view import Server
 
 SKILL = "skills/cross-plan/SKILL.md"
 PLAN_TEMPLATE = "skills/cross-plan/templates/plan.md"
@@ -156,3 +161,33 @@ class Plan28Check(Check):
             if line.startswith("#"):
                 break
         self.fail("%s has no Principles: line" % step_heading)
+
+
+class PlanViewCheck(Plan28Check):
+    """Serves a scratch project with the plan template as plan/plan-77.md (and the Sub-plan template as
+    plan/plan-77/task-1.md) through the real Plan View, and reads the page in headless Chrome."""
+
+    def rendered(self, rel, shot):
+        project = tempfile.mkdtemp(prefix="cross-check-plan-28-")
+        server = None
+        try:
+            os.makedirs(os.path.join(project, "plan", "plan-77"))
+            shutil.copy(path(PLAN_TEMPLATE), os.path.join(project, "plan", "plan-77.md"))
+            shutil.copy(path(SUB_TEMPLATE),
+                        os.path.join(project, "plan", "plan-77", "task-1.md"))
+            server = Server(project)
+            out = server.start()
+            self.note("server: %r" % out)
+            self.assertIn("http://", out, "the Plan View server did not start")
+            with Browser() as browser:
+                browser.goto("%s/plan-view.html?plan=%s" % (server.base, rel), settle=2.5)
+                browser.screenshot(os.path.join(self.evidence_dir, shot), full_page=True)
+                found = browser.eval("Array.prototype.map.call(document.querySelectorAll('h2,th'),"
+                                     "function(e){return e.textContent.trim();})")
+                text = browser.text()
+            self.note("h2 and th: %r" % found)
+            return found, text
+        finally:
+            if server:
+                server.stop()
+            shutil.rmtree(project, ignore_errors=True)

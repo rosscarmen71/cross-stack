@@ -59,6 +59,13 @@
 
 
 
+## What Changes From Before
+- <⚠ if the user did not directly ask for it> **<what>:** today <how it works now>. After: <how it works then>.
+
+> Note: the `what changes from before` field lists every way the project will work differently from today once the plan is done, including older tests the plan changes. Changes the user did not directly ask for are marked ⚠ and go first. Approving the plan approves this list.
+
+
+
 ## How 
 - <item> or <specification> or <rule> etc.
 - <item> or <specification> or <rule> etc.
