@@ -1,9 +1,10 @@
 """Plan-level items of plan/plan-28.md: Must-haves 1 and 4, Done-when 3 and 4."""
 import difflib
+import os
 import subprocess
 import unittest
 
-from test.helpers.base import ROOT, baseline, read, section
+from test.helpers.base import FIXTURES, ROOT, added_lines, baseline, read, section
 from test.plan_28 import (CHANGED, FILE_SCOPE, OLD_TESTS, PRINCIPLE_ENTRIES, PRINCIPLES_LINES, PROSE, REPLACED, SKILL,
                           TABLE_ROWS, Plan28Check, other_specs)
 
@@ -39,7 +40,12 @@ class PlanLevel(Plan28Check):
     GROUP = "plan"
 
     def test_must_have_1_untouched_lines_stay_word_for_word_in_order(self):
+        """Altered for plan 31 (plan/plan-31.md How): the lines plan 31 adds to these files after its own baseline
+        (test/fixtures/plan-31/baseline/) are allowed too; nothing else is."""
         allowed = {l for task in (1, 2, 3, 4) for p in other_specs(task) for l in p.text.splitlines()}
+        for rel in CHANGED:
+            if os.path.isfile(os.path.join(FIXTURES, "plan-31", "baseline", rel)):
+                allowed |= set(added_lines(baseline("31", rel).splitlines(), self.require(rel).splitlines()))
         allowed |= set(PRINCIPLE_ENTRIES.values()) | set(TABLE_ROWS) | set(PRINCIPLES_LINES)
         problems = {}
         for rel in CHANGED:

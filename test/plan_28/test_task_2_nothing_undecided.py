@@ -17,10 +17,15 @@ class NothingUndecided(PlanViewCheck):
         self.assertPassagesWordForWord(other_specs(2) + prose(2))
 
     def test_step_2_studies_unfamiliar_code_with_how_first(self):
+        """Altered for plan 31 (plan/plan-31.md How): step 2 may end with its two added steps, 4 (read the other
+        unfinished plans) and 5 (write the Depends-on Plans list); steps 0 to 3 stay as they were."""
         step = section(self.require(SKILL), r"^2\. Identify The Delta", level=2) or ""
         items = re.findall(r"^(\d)\. ", step, re.M)
         self.note(step)
-        self.assertEqual(items, ["0", "1", "2", "3"], "step 2 items")
+        self.assertIn(items, (["0", "1", "2", "3"], ["0", "1", "2", "3", "4", "5"]), "step 2 items")
+        if len(items) == 6:
+            self.assertRegex(step, r"(?m)^4\. \*\*Read the other unfinished plans\.\*\*")
+            self.assertRegex(step, r"(?m)^5\. \*\*Write the `Depends-on Plans` list\.\*\*")
         self.assertIn("open `../how/SKILL.md`", step)
         self.assertIn("`principle-shaping-or-settled-work`", self.principles_line("## 2. Identify The Delta"))
 
