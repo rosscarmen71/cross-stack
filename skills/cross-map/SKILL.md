@@ -62,9 +62,9 @@ Every ticket is either **HITL** (human in the loop, worked _with_ a human who sp
 
 Each type has its own playbook, which says how to resolve it. Read only the one you need.
 
-- **Grill** (HITL), `playbooks/grill.md`: Conversation. The default case. Always call the Skill tool for the interview and for "domain-modeling".
-- **Prototype** (HITL), `playbooks/prototype.md`: Raise the fidelity of the discussion by making a cheap, rough, concrete artifact to react to (an outline, a rough take, a stub, or UI/logic code) by calling the Skill tool with "cross-prototype". Links the prototype as an asset. Use when "how should it look" or "how should it behave" is the key question.
-- **Research** (AFK), `playbooks/research.md`: Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved in the background by calling the Skill tool with "cross-research". Use when knowledge outside the current working directory is required.
+- **Grill** (HITL), `playbooks/grill.md`: Conversation. The default case. Always open the interview's `SKILL.md` and follow it, and call the Skill tool for "domain-modeling".
+- **Prototype** (HITL), `playbooks/prototype.md`: Raise the fidelity of the discussion by making a cheap, rough, concrete artifact to react to (an outline, a rough take, a stub, or UI/logic code) by opening `cross-prototype`'s `SKILL.md` and following it. Links the prototype as an asset. Use when "how should it look" or "how should it behave" is the key question.
+- **Research** (AFK), `playbooks/research.md`: Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved in the background by opening `cross-research`'s `SKILL.md` and following it. Use when knowledge outside the current working directory is required.
 - **Plan** (HITL), `playbooks/plan.md`: Write one plan with the user by following `/cross-plan`. Use when a part of the map is ready to plan. Resolved when the user approves the plan.
 - **Errand** (HITL or AFK), `playbooks/errand.md`: Manual work that must happen before a _decision_ can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. This is the one type that _does_ rather than decides, and it earns its place by unblocking a decision, not by delivering the destination. The agent drives it alone where it can (AFK); otherwise it hands the human a precise checklist (HITL). Resolved when the work is done; the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later tickets depend on.
 
@@ -107,7 +107,7 @@ GOALS:
 * Know the destination and what is undecided, and make a map only if one is needed.
 
 STEPS:
-1. **Name the destination.** It fixes the scope, so it's settled first. Call the Skill tool for `grilling` and `domain-modeling`, and ask what the user wants to have at the end: plans, a decision, an ADR or a change. Keep it short, but always ask and wait for the answer, even when it looks obvious. For an existing plan, start from its goal.
+1. **Name the destination.** It fixes the scope, so it's settled first. Open `grilling`'s `SKILL.md` and follow it, and call the Skill tool for `domain-modeling`, and ask what the user wants to have at the end: plans, a decision, an ADR or a change. Keep it short, but always ask and wait for the answer, even when it looks obvious. For an existing plan, start from its goal.
 2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions, what each has to wait for, and the first steps takeable now. Do not settle them here.
 3. **Decide whether a map is needed.** You decide this, only now, and the same way for an idea and for a plan. Until then, do not say that a map is or is not needed. Never take the user's word, or the fact that a plan exists, as proof of size. A map is needed when too much is undecided for one chat. A lot of work with nothing left to decide needs no map.
    * **Not needed:** say so and why, and ask how the user wants to proceed. Make nothing, leave an existing plan unchanged, and stop.

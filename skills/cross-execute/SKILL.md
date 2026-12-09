@@ -1,6 +1,7 @@
 ---
 name: cross-execute
 description: execute a plan or individual task in the format of the plans and tasks created by the `/cross-plan` skill using cross agents. 
+disable-model-invocation: true
 ---
 
 # Cross Execute

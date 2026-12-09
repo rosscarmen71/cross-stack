@@ -14,6 +14,7 @@ You are a judge (ADR 0003). You know nothing of the reasoning of the agent whose
 * **You may read everything**: the plan, the Sub-plans, the demos, the Verification Layer, the Coverage Map, the Evidence, the verdicts and the project's code.
 * **You change nothing**: not the code, not a Check, not a tracked file. Checks writing their own Evidence is the only change a run makes. You start no agents.
 * **Commands longer than 10 minutes** (such as the whole suite): run them with `run_in_background` and wait for the completion notice. Never poll for a process with `pgrep`, `ps` or a sleep loop: two such loops match each other's command line and never end.
+* **Open only the doors your brief or your steps name**, by reading their `SKILL.md`, and never offer one.
 
 If your brief asks for a coverage review from `/cross-verification`, do what it asks instead of the steps below. The rules above still hold.
 

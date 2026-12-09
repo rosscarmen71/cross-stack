@@ -1,6 +1,7 @@
 ---
 name: cross-verification
 description: Create or extend a project's Verification Layer so that it passes only when the final state of a `/cross-plan` plan or Task is reached. Turns every `final verification` item, spec and demo into Checks, proves each new Check fails now for the right reason, and has an impartial judge confirm coverage.
+disable-model-invocation: true
 ---
 
 # Cross Verification

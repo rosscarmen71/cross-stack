@@ -18,6 +18,7 @@ Turn the user's request into a plan that an Execution Agent with no other contex
 * **Everything is verifiable.** Every requirement is backed by a demo, a rule or a spec that a Judge can check.
 * **Modular `Tasks`.** Break the work into `Tasks` that can each be worked on and tested separately, with their own definition of done.
 * **The user approves.** The user approves every demo, the `Task` breakdown, every `Task`, and the final plan. Ask the user whenever a decision about `what` or `how` needs to be made.
+* **Running a skill.** "Run the `/<skill>` skill" means open its `SKILL.md` and follow it. The Skill tool cannot start it.
 * **Never execute.** This skill ends at an approved plan. It never starts carrying the plan out.
 * **No Run Settings in the plan.** How work is shipped (commits, branches, pushing, PRs) and how a run behaves in general (how often it retries, when it contacts the user, how it decides an open choice) are Run Settings. They belong to the Execution Agent and are set when the plan is executed (ADRs 0002 and 0004). If the user brings one up, tell them so and leave it out of the plan.
 * **Read and announce every principle.** Before a step's work, read `skills/principle-<name>/SKILL.md` in full for every principle the step names, and print `📖 Applying principle-<name>` in chat for each one. Then do the step's work as the principle asks.

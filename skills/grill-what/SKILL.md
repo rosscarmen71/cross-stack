@@ -1,6 +1,7 @@
 ---
 name: grill-what
 description: Interrogate the user relentlessly about what they want from a request, plan or idea, and what it means for it to be done successfully. Never asks how.
+disable-model-invocation: true
 ---
 
 **Principles:** `principle-get-specific`, `principle-get-measurable`, `principle-get-sharp`, `principle-clarify-first`, `principle-prefer-visual-explanation`.
