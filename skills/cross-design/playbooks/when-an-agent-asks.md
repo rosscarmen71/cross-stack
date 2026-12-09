@@ -43,7 +43,7 @@ Name the choice in your plan or your report, such as "Design choices made during
 
 ## 5. Flag
 
-If the answer changes what the user approved, the user is asked. Hands-on: ask right away, and keep building the rest. Hands-off: go ahead, and make it the first thing in the report [principle-shaping-or-settled-work].
+If the answer changes what the user approved, the user is asked, and that change waits for their yes. Never narrow or widen an approved plan, Sub-plan or Task on your own. Hands-on: ask right away, and keep building the rest. Hands-off: build the choice closest to what they approved, and make the answer and the question the first thing in the report [principle-shaping-or-settled-work].
 
 ## When `/cross-critique` Asks
 
