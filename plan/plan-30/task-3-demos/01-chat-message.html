@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>30.3 · The chat message</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dee8; --bg:#f6f7fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1150px; margin:0 auto; padding:28px 24px 80px; }
+  h1 { font-size:26px; margin:0 0 4px; } .sub { color:var(--mute); }
+  .tabs button { border:1px solid var(--line); background:#fff; border-radius:16px; padding:5px 14px; margin:14px 6px 0 0; cursor:pointer; }
+  .tabs button.on { background:#1d2330; color:#fff; }
+  .msg { display:none; grid-template-columns:1fr 300px; gap:20px; margin-top:16px; }
+  .msg.on { display:grid; }
+  .chat { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 18px; }
+  .part { border-radius:6px; padding:4px 8px; margin:5px 0; position:relative; }
+  .part[data-n]::before { content:attr(data-n); position:absolute; left:-30px; top:4px; width:22px; height:22px; border-radius:50%; background:#1d2330; color:#fff; font-size:12px; text-align:center; line-height:22px; }
+  .p1 { background:#eef1f7; } .p2 { background:#e9f7ef; } .p3 { background:#eaf0fd; } .p4 { background:#f5ecfb; } .p5 { background:#fff8f7; } .p6 { background:#fff4e0; }
+  .key { font-size:14.5px; }
+  .key div { margin:6px 0; padding:4px 8px; border-radius:6px; }
+  .need { font-weight:700; }
+  .chat .inner { padding-left:30px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Task 30.3 · The chat message, part by part</h1>
+<p class="sub">Every chat message is built from the same numbered parts. The right-hand side says what each part must hold. Parts in bold are needed every time (must-have 5).</p>
+<div class="tabs">
+  <button class="on" data-k="most">Most research</button><button data-k="brain">Brainstorming</button><button data-k="opt">Choosing a way</button><button data-k="fact">One fact</button><button data-k="part">Stopped partway</button><button data-k="saved">Saved</button>
+</div>
+
+<div class="msg on" id="most"><div class="chat"><div class="inner">
+  <div class="part p1" data-n="1"><b>Login for your recipe app: done.</b></div>
+  <div class="part p2" data-n="2"><b>I'd follow:</b> passkeys, with an emailed link as backup, because there's no password to steal or forget. Passwords are still more common.</div>
+  <div class="part p3" data-n="3"><b>Agreed by nearly everyone:</b> never store passwords as typed, and slow down wrong guesses.</div>
+  <div class="part p4" data-n="4"><b>People disagree on 2 things:</b> passkeys or passwords · how long you stay signed in (small)</div>
+  <div class="part p5" data-n="5"><b>Your idea:</b> 1 change: "at least 6 characters" is below the official minimum of 8.</div>
+  <div class="part p6" data-n="6">📄 Full report: <u>Login for your recipe app</u> · not saved (say "save that" to keep it)</div>
+</div></div>
+<div class="key"><div class="p1">1 · the topic, and "done"</div><div class="p2 need">2 · what it would follow, and why</div><div class="p3">3 · what's agreed, in one line</div><div class="p4">4 · each disagreement, one line each</div><div class="p5">5 · your idea: only when you gave one</div><div class="p6 need">6 · the link + saved or not</div></div></div>
+
+<div class="msg" id="brain"><div class="chat"><div class="inner">
+  <div class="part p1" data-n="1"><b>Bringing people back: done.</b></div>
+  <div class="part p2" data-n="2"><b>4 directions people take:</b><br>• Weekly meal plan: a reason to return every week<br>• Cook-along reminders: a nudge at dinner time<br>• Collections you share: friends pull you back<br>• Streaks: common, but people argue it annoys cooks</div>
+  <div class="part p6" data-n="6">📄 Full report: <u>Bringing people back</u> · not saved (say "save that" to keep it)</div>
+</div></div>
+<div class="key"><div class="p1">1 · the topic, and "done"</div><div class="p2 need">2 · each direction with why (no pick)</div><div class="p6 need">6 · the link + saved or not</div></div></div>
+
+<div class="msg" id="opt"><div class="chat"><div class="inner">
+  <div class="part p1" data-n="1"><b>Storing recipe photos: done.</b></div>
+  <div class="part p2" data-n="2"><b>My pick: A, a photo storage service</b>. It's cheapest at your size and resizes photos for you.</div>
+  <div class="part p4" data-n="4"><b>3 strong ways:</b> A photo service · B files on your own server · C inside the database. <b>Left out 2</b>, one line each on the page.</div>
+  <div class="part p6" data-n="6">📄 Full report: <u>Storing recipe photos</u> · not saved (say "save that" to keep it)</div>
+</div></div>
+<div class="key"><div class="p1">1 · the topic, and "done"</div><div class="p2 need">2 · the pick, and why</div><div class="p4">4 · the strong ways + how many left out</div><div class="p6 need">6 · the link + saved or not</div></div></div>
+
+<div class="msg" id="fact"><div class="chat"><div class="inner">
+  <div class="part p2" data-n="2"><b>65,536 characters</b>, for comments, issue text and PR text alike.</div>
+  <div class="part p6" data-n="6">📄 Full report: <u>GitHub comment length</u> · not saved (say "save that" to keep it)</div>
+</div></div>
+<div class="key"><div class="p2 need">2 · the answer</div><div class="p6 need">6 · the link + saved or not</div></div></div>
+
+<div class="msg" id="part"><div class="chat"><div class="inner">
+  <div class="part p1" data-n="1"><b>Login for your recipe app: stopped partway.</b> 2 of 3 parts are done.</div>
+  <div class="part p6" data-n="!">Not finished: "how long should people stay signed in?" Ask again to fill it in.</div>
+  <div class="part p2" data-n="2"><b>I'd follow:</b> passkeys, with an emailed link as backup.</div>
+  <div class="part p6" data-n="6">📄 Full report: <u>Login for your recipe app</u> · not saved (say "save that" to keep it)</div>
+</div></div>
+<div class="key"><div class="p1 need">1 · "stopped partway" + how much is done</div><div class="p6 need">! · the missing part, and "ask again"</div><div class="p2">2 · what it can already say</div><div class="p6 need">6 · the link + saved or not</div></div></div>
+
+<div class="msg" id="saved"><div class="chat"><div class="inner">
+  <div class="part p1" data-n="↩">you: save that</div>
+  <div class="part p6" data-n="6">Saved: <code>research/03-login.md</code> and <code>research/03-login.html</code>. Git ignores <code>research/</code> on this computer, so they never reach GitHub.</div>
+</div></div>
+<div class="key"><div class="p6 need">6 · both file names + that they stay off GitHub</div></div></div>
+</main>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.msg').forEach(m=>m.classList.toggle('on',m.id===b.dataset.k));});
+</script>
+</body>
+</html>

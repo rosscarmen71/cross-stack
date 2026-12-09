@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 30 · round 2 · Other cases</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dee8; --bg:#f6f7fb; --card:#fff; --rec:#1f7a4d; --recbg:#e9f7ef; --blue:#2456c7; --bluebg:#eaf0fd; --warn:#a15c00; --warnbg:#fff4e0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1100px; margin:0 auto; padding:28px 24px 80px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:21px; margin:42px 0 6px; padding-top:18px; border-top:2px solid var(--line); }
+  h3 { font-size:15px; margin:0 0 6px; }
+  .sub { color:var(--mute); margin:0 0 18px; }
+  .row { display:grid; gap:16px; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); margin-top:12px; }
+  .opt { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; position:relative; }
+  .opt.rec { border:3px solid var(--rec); }
+  .opt.rec::after { content:"recommended"; position:absolute; top:-12px; right:12px; background:var(--rec); color:#fff; font-size:12px; padding:1px 8px; border-radius:10px; }
+  .letter { display:inline-block; width:26px; height:26px; border-radius:50%; background:var(--ink); color:#fff; text-align:center; line-height:26px; font-weight:700; margin-right:6px; font-size:14px; }
+  .q { font-size:18px; font-weight:600; }
+  .chat { background:#fbfbfd; border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:14px; }
+  .chat .me { background:#e8ecf6; border-radius:8px; padding:6px 10px; margin:6px 0; display:inline-block; }
+  .chat .cl { margin:5px 0; }
+  .muted { color:var(--mute); }
+  .warnbox { background:var(--warnbg); border:1px dashed var(--warn); border-radius:6px; padding:6px 10px; color:var(--warn); font-size:14px; margin:6px 0; }
+  svg text { font:12px -apple-system, sans-serif; fill:#1d2330; }
+  .box { fill:#fff; stroke:#8a94a8; }
+  .tc { background:var(--recbg); border-radius:8px; padding:12px 16px; }
+  table { border-collapse:collapse; width:100%; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; vertical-align:top; padding:8px 12px; border-bottom:1px solid var(--line); font-size:15px; }
+  th { background:#eef1f7; font-size:13px; text-transform:uppercase; color:var(--mute); }
+</style>
+</head>
+<body>
+<main>
+<h1>The research report page · round 2</h1>
+<p class="sub">Round 1 settled: every report opens a page, which opens by itself when done. The chat gives the key points and the link. "Save that" works any time in the chat. The 7 failures stand.</p>
+
+<h2><span class="letter">6</span> The chat when you're brainstorming</h2>
+<p class="q">Brainstorming gets no pick, so the chat can't say "I'd follow…". What does it say instead?</p>
+<div class="chat" style="max-width:560px"><div class="me">/cross-research brainstorm: ways to get people to come back to my recipe app</div></div>
+<div class="row">
+  <div class="opt rec"><span class="letter">A</span><b>The directions, one line each with why</b>
+    <div class="chat" style="margin-top:8px">
+      <div class="cl"><b>4 directions people take:</b></div>
+      <div class="cl">• <b>Weekly meal plan</b>: gives a reason to return every week</div>
+      <div class="cl">• <b>Cook-along reminders</b>: nudges at dinner time</div>
+      <div class="cl">• <b>Collections you share</b>: friends pull you back</div>
+      <div class="cl">• <b>Streaks</b>: common, but people argue it annoys cooks</div>
+      <div class="cl">📄 Full report: <u>page</u> · not saved</div>
+    </div></div>
+  <div class="opt"><span class="letter">B</span><b>Only how many directions, and the link</b>
+    <div class="chat" style="margin-top:8px">
+      <div class="cl">Found <b>4 directions</b> people take. All on the page.</div>
+      <div class="cl">📄 Full report: <u>page</u> · not saved</div>
+    </div></div>
+</div>
+
+<h2><span class="letter">7</span> The chat when you're choosing between ways</h2>
+<p class="q">For <code>research-options</code> ("best way to store recipe photos?"), is this the chat?</p>
+<div class="opt rec" style="max-width:640px; margin-top:12px">
+  <div class="chat">
+    <div class="cl"><b>Storing recipe photos: done.</b></div>
+    <div class="cl"><b>My pick: A, a photo storage service</b>. It's cheapest at your size and resizes the photos for you.</div>
+    <div class="cl"><b>3 strong ways:</b> A photo service · B files on your own server · C inside the database</div>
+    <div class="cl"><b>Left out 2</b>, one line each on the page</div>
+    <div class="cl">📄 Full report: <u>page</u> · not saved</div>
+  </div>
+</div>
+
+<h2><span class="letter">8</span> What each camp's drawing shows</h2>
+<p class="q">Each camp starts with "a drawing of how it works". What kind of drawing?</p>
+<div class="row">
+  <div class="opt"><span class="letter">A</span><b>Always steps with arrows</b>
+    <svg width="260" height="70"><rect class="box" x="2" y="20" width="70" height="30" rx="5"/><text x="12" y="40">You tap</text><rect class="box" x="95" y="20" width="70" height="30" rx="5"/><text x="102" y="40">Fingerprint</text><rect class="box" x="188" y="20" width="68" height="30" rx="5"/><text x="198" y="40">Signed in</text><path d="M72 35h20M165 35h20" stroke="#555" marker-end="url(#a)"/><defs><marker id="a" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#555"/></marker></defs></svg>
+    <p class="muted">Fine for login. Awkward for things that aren't steps, like "how to lay out folders".</p></div>
+  <div class="opt rec"><span class="letter">B</span><b>Whatever shows it best, the same kind for every camp in one disagreement</b>
+    <p class="muted" style="margin:4px 0">Login → steps. Folders → a tree. A screen → a small mock-up. "Before and after" → two pictures.</p>
+    <p>Passkeys and passwords are both drawn as steps, so you can compare them line by line.</p></div>
+  <div class="opt"><span class="letter">C</span><b>A drawing only where it helps</b><p class="muted">Some camps get none, if the agent thinks the words are enough.</p></div>
+</div>
+
+<h2><span class="letter">9</span> When research stops partway</h2>
+<p class="q">You asked about login (3 parts). Two parts finish, then the run breaks, for example the connection drops.</p>
+<div class="row">
+  <div class="opt rec"><span class="letter">A</span><b>Page opens with what's done, the gap marked</b>
+    <div class="chat" style="margin-top:8px">
+      <div class="cl">Login for your recipe app: <b>stopped partway</b>. 2 of 3 parts are done.</div>
+      <div class="warnbox">Not finished: "how long you stay signed in". Ask again to fill it in.</div>
+      <div class="cl">📄 <u>page</u> (with the same warning at the top)</div>
+    </div></div>
+  <div class="opt"><span class="letter">B</span><b>No page, only the chat</b><div class="chat" style="margin-top:8px">Research stopped partway. Nothing to show. Ask again?</div></div>
+</div>
+
+<h2><span class="letter">10</span> The examples the demos will use</h2>
+<p class="q">These 6 cases become the pretend runs in the demos, and later what a build is checked against. OK?</p>
+<table>
+<tr><th>You ask</th><th>What it shows off</th></tr>
+<tr><td>How should people log in? My idea: passwords, at least 6 characters</td><td>Camps side by side, your idea commented in the margin, official rules apart</td></tr>
+<tr><td>How long can a GitHub comment be?</td><td>A tiny answer still gets a short page</td></tr>
+<tr><td>Brainstorm: ways to bring people back</td><td>No pick, just directions</td></tr>
+<tr><td>Best way to store recipe photos?</td><td>research-options: 3 ways, 2 left out, a pick</td></tr>
+<tr><td>Should recipes use metric everywhere?</td><td>Nearly everyone agrees, and it says where it looked for disagreement</td></tr>
+<tr><td>How do people tag recipes by "vibe"?</td><td>Hardly anyone wrote about it: the closest thing, a marked guess</td></tr>
+</table>
+
+<h2>I'll take care of these (object if you'd notice)</h2>
+<ul>
+  <li>Asking for research twice in one chat gives two pages, each in its own tab. The first one stays open.</li>
+  <li>A request that mixes kinds (best practice plus options) is one page, sorted the way plan 27 sorts its text.</li>
+  <li>Long sections such as each camp's sources are open, not folded: you said earlier nothing in a PR should be folded, so I'm keeping pages the same.</li>
+</ul>
+</main>
+</body>
+</html>

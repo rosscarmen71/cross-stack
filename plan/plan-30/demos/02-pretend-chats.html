@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 02 · Pretend chats</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dee8; --bg:#f4f5f9; --pick:#1f7a4d; --warn:#a15c00; --warnbg:#fff4e0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { display:grid; grid-template-columns:250px 1fr 360px; gap:18px; padding:18px; height:100vh; }
+  nav { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px; overflow:auto; }
+  nav h2 { font-size:13px; text-transform:uppercase; color:var(--mute); margin:4px 6px 8px; letter-spacing:.05em; }
+  nav button { display:block; width:100%; text-align:left; border:0; background:none; padding:7px 9px; border-radius:7px; cursor:pointer; font-size:14px; color:var(--ink); }
+  nav button.on { background:#1d2330; color:#fff; }
+  .chat { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 20px; overflow:auto; display:flex; flex-direction:column; }
+  .msg { margin:8px 0; max-width:92%; }
+  .me { align-self:flex-end; background:#e8ecf6; border-radius:12px 12px 2px 12px; padding:8px 12px; }
+  .cl { align-self:flex-start; }
+  .cl p { margin:4px 0; }
+  .sys { align-self:center; color:var(--mute); font-size:12.5px; font-style:italic; }
+  .link { color:#2456c7; text-decoration:underline; cursor:pointer; }
+  .warn { background:var(--warnbg); border:1px solid var(--warn); color:#6b3d00; border-radius:6px; padding:6px 10px; }
+  .side { display:flex; flex-direction:column; gap:12px; overflow:auto; }
+  .browser { background:#fff; border:1px solid #b8c0cf; border-radius:10px; overflow:hidden; }
+  .tabs { display:flex; gap:4px; background:#e7eaf0; padding:6px 6px 0; min-height:34px; }
+  .tab { background:#d3d8e2; border-radius:7px 7px 0 0; padding:5px 10px; font-size:12px; max-width:160px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tab.on { background:#fff; font-weight:600; }
+  .tab.new { animation:pop .6s ease; }
+  @keyframes pop { 0% { transform:translateY(8px); opacity:0 } 100% { transform:none; opacity:1 } }
+  .viewport { padding:12px; min-height:170px; font-size:13px; }
+  .empty { color:var(--mute); font-style:italic; }
+  .sk { height:8px; background:#e3e7ef; border-radius:4px; margin:6px 0; } .sk.s { width:60%; }
+  .folder { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:13px/1.6 ui-monospace, Menlo, monospace; }
+  .folder h3, .browser h3 { font:600 12px -apple-system, sans-serif; text-transform:uppercase; color:var(--mute); margin:0 0 4px; letter-spacing:.05em; }
+  .folder .new { color:var(--pick); font-weight:700; }
+  .lbl { font-size:12px; color:var(--mute); }
+  .next { margin-top:auto; align-self:flex-end; background:#1d2330; color:#fff; border:0; border-radius:16px; padding:6px 16px; cursor:pointer; }
+  .next[disabled] { opacity:.35; cursor:default; }
+  .note { font-size:12.5px; color:var(--mute); border-top:1px dashed var(--line); margin-top:12px; padding-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><h2>Scenes</h2><div id="list"></div></nav>
+  <div class="chat" id="chat"></div>
+  <div class="side">
+    <div class="browser"><div style="padding:6px 10px 0"><h3>Your browser</h3></div><div class="tabs" id="tabs"></div><div class="viewport" id="view"><div class="empty">no research page open</div></div></div>
+    <div class="folder"><h3>Your project folder</h3><div id="folder"></div></div>
+  </div>
+</div>
+<script>
+const keyPoints = `<p><b>Login for your recipe app: done.</b></p>
+<p><b>I'd follow:</b> passkeys, with an emailed link as backup, because there's no password to steal or forget. Passwords are still more common.</p>
+<p><b>Agreed by nearly everyone:</b> never store passwords as typed, and slow down wrong guesses.</p>
+<p><b>People disagree on 2 things:</b> passkeys or passwords · how long you stay signed in (small)</p>
+<p><b>Your idea:</b> 1 change: "at least 6 characters" is below the official minimum of 8.</p>`;
+const pageLink = (t,saved) => `<p>📄 Full report: <span class="link">${t}</span> · ${saved ? 'saved in <code>research/</code>' : 'not saved (say "save that" to keep it)'}</p>`;
+const baseFolder = ['plan/', 'skills/', 'README.md'];
+const S = [
+ { name:'1 · Ask, keep chatting, page opens', steps:[
+   {me:'/cross-research how should people log in to my recipe app? My idea: passwords, at least 6 characters'},
+   {cl:'<p>Looking up how people handle login for an app like yours. Keep chatting meanwhile.</p>'},
+   {me:'meanwhile, can you rename the "dinner" tag to "mains"?'},
+   {cl:'<p>Done: the tag is now "mains" in 14 recipes.</p>'},
+   {sys:'4 minutes later', cl: keyPoints + pageLink('Login for your recipe app'), tab:'Login for your recipe app', view:'login'}
+ ]},
+ { name:'2 · Tiny fact', steps:[
+   {me:'/cross-research how long can a GitHub comment be?'},
+   {sys:'40 seconds later', cl:'<p><b>65,536 characters</b>, for comments, issue text and PR text alike.</p>' + pageLink('GitHub comment length'), tab:'GitHub comment length', view:'tiny'}
+ ]},
+ { name:'3 · Brainstorming', steps:[
+   {me:'/cross-research brainstorm: ways to get people to come back to my recipe app'},
+   {sys:'5 minutes later', cl:`<p><b>4 directions people take:</b></p><p>• <b>Weekly meal plan</b>: a reason to return every week<br>• <b>Cook-along reminders</b>: a nudge at dinner time<br>• <b>Collections you share</b>: friends pull you back<br>• <b>Streaks</b>: common, but people argue it annoys cooks</p>` + pageLink('Bringing people back'), tab:'Bringing people back', view:'brain'}
+ ]},
+ { name:'4 · Choosing a way', steps:[
+   {me:'/research-options best way to store recipe photos?'},
+   {sys:'5 minutes later', cl:`<p><b>Storing recipe photos: done.</b></p><p><b>My pick: A, a photo storage service</b>. It's cheapest at your size and resizes photos for you.</p><p><b>3 strong ways:</b> A photo service · B files on your own server · C inside the database</p><p><b>Left out 2</b>, one line each on the page.</p>` + pageLink('Storing recipe photos'), tab:'Storing recipe photos', view:'options'}
+ ]},
+ { name:'5 · "Save that" after reading', steps:[
+   {me:'/cross-research how should people log in to my recipe app?'},
+   {sys:'4 minutes later', cl: keyPoints + pageLink('Login for your recipe app'), tab:'Login for your recipe app', view:'login'},
+   {sys:'you read the page'},
+   {me:'save that'},
+   {cl:'<p>Saved: <code>research/03-login.md</code> and <code>research/03-login.html</code>. Git ignores <code>research/</code> on this computer, so they never reach GitHub.</p>', folder:['research/03-login.md','research/03-login.html']}
+ ]},
+ { name:'6 · Stopped partway', steps:[
+   {me:'/cross-research how should people log in to my recipe app?'},
+   {sys:'3 minutes later · the connection dropped', cl:`<p><b>Login for your recipe app: stopped partway.</b> 2 of 3 parts are done.</p><p class="warn">Not finished: "how long should people stay signed in?" Ask again to fill it in.</p><p><b>I'd follow:</b> passkeys, with an emailed link as backup.</p>` + pageLink('Login for your recipe app'), tab:'⚠ Login for your recipe app', view:'partway'}
+ ]},
+ { name:'7 · Another skill asks', steps:[
+   {me:'/cross-plan add login to my recipe app'},
+   {cl:'<p>… (planning) … Before I suggest how to log in, I need what people normally do. Asking /cross-research.</p>'},
+   {sys:'/cross-research works in the background and hands its text report to /cross-plan'},
+   {cl:'<p>From the research: passkeys with an emailed link is what I\'d recommend, and passwords are still more common. Here are your options…</p><p class="lbl">No page opens. /cross-plan uses the text and shows you its own question.</p>'}
+ ]},
+ { name:'8 · Typing a small skill', steps:[
+   {me:'/find-best-practice login for my recipe app'},
+   {sys:'4 minutes later', cl: keyPoints + pageLink('Login for your recipe app'), tab:'Login for your recipe app', view:'login'},
+   {sys:'the same chat message and page as /cross-research gives'}
+ ]},
+ { name:'9 · Two requests in one chat', steps:[
+   {me:'/cross-research how should people log in to my recipe app?'},
+   {sys:'4 minutes later', cl: pageLink('Login for your recipe app').replace('<p>','<p>… key points … '), tab:'Login for your recipe app', view:'login'},
+   {me:'/research-options best way to store recipe photos?'},
+   {sys:'5 minutes later', cl: pageLink('Storing recipe photos').replace('<p>','<p>… key points … '), tab:'Storing recipe photos', view:'options'},
+   {sys:'two tabs: the first is still open'}
+ ]}
+];
+const views = {
+ login:'<b>How should people log in to my recipe app?</b><div class="sk"></div><div class="lbl">What I\'d follow · Agreed · Passkeys | Passwords side by side · Official rules · Sources</div><div class="sk s"></div><div class="sk"></div>',
+ tiny:'<b>How long can a GitHub comment be?</b><p>65,536 characters</p><div class="lbl">2 sources</div>',
+ brain:'<b>Ways to get people to come back</b><div class="lbl">4 directions side by side · no pick</div><div class="sk"></div><div class="sk s"></div>',
+ options:'<b>Best way to store recipe photos?</b><div class="lbl">Pick: A · A | B | C side by side · Left out 2</div><div class="sk"></div><div class="sk s"></div>',
+ partway:'<div class="warn">⚠ Stopped partway: "stay signed in" missing</div><b>How should people log in…</b><div class="sk"></div><div class="sk s"></div>'
+};
+let cur=0, step=0, tabs=[], folder=[];
+const chat=document.getElementById('chat');
+function render(){
+  const sc=S[cur]; chat.innerHTML=''; tabs=[]; folder=[];
+  let view=null, newest=null;
+  sc.steps.slice(0,step+1).forEach((st,i)=>{
+    if(st.me) chat.insertAdjacentHTML('beforeend',`<div class="msg me">${st.me}</div>`);
+    if(st.sys) chat.insertAdjacentHTML('beforeend',`<div class="msg sys">${st.sys}</div>`);
+    if(st.cl) chat.insertAdjacentHTML('beforeend',`<div class="msg cl">${st.cl}</div>`);
+    if(st.tab){ tabs.push(st.tab); view=st.view; newest=i===step?st.tab:null; }
+    if(st.folder) folder=folder.concat(st.folder);
+  });
+  const more=step<sc.steps.length-1;
+  chat.insertAdjacentHTML('beforeend',`<button class="next" ${more?'':'disabled'} onclick="step++;render()">${more?'Next ▸':'End of scene'}</button>`);
+  if(cur===6) chat.insertAdjacentHTML('beforeend','<div class="note">The browser stays empty in this scene.</div>');
+  document.getElementById('tabs').innerHTML=tabs.map((t,i)=>`<div class="tab ${i===tabs.length-1?'on':''} ${t===newest?'new':''}">${t}</div>`).join('');
+  document.getElementById('view').innerHTML=view?views[view]:'<div class="empty">no research page open</div>';
+  document.getElementById('folder').innerHTML=baseFolder.concat(folder.map(f=>`<span class="new">+ ${f}</span>`)).join('<br>') + (folder.length?'':'<div class="lbl" style="font-family:sans-serif">nothing added</div>');
+  chat.scrollTop=chat.scrollHeight;
+}
+document.getElementById('list').innerHTML=S.map((s,i)=>`<button data-i="${i}">${s.name}</button>`).join('');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;step=0;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));render();});
+document.querySelector('nav button').click();
+</script>
+</body>
+</html>
