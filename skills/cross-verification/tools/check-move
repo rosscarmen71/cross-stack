@@ -14,11 +14,14 @@ It checks that every old Check has exactly one row in the sorting table and a ma
 Map, that every Check that passed both runs before passes now, that a Check that passed only one run was repaired,
 that every `removed` or `last result` row says why, and that a moved file changed only its `import` lines, its
 `python3 -m test.` commands and the path text that names a moved file or its Evidence folder, unless it was repaired.
+Lines deleted with a Check sorted `removed` or `last result` (its method, its decorators, and helpers only it used)
+are part of deleting that Check, not an edit of the file.
 It prints the numbers and one ✗ line per problem, and exits 1 on any. It writes nothing in the project, and runs
 Python with -B so that no bytecode is written either. Python 3 standard library only.
 """
 
 import argparse
+import ast
 import difflib
 import importlib.machinery
 import importlib.util
@@ -413,7 +416,100 @@ def renamed_def(old, missing_names):
     return bool(hit) and hit.group(1) in missing_names
 
 
+def defined_names(tree, text):
+    """Every name a module defines with def, class or a plain assignment, at any depth."""
+    if tree is None:
+        return set(re.findall(r"(?m)^\s*(?:async\s+)?(?:def|class)\s+(\w+)", text)) | \
+            set(re.findall(r"(?m)^\s*(\w+)\s*(?::[^=]*)?=(?!=)", text))
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign):
+            names.update(t.id for t in node.targets if isinstance(t, ast.Name))
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            names.add(node.target.id)
+    return names
+
+
+def parse(text):
+    try:
+        return ast.parse(text)
+    except (SyntaxError, ValueError):
+        return None
+
+
+def removable_lines(old_text, new_text, gone):
+    """The 0-based old lines that belong only to Checks sorted removed or last result (Class.method in gone) that
+    the new file no longer has: each such test method with its decorators and the comment lines right above it, a
+    class whose every test is such a Check, and a def, class or plain assignment the new file no longer defines and
+    that only those lines used. Deleting them is part of deleting those Checks, so it is not an edit of the file."""
+    old_tree = parse(old_text)
+    if old_tree is None or not gone:
+        return set()
+    old_lines = old_text.splitlines()
+    new_tests = set(test_names(new_text))
+    new_defined = defined_names(parse(new_text), new_text)
+
+    blocks = []  # [name, Class.method or "", start, end, is class, test methods of a class]
+
+    def walk(body, cls):
+        for node in body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                start = min([d.lineno for d in node.decorator_list] + [node.lineno]) - 1
+                names = [node.name]
+            elif isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
+                start, names = node.lineno - 1, [t.id for t in node.targets]
+            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                start, names = node.lineno - 1, [node.target.id]
+            else:
+                continue
+            while start > 0 and old_lines[start - 1].strip().startswith("#"):
+                start -= 1
+            is_class = isinstance(node, ast.ClassDef)
+            test = "%s.%s" % (cls, node.name) if cls and not is_class and names[0].startswith("test") else ""
+            tests = ["%s.%s" % (node.name, n.name) for n in node.body
+                     if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("test")] \
+                if is_class else []
+            blocks.append([names, test, start, node.end_lineno, is_class, tests])
+            if is_class:
+                walk(node.body, node.name)
+
+    walk(old_tree.body, None)
+    gone_tests = {b[1] for b in blocks if b[1] and b[1] in gone and b[1] not in new_tests}
+    chosen = [b for b in blocks if b[1] in gone_tests
+              or (b[4] and b[5] and set(b[5]) <= gone_tests and b[0][0] not in new_defined)]
+    lines = set()
+    for b in chosen:
+        lines.update(range(b[2], b[3]))
+
+    uses = {}
+    for node in ast.walk(old_tree):
+        name = node.id if isinstance(node, ast.Name) else node.attr if isinstance(node, ast.Attribute) else None
+        if name and isinstance(getattr(node, "ctx", None), ast.Load):
+            uses.setdefault(name, []).append(node.lineno - 1)
+    grew = True
+    while grew:
+        grew = False
+        for b in blocks:
+            if b in chosen or b[1] or any(n in new_defined for n in b[0]):
+                continue
+            own = set(range(b[2], b[3]))
+            used = [at for n in b[0] for at in uses.get(n, []) if at not in own]
+            if used and all(at in lines for at in used):
+                chosen.append(b)
+                lines |= own
+                grew = True
+    return lines
+
+
 def check_diffs(move, checks, found, git):
+    by_old = {r.old: r for r in move.rows}
+    gone = {}
+    for old_id, check in checks.items():
+        row = by_old.get(old_id)
+        if row and row.leaf in GONE and check.file and check.name:
+            gone.setdefault(check.file, set()).add(check.name)
     pairs = {}
     for old_id, row in found.items():
         check = checks[old_id]
@@ -431,8 +527,10 @@ def check_diffs(move, checks, found, git):
         old_text = git.run("show", "%s:%s" % (move.before, old_file))
         if old_text is None:
             continue
-        old_lines = old_text.splitlines()
-        new_lines = (move.root / new_file).read_text(encoding="utf-8").splitlines()
+        new_text = (move.root / new_file).read_text(encoding="utf-8")
+        deleted = removable_lines(old_text, new_text, gone.get(old_file, set()))
+        old_lines = [line for at, line in enumerate(old_text.splitlines()) if at not in deleted]
+        new_lines = new_text.splitlines()
         changed = []
         for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old_lines, new_lines, autojunk=False).get_opcodes():
             if tag == "equal":
