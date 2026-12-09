@@ -108,21 +108,29 @@ class Principles(Check):
                                       r"(never|not|n[’']t)\s+(push|press)", r"complex"], rel("get-sharp"))
 
     def test_clarify_first_lists_every_research_trigger(self):
+        """Altered for plan 26 (plan/plan-26/task-1.md Other Specs): research is offered when outside facts would
+        help or a recommendation is a guess, no longer on every explanation."""
         body = body_of(self, "clarify-first")
-        self.assertContainsAll(body, [r"explain", r"elaborate", r"options", r"get in the weeds",
-                                      r"direct question", r"I don[’']t understand", r"(not sharp|unclear|vague)"], rel("clarify-first"))
+        self.assertContainsAll(body, [r"outside facts would help", r"only a guess", r"(not sharp|unclear|vague)",
+                                      r"Do not offer it just because you are explaining"], rel("clarify-first"))
 
     def test_clarify_first_says_research_never_runs_without_a_yes(self):
+        """Altered for plan 26: one or two trusted pages are read without asking; a bigger search still needs a yes."""
         body = body_of(self, "clarify-first")
         sentences = re.split(r"(?<=[.!?])\s+", body)
-        hits = [s for s in sentences if re.search(r"research", s, re.I) and re.search(r"\bnever\b", s, re.I)
+        hits = [s for s in sentences if re.search(r"search", s, re.I) and re.search(r"\bonly\b", s, re.I)
                 and re.search(r"\byes\b", s, re.I)]
-        self.note("sentences with research + never + yes: %r" % hits)
-        self.assertTrue(hits, "clarify-first has no sentence saying research never runs without the user's yes")
+        pages = [s for s in sentences if re.search(r"one or two trusted pages", s) and re.search(r"without asking", s)]
+        self.note("sentences with search + only + yes: %r\ntrusted-page sentences: %r" % (hits, pages))
+        self.assertTrue(hits, "clarify-first has no sentence saying a bigger search runs only on the user's yes")
+        self.assertTrue(pages, "clarify-first does not say one or two trusted pages are read without asking")
 
     def test_clarify_first_biases_to_follow_ups_and_offers_research_in_the_same_reply(self):
+        """Altered for plan 26: a broad question is split, a missing background is explained with a picture and the
+        question asked again, and a second confusion gets a different explanation."""
         body = body_of(self, "clarify-first")
-        self.assertContainsAll(body, [r"follow[- ]up", r"offer", r"research", r"same reply"], rel("clarify-first"))
+        self.assertContainsAll(body, [r"follow[- ]up", r"split it into smaller questions", r"with a picture",
+                                      r"ask the same question again", r"second time"], rel("clarify-first"))
 
     def test_prefer_visual_explanation_adds_a_visual_plus_text_whenever_one_can_be_made(self):
         body = body_of(self, "prefer-visual-explanation")
