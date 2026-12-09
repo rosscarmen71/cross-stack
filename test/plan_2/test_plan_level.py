@@ -36,13 +36,14 @@ class PlanLevel(Check):
 
     @run_scoped
     def test_guard_grill_how_files_gain_only_principles_lines(self):
-        """Guard (non-negotiable): grill-how and grill-how-with-docs unchanged except added Principles: lines.
+        """Guard (non-negotiable): grill-how unchanged except added Principles: lines. Altered for plan 26: the
+        wrapper skill this guard also held is removed by plan/plan-26/task-3.md, so only grill-how is left.
         Altered for plan 26 (plan/plan-26/task-1.md How): grill-how may also lose and gain exactly the lines plan 26
         replaces and adds, as test/plan_26 spells them out."""
-        for rel in ("skills/grill-how/SKILL.md", "skills/grill-how-with-docs/SKILL.md"):
+        for rel in ("skills/grill-how/SKILL.md",):
             old = baseline("2", rel).splitlines()
             new = (read(rel) or "").splitlines()
-            gone, added = changed_lines(rel) if rel == "skills/grill-how/SKILL.md" else ([], [])
+            gone, added = changed_lines(rel)
             missing = [l for l in missing_in_order(old, new) if l not in gone]
             extra = [l for l in added_lines(old, new) if l.strip() and not PRINCIPLES_LINE.match(l) and l not in added]
             self.note("%s: missing %r, added non-Principles lines %r" % (rel, missing, extra))

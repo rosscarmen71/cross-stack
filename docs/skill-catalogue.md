@@ -19,9 +19,8 @@
 | `grill-what` | Interviews you about what you want and what done means. Never asks how. | mine |
 | `grill-how` | Interviews you about how an already-defined request should be done. Never asks what. | mine |
 | `grill-non-negotiables` | Finds every requirement you will not compromise on and makes each measurable. | mine |
-| `grill-what-with-docs`, `grill-how-with-docs` | The same interviews, also updating the glossary and ADRs as they go. | mine |
-| `grill-with-docs`, `domain-modeling` | A general interview with docs, and glossary and ADR upkeep. | adapted from Matt Pocock |
-| `grilling`, `grill_me` | The base interview skills. | Matt Pocock, edited in place, in [`third-party/matt_pocock`](../skills/third-party/matt_pocock) |
+| `domain-modeling` | A general interview with docs, and glossary and ADR upkeep. | adapted from Matt Pocock |
+| `grilling` | The base interview skill. | Matt Pocock, edited in place, in [`third-party/matt_pocock`](../skills/third-party/matt_pocock) |
 
 **Principles**
 

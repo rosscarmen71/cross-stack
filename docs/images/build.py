@@ -409,7 +409,7 @@ def pick():
     d.n("q3", 2, 0, "judge", "Just thinking: what is unclear?")
     d.n("x", 0, 1, "cmd", "/cross-execute plan 7", w=176).n("p", 1, 1, "cmd", "/cross-plan")
     d.n("g1", 3, 0, "cmd", "/grill-what\nwhat I want").n("g2", 3, 1, "cmd", "/grill-how\nhow to build it")
-    d.n("g3", 3, 2, "cmd", "/grill-non-negotiables\nwhat must hold").n("g4", 3, 3, "cmd", "/grill-with-docs\nall of it, with docs")
+    d.n("g3", 3, 2, "cmd", "/grill-non-negotiables\nwhat must hold")
     d.n("n1", 0, 2, "muted", "Only want a plan's Checks written").n("v", 1, 2, "cmd", "/cross-verification")
     d.n("n2", 0, 3, "muted", "No scripted way to drive the app").n("c", 1, 3, "cmd", "/create-verification-skill", w=196)
     d.n("q4", 4, 0, "judge", "Need findings with sources?").n("r", 4, 1, "cmd", "/cross-research")
@@ -418,7 +418,7 @@ def pick():
     d.e("q1", "x", "yes", route="vxa").e("q2", "p", "yes").e("q4", "r", "yes")
     d.e("q4", "q5", "no").e("q5", "t", "yes")
     d.e("q3", "g1").e("q3", "g2", route="hvh")
-    d.e("q3", "g3", route="hvh").e("q3", "g4", route="hvh")
+    d.e("q3", "g3", route="hvh")
     d.e("n1", "v").e("n2", "c")
     return d
 
@@ -426,7 +426,7 @@ def pick():
 def calls():
     d = Diagram("calls", cw=152, ch=52, nw=138, nh=38, size=11.5)
     d.n("cp", 0, 1.5, "cmd", "/cross-plan")
-    for i, t in enumerate(["grill-what\nstep 1", "grill-how-with-docs\nstep 3", "grill-non-negotiables\nstep 3", "grill-how\nsteps 4 and 5"]):
+    for i, t in enumerate(["grill-what\nstep 1", "grill-how\nstep 3", "grill-non-negotiables\nstep 3", "grill-how\nsteps 4 and 5"]):
         d.n(f"a{i}", 1, i, "you", t)
         d.e("cp", f"a{i}", route="hvh")
     d.n("ce", 2.15, 1.5, "cmd", "/cross-execute")

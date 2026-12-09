@@ -13,8 +13,8 @@ BASELINE = os.path.join(FIXTURES, "plan-26", "baseline")
 REMOVED_SKILLS = ["grill-what" + "-with-docs", "grill-how" + "-with-docs", "grill" + "-with-docs", "grill" + "_me"]
 REMOVED_FOLDERS = ["skills/" + REMOVED_SKILLS[0], "skills/" + REMOVED_SKILLS[1], "skills/" + REMOVED_SKILLS[2],
                    "skills/third-party/matt_pocock/" + REMOVED_SKILLS[3]]
-USER_GRILL_ME_COPY = "plan/plan-26/your-grill_me/SKILL.md"
-USER_GRILL_ME_SHA256 = "@SHA@"
+USER_GRILL_ME_COPY = "plan/plan-26/your-" + REMOVED_SKILLS[3] + "/SKILL.md"
+USER_GRILL_ME_SHA256 = "35fa2c1ce16504d283e429d15a1903d46b1fecaccca56b4dc4f14fd7f667ded9"
 
 INTERVIEWS = ["skills/grill-what/SKILL.md", "skills/grill-how/SKILL.md", "skills/grill-non-negotiables/SKILL.md",
               "skills/third-party/matt_pocock/grilling/SKILL.md"]

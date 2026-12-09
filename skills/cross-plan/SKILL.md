@@ -188,7 +188,7 @@ GOALS:
 
 STEPS:
 0. **Review the notes in the `how` field of the plan template.**
-1. **Determine `how` to close the delta.** Run the **`/grill-how-with-docs`** skill to get specifications for how the user wants to update the code base to reach the intended final result. Input all known information about `what` the plan must do, the current delta, and every `how` item marked `(from initial request)`. Add the output list of specs to the `how` list in the plan created in step 0, and the reasons the user gives to the "why this approach" part of the `why` field.
+1. **Determine `how` to close the delta.** Run the **`/grill-how`** skill, with **`domain-modeling`**, to get specifications for how the user wants to update the code base to reach the intended final result. Input all known information about `what` the plan must do, the current delta, and every `how` item marked `(from initial request)`. Add the output list of specs to the `how` list in the plan created in step 0, and the reasons the user gives to the "why this approach" part of the `why` field.
 2. If the returned list has any **What changes**, go back to section 1 (Define The `What`) and apply them through `/grill-what` and the 1.3 revision loop. Then redo section 2 (Identify The Delta) for anything the change affects, before continuing.
 
 ### 3.2. Interrogate For Non-Negotiables
