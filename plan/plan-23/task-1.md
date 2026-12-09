@@ -1,6 +1,6 @@
 # Sub-plan: The principle and its docs
 
-**plan-id:** 23  ·  **task-id:** 23.1  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 23  ·  **task-id:** 23.1  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 
 **depends-on:** none
