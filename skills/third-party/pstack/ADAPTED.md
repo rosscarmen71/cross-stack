@@ -6,6 +6,8 @@ Every skill keeps the line that points to [`claude-code.md`](claude-code.md), th
 
 "Who starts it" says who can start the skill. "Only the user" means the user types it, and no skill tells an agent to start it. "The user or a step" means the user types it or a step of a skill names it, and Claude never starts it on its own. Both have `disable-model-invocation: true`. "Any agent" means an agent can start it when it judges it fits.
 
+Every skill and agent below that is not a principle also has one added line, under its title, that reads `principle-work-like-a-professional` at its start (plan 23). Nothing else changes for it.
+
 `plan/plan-22/run/pstack.py` copies the pristine files and checks the adapted ones. `pstack.py diff <name>` shows every change from pstack.
 
 | Skill or agent | pstack path | Path here | Who starts it | Version | Notes |

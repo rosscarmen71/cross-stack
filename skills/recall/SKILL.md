@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Recall
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
 In Claude Code, read [the Claude Code adapter](../third-party/pstack/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
 
 **Before you start or resume work, you rebuild the user's recent working context and hand back a tight capsule of where things stand now and what to do next.**

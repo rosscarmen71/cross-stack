@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Cross Verification
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every prompt to an agent that you want to use this stack.
 
 ## Goal
@@ -146,6 +148,7 @@ Return a summary with exactly these parts and nothing else:
 
 Read the leaf skill in full whenever you apply one. Each entry says when it applies.
 
+* **`principle-work-like-a-professional`**: every step, read once at the start. Keep asking what a top professional, doing this exact thing, would do and ask here.
 * **`principle-extensive-verification`**: steps 3 and 5. Every requirement, rule and example gets its own Check.
 * **`principle-incremental-verification`**: steps 4 and 5. Every Check and every Task's group of Checks runs on its own.
 * **`principle-prefer-visual-verification`**: steps 3 and 5. User-facing behavior is checked by driving the real surface.

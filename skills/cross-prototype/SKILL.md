@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Cross Prototype
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
 ## Goal
 
 The user has a question that is easier to try than to describe. Build the smallest versions that answer it, let the user try them, and keep only what they decide to keep.

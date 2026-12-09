@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Blast radius
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
 Find what a change breaks somewhere else, before it ships. Use for "blast radius of X", "what could this break", or reviewing a small diff you don't trust yet.
 
 Companion to `how`. `how` tells you what the code does. Blast radius tells you what it breaks somewhere else.

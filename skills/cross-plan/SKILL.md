@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Cross Plan
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
 ## Goal
 
 Turn the user's request into a plan that an Execution Agent with no other context can carry out and verify. First define exactly `what` the user wants and show it as approved demos, then define `how` to close the gap between the current state of the project and that final state.
@@ -43,7 +45,7 @@ project_root_folder/plan/
 
 ## 0. Setup
 
-Principles: `principle-clarify-first`, `principle-get-sharp`, `principle-prefer-visual-explanation`.
+Principles: `principle-clarify-first`, `principle-get-sharp`, `principle-prefer-visual-explanation`, `principle-work-like-a-professional`.
 
 GOALS:
 * Create a new plan file in the project and fill in the generic fields.
@@ -425,6 +427,7 @@ STEPS:
 
 Read the leaf skill in full whenever you apply one. Each entry says when it applies. Print `📖 Applying principle-<name>` before the step's work.
 
+* **`principle-work-like-a-professional`**: every step, read once at the start. Keep asking what a top professional, doing this exact thing, would do and ask here.
 * **`principle-get-specific`**: steps 1, 1.1, 1.3, 1.4, 2, 3, 3.2, 4.4, 5, 5.2 and 6.1. Whenever the user states a want, a result or a rule with a vague word, push for the number, example or named thing behind it, and mark what the user accepts as given with 🟡.
 * **`principle-get-sharp`**: steps 0, 1, 1.1, 5.3 and 6. When the user's wording is long, jumbled or muddled, offer precise rewordings and cut needless complexity, and keep the plan's own wording sharp.
 * **`principle-get-measurable`**: steps 1, 1.1, 1.4, 3, 3.2, 4.4 and 6.1. Every want, rule and non-negotiable gets a way to check it, or is marked 🟡 as judged by eye.
