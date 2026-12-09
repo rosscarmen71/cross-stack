@@ -354,7 +354,7 @@ A problem `/cross-critique` suspects but cannot back with the proof its kind nee
 _Avoid_: unproven item, finding, possible bug, warning
 
 **Coverage Grid**:
-The table from one `/cross-critique` run with one row per part of the attacked code and one column per `Attack Area`. A blank cell means the run is incomplete.
+The table from one `/cross-critique` run with one row per part of the attacked code and one column per `Attack Area`. A blank cell means the run is incomplete. With one part, it is one row per `Attack Area`.
 _Avoid_: coverage map (collides with `Coverage Map`), matrix, heat map
 
 **Critique Ticket**:

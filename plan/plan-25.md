@@ -1,6 +1,6 @@
 # Plan: Write cross-design
 
-**id:** 25  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 25  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 

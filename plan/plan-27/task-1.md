@@ -1,6 +1,6 @@
 # Sub-plan: One set of source rules
 
-**plan-id:** 27  ·  **task-id:** 27.1  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 27  ·  **task-id:** 27.1  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

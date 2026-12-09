@@ -3,7 +3,7 @@ import os
 import shutil
 import unittest
 
-from test.helpers.base import FIXTURES, Check, added_lines, read, section
+from test.helpers.base import Check, read, run_scoped, section
 from test.helpers.cdp import Browser
 from test.helpers.plan_view import Server, free_port
 from test.plan_26 import (DM_ADR_NEW, DM_GLOSSARY_NEW, EXECUTE_STOPGAP, TEMPLATE_SECTION, baseline_text,
@@ -21,6 +21,7 @@ class WordsWait(Check):
     PLAN = "26"
     GROUP = "task-2"
 
+    @run_scoped
     def test_every_changed_file_is_its_baseline_with_only_the_named_passages_changed(self):
         """Must-have 1 for this Task's files."""
         bad = []
@@ -57,16 +58,11 @@ class WordsWait(Check):
         text = self.require("skills/cross-plan/templates/plan.md")
         self.assertTrue(text.endswith("### Road map evolution\n" + TEMPLATE_SECTION), "the template does not end with New Words And Decisions")
 
+    @run_scoped
     def test_cross_execute_gains_only_the_stopgap_entry(self):
-        """Must-have 4: skills/cross-execute/ gains only the stopgap bullet. Altered for plan 31 (plan/plan-31.md
-        How): the lines plan 31 adds after its own baseline (test/fixtures/plan-31/baseline/) are set aside first."""
+        """Must-have 4: skills/cross-execute/ gains only the stopgap bullet."""
         old = baseline_text("skills/cross-execute/SKILL.md").splitlines(True)
         new = (self.require("skills/cross-execute/SKILL.md")).splitlines(True)
-        plan_31 = os.path.join(FIXTURES, "plan-31", "baseline", "skills", "cross-execute", "SKILL.md")
-        if os.path.isfile(plan_31):
-            with open(plan_31, encoding="utf-8") as handle:
-                for line in added_lines(handle.read().splitlines(True), new):
-                    new.remove(line)
         extra = list(new)
         for line in old:
             if line in extra:

@@ -38,10 +38,12 @@ Where it looked for people who disagree: <the places searched>
   ### best-practice
 
   #### Directions people take
+  <the direction's drawing block>
   <Finding F<n>: one direction, with why people take it, with its sources>
   <… one Finding per direction>
   ```
 
+* **Drawing:** each camp starts with its drawing block, as the camp block shows, and so do each direction when brainstorming and the one way when nearly everyone agrees. How to write one is in `../cross-research/source-rules.md` (`## Drawing Block`).
 * **No camps.** The section opens with which case it is, in place of `#### What it would follow` and `#### Where people disagree`. Official rules still follow, kept apart:
 
   ```
