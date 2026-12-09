@@ -13,6 +13,10 @@ from test.plan_34 import (CATALOGUE, EXISTING, NEVER_WEAKEN, SCRATCH, SKILL, Pla
                           numbered_item)
 
 
+# One sentence's worth of text: anything but a full stop that ends a sentence (a file name's dot is fine).
+S = r"(?:(?!\.\s).)"
+
+
 def step(text, heading):
     return section(text, heading, level=2)
 
@@ -79,6 +83,41 @@ class StrictWhenInDoubt(Plan34Check):
             r"skip[^.]{0,200}`red for the wrong reason`|`red for the wrong reason`[^.]{0,200}skip",
             r"missing tool[^.]{0,120}what is missing",
         ], "the red-first rule, for the sample's crash, skip and missing tool")
+
+    # The user's decision of 2026-12-09 (plan-34.md Road map evolution): a run-scoped guard of a finished plan is
+    # excused, and every other skip is still red for the wrong reason.
+    EXCUSED_RULE = [
+        r"`run-scoped guard: plan <id>",
+        r"plan-<id>\.md",
+        r"`done`" + S + r"{0,40}\bdeleted\b|\bdeleted\b" + S + r"{0,40}`done`",
+        r"`excused`",
+        r"\b(is|are) not (called |counted )?(`)?red\b|\bnever (called |counted )?(`)?red\b|does not call it red"
+        r"|\bnot `red for the wrong reason`",
+        r"(every|any) other skip" + S + r"{0,120}(still|is|stays)" + S + r"{0,80}(`red for the wrong reason`|red)",
+    ]
+
+    def test_a_run_scoped_guard_of_a_finished_plan_is_excused_and_every_other_skip_is_not(self):
+        """(a) a skip whose reason starts `run-scoped guard: plan <id>`, with plan/plan-<id>.md `done` or deleted, is
+        `excused`, not red for the wrong reason; (b) every other skip is still red for the wrong reason, and a Check
+        still never skips itself otherwise."""
+        bullet = self.bullet()
+        self.expect(bullet, self.EXCUSED_RULE, "the Strict when in doubt Non-negotiable, on run-scoped guards")
+        self.expect(bullet, [r"never skips itself", r"skip" + S + r"{0,200}`red for the wrong reason`"],
+                    "the Strict when in doubt Non-negotiable, for every other skip")
+
+    def test_sample_layer_guard_of_a_finished_plan_is_excused_and_other_skips_are_red(self):
+        """On the run-scoped guard sample (Evidence: finished-sample-run.txt): the guards of done plan 1 and deleted
+        plan 3 skip with run_scoped's exact reason and are excused by the rule; the self-skip of approved plan 2 and the
+        plain `not written yet` skip are not, so the rule must tie the excuse to the plan's file being `done` or
+        deleted and keep every other skip red."""
+        outcomes = self.run_finished_sample()
+        self.note("runner outcomes the red-first rule must classify: %r" % outcomes)
+        self.expect(self.bullet(), [
+            r"`run-scoped guard: plan <id>" + S + r"{0,300}plan-<id>\.md" + S + r"{0,80}(`done`" + S
+            + r"{0,40}\bdeleted\b|\bdeleted\b" + S + r"{0,40}`done`)",
+            r"`excused`",
+            r"(every|any) other skip",
+        ], "the red-first rule, for the sample's guards of a done, a deleted and a running plan and its plain skip")
 
     def test_step_6_1_runs_the_layer_again_in_reverse_order_and_repairs_flaky_checks(self):
         six = self.part(step(self.text_of(SKILL), r"^6\. Prove Red And Judge$"), "step 6", SKILL)
