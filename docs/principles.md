@@ -19,6 +19,7 @@ This page covers every principle `/cross-plan` applies, as listed in the `## Pri
 | [`prefer-visual-verification`](#principle-prefer-visual-verification) | Verify user-facing behavior by driving the real surface and capturing what the user sees. | cross-plan, cross-verification |
 | [`test-behavior-not-implementation`](#principle-test-behavior-not-implementation) | A Check asserts what users can observe, not how the code does it. | cross-plan, cross-verification |
 | [`decompose-tasks`](#principle-decompose-tasks) | Break large work into pieces that verify on their own, and mark what can run in parallel. | cross-plan, cross-execute, cross-verification |
+| [`shaping-or-settled-work`](#principle-shaping-or-settled-work) | While the shape is open, the better-organized way leads; once it is settled, the smallest change does. | cross-plan, grill-how, cross-verification |
 
 ## principle-get-specific
 
@@ -289,3 +290,29 @@ Large work done in one pass is hard to verify, hard to review and easy to drift.
 
 ### Related
 `test-behavior-not-implementation` shapes each piece's Check. `separate-before-serializing-shared-state`, in the [catalogue](skill-catalogue.md), says how to split a piece that would share a file.
+
+## principle-shaping-or-settled-work
+
+> Apply at a step that names it, before deciding how to arrange or change code or skills. Says whether good organization leads (Shaping Work) or the smallest change does (Settled Work), and what a build may repair by itself.
+
+### What it does
+Two good habits pull against each other. Deep modules hide a lot behind a simple interface and keep things that change together in one place. Less is more asks for the smallest change and nothing extra. This principle picks which one leads by asking what kind of work is under way. When there is more than one sensible way to arrange the pieces, and other parts will depend on the choice, it is Shaping Work and the better-organized way leads. Otherwise it is Settled Work and the smallest change that really solves it leads. In cross-plan, working out the `how` in steps 3 and 3.1 is Shaping Work, and making the Tasks in steps 4, 4.1 and 4.4 is Settled Work.
+
+### Why it matters
+A shape is cheap to get right before anything leans on it and expensive to redo afterwards, so a tidy shape pays off for as long as the code lives. Once the shape is settled, extra reorganizing only adds risk and review to a change that should be small, and a build that quietly redesigns can break what the user specified.
+
+### What it asks of the agent
+- Decide first whether the work is Shaping or Settled. Being new does not make it Shaping.
+- In Shaping Work, put the better-organized option first, recommend it, and give each option its cost. The user still chooses, and is asked again the next time.
+- In Settled Work, make the smallest change that solves the problem, and name any other mess in one line instead of tidying it.
+- Turn tidying the user agreed to into its own Task, ahead of the rest.
+- During a build, keep everything the plan specifies. Ask before a Major Change when Hands-on, and report it first when Hands-off.
+
+### How it gets that across
+![Is there more than one sensible way to arrange it, with other parts depending on it? Yes is Shaping Work, where good organization leads with the tidiest way first and recommended; no is Settled Work, where less is more and the smallest change solves it](images/principle-shaping-or-settled-work.svg)
+
+- **Bad:** Asked how calendar colors should be saved, the agent lists three ways in no order (a color column on each event, a separate list of color rules, colors kept only in the browser) and asks which one.
+- **Good:** It says this is Shaping Work because the week view and the reminders will both depend on it. It puts the separate list of color rules first as recommended, gives each way its cost, and notes in one line that the reminder code repeats the date logic, without touching it.
+
+### Related
+`exhaust-the-design-space` produces the options this principle puts in order. `decompose-tasks` makes agreed tidying a Task of its own. `foundational-thinking` and `laziness-protocol`, in the [catalogue](skill-catalogue.md), are the two habits it chooses between.

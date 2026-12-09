@@ -4,6 +4,8 @@ description: Interrogate the user relentlessly about how an already-defined requ
 disable-model-invocation: true
 ---
 
+**Principles:** `principle-shaping-or-settled-work`, for questions about how pieces are arranged: read it in full and print `📖 Applying principle-shaping-or-settled-work` before the first such question.
+
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.

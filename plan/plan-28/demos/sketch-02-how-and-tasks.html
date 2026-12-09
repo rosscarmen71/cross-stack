@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 28 · Round 2: how, must-haves and Tasks</title>
+<style>
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; max-width: 1050px; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fafaf7; }
+  h1 { font-size: 1.5rem; margin-bottom: .2rem; }
+  h2 { margin-top: 2.2rem; border-bottom: 2px solid #ddd; padding-bottom: .3rem; }
+  .sub { color: #666; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: .92rem; }
+  th, td { border: 1px solid #ddd; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f0f0ea; }
+  td.y { background: #fffbe8; }
+  code { background: #eee; padding: 0 4px; border-radius: 4px; font-size: .88em; }
+  .task { background: #fff; border: 1px solid #ccc; border-radius: 10px; padding: 10px 16px; margin: 12px 0; }
+  .task h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .after { background: #eaf6ec; border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
+  .waits { color: #666; font-size: .9rem; }
+  .flow { font-family: ui-monospace, monospace; background: #fff; border: 1px solid #bbb; border-radius: 6px; padding: 10px 14px; white-space: pre; font-size: .85rem; }
+  .q { background: #fff; border: 2px solid #c9a227; border-radius: 10px; padding: 12px 18px; margin: 22px 0; }
+</style>
+</head>
+<body>
+<h1>Plan 28 · Round 2</h1>
+<p class="sub">The demos settled what you'll see. What's left is how it's built, which mostly you wouldn't notice. So I decided it, and it's listed here for you to object to. Then the must-haves, and the Tasks.</p>
+
+<h2>I decided these</h2>
+<table>
+<tr><th style="width:32%">Choice</th><th>What I picked</th></tr>
+<tr><td class="y">⚠ Where the <code>/cross-design</code> offer lives</td><td class="y">A new step 3.0, "Design first?", right before the how questions. Step 4.4 points back to it if a big choice turns up later. <i>Hard to undo only in the sense that later plans will point to "step 3.0".</i></td></tr>
+<tr><td class="y">Where What Changes From Before is written</td><td class="y">In step 2, together with the delta. It's a new plan section placed right after Current Delta.</td></tr>
+<tr><td class="y">Where "after this you can" is kept</td><td class="y">In a new road map column, plus a line at the top of each Task's Sub-plan.</td></tr>
+<tr><td class="y">How each step changes</td><td class="y">Only the lines demo 02 names. Every other line stays word for word.</td></tr>
+<tr><td class="y">Where the practice runs happen</td><td class="y">In a test home folder and a throwaway copy of this project, as plan 23 does. Your real setup is never touched.</td></tr>
+<tr><td class="y">This plan's own What Changes From Before</td><td class="y">⚠ The old tests that demand 3 and 2 demo ideas. ⚠ The Task list no longer shows file lists. Older guards that freeze <code>/cross-plan</code>'s text are loosened for this plan's lines.</td></tr>
+</table>
+
+<h2>Must-haves</h2>
+<table>
+<tr><th style="width:40%">Must-have</th><th>How it's checked</th></tr>
+<tr><td>1. Lines no rule touches stay word for word</td><td>Every line of each changed file from before the build is still there after it, in the same order, except the lines this plan names.</td></tr>
+<tr><td>2. Practice runs never touch your real setup or this project</td><td>After each run, your <code>~/.claude</code> and this project are unchanged.</td></tr>
+<tr><td>3. Throwaway code never lands in the project</td><td>In practice run 3, every file the checking code writes is outside the project copy, and is gone by the end.</td></tr>
+<tr><td>4. Nothing outside <code>skills/cross-plan/</code>, the named tests and the named guides changes</td><td>The list of changed files.</td></tr>
+</table>
+
+<h2>The Tasks: what you can do after each one</h2>
+<div class="flow">28.1 Demo menu ──► 28.2 Nothing left undecided ──► 28.3 Design first ──► 28.4 Tasks you can use
+   (all four change /cross-plan's one file, so they're built one after another)</div>
+
+<div class="task"><h3>28.1 · A demo menu with no filler</h3>
+<div class="after"><b>After this you can</b> start a plan and get only good demo ideas, 1 to 4. When there's nothing new to show, it says so.</div>
+<div class="waits">Waits for nothing. Also changes the old tests that demand 3 and 2, and the guides and picture that say "at least 3".</div></div>
+
+<div class="task"><h3>28.2 · Nothing left undecided</h3>
+<div class="after"><b>After this you can</b> see, in a new plan, which code <code>how</code> studied, a <b>What Changes From Before</b> list with surprises on top, and a table of every gap with its decision before you move on. The plan review then opens with that list.</div>
+<div class="waits">Waits for 28.1. Covers step 2, step 3.1, step 6.2, the new plan section, throwaway code, and <code>docs/plan-files.md</code>.</div></div>
+
+<div class="task"><h3>28.3 · Design first</h3>
+<div class="after"><b>After this you can</b> plan "let me share a plan with a friend", get the <code>/cross-design</code> offer, say yes, and see the plan carry on from that design without asking again. A small design choice shows up in the plan as "decided with /cross-design".</div>
+<div class="waits">Waits for 28.2.</div></div>
+
+<div class="task"><h3>28.4 · Tasks you can use</h3>
+<div class="after"><b>After this you can</b> approve a Task list like the one in demo 01, scene 9: what you can do after each Task, what it waits for, and Worth attacking hints, with no file lists. Every Task is written by the agent you talked to.</div>
+<div class="waits">Waits for 28.3. Covers steps 4.1, 4.3 and 4.4, the road map column, the Sub-plan lines, <code>docs/workflow.md</code> and the section-4 guard.</div></div>
+
+<p>After 28.4, the three practice runs prove the whole plan. That gives you 4 PRs, plus one last PR for the whole plan.</p>
+
+<div class="q"><b>Q1.</b> Is anything under "I decided these" wrong?<br><b>Q2.</b> Are the four must-haves right, and is one missing?<br><b>Q3.</b> Do you approve the four Tasks?</div>
+</body>
+</html>

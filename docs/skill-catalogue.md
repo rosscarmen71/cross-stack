@@ -27,15 +27,18 @@
 
 Every principle `/cross-plan` applies has a full entry, with a diagram and a bad and a good example, in [Principles](principles.md).
 
-Short rules the other skills cite by name. Five are mine:
+Short rules the other skills cite by name. Eight are mine:
 
 | Principle | Apply when |
 |---|---|
 | `principle-decompose-tasks` | Work is too large to verify in one pass: break it into modular pieces and mark what can run in parallel. |
 | `principle-extensive-verification` | Changing a Verification Layer: every requirement, rule and example gets its own Check. |
 | `principle-incremental-verification` | Work is built in pieces: every Check runs on its own, and each piece is checked the moment it exists. |
+| `principle-maker-never-has-the-last-word` | Something you made is about to be called done, or a test is about to change: a fresh agent decides that it works. |
 | `principle-never-weaken-a-check` | About to edit, delete or skip a Check: it may only change when the plan changes the behavior, and only to become stricter. |
 | `principle-prefer-visual-verification` | Verifying user-facing behavior: drive the real surface and capture what the user would see. |
+| `principle-shaping-or-settled-work` | Deciding how to arrange or change something: good organization leads while the shape is open, less is more once it's settled. |
+| `principle-use-helpers-on-purpose` | About to start a helper or do a big job alone: only when it makes the result clearly better. |
 
 <details>
 <summary>Twenty-four are adapted from pstack</summary>

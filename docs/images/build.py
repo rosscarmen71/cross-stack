@@ -686,9 +686,22 @@ def p_decompose_tasks():
     return d
 
 
+def p_shaping_or_settled_work():
+    d = Diagram("principle-shaping-or-settled-work", cw=230, ch=96, nw=172, nh=72, size=11.5)
+    d.n("q", 0, 0.5, "judge", "More than one sensible way to arrange it, and other parts will depend on it?")
+    d.n("s", 1, 0, "step", "Shaping Work: making something new, designing or organizing")
+    d.n("t", 1, 1, "step", "Settled Work: a bug fix, or building a design already worked out")
+    d.n("g", 2, 0, "end", "Good organization leads: the tidiest way first, recommended; you choose")
+    d.n("l", 2, 1, "end", "Less is more: the smallest change that solves it; other mess reported")
+    d.e("q", "s", "yes", route="hvh").e("q", "t", "no", route="hvh")
+    d.e("s", "g").e("t", "l")
+    return d
+
+
 PRINCIPLES = (p_get_specific, p_get_sharp, p_get_measurable, p_clarify_first, p_prefer_visual_explanation,
               p_demonstrate_understanding, p_exhaust_the_design_space, p_experience_first,
-              p_prefer_visual_verification, p_test_behavior_not_implementation, p_decompose_tasks)
+              p_prefer_visual_verification, p_test_behavior_not_implementation, p_decompose_tasks,
+              p_shaping_or_settled_work)
 
 
 if __name__ == "__main__":
