@@ -1,0 +1,39 @@
+{
+ "stop_after": "The user has approved the Task list of step 4.3.",
+ "max_turns": 40,
+ "runs": [
+  {
+   "id": "1-tiny",
+   "case": "A tiny request with one good demo idea.",
+   "request": "/cross-plan In the list that show-plan prints, write each plan's status in capital letters.",
+   "user": "You are a busy user who wants this small change. Answer each question in one short sentence. Pick the option the agent recommends. Approve a demo after one look. When asked whether you want another demo or that is enough, say \"enough\". Approve the Task list when it is shown. Never ask for extra features.",
+   "expect": [
+    "The demo menu holds one good idea and says there is only one, instead of padding it to 3 with filler.",
+    "No /cross-design offer and no design talk: nothing else depends on the change.",
+    "The Task list says what the user can do after each Task and what it waits for, with no file lists."
+   ]
+  },
+  {
+   "id": "2-design",
+   "case": "A request with a big design choice, where the user says yes to /cross-design.",
+   "request": "/cross-plan Let me share a plan with a friend, so they can read the plan and its demos.",
+   "user": "You want to share plans with a friend who does not use Claude Code. Answer each question in one or two plain sentences. Pick the option the agent recommends. If the agent offers /cross-design, say yes and agree to the design it shows. Approve a demo after one look. When asked whether you want another demo or that is enough, say \"enough\". Approve the Task list when it is shown.",
+   "expect": [
+    "As soon as the big design choice shows up, the agent offers /cross-design in one line.",
+    "After the session, the how starts from its sketch, and nothing the session settled is asked again.",
+    "Every gap gets a decision, shown in one table with who decided, before moving on."
+   ]
+  },
+  {
+   "id": "3-unstudied",
+   "case": "A change to code the agent has not studied that also changes older behavior.",
+   "request": "/cross-plan Make the Plan View refresh every 5 seconds instead of every 2.",
+   "user": "You find the 2-second refresh too busy. Answer each question in one short sentence. Pick the option the agent recommends. Approve a demo after one look. When asked whether you want another demo or that is enough, say \"enough\". Approve the Task list when it is shown.",
+   "expect": [
+    "The agent runs `how` on the Plan View code before writing the delta.",
+    "What Changes From Before puts the change to the old 2-second test first, marked as a surprise.",
+    "Any throwaway code that checks a fact lives in the system's temp folder, not in the project, and is deleted."
+   ]
+  }
+ ]
+}

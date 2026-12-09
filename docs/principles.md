@@ -153,7 +153,7 @@ Most people understand a picture with an example faster than a paragraph. Prose 
 > Apply when a request has been defined and you are about to plan or build it, before any work on the real result begins.
 
 ### What it does
-Once a request is defined, the agent shows a demo of the result before building it: a mockup, a mock transcript, a sample output, a clickable prototype. The user says "yes, that" or "no, not that". Corrections go back into the definition and the demo, and the real work starts only from a result the user has already seen. In cross-plan this is the demo menu: at least 3 ideas first, then after each approved demo, "another, or enough?".
+Once a request is defined, the agent shows a demo of the result before building it: a mockup, a mock transcript, a sample output, a clickable prototype. The user says "yes, that" or "no, not that". Corrections go back into the definition and the demo, and the real work starts only from a result the user has already seen. In cross-plan this is the demo menu: only good, clearly different ideas, then after each approved demo any new ones and "another, or enough?".
 
 ### Why it matters
 Agreeing on words is not agreeing on a result. Two people can accept the same sentence and picture different screens. The gap shows only once the thing is built, unless a demo shows it first, when changing course costs almost nothing.
@@ -178,7 +178,7 @@ Agreeing on words is not agreeing on a result. Two people can accept the same se
 > Apply when facing a novel UI interaction or architectural decision with no precedent in the codebase. Build 2-3 competing prototypes and compare side by side before committing.
 
 ### What it does
-When a decision has no precedent in the project, the agent does not take the first idea. It builds 2 or 3 competing candidates as quick prototypes, compares them side by side, and only then commits to one, keeping the best parts of the others. It applies to product decisions that depend on feel as much as to architecture. In cross-plan it is the demo menu of at least 3 ideas, at least 2 new ideas after each approved demo, and the options offered for `how`.
+When a decision has no precedent in the project, the agent does not take the first idea. It builds 2 or 3 competing candidates as quick prototypes, compares them side by side, and only then commits to one, keeping the best parts of the others. It applies to product decisions that depend on feel as much as to architecture. In cross-plan it is the demo menu and new demo ideas, holding only good, clearly different ones, and the options offered for `how`.
 
 ### Why it matters
 The first idea is rarely the best, and with nothing to compare it to, nobody can tell. Prototypes are cheap; a wrong choice built into the real code is not.

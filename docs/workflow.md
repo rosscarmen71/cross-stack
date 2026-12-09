@@ -39,8 +39,8 @@ From step 0, `/cross-plan` opens the plan in the **Plan View**, one page in your
 | 0. Setup | A new plan file is created | Give the plan a title |
 | 1. What | An interview, then one or more demos of the finished result | Answer, then say what is wrong with the demos until nothing is |
 | 2. Delta | Claude reads the code and writes down the gap between today and the demos | Nothing |
-| 3. How | An interview about how it should be built, then about what must hold no matter what | Answer. Each non-negotiable gets a way to verify it |
-| 4. Tasks | The work is split into Tasks, each with the files it may touch, the Tasks it waits for, a Sub-plan and its own demos | Approve the breakdown, then each Task's demos |
+| 3. How | An interview about how it should be built, then about what must hold no matter what. If a big design choice is open, you're offered a `/cross-design` session first. | Answer. Each non-negotiable gets a way to verify it |
+| 4. Tasks | The work is split into Tasks, each ending with something you can use or see, with the Tasks it waits for, a Sub-plan and its own demos | Approve the breakdown, then each Task's demos |
 | 5. Permissions | Questions about risky work only, such as deleting data | Answer. Often there are none |
 | 6. Finalize | Loose ends are swept up, then everything is shown to you once more | Approve each Task, then the whole plan |
 
@@ -49,7 +49,7 @@ From step 0, `/cross-plan` opens the plan in the **Plan View**, one page in your
 | When | What you see | What your yes means |
 |---|---|---|
 | Step 1 | Each demo of the finished result | "This is the result I want." Every later Check is written from these demos. |
-| Step 4 | The list of Tasks with their file scopes and dependencies | "This is how the work may be split." |
+| Step 4 | The list of Tasks: what you can do after each, and what it waits for | "This is how the work may be split." |
 | Step 4 | Each Task's own demos | "This is what this one Task must show." |
 | Step 6 | Each Task's Sub-plan | "This Task may be built as written." |
 | Step 6 | The whole plan | "Execute this." The status becomes `approved`. |
@@ -121,3 +121,6 @@ Merge pull requests with a merge commit, never a squash, so every commit a Judge
 | The run was stopped | `/cross-execute plan 7` again | A Task counts as done only if its status is `done` and its Checks pass, so finished work is skipped and the rest is queued. |
 | You did not approve the result | Fix the plan with `/cross-plan`, or run `/cross-execute` again | The plan stays `in progress` until you approve. |
 | The code changed a lot since planning | `/cross-execute plan 7` | The run notes the drift in the plan. If a Task can no longer be built as written, it stops and asks you. It never redesigns the plan itself. |
+| The plan needs a plan that isn't in main yet | `/cross-execute plan 7` | Nothing is built. You are told which plan it needs and why, and offered to build that one first or not now. There is no start anyway: if the plan's `Depends-on Plans` list is wrong, it is corrected with you. A plan that waits is `queued`, and you are reminded of it the first time you use `/cross-execute` once its wait is over. |
+| The plan shares a file with another plan | `/cross-execute plan 7` | If the other plan is being built (`in progress`, or its pull request is open), plan 7 can't start and is `queued` until that plan is done. If the other plan is `paused`, plan 7 starts and the paused plan gives up its turn: it resumes only once plan 7 is done, after taking in the latest main. |
+| A plan it needs was dropped | `/cross-execute plan 7`, or `/cross-plan` | Before anything else you are asked whether to change plan 7 to work without it, move the missing part into plan 7, or drop plan 7 too. Plan 7 is not built until you answer. |

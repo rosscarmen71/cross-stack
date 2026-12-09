@@ -2,6 +2,7 @@
 
 ## When To Use
 Run by the Execution Sub-agent of the entry that ships the run, after the final verification passed.
+In a one-set project, a Verification Handler has already deleted the plan's run-only Checks on the Plan Branch (**When A Plan Finishes**), so they never reach main.
 
 ## Steps
 

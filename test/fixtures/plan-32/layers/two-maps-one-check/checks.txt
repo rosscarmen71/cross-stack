@@ -1,0 +1,8 @@
+test/booking/test_booking.py::test_book_a_free_slot
+test/booking/test_cancel.py::test_cancel_up_to_2_hours_before
+test/booking/test_waitlist.py::test_full_slot_offers_waitlist
+test/login/test_login.py::test_log_in
+test/login/test_login.py::test_log_out
+test/login/test_login.py::test_wrong_password_says_so
+test/whole-app/test_flows.py::test_book_then_cancel
+test/whole-app/test_flows.py::test_home_page_loads
