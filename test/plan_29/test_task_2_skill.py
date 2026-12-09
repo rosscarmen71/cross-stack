@@ -36,14 +36,15 @@ class SkillPlaybook(SkillText):
 
     def test_run_shows_request_promise_and_result(self):
         self.assertRegex(self.sec(SKILL_PLAYBOOK, r"^Steps$"),
-                         r"Show each request, the promise it tests and its result")
+                         r"show each request, the promise it tests and its result as a progress line: broke \(twice\), "
+                         r"broke \(2 of 5\), held, or hunch")
 
     def test_nn2_a_second_agent_repeats_each_break(self):
         steps = self.sec(SKILL_PLAYBOOK, r"^Steps$")
         self.assertContainsAll(steps, [r"principle-maker-never-has-the-last-word",
                                        r"second fresh agent runs the same request",
                                        r"Never breaks: a hunch",
-                                       r"only sometimes: run it more times.{0,40}At least two different agents hit "
+                                       r"only some of the time: run it more times.{0,40}At least two different agents hit "
                                        r"it: proven.{0,40}\"broke in 2 of 5 runs\"",
                                        r"Fewer: a hunch"], SKILL_PLAYBOOK)
 

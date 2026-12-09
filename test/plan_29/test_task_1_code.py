@@ -60,8 +60,10 @@ class Door(SkillText):
     def test_copy_in_the_temp_folder_deleted_at_the_end(self):
         body = self.sec(SKILL, r"^2\. Copy$")
         self.assertContainsAll(body, [r"system's temp folder", r"never work in the user's folder",
-                                      r"worktree it makes belongs to the copy", r"delete every copy at the end"],
-                               SKILL)
+                                      r"git clone", r"remote remove origin", r"every helper gets its own copy",
+                                      r"never start a helper with `isolation: \"worktree\"`",
+                                      r"never run `git worktree add` in the project",
+                                      r"delete every copy at the end"], SKILL)
 
     def test_nn1_only_critique_and_the_exclude_line_change(self):
         rules = self.sec(SKILL, r"^Non-Negotiables$")
@@ -116,7 +118,8 @@ class Door(SkillText):
 
     def test_progress_lines_while_it_works(self):
         body = self.sec(SKILL, r"^The steps$")
-        self.assertRegex(body, r"progress lines.{0,40}what it read.{0,40}which attacks.{0,80}ticket, hunch, or "
+        self.assertRegex(body, r"progress lines.{0,40}what it read.{0,40}which attacks.{0,40}one line for each suspected problem as soon "
+                               r"as its fate is known \(ticket, hunch, or "
                                r"`/cross-design` said fine")
 
     def test_points_to_files_that_exist(self):
@@ -141,7 +144,10 @@ class Code(SkillText):
                                       r"fits none of them goes under `Other`"], CODE)
 
     def test_interrogate_runs_inside_the_copy(self):
-        self.assertRegex(self.require(CODE), r"Attack with `interrogate`.{0,40}from inside the copy")
+        steps = self.sec(CODE, r"^Steps$")
+        self.assertContainsAll(steps, [r"Attack with `interrogate`.{0,40}from inside the copy",
+                                       r"asks the user nothing", r"\"Dropped\" findings.{0,40}each one becomes a hunch"],
+                               CODE)
 
     def test_helpers_on_purpose_at_the_attackers_and_test_team(self):
         steps = self.sec(CODE, r"^Steps$")
@@ -161,7 +167,7 @@ class Code(SkillText):
     def test_never_breaks_is_a_hunch_and_sometimes_gets_more_runs(self):
         steps = self.sec(CODE, r"^Steps$")
         self.assertContainsAll(steps, [r"Never breaks: a hunch",
-                                       r"only sometimes: run it more times, with different fresh agents",
+                                       r"only some of the time: run it more times, with different fresh agents",
                                        r"At least two did: proven.{0,60}\"broke in 2 of 5 runs\"",
                                        r"Fewer: a hunch"], CODE)
 
@@ -262,12 +268,12 @@ class Tickets(SkillText):
 
     def test_nn5_security_risk_stays_off_a_public_github(self):
         steps = self.sec(TICKETS, r"^Steps$")
-        self.assertRegex(steps, r"private file, `critique/<nn>-<slug>/private-<slug>\.md`.{0,80}Nothing about it goes "
+        self.assertRegex(steps, r"private file in the run folder, `critique/<nn>-<slug>/private-<problem>\.md`.{0,80}Nothing about it goes "
                                 r"on GitHub: no sub-issue, no comment, and no hint on the parent ticket")
 
     def test_parent_first_unfinished_then_worst_first_or_order_found(self):
         steps = self.sec(TICKETS, r"^Steps$")
-        self.assertContainsAll(steps, [r"Make the parent ticket.{0,20}at once, marked unfinished",
+        self.assertContainsAll(steps, [r"Make the parent ticket.{0,60}before any attack, marked unfinished",
                                        r"run finishes:\*\* order the sub-issues worst first, and take off the "
                                        r"unfinished mark",
                                        r"stops partway:\*\* leave the unfinished mark, and the sub-issues in the "
@@ -308,6 +314,7 @@ class Tickets(SkillText):
     def test_blast_radius_comes_from_the_skill(self):
         body = self.sec(TICKETS, r"^A sub-issue$")
         self.assertRegex(body, r"Blast radius:\*\*.{0,60}with `blast-radius`, run in the throwaway copy")
+        self.assertRegex(body, r"Skip its step 6, which starts an `arena`")
 
     def test_proof_by_kind(self):
         body = self.sec(TICKETS, r"^A sub-issue$")
