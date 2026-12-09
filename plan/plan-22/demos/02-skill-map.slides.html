@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 22 · Demo 2 · The skill map</title>
+<style>
+  html, body { margin: 0; height: 100%; font: 16px/1.5 -apple-system, system-ui, sans-serif; background: #eef1f5; color: #1d2433; }
+  .slide { display: none; box-sizing: border-box; max-width: 1100px; min-height: 92vh; margin: 3vh auto; padding: 36px 48px; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); position: relative; }
+  .slide.on { display: block; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 23px; margin: 0 0 14px; }
+  .sub { color: #5b6577; }
+  .num { position: absolute; right: 22px; bottom: 14px; color: #8a93a3; font-size: 13px; }
+  .hint { position: absolute; left: 22px; bottom: 14px; color: #8a93a3; font-size: 13px; }
+  .cols { display: flex; gap: 18px; flex-wrap: wrap; }
+  .box { flex: 1 1 240px; border-radius: 8px; padding: 12px 16px; border: 1px solid #d4dae3; }
+  .box h3 { margin: 0 0 8px; font-size: 16px; }
+  .chip { display: inline-block; font: 13px ui-monospace, Menlo, monospace; background: #f2f4f7; border: 1px solid #d9dee6; border-radius: 5px; padding: 2px 7px; margin: 3px 3px 0 0; }
+  .new { background: #e3f2e6; border-color: #a8d5b3; }
+  .fix { background: #fff1d6; border-color: #ecd09a; }
+  .out { background: #fbe4e0; border-color: #e8b2a8; text-decoration: line-through; color: #8b3b2d; }
+  .k1 { background: #f4f0ff; } .k2 { background: #eef6ff; } .k3 { background: #effaf1; } .k4 { background: #f6f6f6; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #dde3ea; padding: 7px 10px; text-align: left; vertical-align: top; font-size: 15px; }
+  th { background: #eef2f6; }
+  pre { background: #f2f4f7; padding: 10px 12px; border-radius: 6px; font-size: 13.5px; }
+  .legend span { margin-right: 14px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <h1>The pstack skills: where everything ends up</h1>
+  <p class="sub">Plan 22. Use the ← and → keys.</p>
+  <div class="cols" style="margin-top:24px">
+    <div class="box"><h3>15 come in new</h3>14 skills and the <code>comment-sicko</code> helper agent</div>
+    <div class="box"><h3>17 copies get back what they lost</h3><code>why</code>, <code>architect</code>, <code>arena</code> and 14 principles</div>
+    <div class="box"><h3>1 removed</h3><code>sharpen</code>, and its link in your skills folder</div>
+    <div class="box"><h3>Every skill starts only the decided way</h3>you type it · a step names it · any agent when it fits</div>
+  </div>
+  <p style="margin-top:28px">Afterwards, anyone who installs the stack from its README gets pstack's problem-solving, without the pstack plugin.</p>
+  <div class="hint">← →</div><div class="num"></div>
+</section>
+
+<section class="slide">
+  <h2>What comes in new</h2>
+  <p class="legend"><span class="chip new">new</span> in the stack for the first time</p>
+  <table>
+    <tr><th>Skill</th><th>What you get from it</th></tr>
+    <tr><td><span class="chip new">how</span></td><td>A step-by-step walk through how some code works, with file and line</td></tr>
+    <tr><td><span class="chip new">correct</span></td><td>Finds mistakes agents keep repeating and adds a guard against each</td></tr>
+    <tr><td><span class="chip new">reflect</span></td><td>Three helpers review this chat, and each lesson becomes a suggested change to one of your skills</td></tr>
+    <tr><td><span class="chip new">recall</span></td><td>Rebuilds where you left off, from past chats in this project, the current state and earlier fixes, as a short brief</td></tr>
+    <tr><td><span class="chip new">bro</span> <span class="chip new">ketchup</span></td><td>Says the last message again in plain words · catches you up on what changed since your last message, and lists what waits for you</td></tr>
+    <tr><td><span class="chip new">teach</span></td><td>Explains a body of work so you really understand it, using <code>how</code> and the history behind it</td></tr>
+    <tr><td><span class="chip new">swarm</span></td><td>Sends out several helpers at once, for example to test many things, and brings back one report</td></tr>
+    <tr><td><span class="chip new">figure-it-out</span> <span class="chip new">show-me-your-work</span></td><td>Designs its own careful steps when no other skill fits, such as a big migration · keeps a log of every decision, with why, when you leave work running alone</td></tr>
+    <tr><td><span class="chip new">no-comments</span> + agent <span class="chip new">comment-sicko</span></td><td>A helper hunts comments that only cover for unclear code, and the code is fixed instead</td></tr>
+    <tr><td><span class="chip new">benchmark-checklist</span> <span class="chip new">unslop</span> <span class="chip new">technical-writing</span></td><td>Checks a speed measurement before it is reported · cuts the tells of AI writing · a standard for docs, READMEs, PRs and commit messages</td></tr>
+    <tr><td><span class="chip new">blast-radius</span></td><td>Finds what a change could break elsewhere, and proves the key fact by running code. Already here unchanged, and now adapted like the rest</td></tr>
+  </table>
+  <div class="hint">← →</div><div class="num"></div>
+</section>
+
+<section class="slide">
+  <h2>Who can start each one</h2>
+  <div class="cols">
+    <div class="box k1"><h3>Only you, by typing it</h3>
+      <span class="chip">why</span><span class="chip">correct</span><span class="chip">reflect</span><span class="chip">recall</span><span class="chip">bro</span><span class="chip">ketchup</span><span class="chip">teach 🟡</span>
+      <p style="font-size:14px">An agent may suggest one, but never starts it.</p></div>
+    <div class="box k2"><h3>You, or a step that names it</h3>
+      <span class="chip">how</span><span class="chip">swarm</span><span class="chip">arena</span><span class="chip">interrogate</span><span class="chip">architect</span><span class="chip">no-comments</span><span class="chip">blast-radius</span><span class="chip">show-me-your-work</span><span class="chip">figure-it-out</span>
+      <p style="font-size:14px">A plain chat never starts these by itself.</p></div>
+    <div class="box k3"><h3>Any agent, whenever it fits</h3>
+      <span class="chip">benchmark-checklist</span><span class="chip">unslop</span><span class="chip">technical-writing</span><span class="chip">the principles</span>
+      <p style="font-size:14px">Principles are opened when a skill or step points to them, never in a chat where you typed no skill.</p></div>
+    <div class="box k4"><h3>No change from today</h3>
+      <span class="chip">tdd</span><span class="chip">in-your-own-words</span><span class="chip">create-verification-skill</span><span class="chip">maintain-verification-skill</span></div>
+  </div>
+  <div class="hint">← →</div><div class="num"></div>
+</section>
+
+<section class="slide">
+  <h2>Copies that get back what they lost</h2>
+  <table>
+    <tr><th>Copy</th><th>pstack's version</th><th>Here today</th><th>After</th></tr>
+    <tr><td><span class="chip fix">why</span></td><td>810 lines, 13 files: helpers for each source, facts vs guesses, keep / change / avoid / risk</td><td>8 lines</td><td>All of it, but it reads only the sources you have</td></tr>
+    <tr><td><span class="chip fix">architect</span></td><td>193 lines, 4 files: sketch first, design it twice, red-flag check, scrap if wrong</td><td>10 lines</td><td>All of it, always with several designers unless the change is really small</td></tr>
+    <tr><td><span class="chip fix">arena</span></td><td>50 lines</td><td>50 lines, one ending cut</td><td>The ending back</td></tr>
+    <tr><td><span class="chip fix">14 principles</span></td><td>13 to 34 lines each</td><td>10 to 16 lines each</td><td>Every rule, reason and example back</td></tr>
+  </table>
+  <p>Demo 3 lists every missing piece, one by one.</p>
+  <div class="hint">← →</div><div class="num"></div>
+</section>
+
+<section class="slide">
+  <h2>As close to pstack as possible: the only differences</h2>
+  <table>
+    <tr><th>Skill</th><th>pstack</th><th>Here</th></tr>
+    <tr><td>architect</td><td>Several designers by default</td><td>Always several, unless the change is really small</td></tr>
+    <tr><td>swarm</td><td>Starts its team</td><td>Tells you how many agents and why, every time</td></tr>
+    <tr><td>reflect</td><td>Files ideas to your task list without asking</td><td>Asks first. Changes your skills only after your yes, and commits nothing</td></tr>
+    <tr><td>recall, teach, comment-sicko, bug fixes in /cross-execute</td><td>Start <code>why</code></td><td>Read the related commits and PRs themselves, because only you start <code>why</code></td></tr>
+    <tr><td>all of them</td><td>Cursor's names for tools and models</td><td>Claude Code's names. Where pstack uses Grok, Sonnet is the default. Your model settings still win</td></tr>
+  </table>
+  <div class="hint">← →</div><div class="num"></div>
+</section>
+
+<section class="slide">
+  <h2>What leaves no trace on GitHub</h2>
+  <pre>/correct      one commit for each repeated mistake, on your computer only
+/reflect      changed skills in your folder, after your yes, no commit
+every other   changes stay in your folder
+
+no pstack skill pushes, opens a PR or merges
+want a PR?  ask /cross-mode</pre>
+  <div class="hint">← →</div><div class="num"></div>
+</section>
+
+<section class="slide">
+  <h2>Left out</h2>
+  <p><span class="chip out">sharpen</span> removed, with its link in <code>~/.claude/skills/</code>. The part you loved, "what would a top professional do?", lives on in its own plan.</p>
+  <p><span class="chip out">setup-pstack</span> <span class="chip out">ketchup-video</span> <span class="chip out">statechart</span> <span class="chip out">create-formal-verification-skill</span> <span class="chip out">maintain-formal-verification-skill</span> <span class="chip out">poteto-help</span> <span class="chip out">automate-me</span> <span class="chip out">typescript-best-practices</span> <span class="chip out">make-bot-ui</span></p>
+  <p><span class="chip out">poteto-mode</span> <span class="chip out">poteto-agent</span> <span class="chip out">control-ui</span> <span class="chip out">control-cli</span> <span class="chip out">deslop</span> <code>/cross-mode</code> takes poteto-mode's place in a later plan.</p>
+  <p>Skills that point to something left out lose only that pointer. Nothing is left pointing nowhere.</p>
+  <p><b>Not touched:</b> the pstack plugin. While it's installed, you'll see both <code>why</code> and <code>pstack:why</code>.</p>
+  <div class="hint">← →</div><div class="num"></div>
+</section>
+
+<section class="slide">
+  <h2>What done looks like</h2>
+  <ol>
+    <li><code>/how</code>, <code>/why</code> and <code>/correct</code> work as in demo 1, in a setup with no pstack plugin.</li>
+    <li>A fresh agent compares every skill with pstack's, behavior by behavior, and finds nothing missing apart from the differences on slide 5.</li>
+    <li>Every skill starts only as slide 3 says.</li>
+    <li>No skill names a Cursor tool, or anything that doesn't exist here.</li>
+    <li>No pstack skill pushes or makes a PR.</li>
+    <li><code>sharpen</code> is gone, and the plugin is untouched.</li>
+  </ol>
+  <div class="hint">← →</div><div class="num"></div>
+</section>
+
+<script>
+  const s = [...document.querySelectorAll(".slide")]; let i = 0;
+  s.forEach((el, n) => el.querySelector(".num").textContent = (n + 1) + " / " + s.length);
+  function go(n) { i = Math.max(0, Math.min(s.length - 1, n)); s.forEach((el, k) => el.classList.toggle("on", k === i)); }
+  document.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(i + 1); if (e.key === "ArrowLeft") go(i - 1); });
+  document.addEventListener("click", e => { if (e.clientX > innerWidth / 2) go(i + 1); else go(i - 1); });
+  go(0);
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: superseded by ADR-0029
 ---
 
 # Slot budgets replace `Parallel entries`

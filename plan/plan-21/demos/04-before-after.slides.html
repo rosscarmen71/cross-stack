@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plan 21 · Before and after</title>
+<style>
+body{margin:0;font:20px/1.5 -apple-system,system-ui,sans-serif;background:#222;color:#1d1d1f}
+.s{display:none;width:1100px;min-height:640px;margin:30px auto;background:#fff;border-radius:14px;padding:44px 56px;position:relative;box-sizing:border-box}
+.s.on{display:block}h1{font-size:38px;margin:0 0 12px}h2{font-size:30px;margin:0 0 18px}
+.n{position:absolute;bottom:16px;right:24px;color:#999;font-size:15px}
+.hint{text-align:center;color:#aaa;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:17px}td,th{border:1px solid #ddd;padding:9px 12px;text-align:left;vertical-align:top}th{background:#f2f2f2}
+.bad{background:#fdecec}.good{background:#e8f6ec}
+.ways{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.w{border:2px solid #2a7de1;border-radius:12px;padding:14px;text-align:center}
+.w b{display:block;font-size:40px}
+.chat{font-family:ui-monospace,Menlo,monospace;font-size:17px;background:#f6f6f6;border-radius:8px;padding:14px;white-space:pre-wrap;border-left:4px solid #2a7de1}
+.big{font-size:24px}
+</style></head><body>
+<div class="s on"><h1>Skills that ask before they start</h1><p class="big">Today, nothing stops Claude from starting some of your big skills by itself, and some can't be opened even when you name them.</p><p class="big">Once plan 21 is done, every big skill ("door") opens in exactly four ways, and Claude offers one only when its job clearly fits.</p><div class="n">1 / 5</div></div>
+
+<div class="s"><h2>The four ways a door opens</h2>
+<div class="ways">
+<div class="w"><b>⌨️</b>You type it<br><code>/cross-critique</code></div>
+<div class="w"><b>🗣️</b>You name it<br>"run cross critique on my login folder"</div>
+<div class="w"><b>👍</b>You say yes<br>to a one-line offer</div>
+<div class="w"><b>🔗</b>It's a step<br>of a door you opened</div>
+</div>
+<p style="margin-top:28px">Nothing else opens a door: not Claude deciding by itself, not a helper agent inside a build. The same holds in every project, and for anyone who installs the stack.</p><div class="n">2 / 5</div></div>
+
+<div class="s"><h2>The same requests, before and after</h2>
+<table>
+<tr><th>You say</th><th>Today</th><th>After plan 21</th></tr>
+<tr><td>"How do other apps do login?"</td><td class="bad">Claude may start /cross-research by itself</td><td class="good">One-line offer of /cross-research</td></tr>
+<tr><td>"Build the plan in plan-19"</td><td class="bad">Claude may start /cross-execute by itself</td><td class="good">One-line offer of /cross-execute</td></tr>
+<tr><td>"run cross plan for a sharing feature"</td><td class="bad">Can't open: you're told to type /cross-plan</td><td class="good">/cross-plan opens</td></tr>
+<tr><td>"Make the Save button green"</td><td>Done the normal way</td><td class="good">Done the normal way, with no offer</td></tr>
+<tr><td>Inside /cross-plan, step 1.1</td><td>grill-what starts</td><td class="good">grill-what starts, still with no question</td></tr>
+</table><div class="n">3 / 5</div></div>
+
+<div class="s"><h2>What an offer looks like</h2>
+<p>One line: which skill, on what, what you get, and what it costs.</p>
+<div class="chat">You: Find everything wrong with my app
+
+Claude: Want me to open /cross-critique on the whole app? It looks for problems and makes a ticket for each. It changes no code, and it starts several agents, so it takes a while. (yes/no)</div>
+<p>Say no, and Claude does it the normal way. If a later request in the same chat fits again, the offer comes again.</p><div class="n">4 / 5</div></div>
+
+<div class="s"><h2>What done looks like</h2>
+<p>None of these ever happens:</p>
+<ol>
+<li>A door starts by itself. <i>"Why does this test fail?" starts /cross-execute.</i></li>
+<li>A helper agent in a build opens a door its steps don't name.</li>
+<li>An open door asks before one of its own steps. <i>"May I start grill-what?"</i></li>
+<li>Something that works today breaks. <i>/cross-map can no longer start an interview.</i></li>
+<li>A door added by a later plan opens by itself.</li>
+<li>An everyday job gets an offer. <i>"Make the Save button green" → "Want /cross-mode?"</i></li>
+</ol><div class="n">5 / 5</div></div>
+<p class="hint">← → to move between slides</p>
+<script>
+let i=0;const s=[...document.querySelectorAll('.s')];
+function go(d){s[i].classList.remove('on');i=Math.max(0,Math.min(s.length-1,i+d));s[i].classList.add('on')}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+addEventListener('click',e=>go(e.clientX>innerWidth/2?1:-1));
+</script></body></html>

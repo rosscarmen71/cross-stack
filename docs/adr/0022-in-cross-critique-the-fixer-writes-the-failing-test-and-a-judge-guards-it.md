@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0034
 ---
 
 # In /cross-critique the fixer writes the failing test, and a judge guards it

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0030
 ---
 
 # /cross-verification keeps a Seam Map and weighs its decisions in two tiers

@@ -13,5 +13,8 @@ status: accepted
 
 ## Consequences
 
+- `/cross-mode` does most jobs itself, new features included, and follows pstack unless the user has decided otherwise. It can open `/cross-execute`, `/cross-critique`, `/cross-design`, `/cross-prototype` and `/cross-research`.
+- It never opens `/cross-plan` or `/cross-map`. Only the user starts `/cross-map`, and only the user and `/cross-map` start `/cross-plan`.
+- Two things poteto-mode does are left out, with the user's yes: merging into the project by itself, and writing plans.
 - Newer versions of poteto-mode have to be brought into `/cross-mode` by hand.
 - The pstack plugin can only be uninstalled without losing anything once `/cross-mode` holds what the user wants from poteto-mode.

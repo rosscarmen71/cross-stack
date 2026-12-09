@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: deprecated
 ---
 
 # /best-options reads /arena and /interrogate, and proves attacks with evidence

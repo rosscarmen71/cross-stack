@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 22 · must never break</title>
+<style>
+  body { font: 15px/1.5 -apple-system, system-ui, sans-serif; max-width: 1150px; margin: 24px auto; padding: 0 20px; color: #1d2433; background: #fafbfc; }
+  h1 { font-size: 22px; } h2 { font-size: 18px; margin-top: 30px; border-bottom: 2px solid #dde3ea; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { border: 1px solid #dde3ea; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef2f6; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .ex { color: #5b6577; font-size: 13.5px; }
+  .new { background: #fff8e6; }
+</style>
+</head>
+<body>
+<h1>Plan 22 · must never break</h1>
+<p>If any of these fails, the plan isn't done, however good the rest is. Rows 1–9 come from your answers so far. The <span class="new">yellow row</span> is new. Tell me any row that is only a nice-to-have, and anything missing.</p>
+
+<table>
+<tr><th>#</th><th>Must never break</th><th>How it's checked</th><th>Example of breaking it</th></tr>
+<tr><td>1 · Nothing lost</td><td>Every pstack skill and agent here does everything pstack 0.15.36's does, apart from the listed differences</td><td>A fresh agent compares them behavior by behavior: 0 missing, 0 partial</td><td class="ex"><code>why</code> loses its check that sources really say what it claims</td></tr>
+<tr><td>2 · Nothing points nowhere</td><td>No skill names a Cursor-only thing, a left-out skill, or anything that doesn't exist here</td><td>A text check over every adapted file: 0 hits. A link check: 0 broken</td><td class="ex"><code>how</code> still says "per the Subagents section of poteto-mode"</td></tr>
+<tr><td>3 · Nothing reaches GitHub</td><td>No pstack skill pushes, opens a PR or merges. <code>/correct</code> only makes local commits, one for each mistake</td><td>After the <code>/correct</code> runs: nothing new on GitHub, and only guard commits on the branch</td><td class="ex"><code>/correct</code> runs <code>git push</code></td></tr>
+<tr><td>4 · Only you start the typed skills</td><td><code>why</code>, <code>correct</code>, <code>reflect</code>, <code>recall</code>, <code>bro</code>, <code>ketchup</code>, <code>teach</code> start only when you type them</td><td>Their "only typed" switch is on, and no skill or agent text starts them</td><td class="ex">a bug fix in <code>/cross-execute</code> starts <code>why</code></td></tr>
+<tr><td>5 · Plugin untouched</td><td>The pstack plugin's files and its on/off setting are the same before and after</td><td>Compare <code>~/.claude/plugins/…/pstack</code> and the plugin line in <code>~/.claude/settings.json</code>, before and after</td><td class="ex">the build turns the plugin off to avoid two <code>why</code>s</td></tr>
+<tr><td>6 · No invented facts</td><td>Every commit, PR, file and line in the 9 live answers exists and says what the answer claims</td><td>Each one is looked up in the saved answers</td><td class="ex"><code>/how</code> cites <code>SKILL.md:140</code>, which says something else</td></tr>
+<tr><td>7 · Works from the README alone</td><td>Following the install steps in an empty test home, with no plugin, gives every skill and agent</td><td>Install into a test home, then list the skills and agents</td><td class="ex"><code>comment-sicko</code> is missing because the README doesn't link it</td></tr>
+<tr><td>8 · Your chats stay private</td><td><code>/recall</code>, <code>/reflect</code> and <code>show-me-your-work</code> read only this project's chats, unless you name another</td><td>A live <code>/recall</code> opens no other project's chat folder</td><td class="ex"><code>/recall</code> in this project reads your gym app's chats</td></tr>
+<tr><td>9 · Same source</td><td>Everything is taken from pstack 0.15.36, even if a newer one comes out during the build</td><td>Every row of the source table says 0.15.36, and a diff against it shows only the allowed changes</td><td class="ex">half the skills come from 0.16</td></tr>
+<tr class="new"><td>10 · The cross skills keep working</td><td>Every test of this project that passes before the build still passes after it</td><td>Run all tests before and after</td><td class="ex">giving <code>interrogate</code> its switch back stops <code>/cross-execute</code> from using it</td></tr>
+</table>
+</body>
+</html>

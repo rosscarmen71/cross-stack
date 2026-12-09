@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0032
 ---
 
 # Plan dependencies are enforced when /cross-execute runs

@@ -16,7 +16,7 @@ This supersedes [ADR 0013](0013-smallest-change-inside-a-module-deep-at-the-seam
 
 ## Consequences
 
-- A run repairs a broken design by itself, with the smallest repair, when the user would still get what they approved, and reports it at the end. Otherwise it asks, and keeps building the rest. What they approved is: what the result does and looks like, the must-haves, the design choices the user made themselves, and the limits they set.
+- A run repairs a broken design by itself, with the smallest repair, when the user would still get what they approved, and reports it at the end. Otherwise it asks, and keeps building the rest. What they approved is: what the result does and looks like, the must-haves, the design choices the user made themselves, and the limits they set. [ADR 0040](0040-what-is-specified-or-works-today-is-fixed-during-a-build.md) says what a run may change, and when it asks.
 - `/cross-execute` has to change, because today it stops whenever a Sub-plan's `How` cannot be followed as written.
 - A bug that the design caused still gets a small fix. The user is told about the cause, and a redesign starts only on their yes.
 - `/cross-design` pushes back once when the user picks the less organized way, then goes with their choice.

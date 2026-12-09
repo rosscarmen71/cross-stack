@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 22 · Demo 1 · Before and after, in a real chat</title>
+<style>
+  body { font: 15px/1.5 -apple-system, system-ui, sans-serif; margin: 0; background: #1f2229; color: #e6e8ee; }
+  header { padding: 16px 24px; background: #15171c; border-bottom: 1px solid #333842; }
+  header h1 { font-size: 18px; margin: 0; }
+  header p { margin: 4px 0 0; color: #9aa3b2; font-size: 13px; }
+  .bar { display: flex; gap: 8px; padding: 12px 24px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; border: 1px solid #444b57; background: #2a2e37; color: #e6e8ee; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  button.on { background: #3d6be0; border-color: #3d6be0; }
+  .sep { width: 1px; height: 26px; background: #444b57; margin: 0 8px; }
+  .chat { max-width: 900px; margin: 0 auto 40px; padding: 0 24px; }
+  .msg { margin: 14px 0; padding: 12px 16px; border-radius: 8px; }
+  .user { background: #2c3340; border-left: 3px solid #7aa2ff; }
+  .claude { background: #262a32; border-left: 3px solid #c9a46a; }
+  .who { font-size: 12px; color: #9aa3b2; margin-bottom: 4px; }
+  .err { color: #ff8f8f; }
+  .tool { font: 12.5px/1.45 ui-monospace, Menlo, monospace; color: #9aa3b2; background: #1b1d22; border-radius: 6px; padding: 6px 10px; margin: 6px 0; white-space: pre-wrap; }
+  code { font: 13px ui-monospace, Menlo, monospace; background: #1b1d22; padding: 1px 5px; border-radius: 4px; }
+  .note { max-width: 900px; margin: 0 auto; padding: 0 24px; color: #9aa3b2; font-size: 13px; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; margin-left: 6px; }
+  .guess { background: #5a4a1f; color: #ffd98a; }
+  .fact { background: #1f4a2c; color: #9ee6b0; }
+  table { border-collapse: collapse; margin: 6px 0; }
+  td, th { border: 1px solid #3a3f4a; padding: 4px 8px; text-align: left; font-size: 13.5px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Demo 1 · Before and after, in a real chat</h1>
+  <p>Made-up chats in this project, on a computer that installed the stack from its README and has no pstack plugin. The facts in them are real.</p>
+</header>
+
+<div class="bar">
+  <button data-chat="how" class="on">/how</button>
+  <button data-chat="why">/why</button>
+  <button data-chat="correct">/correct</button>
+  <button data-chat="plain">plain chat</button>
+  <div class="sep"></div>
+  <button data-when="today">Today</button>
+  <button data-when="after" class="on">After plan 22</button>
+</div>
+
+<!-- /how -->
+<div class="chat" data-c="how" data-w="today">
+  <div class="msg user"><div class="who">You</div>/how how does /cross-map pick the next ticket?</div>
+  <div class="msg claude"><div class="who">Claude Code</div><span class="err">Unknown skill: how</span></div>
+</div>
+<div class="chat" data-c="how" data-w="after">
+  <div class="msg user"><div class="who">You</div>/how how does /cross-map pick the next ticket?</div>
+  <div class="msg claude"><div class="who">Claude</div>
+    <div class="tool">Explorer helper: reading skills/cross-map/ … done
+Explainer helper: writing the walkthrough … done</div>
+    <b>Short answer:</b> it takes the ticket you named, otherwise the first <i>ready</i> one in map order that isn't research. "Ready" means open, waiting for nothing and not taken.
+    <ol>
+      <li><b>Read the map and its tickets</b>, in the order of the map's sub-issues. <code>skills/cross-map/trackers/github.md:31</code></li>
+      <li><b>Ask about taken tickets.</b> If another chat holds one, it asks you before freeing it. <code>SKILL.md:127</code></li>
+      <li><b>Skip what isn't ready.</b> Waiting for another ticket, taken, or research while research is switched off. <code>SKILL.md:53-55</code></li>
+      <li><b>Pick</b> the one you named, or the first ready one. <code>SKILL.md:129</code></li>
+      <li><b>Take it</b> by assigning it to you, after checking it again, because the count of what it waits for can be a few seconds behind. <code>trackers/github.md:43</code></li>
+    </ol>
+    <b>Watch out for:</b> two chats started within seconds of each other can both see the same ticket as ready. Step 5's second check is the only guard.
+  </div>
+</div>
+
+<!-- /why -->
+<div class="chat" data-c="why" data-w="today">
+  <div class="msg user"><div class="who">You</div>/why why did the verification hook start blocking edits?</div>
+  <div class="msg claude"><div class="who">Claude</div>
+    The hook <code>agents/hooks/guard-verification-layer.py</code> blocks edits to the Verification Layer so that builders can't change the tests that judge them.<br><br>
+    <span style="color:#9aa3b2">(Today's <code>why</code> is 8 lines long. It sends no helpers, checks no sources, doesn't separate facts from guesses, and names no commits.)</span>
+  </div>
+</div>
+<div class="chat" data-c="why" data-w="after">
+  <div class="msg user"><div class="who">You</div>/why why did the verification hook start blocking edits?</div>
+  <div class="msg claude"><div class="who">Claude</div>
+    <div class="tool">Looking at: git history ✓ · GitHub PRs ✓ · Slack ✗ not connected · Sentry ✗ not connected
+Investigators: code history, PRs … done · Synthesizer: checking 4 citations … done</div>
+    <b>Answer:</b> it was built to keep builders away from the tests that judge them. It then blocked too much twice, and both times it was loosened.
+    <table>
+      <tr><th>When</th><th>What</th><th></th></tr>
+      <tr><td>486a624</td><td>The hook is added with the big <code>/cross-execute</code> changes</td><td><span class="tag fact">from the commit</span></td></tr>
+      <tr><td>e66bbbb, 2026-12-03</td><td>It refused every path under <code>plan/plan-</code>, so Task 3.3 and Task 4.6 could never write their own plan files. Now allowed when the file is on the Task's list</td><td><span class="tag fact">from the commit message</span></td></tr>
+      <tr><td>bfce77c, 2026-12-03</td><td>It stopped a Verification Handler from building a new layer in the plan's own working copy</td><td><span class="tag fact">from the commit</span></td></tr>
+    </table>
+    <b>Why it blocks at all:</b> decision record 0005, "only a verification handler changes the verification layer". <span class="tag fact">from the record</span><br>
+    <b>Probably:</b> both fixes came from builds that hit the block, not from a review. <span class="tag guess">guess: no PR discussion found</span><br>
+    <b>Couldn't check:</b> Slack and Sentry aren't connected, so any talk about it there wasn't read.<br><br>
+    <b>If you change it:</b> keep: builders can't edit tests · change: the file list it reads · avoid: one more exception path · risk: a third case like the two above.
+  </div>
+</div>
+
+<!-- /correct -->
+<div class="chat" data-c="correct" data-w="today">
+  <div class="msg user"><div class="who">You</div>/correct</div>
+  <div class="msg claude"><div class="who">Claude Code</div><span class="err">Unknown skill: correct</span></div>
+</div>
+<div class="chat" data-c="correct" data-w="after">
+  <div class="msg user"><div class="who">You</div>/correct</div>
+  <div class="msg claude"><div class="who">Claude</div>
+    <div class="tool">Reading recent commits, reverts and review comments …</div>
+    <b>Mistake that happened twice:</b> the verification hook refused writes that were allowed. <code>e66bbbb</code> and <code>bfce77c</code>, both on 2026-12-03.<br>
+    <b>Level picked:</b> a test, not docs. One list of allowed paths can't be made a type here, and a test fails when the mistake comes back.<br>
+    <b>Proof:</b> the new test fails on the hook as it was before <code>e66bbbb</code>, and passes now.
+    <div class="tool">$ git log --oneline -2
+a1b2c3d  test(hooks): allowed plan files are never refused     ← new, on your computer only
+4d94996  handling conflict between matt pocock's design and pstack's design</div>
+    Nothing was pushed and no PR was made. If you want a PR, ask <code>/cross-mode</code>.
+  </div>
+</div>
+
+<!-- plain chat -->
+<div class="chat" data-c="plain" data-w="today">
+  <div class="msg user"><div class="who">You</div>fix the typo "premitions" in the commit list of the README</div>
+  <div class="msg claude"><div class="who">Claude</div>Fixed: "premitions" → "permissions".</div>
+</div>
+<div class="chat" data-c="plain" data-w="after">
+  <div class="msg user"><div class="who">You</div>fix the typo "premitions" in the commit list of the README</div>
+  <div class="msg claude"><div class="who">Claude</div>Fixed: "premitions" → "permissions".<br><span style="color:#9aa3b2">(The same as today. No principle is read, and no skill starts, in a chat where you typed none.)</span></div>
+</div>
+
+<p class="note">The /how and /why answers are shortened. A real answer is longer, with more file:line references.</p>
+
+<script>
+  let chat = "how", when = "after";
+  function show() {
+    document.querySelectorAll(".chat").forEach(el => el.classList.toggle("hidden", !(el.dataset.c === chat && el.dataset.w === when)));
+    document.querySelectorAll("[data-chat]").forEach(b => b.classList.toggle("on", b.dataset.chat === chat));
+    document.querySelectorAll("[data-when]").forEach(b => b.classList.toggle("on", b.dataset.when === when));
+  }
+  document.querySelectorAll("[data-chat]").forEach(b => b.onclick = () => { chat = b.dataset.chat; show(); });
+  document.querySelectorAll("[data-when]").forEach(b => b.onclick = () => { when = b.dataset.when; show(); });
+  show();
+</script>
+</body>
+</html>

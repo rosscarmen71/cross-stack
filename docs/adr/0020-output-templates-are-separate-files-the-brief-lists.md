@@ -13,5 +13,6 @@ Each research `Output Type` lays out its section from its own `Output Template` 
 ## Consequences
 
 - Adding an Output Type means adding a conjure playbook and a template.
-- Plan 18 writes six templates. Plan 11 writes `templates/standards.md`, and `conjure-standards.md` keeps its inline shape until then.
+- `best-practices` and `standards` are one kind of research ([ADR 0037](0037-best-and-standard-practice-are-one-kind-of-research.md)), so they share one template.
+- `find-best-practice` and `research-options` take over their playbooks from `/cross-research`. The plan that builds them decides where their templates are kept.
 - `prototypes` gets no template: ADR 0010 removes it from research.

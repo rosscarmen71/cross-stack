@@ -4,6 +4,8 @@ status: accepted
 
 # Only a Verification Handler changes the Verification Layer
 
+Changed by [ADR 0036](0036-checks-are-written-task-by-task-and-the-builder-adds-its-own-tests.md): builders now write `Builder Tests`, and the layer is written `Task` by `Task`. They still never see or change it.
+
 During `/cross-execute`, the agents that write product code never read or edit the Verification Layer, the Coverage Map or the Evidence, and never write tests of their own. The layer is written from the plan in step 2, before any Task starts. If a piece of work later needs a change to the layer, it is handed to a fresh Verification Handler that changes nothing else. The rule is enforced by a hook on the agent definitions, not only by instructions. We chose this because agents measurably edit, weaken or special-case tests to make them pass, and telling them not to has almost no effect. Keeping the layer out of reach of the agent it grades removes the opportunity, and a judge that may read the code catches special-casing.
 
 ## Considered Options

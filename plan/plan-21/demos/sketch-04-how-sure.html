@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plan 21 · How round 1</title>
+<style>
+body{font:16px/1.5 -apple-system,system-ui,sans-serif;max-width:1150px;margin:24px auto;padding:0 20px;color:#1d1d1f;background:#fafafa}
+h1{font-size:26px}h2{margin-top:36px;border-top:2px solid #ddd;padding-top:18px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:12px 0}
+.card{background:#fff;border:2px solid #ddd;border-radius:10px;padding:12px 14px}
+.card.rec{border-color:#2a7de1;box-shadow:0 0 0 3px #2a7de133}
+.card h3{margin:0 0 8px;font-size:16px}
+.chat{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#f6f6f6;border-radius:6px;padding:8px 10px;white-space:pre-wrap;margin:6px 0}
+.you{color:#0b5}.bad{color:#c22}.ok{color:#0a7a3a}
+.tag{font-size:12px;padding:1px 8px;border-radius:10px;background:#2a7de1;color:#fff;margin-left:6px}
+table{border-collapse:collapse;background:#fff;width:100%}td,th{border:1px solid #ddd;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f0f0f0}
+</style></head><body>
+<h1>How round 1: how sure must it be?</h1>
+<p>Claude Code has a lock you can put on a skill. With the lock on, Claude can't start that skill the usual way; only <i>you typing</i> <code>/name</code> gets through. The lock can't tell "you named it" or "you said yes" apart from "Claude decided by itself", so those cases need another way in. The choice is how much to rely on the lock.</p>
+
+<h2>Q1 · Three ways to build it, and what you'd notice</h2>
+<p>The same two moments under each: Claude is tempted to start a skill on its own, and you say yes in your own words.</p>
+<div class="three">
+<div class="card"><h3>A. Written rules only</h3>
+<p>No lock. A rule loaded in every chat tells Claude when it may start a skill.</p>
+<div class="chat"><span class="you">You: I don't know what to do about login</span>
+<span class="bad">Claude sometimes starts /cross-research anyway: the rule is only words, and it can slip.</span></div>
+<div class="chat">Claude: Want me to open /cross-critique…?
+<span class="you">You: sure, go ahead</span>
+<span class="ok">Opens.</span></div>
+<p>Easiest to build. You'd see the occasional slip.</p></div>
+<div class="card rec"><h3>B. Lock on every skill, plus a side door <span class="tag">recommended</span></h3>
+<p>Every big skill gets the lock. When you name it, say yes, or a step needs it, Claude opens it by reading its instructions directly, which the lock doesn't block. Your skills already do this: <code>/cross-map</code> opens <code>/cross-plan</code> this way, and <code>/arena</code> is read like this too.</p>
+<div class="chat"><span class="you">You: I don't know what to do about login</span>
+<span class="ok">The usual way is locked, so it can't just start. It would have to break the written rule on purpose to read the file.</span></div>
+<div class="chat">Claude: Want me to open /cross-critique…?
+<span class="you">You: sure, go ahead</span>
+<span class="ok">Opens.</span></div>
+<p>Slips become very rare, and nothing you say is refused by mistake.</p></div>
+<div class="card"><h3>C. Lock plus a guard on the side door</h3>
+<p>Like B, and a guard also checks your last message before Claude may read a skill's instructions.</p>
+<div class="chat"><span class="you">You: I don't know what to do about login</span>
+<span class="ok">Can't start at all.</span></div>
+<div class="chat">Claude: Want me to open /cross-critique…?
+<span class="you">You: sure, go ahead</span>
+<span class="bad">The guard may not recognise "sure, go ahead" as a yes → refused, and you have to type /cross-critique.</span></div>
+<p>No slips, but some wrong refusals, and much more to build and keep working.</p></div>
+</div>
+
+<h2>I'll take care of (you wouldn't notice the difference)</h2>
+<table>
+<tr><th>What</th><th>My choice</th></tr>
+<tr><td>Where the offer rules live</td><td>One rules file that the README's install steps link into <code>~/.claude/rules/</code>, the same way your model settings already reach every chat. It lists each big skill with its one job, when to offer it, the one-line form, offers again after a no, and no offers of research until you say <code>/cross-research</code> is ready.</td></tr>
+<tr><td>Steps that start another skill</td><td>Every step that says "call the Skill tool for X" (in <code>/cross-map</code>, <code>/cross-plan</code>, the interview wrappers) changes to "open X's instructions and follow them". Changed as little as possible, line by line.</td></tr>
+<tr><td>Helper agents</td><td>Each build agent's instructions get one line: open only the skills your brief or steps name. <code>cross-verification-chef</code> reads <code>/cross-verification</code> the same side-door way.</td></tr>
+<tr><td>Descriptions</td><td>"Use when someone says…" lines that invite Claude to start a skill by itself are removed from <code>/cross-research</code>, <code>/cross-prototype</code> and <code>grilling</code>.</td></tr>
+<tr><td><code>/cross-mode</code> (empty today)</td><td>Gets only its header with the lock. Its own plans write the rest.</td></tr>
+<tr><td>Catching later skills</td><td>A test that fails when any skill is in neither the list of big skills nor the list of helpers, or when a big skill lacks the lock or is missing from the rules file. A new skill can't be merged until it's sorted.</td></tr>
+<tr><td>When you name a skill</td><td>Claude says one line, "Opening /cross-critique on src/login…", then starts.</td></tr>
+<tr><td>The glossary word "Door"</td><td>Gains "or names it in words". It waits in the plan and reaches <code>GLOSSARY.md</code> when you merge, as the map decided.</td></tr>
+</table>
+
+<h2>Why</h2>
+<p>Whichever you pick, why? Your reason guides choices during the build.</p>
+</body></html>

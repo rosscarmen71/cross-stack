@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 22 · The pstack skills · round 1</title>
+<style>
+  body { font: 15px/1.5 -apple-system, system-ui, sans-serif; max-width: 1100px; margin: 24px auto; padding: 0 20px; color: #1d2433; background: #fafbfc; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  h2 { font-size: 18px; margin-top: 36px; border-bottom: 2px solid #dde3ea; padding-bottom: 4px; }
+  .sub { color: #5b6577; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { border: 1px solid #dde3ea; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef2f6; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 10px; background: #e3f2e6; color: #1e6b33; }
+  .tag.mine { background: #fff1d6; color: #8a5a00; }
+  .q { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 14px 18px; margin: 18px 0; }
+  .q h3 { margin: 0 0 6px; font-size: 16px; }
+  .opts { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+  .opt { flex: 1 1 300px; border: 1px solid #cfd6df; border-radius: 8px; padding: 10px 14px; background: #fcfcfd; }
+  .opt.rec { border: 3px solid #2f7d46; }
+  .opt h4 { margin: 0 0 6px; font-size: 14px; }
+  .rec-label { color: #2f7d46; font-weight: 600; font-size: 12px; }
+  pre { background: #f2f4f7; padding: 8px 10px; border-radius: 6px; font-size: 13px; overflow-x: auto; margin: 6px 0; }
+  .story { background: #f5f8ff; border-left: 4px solid #6b8ce6; padding: 8px 12px; margin: 8px 0; }
+  ul { margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<h1>Plan 22 · The pstack skills · round 1</h1>
+<p class="sub">What the map already decided, what I'll take care of, and 5 questions. Tell me anything on this page that's wrong.</p>
+
+<h2>1. Already decided on the map <span class="tag">from tickets</span></h2>
+<table>
+<tr><th>Topic</th><th>What was decided</th><th>Where</th></tr>
+<tr><td>Who can start each skill</td><td>
+<b>Only you, by typing it:</b> <code>why</code>, <code>correct</code>, <code>reflect</code>, <code>recall</code>, <code>bro</code>, <code>ketchup</code>, 🟡 <code>teach</code><br>
+<b>You, or a step that names it:</b> <code>how</code>, <code>swarm</code>, <code>arena</code>, <code>interrogate</code>, <code>architect</code>, <code>no-comments</code> (with its helper <code>comment-sicko</code>), <code>blast-radius</code>, <code>show-me-your-work</code>, <code>figure-it-out</code><br>
+<b>Any agent, whenever it fits:</b> <code>benchmark-checklist</code>, <code>unslop</code>, <code>technical-writing</code>, and the principles<br>
+<b>No change:</b> <code>tdd</code>, <code>in-your-own-words</code>, <code>create-verification-skill</code>, <code>maintain-verification-skill</code></td><td>Which pstack skills come in?</td></tr>
+<tr><td>How close to pstack</td><td>As close as possible. Only what can't work here changes, such as Cursor's names for tools and models.<br>The only deliberate differences:
+<ul><li><code>architect</code> always uses several designers, unless the change is really small</li><li><code>swarm</code> tells you each time, with how many agents and why</li><li><code>reflect</code> asks before adding anything to your task list</li><li>skills that used <code>why</code> read the commits and PRs themselves</li></ul></td><td>Which pstack skills come in?</td></tr>
+<tr><td>Copies that were cut down</td><td><code>why</code> (810 lines → 8 today) and <code>architect</code> (193 → 10) get everything back. <code>arena</code> gets its one missing line back. 14 principles are restored in full. <code>redesign-from-first-principles</code> keeps your words "or feature".</td><td>Which pstack skills come in?</td></tr>
+<tr><td>Left out</td><td><code>sharpen</code> is removed, including its link in your skills folder. <code>setup-pstack</code>, <code>poteto-mode</code> and its helpers, and 8 others don't come in.</td><td>Which pstack skills come in?</td></tr>
+<tr><td>PRs</td><td><code>/correct</code> and <code>/reflect</code> make no PRs and push nothing. Their changes stay in your folder.</td><td>Which skills make a PR without a plan?</td></tr>
+<tr><td>The pstack plugin</td><td>Never touched. You remove it when you choose.</td><td>Map notes</td></tr>
+<tr><td>Bug fixes in <code>/cross-execute</code></td><td>Step 2 stops starting <code>why</code> and reads the related commits and PRs itself.</td><td>Ticket for this plan</td></tr>
+</table>
+
+<h2>2. I'll take care of these <span class="tag mine">you wouldn't notice</span></h2>
+<ul>
+<li>Cursor's names become Claude Code's: model settings, kinds of helper agent, where chats are saved.</li>
+<li>9 skills point to "the Subagents section of <code>poteto-mode</code>", which isn't coming in. I copy that short section into the notes the pstack skills already share, and point there.</li>
+<li>Mentions of skills that aren't coming in are taken out, such as <code>automate-me</code> in <code>recall</code>.</li>
+<li>Where pstack would use a Grok model, the default becomes Sonnet. Your own model settings file still wins.</li>
+<li><code>comment-sicko</code> is added, and the README's install steps link it. It reads commits itself instead of starting <code>why</code>.</li>
+<li><code>/reflect</code> changes your own skills in this folder after your yes, and commits nothing.</li>
+<li>Skills that only you can start, or that a step names, stay off Claude's own list, so a plain chat never starts <code>swarm</code> by itself. A step that names one opens its file directly.</li>
+<li>The build starts from what's on GitHub. Your folder is 11 commits behind it, because it doesn't have the <code>/cross-prototype</code> work yet.</li>
+</ul>
+
+<h2>3. Questions</h2>
+
+<div class="q">
+<h3>Q1 · The plan's title</h3>
+<div class="opts">
+<div class="opt rec"><span class="rec-label">RECOMMENDED</span><h4>A · "The pstack skills"</h4>The same name as its ticket on the map.</div>
+<div class="opt"><h4>B · Your own title</h4>Anything you like.</div>
+</div>
+</div>
+
+<div class="q">
+<h3>Q2 · What <code>/correct</code> leaves in your folder</h3>
+<div class="story">You're on the branch <code>main</code> of your recipe app and type <code>/correct</code>. It finds two mistakes agents keep repeating: <i>prices saved as text</i> and <i>dates with no time zone</i>. It adds a guard against each one.</div>
+<div class="opts">
+<div class="opt rec"><span class="rec-label">RECOMMENDED · as pstack does it</span><h4>A · One saved commit for each mistake</h4>
+<pre>main (on your computer only)
+ ●  guard: prices are numbers     ← new
+ ●  guard: dates have a time zone ← new
+ ●  your last commit</pre>
+Nothing goes to GitHub. You can throw away one commit and keep the other. If you later ask <code>/cross-mode</code> for PRs, each commit becomes its own PR.</div>
+<div class="opt"><h4>B · Plain unsaved changes</h4>
+<pre>main
+ ●  your last commit
+    + 6 changed files, not committed</pre>
+You read the changes and commit them yourself. The two guards are mixed together, so keeping one and refusing the other takes more work.</div>
+</div>
+</div>
+
+<div class="q">
+<h3>Q3 · The principles in a plain chat</h3>
+<div class="story">You open a chat with no skill and say "fix the typo in the README". The map says the principles are for "any agent, whenever it fits". It also says "with no skill, Claude behaves normally, and simple things stay simple".</div>
+<div class="opts">
+<div class="opt rec"><span class="rec-label">RECOMMENDED · as today</span><h4>A · Opened when a skill or step points to them</h4>
+<pre>plain chat:   fixes the typo. That's all.
+/cross-mode:  reads the principles its
+              steps name, and any other
+              one that fits</pre></div>
+<div class="opt"><h4>B · Claude can pick one up in any chat</h4>
+<pre>plain chat:   may read "fix root causes"
+              before fixing the typo
+24 principles always in Claude's list</pre></div>
+</div>
+</div>
+
+<div class="q">
+<h3>Q4 · Who has to be able to use these skills</h3>
+<div class="opts">
+<div class="opt rec"><span class="rec-label">RECOMMENDED · as the old plan said</span><h4>A · Anyone who installs this stack from its README</h4>Proven in a test setup with no pstack plugin and none of your personal files. On your own computer, the plugin's copies appear beside these (for example <code>why</code> and <code>pstack:why</code>) until you remove it.</div>
+<div class="opt"><h4>B · Only you, on this computer</h4>Proven with your setup, plugin included.</div>
+</div>
+</div>
+
+<div class="q">
+<h3>Q5 · Done when, and what counts as failing</h3>
+<p>A first version, with examples from this project. Tell me what to add, change or remove.</p>
+<table>
+<tr><th>Done when</th><th>It has failed if</th></tr>
+<tr><td>
+1. <code>/how</code> "how does /cross-map pick the next ticket?" walks you through it step by step, pointing to real lines in real files.<br>
+2. <code>/why</code> "why did the verification hook start blocking edits?" names the commits and PRs behind it, and says which parts are guesses.<br>
+3. <code>/correct</code> finds a mistake that really happened twice here, adds a guard, and shows the guard failing on the old mistake.<br>
+4. A fresh agent compares every skill with pstack's, behavior by behavior, and finds nothing missing apart from the 4 deliberate differences.<br>
+5. Skills that only you can start never start unless you type them.</td>
+<td>
+• A skill quietly loses something pstack's version does, as <code>why</code> did when it went from 810 lines to 8.<br>
+• A skill tells Claude to use something that doesn't exist here, such as <code>poteto-mode</code> or a Cursor tool.<br>
+• A pstack skill makes a PR or pushes.<br>
+• <code>sharpen</code> still shows up.<br>
+• The pstack plugin is touched.</td></tr>
+</table>
+</div>
+
+</body>
+</html>

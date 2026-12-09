@@ -4,6 +4,8 @@ status: accepted
 
 # The Verification Layer is written red-first, before execution
 
+Changed by [ADR 0036](0036-checks-are-written-task-by-task-and-the-builder-adds-its-own-tests.md): `Checks` are written just before each `Task`, not all before the first one.
+
 `/cross-verification` builds the Verification Layer for a plan from its demos and specs before any of the plan is executed, and every new Check must fail at that point because the behavior is missing. We chose this because a Check that has never been seen failing for the right reason has not been shown to distinguish the current state from the final state, and because writing Checks from the approved demos, rather than from the code being built, keeps the executor from fitting the Checks to its own implementation.
 
 ## Considered Options
