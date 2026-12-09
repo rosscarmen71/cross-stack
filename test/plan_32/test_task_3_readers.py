@@ -142,7 +142,8 @@ class Guides(Plan32Check):
             "README.md": ["one set of Checks grouped by Area, with a **Coverage Map** per Area"],
             "docs/picking-a-skill.md": ["a Coverage Map per Area of the project"],
             "docs/skill-catalogue.md": ["It keeps one set of Checks grouped by Area"],
-            ".claude/skills/verify-cross-skills/SKILL.md": ["`test/plan-32-coverage.md`"],
+            # Plan 33 moves this project into the one set: the verify skill names test/coverage/, not per-plan maps.
+            ".claude/skills/verify-cross-skills/SKILL.md": ["`test/coverage/"],
         }
         for rel, needles in expected.items():
             text = self.require(rel)
