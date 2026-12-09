@@ -62,7 +62,8 @@ class PlanLevel(Check):
         shows only plan 3's delta: the three pointer playbooks it changes and the two files it adds (plan/plan-3.md
         Current Delta and Road Map). Their exact content is held by test/plan_3. Altered for plan 3. Altered for
         plan 24 (plan/plan-24.md How): it also allows plan 24's lines in skills/cross-plan/SKILL.md and
-        skills/grill-how/SKILL.md, whose exact content is held by test/plan_2."""
+        skills/grill-how/SKILL.md. That those files only gain lines is checked by
+        plan/plan-24/evidence/check_additions_only.py."""
         before = snapshot()["protected_skills_sha256"]
         now = {}
         for top in ("skills/cross-plan", "skills/grill-what", "skills/grill-how", "skills/grill-non-negotiables"):
