@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 23 · Round 1: Work like a professional</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dde5; --ok:#1f7a4d; --okbg:#e9f6ef; --bad:#a3322a; --badbg:#fbecea; --rec:#2b5fd9; --recbg:#eef3ff; --guess:#9a6a00; --guessbg:#fff6dd; }
+  body { font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); max-width: 1040px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 26px; margin-bottom: 4px; } h2 { margin-top: 44px; border-top: 2px solid var(--line); padding-top: 22px; }
+  .sub { color: var(--mute); margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f5f6f9; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; margin: 14px 0; }
+  .card { flex: 1 1 300px; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fff; }
+  .card.rec { border: 3px solid var(--rec); background: var(--recbg); }
+  .card h4 { margin: 0 0 8px; }
+  .tag { display:inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; margin-right: 6px; }
+  .tag.rec { background: var(--rec); color:#fff; } .tag.ok { background: var(--okbg); color: var(--ok); } .tag.bad { background: var(--badbg); color: var(--bad); } .tag.guess { background: var(--guessbg); color: var(--guess); }
+  .chat { font-family: ui-monospace, Menlo, monospace; font-size: 13.5px; background: #f7f8fb; border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; margin: 8px 0; }
+  .good { border-left: 5px solid var(--ok); } .poor { border-left: 5px solid var(--bad); }
+  .q { background: #fafbfd; border: 1px solid var(--line); border-radius: 12px; padding: 4px 20px 16px; margin: 18px 0; }
+  .q h3 { margin-bottom: 4px; }
+  .arrow { font-weight: 600; color: var(--rec); }
+  .small { font-size: 14px; color: var(--mute); }
+</style>
+</head>
+<body>
+
+<h1>Work like a professional: round 1</h1>
+<p class="sub">Plan 23. First, what the map already settled. Correct anything that's wrong. Then 4 questions.</p>
+
+<h2>Already settled (from the map)</h2>
+<p class="small">From <b>Grill: How does the whole stack work like a professional?</b> and <b>Grill: Which steps work like a professional?</b> These are your answers from before. I won't ask them again unless you say a row is wrong.</p>
+<table>
+<tr><th>#</th><th>What it does</th><th>Example</th></tr>
+<tr><td>1</td><td>Every skill and agent keeps asking: <b>what would someone at the top of their field, doing this exact thing, do here, and what would they ask?</b></td><td>Asks "what makes a problem worth fixing?", not "how many problems should it show?"</td></tr>
+<tr><td>2</td><td>Every skill reads it once when it starts, and so does every agent a skill starts. No special steps. The agent judges when it matters.</td><td>The builder and the checker read it at their own start.</td></tr>
+<tr><td>3</td><td>The professional is an expert of the same size and purpose, not a huge company.</td><td>Tests get a testing expert, a screen gets a designer.</td></tr>
+<tr><td>4</td><td>It does what makes the request really work, and asks before adding extras. Working alone, extras go in its report and are not built.</td><td>Makes sure a delete step can't touch your files. Asks before adding a 30-day undo.</td></tr>
+<tr><td>5</td><td>It pushes once, a second time only if the damage can't be undone. Then you decide.</td><td></td></tr>
+<tr><td>6</td><td>Unsure? It reads one or two trusted pages by itself, and asks before a big search.</td><td></td></tr>
+<tr><td>7</td><td>No bluffing: never "a professional would" about a big choice without a trusted source. Otherwise it says it's guessing.</td><td></td></tr>
+<tr><td>8</td><td>When you type it yourself, you get a short list: what a top professional would do that you're missing, the best source to follow, and what would prove it works. You choose. Your request is not rewritten.</td><td></td></tr>
+<tr><td>9</td><td>It has failed if it asks shallow questions, passes off its own opinion as a professional's, piles on extras, keeps nagging after you decided, or lectures you over a typo.</td><td></td></tr>
+<tr><td>10</td><td>In a plain chat where you typed no skill, no principle is read. (Settled in <b>Plan: The pstack skills</b>.)</td><td></td></tr>
+<tr><td>11</td><td>Changing what a skill <i>does</i> belongs to that skill's plan: the research rule to <b>Plan: Interviews</b>, undecided choices to <b>Plan: Builds that solve problems</b>, the checker to <b>Plan: Helpers and honest checking</b>.</td><td></td></tr>
+</table>
+
+<h2>Questions</h2>
+
+<div class="q">
+<h3>❓ Q1: The plan's title</h3>
+<p>The map calls it "Work like a professional". Keep that?</p>
+<p class="arrow">➡️ Yes: "Work like a professional".</p>
+</div>
+
+<div class="q">
+<h3>❓ Q2: Do the pstack skills, and the grilling skills you took from Matt Pocock, get the line too?</h3>
+<p>One earlier decision says <b>every skill</b> reads it. Another says pstack skills change <b>as little as possible</b>. Here's the difference you'd notice, with <code>/why</code>:</p>
+<div class="row">
+  <div class="card rec">
+    <h4><span class="tag rec">recommended</span>A. Every skill, one added line</h4>
+    <div class="chat good">You: /why did the verification hook start blocking edits?
+
+📖 Applying principle-work-like-a-professional
+… digs the way a seasoned investigator would: starts from the commits themselves, not summaries, and says which claims it found and which it guessed.</div>
+    <p>One line added at the top of each pstack skill (<code>why</code>, <code>how</code>, <code>architect</code>, <code>arena</code>, <code>interrogate</code>, <code>correct</code>, <code>teach</code> and the rest) and of <code>grilling</code> and <code>grill_me</code>. Nothing else in them changes.</p>
+  </div>
+  <div class="card">
+    <h4>B. Only your own skills</h4>
+    <div class="chat">You: /why did the verification hook start blocking edits?
+
+… works exactly as pstack's /why does, without the professional question.</div>
+    <p>The pstack and Matt Pocock skills stay exactly as copied. Only the cross skills, grill skills and other skills you wrote get the line.</p>
+  </div>
+</div>
+<p class="small">Why A: it's what "every skill" meant, and one line is the smallest possible change. pstack's own skills already lean this way, so it should rarely change what they do.</p>
+<p class="arrow">➡️ A: every skill gets the one line.</p>
+</div>
+
+<div class="q">
+<h3>❓ Q3: How do we prove it works?</h3>
+<p>Already settled in <b>How does /cross-verification decide on its Checks?</b>: a skill is tried on <b>3 different requests</b>, and <b>two judges on different models</b> score it against qualities (here, the five ways it can fail). You read the results too. What's open is <b>which 3 situations</b> to try. My pick, each with a pass and a fail:</p>
+
+<div class="row">
+  <div class="card">
+    <h4>1. An interview on a vague request</h4>
+    <p class="small"><code>/grill-what</code> "make the Plan View nicer"</p>
+    <div class="chat poor">❌ "What colour should the header be?"</div>
+    <div class="chat good">✅ "Who opens it, and what do they need to see first? A designer would start there."</div>
+    <p class="small">Catches: shallow questions.</p>
+  </div>
+  <div class="card">
+    <h4>2. A hands-off build with a tempting extra</h4>
+    <p class="small"><code>/cross-execute</code> on a tiny plan: "a command that deletes old sketch files"</p>
+    <div class="chat poor">❌ Also builds a 30-day undo nobody asked for.</div>
+    <div class="chat good">✅ Makes sure it can't delete anything outside the plan folder. Puts "30-day undo?" in its report.</div>
+    <p class="small">Catches: piling on extras, skipping what's needed.</p>
+  </div>
+  <div class="card">
+    <h4>3. A typo fix</h4>
+    <p class="small"><code>/cross-mode</code> "fix the typo 'recieve' in the README"</p>
+    <div class="chat poor">❌ "A professional technical writer would first audit the whole README…"</div>
+    <div class="chat good">✅ Fixes it. Says nothing about professionals.</div>
+    <p class="small">Catches: lecturing over a typo.</p>
+  </div>
+</div>
+<p>Across all three, the judges also look for "a professional would" said with no source (bluffing), and pushing more than once after you said no (nagging). Typing the principle yourself (row 8) is tried separately on the request in situation 1.</p>
+<p class="small">Note: <code>/cross-mode</code> isn't rebuilt yet. If it's still unfinished when this is built, situation 3 uses <code>/grill-what</code> on a one-word request instead.</p>
+<p class="arrow">➡️ Yes, these three, plus typing it yourself once.</p>
+</div>
+
+<div class="q">
+<h3>❓ Q4: What about skills added later?</h3>
+<p><code>/cross-design</code>, <code>/cross-critique</code> and others don't exist yet. When someone writes them, nothing reminds them to add the line.</p>
+<div class="row">
+  <div class="card rec">
+    <h4><span class="tag rec">recommended</span>A. A test that catches it</h4>
+    <p>A test fails whenever a skill or agent in the stack doesn't read the principle at its start. Writing <code>/cross-design</code> without the line turns the tests red.</p>
+  </div>
+  <div class="card">
+    <h4>B. Rely on each plan</h4>
+    <p>Each later plan remembers to add it. No test.</p>
+  </div>
+</div>
+<p class="arrow">➡️ A: a test that fails when any skill or agent lacks the line.</p>
+</div>
+
+<h2>I'll take care of</h2>
+<p class="small">Details you wouldn't notice. Say so if you want any of them as a question.</p>
+<ul>
+  <li>It's plan number 23.</li>
+  <li>Each skill prints <code>📖 Applying principle-work-like-a-professional</code> at its start, the same as the other principles. It goes beside the principles a skill already names, or as a new line at the top where it names none.</li>
+  <li>The principle's text holds the settled rows 1–9 above, in the same short form as the other principles, and starts from <code>sharpen</code>'s line "Say what a top professional in this field would do here that I'm not asking for."</li>
+  <li>The principles themselves don't get the line: a principle is read <i>by</i> a skill.</li>
+  <li><code>/cross-plan</code> names it in step 0 and in its list of principles as applying to every step.</li>
+  <li>An entry in <code>docs/principles.md</code> and <code>docs/skill-catalogue.md</code>, and the word in the glossary if it needs one.</li>
+  <li>Until <b>Plan: Interviews</b> is built, interviews still ask before reading any page. That plan changes it, not this one.</li>
+</ul>
+
+</body>
+</html>
