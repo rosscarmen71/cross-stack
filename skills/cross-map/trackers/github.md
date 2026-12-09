@@ -1,6 +1,6 @@
 # Maps on GitHub Issues
 
-Run every command from the project folder. `<map>` and `<ticket>` are issue numbers or URLs. The user never sees a number: show `[<name>](<url>)`, and never write `#12`, not even beside the name.
+Run every command from the project folder. `<map>` and `<ticket>` are issue numbers or URLs. The user never sees a number: show `[<name>](<url>)`, and never write `#12`, not even beside the name. Inside the user's own words, leave a `#12` as it is.
 
 | On the map | On GitHub |
 |---|---|
@@ -9,7 +9,7 @@ Run every command from the project folder. `<map>` and `<ticket>` are issue numb
 | Type | The ticket's label: `cross-map:grill`, `cross-map:prototype`, `cross-map:research`, `cross-map:plan` or `cross-map:errand` |
 | Waits for | GitHub's own "blocked by" |
 | Taken | Open and assigned to someone |
-| Notes, answer, reason, re-check | Comments on the ticket |
+| Notes, answer, reason, re-check, the user's words said later | Comments on the ticket |
 | Map order | The order of the sub-issues |
 
 These are the only labels a map and its tickets carry.
@@ -46,6 +46,12 @@ Pass every text with `--body-file -` and a quoted heredoc (`<<'EOF'`), so the sh
 * **Close it:** comment first, then `gh issue close <ticket>`. Without an answer, add `--reason "not planned"`.
 * **Reopen it:** `gh issue reopen <ticket>`, then free it. Tickets that wait for it are blocked again by themselves.
 * **Change the map's text:** read the body again right before writing, because another chat may have changed it. Change only your own lines, then run `gh issue edit <map> --body-file -` with the whole body.
+
+## The user's words
+
+* **Can strangers read it?** Strangers can read the tracker when `gh repo view --json visibility` says `PUBLIC`.
+* **`@name`:** put each `@name` in the user's words in code style, as `` `@name` ``, so that nobody gets a notification. Change nothing else.
+* **Longer than one comment:** GitHub takes at most 65,536 characters in a comment or an issue's text. Split a longer message over comments that follow each other, each starting with `Part 1 of 2` and so on, and cut it only between words. The parts put back together must give the whole message, so nothing is lost at the joins. When the ticket is new, put the first part in its text and the rest in comments.
 
 ## Files that go on their own branch
 
