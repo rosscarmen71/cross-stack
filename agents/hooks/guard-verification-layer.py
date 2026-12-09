@@ -265,8 +265,11 @@ def main():
         own_tests = own_tests_run(command, builder_tests, cwd) if sub_agent else None
         if not sub_agent:
             commands = commands + builder_tests
+        # With a builder-tests command known, a builder is told first which path of its command is
+        # in the layer. Without one, every answer is as before.
+        paths_first = sub_agent and bool(builder_tests)
         for check_command in commands:
-            if check_command in command and not own_tests:
+            if check_command in command and not own_tests and not paths_first:
                 deny(refused + "only a judge runs Checks. Ask for a verification instead.")
         if sub_agent:
             for token in re.split(r"[\s=<>|;&()`\"']+", command):
@@ -275,6 +278,9 @@ def main():
                     continue
                 if in_layer(absolute(token, cwd), layer):
                     deny(refused + token + " is part of the Verification Layer, which you never open.")
+        for check_command in commands:
+            if check_command in command and not own_tests:
+                deny(refused + "only a judge runs Checks. Ask for a verification instead.")
         if own_tests:
             # The runner collects tests from every folder it is given, so a folder that holds part of
             # the layer is refused too, and a bare name such as `test` is a path to it.
