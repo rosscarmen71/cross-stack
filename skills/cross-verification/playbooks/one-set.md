@@ -29,7 +29,7 @@ GOALS:
 * Every test in the layer is in exactly one map.
 
 STEPS:
-1. For every Check that `List all` prints and no map lists, add a row to the map of the Area whose Checks it tests most closely, or `whole-app`, with the label `by hand`, and a `sorted in` history row. Never change the test itself.
+1. For every Check that `List all` prints and no map lists, outside the Builder Tests place (`../SKILL.md` step 1.6), add a row to the map of the Area whose Checks it tests most closely, or `whole-app`, with the label `by hand`, and a `sorted in` history row. Never change the test itself. A Builder Test is never sorted in as `by hand`: if `List all` prints one, narrow `List all` so that it never prints a Builder Test.
 
 ### 3. List Every Check
 
