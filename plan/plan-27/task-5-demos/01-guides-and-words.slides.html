@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task 27.5 · Guides and words</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dde5; --ok:#1f7a4d; --okbg:#e8f5ee; --rec:#2456c7; --recbg:#eef3ff; --note:#fff4dc; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body { font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:#e9ecf1; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .deck { width:min(1100px,96vw); height:min(700px,90vh); position:relative; }
+  .slide { display:none; position:absolute; inset:0; background:#fff; border-radius:14px; box-shadow:0 4px 24px rgba(0,0,0,.08); padding:34px 44px 50px; overflow:auto; }
+  .slide.on { display:block; }
+  .num { position:absolute; right:22px; bottom:14px; color:var(--mute); font-size:13px; }
+  .hint { color:var(--mute); font-size:13px; margin-top:10px; }
+  .sample { display:inline-block; background:var(--note); color:#8a5a00; font-size:12px; font-weight:600; padding:2px 8px; border-radius:6px; }
+  h2 { margin:0 0 6px; font-size:26px; }
+  .lead { color:var(--mute); margin:0 0 18px; }
+  .rep { border:1px solid var(--line); border-radius:10px; padding:14px 18px; font-size:14.5px; }
+  .rep h4 { margin:12px 0 4px; font-size:15px; }
+  .rep h4:first-child { margin-top:0; }
+  .src { font-size:12.5px; color:var(--mute); }
+  .camps { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .camp { border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13.5px; }
+  .camp dt { font-weight:600; margin-top:4px; } .camp dd { margin:0 0 2px; }
+  .idea { background:#fffbe9; border-left:3px solid #e0b050; padding:4px 10px; margin:6px 0; font-size:14px; }
+  .way { border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin:6px 0; font-size:14px; }
+  .way.pick { border:2px solid var(--ok); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .box { border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:14px; }
+  .box h4 { margin:0 0 6px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:#eef0f4; }
+  .order { counter-reset:o; list-style:none; padding:0; margin:0; }
+  .order li { counter-increment:o; padding:8px 12px 8px 44px; position:relative; border:1px solid var(--line); border-radius:8px; margin:6px 0; }
+  .order li::before { content:counter(o); position:absolute; left:12px; top:8px; width:22px; height:22px; border-radius:50%; background:var(--rec); color:#fff; text-align:center; font-size:13px; line-height:22px; }
+  .check li { margin:6px 0; }
+  code { font-family:ui-monospace, Menlo, monospace; font-size:0.92em; background:#eef0f4; padding:0 4px; border-radius:4px; }
+</style>
+<style>
+ .files { font-family:ui-monospace, Menlo, monospace; font-size:13px; background:#fff; border:1px dashed var(--line); border-radius:8px; padding:12px; white-space:pre; line-height:1.45; overflow-x:auto; }
+ .new { color:#1f7a4d; font-weight:600; } .gone { color:#a33; text-decoration:line-through; } .chg { color:#8a5a00; font-weight:600; }
+ .ba { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+ .before { border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:#f7f7f9; font-size:14px; }
+ .after { border:2px solid var(--ok); border-radius:10px; padding:10px 14px; background:var(--okbg); font-size:14px; }
+ .before h4,.after h4 { margin:0 0 6px; }
+ ol.steps li, ul.steps li { margin:4px 0; font-size:14.5px; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<section class="slide"><h2>Task 27.5 · Guides and words</h2><p class="lead">Each guide gets only its research lines changed. The full overview of the stack is left to Plan: Guides and clean-up.</p><div class="files"><span class="chg">README.md                    the /cross-research row: six kinds, and saved reports git skips</span>
+<span class="chg">docs/skill-catalogue.md      + find-best-practice and research-options rows; the /cross-research row: six kinds</span>
+<span class="chg">docs/picking-a-skill.md      + two rows: "how is this usually done?" and "which way should I use?"</span>
+<span class="chg">docs/architecture.md         the Research Agent also reads source-rules.md and the small skills' methods</span>
+<span class="chg">GLOSSARY.md                  Output Type: six kinds · Kind: removed</span>
+<span class="chg">docs/adr/0016, 0037          one line each: where the camp-hunter and find-best-practice now live</span>
+<span class="chg">test/plan_1/test_task_3_docs.py   expects the README row's new wording</span></div></section>
+<section class="slide"><h2>Picking a skill</h2><div class="ba"><div class="before"><h4>docs/picking-a-skill.md today</h4><code>/cross-research</code> · "You want a question answered or options compared with sources, not from memory" · Findings as Output Types, in chat</div><div class="after"><h4>After</h4><code>/cross-research</code> · "You want something found out with sources, and aren't sure which kind of research" · One report<br><code>find-best-practice</code> · "You want to know how a thing is usually done, and which way to follow" · A report with the camps and a pick<br><code>research-options</code> · "You are choosing between ways to do one thing" · The strongest ways and one pick</div></div></section>
+<section class="slide"><h2>The glossary</h2><div class="ba"><div class="before"><h4>Today</h4><b>Output Type:</b> one of the seven forms: answer, options, best-practices, standards, principles, explanation, examples.<br><b>Kind:</b> the label on a section that says how settled a topic is.</div><div class="after"><h4>After</h4><b>Output Type:</b> one of the six kinds: answer, options, best-practice, principles, explanation, examples. best-practice is done by find-best-practice, and options by research-options.<br><b>Kind:</b> removed, because a report now opens with what it would follow.</div></div></section>
+<section class="slide"><h2>What done looks like</h2><ul class="check">
+<li>✅ Every guide that lists research names six kinds and both small skills.</li>
+<li>✅ No guide, glossary entry or ADR says seven kinds, or names the deleted playbooks.</li>
+<li>✅ The README's /cross-research row says saved reports stay on this computer.</li>
+<li>✅ The old docs tests pass, with only the README row's expected wording changed.</li>
+<li><b>Try it:</b> open <code>docs/picking-a-skill.md</code> and find both new skills.</li>
+</ul></section>
+</div>
+<div class="hint">Click the slide, then use ← and → to move between slides.</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let i=0;
+slides.forEach((s,k)=>s.insertAdjacentHTML('beforeend',`<div class="num">${k+1} / ${slides.length}</div>`));
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);});show(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task 27.4 · /cross-research uses them</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dde5; --ok:#1f7a4d; --okbg:#e8f5ee; --rec:#2456c7; --recbg:#eef3ff; --note:#fff4dc; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body { font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:#e9ecf1; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .deck { width:min(1100px,96vw); height:min(700px,90vh); position:relative; }
+  .slide { display:none; position:absolute; inset:0; background:#fff; border-radius:14px; box-shadow:0 4px 24px rgba(0,0,0,.08); padding:34px 44px 50px; overflow:auto; }
+  .slide.on { display:block; }
+  .num { position:absolute; right:22px; bottom:14px; color:var(--mute); font-size:13px; }
+  .hint { color:var(--mute); font-size:13px; margin-top:10px; }
+  .sample { display:inline-block; background:var(--note); color:#8a5a00; font-size:12px; font-weight:600; padding:2px 8px; border-radius:6px; }
+  h2 { margin:0 0 6px; font-size:26px; }
+  .lead { color:var(--mute); margin:0 0 18px; }
+  .rep { border:1px solid var(--line); border-radius:10px; padding:14px 18px; font-size:14.5px; }
+  .rep h4 { margin:12px 0 4px; font-size:15px; }
+  .rep h4:first-child { margin-top:0; }
+  .src { font-size:12.5px; color:var(--mute); }
+  .camps { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .camp { border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13.5px; }
+  .camp dt { font-weight:600; margin-top:4px; } .camp dd { margin:0 0 2px; }
+  .idea { background:#fffbe9; border-left:3px solid #e0b050; padding:4px 10px; margin:6px 0; font-size:14px; }
+  .way { border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin:6px 0; font-size:14px; }
+  .way.pick { border:2px solid var(--ok); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .box { border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:14px; }
+  .box h4 { margin:0 0 6px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:#eef0f4; }
+  .order { counter-reset:o; list-style:none; padding:0; margin:0; }
+  .order li { counter-increment:o; padding:8px 12px 8px 44px; position:relative; border:1px solid var(--line); border-radius:8px; margin:6px 0; }
+  .order li::before { content:counter(o); position:absolute; left:12px; top:8px; width:22px; height:22px; border-radius:50%; background:var(--rec); color:#fff; text-align:center; font-size:13px; line-height:22px; }
+  .check li { margin:6px 0; }
+  code { font-family:ui-monospace, Menlo, monospace; font-size:0.92em; background:#eef0f4; padding:0 4px; border-radius:4px; }
+</style>
+<style>
+ .files { font-family:ui-monospace, Menlo, monospace; font-size:13px; background:#fff; border:1px dashed var(--line); border-radius:8px; padding:12px; white-space:pre; line-height:1.45; overflow-x:auto; }
+ .new { color:#1f7a4d; font-weight:600; } .gone { color:#a33; text-decoration:line-through; } .chg { color:#8a5a00; font-weight:600; }
+ .ba { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+ .before { border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:#f7f7f9; font-size:14px; }
+ .after { border:2px solid var(--ok); border-radius:10px; padding:10px 14px; background:var(--okbg); font-size:14px; }
+ .before h4,.after h4 { margin:0 0 6px; }
+ ol.steps li, ul.steps li { margin:4px 0; font-size:14.5px; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<section class="slide"><h2>Task 27.4 · /cross-research uses them</h2><p class="lead">Only the lines that clash with the decisions change. Everything else in SKILL.md and the agent stays word for word.</p><div class="files">skills/cross-research/
+├── <span class="chg">SKILL.md                         6 kinds, one question only when unclear, small skills for two kinds, git skips research/</span>
+└── playbooks/
+    ├── <span class="gone">conjure-best-practices.md</span>       replaced by find-best-practice/method.md
+    ├── <span class="gone">conjure-standards.md</span>            replaced by find-best-practice/method.md
+    └── <span class="gone">conjure-options.md</span>              replaced by research-options/method.md
+agents/cross-research-chef/
+└── <span class="chg">AGENT.md                         brief item 5 also names source-rules.md, the methods and the layouts</span>
+test/plan_1/, test/plan_5/, test/helpers/research_report.py   <span class="chg">updated to the new text</span></div></section>
+<section class="slide"><h2>Asking before it starts</h2><div class="ba"><div class="before"><h4>Today · step 2</h4>Three gates: the decision served, the kinds of research, what you already know. A human is asked one at a time until all three are closed, "leaning hard toward asking".</div><div class="after"><h4>After · step 2</h4>One check: is it clear what the research is for? If not, a human gets one question with 2 to 4 answers. An agent caller gets an assumption, as today. The kinds of research are inferred, and what you already know is used if you said it.</div></div></section>
+<section class="slide"><h2>The kinds, and which file runs each</h2><div class="ba"><div class="before"><h4>Today · step 3</h4>7 kinds. "What do others do" → examples. "Not sold on this", "is this how it's done" → standards then examples. Run order: principles → best-practices → standards → examples → options → explanation → answer.</div><div class="after"><h4>After · step 3</h4>6 kinds. "best", "standard", "normal" practice, "how is it usually done", brainstorming → <code>best-practice</code>. "Not sold on this", "is this how it's done" → best-practice then examples. "standards" or "best-practices" in <code>Outputs:</code> → best-practice. Run order: principles → best-practice → examples → options → explanation → answer.</div></div><table style="margin-top:12px"><tr><th>Kind</th><th>Files in the brief</th></tr>
+<tr><td><code>best-practice</code></td><td><code>skills/find-best-practice/method.md</code> + <code>template.md</code></td></tr>
+<tr><td><code>options</code></td><td><code>skills/research-options/method.md</code> + <code>template.md</code></td></tr>
+<tr><td><code>answer</code>, <code>principles</code>, <code>explanation</code>, <code>examples</code></td><td><code>playbooks/conjure-&lt;kind&gt;.md</code> + <code>playbooks/templates/&lt;kind&gt;.md</code></td></tr>
+<tr><td>every run</td><td><code>source-rules.md</code> + one scope file per part</td></tr></table></section>
+<section class="slide"><h2>One report, and saving</h2><div class="ba"><div class="before"><h4>Today</h4>Each part is written on its own. A saved file is an ordinary file in <code>research/</code>.</div><div class="after"><h4>After</h4>When an options piece and a best-practice piece run together, the options piece cites the best-practice findings as <code>Part &lt;n&gt;·F&lt;k&gt;</code> instead of looking them up again, so no piece repeats another. Before a run that saves, <code>research/</code> is added to <code>.git/info/exclude</code> if it is missing.</div></div></section>
+<section class="slide"><h2>What done looks like</h2><ul class="check">
+<li>✅ <code>SKILL.md</code> names exactly six kinds, in its description, its list, its inference rules and its run order.</li>
+<li>✅ Step 2 has one check, and the three gates are gone.</li>
+<li>✅ The brief for a best-practice or options piece names the small skill's method and layout, and every brief names <code>source-rules.md</code>.</li>
+<li>✅ The three old playbooks are deleted, and nothing points to them.</li>
+<li>✅ Every other line of <code>SKILL.md</code> and <code>AGENT.md</code> is unchanged.</li>
+<li>✅ The old tests expect the new text, and pass.</li>
+<li><b>Try it:</b> walk demo 2's tree with the new <code>SKILL.md</code> beside it.</li>
+</ul></section>
+</div>
+<div class="hint">Click the slide, then use ← and → to move between slides.</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let i=0;
+slides.forEach((s,k)=>s.insertAdjacentHTML('beforeend',`<div class="num">${k+1} / ${slides.length}</div>`));
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);});show(0);
+</script>
+</body>
+</html>

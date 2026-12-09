@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task 27.3 · research-options</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dde5; --ok:#1f7a4d; --okbg:#e8f5ee; --rec:#2456c7; --recbg:#eef3ff; --note:#fff4dc; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body { font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:#e9ecf1; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .deck { width:min(1100px,96vw); height:min(700px,90vh); position:relative; }
+  .slide { display:none; position:absolute; inset:0; background:#fff; border-radius:14px; box-shadow:0 4px 24px rgba(0,0,0,.08); padding:34px 44px 50px; overflow:auto; }
+  .slide.on { display:block; }
+  .num { position:absolute; right:22px; bottom:14px; color:var(--mute); font-size:13px; }
+  .hint { color:var(--mute); font-size:13px; margin-top:10px; }
+  .sample { display:inline-block; background:var(--note); color:#8a5a00; font-size:12px; font-weight:600; padding:2px 8px; border-radius:6px; }
+  h2 { margin:0 0 6px; font-size:26px; }
+  .lead { color:var(--mute); margin:0 0 18px; }
+  .rep { border:1px solid var(--line); border-radius:10px; padding:14px 18px; font-size:14.5px; }
+  .rep h4 { margin:12px 0 4px; font-size:15px; }
+  .rep h4:first-child { margin-top:0; }
+  .src { font-size:12.5px; color:var(--mute); }
+  .camps { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .camp { border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13.5px; }
+  .camp dt { font-weight:600; margin-top:4px; } .camp dd { margin:0 0 2px; }
+  .idea { background:#fffbe9; border-left:3px solid #e0b050; padding:4px 10px; margin:6px 0; font-size:14px; }
+  .way { border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin:6px 0; font-size:14px; }
+  .way.pick { border:2px solid var(--ok); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .box { border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:14px; }
+  .box h4 { margin:0 0 6px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:#eef0f4; }
+  .order { counter-reset:o; list-style:none; padding:0; margin:0; }
+  .order li { counter-increment:o; padding:8px 12px 8px 44px; position:relative; border:1px solid var(--line); border-radius:8px; margin:6px 0; }
+  .order li::before { content:counter(o); position:absolute; left:12px; top:8px; width:22px; height:22px; border-radius:50%; background:var(--rec); color:#fff; text-align:center; font-size:13px; line-height:22px; }
+  .check li { margin:6px 0; }
+  code { font-family:ui-monospace, Menlo, monospace; font-size:0.92em; background:#eef0f4; padding:0 4px; border-radius:4px; }
+</style>
+<style>
+ .files { font-family:ui-monospace, Menlo, monospace; font-size:13px; background:#fff; border:1px dashed var(--line); border-radius:8px; padding:12px; white-space:pre; line-height:1.45; overflow-x:auto; }
+ .new { color:#1f7a4d; font-weight:600; } .gone { color:#a33; text-decoration:line-through; } .chg { color:#8a5a00; font-weight:600; }
+ .ba { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+ .before { border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:#f7f7f9; font-size:14px; }
+ .after { border:2px solid var(--ok); border-radius:10px; padding:10px 14px; background:var(--okbg); font-size:14px; }
+ .before h4,.after h4 { margin:0 0 6px; }
+ ol.steps li, ul.steps li { margin:4px 0; font-size:14.5px; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<section class="slide"><h2>Task 27.3 · research-options</h2><p class="lead">A new skill you can type, and the method /cross-research uses for choices.</p><div class="files">skills/research-options/       <span class="new">NEW</span>
+├── SKILL.md       what happens when you type it: one check, one offer, then the background research agent
+├── method.md      how it finds the strongest ways, what it leaves out, and how it picks
+└── template.md    the order of the report
+
+rules/cross-doors.md   <span class="chg">+ one row, if the file exists:</span> research-options · door · "Find the strongest different ways to do one thing, and pick one for you"</div></section>
+<section class="slide"><h2>SKILL.md · when you type it</h2><p class="lead">The same steps as find-best-practice, with the offers the other way round.</p><ol class="steps">
+<li>Reads your choice, or uses what the chat is about if you typed only the name.</li>
+<li>Asks one question only if it's unclear what the research is for.</li>
+<li>If it isn't one choice, it offers <code>find-best-practice</code> (how a thing is usually done) or <code>/cross-research</code> (several kinds) once. A no means it does what you typed.</li>
+<li>Makes sure git skips <code>research/</code> if you said "save it".</li>
+<li>Starts the background research agent with <code>method.md</code>, <code>template.md</code>, <code>source-rules.md</code> and the scope file.</li>
+</ol></section>
+<section class="slide"><h2>method.md · finding, leaving out, picking</h2><ol class="steps">
+<li><b>Take the criteria from your choice:</b> what you need, such as cost, effort or growth.</li>
+<li><b>Look for the strongest, really different ways.</b> Search for the people who know best, and the best thing to read on each way, such as the maker's own guide or a respected team's write-up.</li>
+<li><b>A way earns a place</b> if a respected team uses it and wrote about how it went, or a trusted source shows it working on a similar problem.</li>
+<li><b>Leave out</b> near-copies of another way, ideas nobody shows working, and ways that can't work for you, with one line each saying why.</li>
+<li><b>Keep 2 to 4</b>, and never more than 5. With only one good way, show it and say there is no real second.</li>
+<li><b>For each way:</b> how it works, who uses it, when it's good, what it costs, and what to read first.</li>
+<li><b>Check best practice</b> when knowing what others do could change the pick, or when unsure. It runs <code>find-best-practice</code>'s method as a second piece, or reuses a report from the same request or chat.</li>
+<li><b>One pick for your case</b>, with why, resting on findings with 2 or more independent sources.</li>
+</ol></section>
+<section class="slide"><h2>What done looks like</h2><ul class="check">
+<li>✅ <code>skills/research-options/</code> has <code>SKILL.md</code>, <code>method.md</code> and <code>template.md</code>.</li>
+<li>✅ It is locked, with no "Use when…" line, has plan 23's shared line, and is listed as a door if the doors file exists.</li>
+<li>✅ <code>template.md</code> has the order: the ways (each with how, who, when, cost, read first), what was left out and why, then the pick and why.</li>
+<li>✅ Every behavior of demo 1's research-options tab and demo 3's slide 6 can be pointed to in its text.</li>
+<li><b>Try it:</b> read <code>template.md</code> next to demo 3, slide 6.</li>
+</ul></section>
+</div>
+<div class="hint">Click the slide, then use ← and → to move between slides.</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let i=0;
+slides.forEach((s,k)=>s.insertAdjacentHTML('beforeend',`<div class="num">${k+1} / ${slides.length}</div>`));
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);});show(0);
+</script>
+</body>
+</html>

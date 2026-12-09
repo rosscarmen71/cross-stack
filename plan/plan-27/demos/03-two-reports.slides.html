@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 27 · Demo 3 · Two finished reports</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dde5; --ok:#1f7a4d; --okbg:#e8f5ee; --rec:#2456c7; --recbg:#eef3ff; --note:#fff4dc; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body { font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:#e9ecf1; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .deck { width:min(1100px,96vw); height:min(700px,90vh); position:relative; }
+  .slide { display:none; position:absolute; inset:0; background:#fff; border-radius:14px; box-shadow:0 4px 24px rgba(0,0,0,.08); padding:34px 44px 50px; overflow:auto; }
+  .slide.on { display:block; }
+  .num { position:absolute; right:22px; bottom:14px; color:var(--mute); font-size:13px; }
+  .hint { color:var(--mute); font-size:13px; margin-top:10px; }
+  .sample { display:inline-block; background:var(--note); color:#8a5a00; font-size:12px; font-weight:600; padding:2px 8px; border-radius:6px; }
+  h2 { margin:0 0 6px; font-size:26px; }
+  .lead { color:var(--mute); margin:0 0 18px; }
+  .rep { border:1px solid var(--line); border-radius:10px; padding:14px 18px; font-size:14.5px; }
+  .rep h4 { margin:12px 0 4px; font-size:15px; }
+  .rep h4:first-child { margin-top:0; }
+  .src { font-size:12.5px; color:var(--mute); }
+  .camps { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .camp { border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13.5px; }
+  .camp dt { font-weight:600; margin-top:4px; } .camp dd { margin:0 0 2px; }
+  .idea { background:#fffbe9; border-left:3px solid #e0b050; padding:4px 10px; margin:6px 0; font-size:14px; }
+  .way { border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin:6px 0; font-size:14px; }
+  .way.pick { border:2px solid var(--ok); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .box { border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:14px; }
+  .box h4 { margin:0 0 6px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:#eef0f4; }
+  .order { counter-reset:o; list-style:none; padding:0; margin:0; }
+  .order li { counter-increment:o; padding:8px 12px 8px 44px; position:relative; border:1px solid var(--line); border-radius:8px; margin:6px 0; }
+  .order li::before { content:counter(o); position:absolute; left:12px; top:8px; width:22px; height:22px; border-radius:50%; background:var(--rec); color:#fff; text-align:center; font-size:13px; line-height:22px; }
+  .check li { margin:6px 0; }
+  code { font-family:ui-monospace, Menlo, monospace; font-size:0.92em; background:#eef0f4; padding:0 4px; border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide">
+  <h2>What a finished report says</h2>
+  <p class="lead">One slide per kind of report, with real-looking content. This plan writes all of this as text. Plan 28 later draws it as a page and puts the key points in the chat. <span class="sample">All sources are made-up samples</span></p>
+  <div class="grid3">
+    <div class="box"><h4>find-best-practice</h4>What people do, the camps, which one it would follow, and the official rules. Slides 2 to 5.</div>
+    <div class="box"><h4>research-options</h4>The strongest different ways, what was left out, and one pick. Slide 6.</div>
+    <div class="box"><h4>Everything else</h4>An answer, principles, an explanation or examples. They show camps the same way when they find some. Slide 7.</div>
+  </div>
+  <h4 style="margin-top:22px">The order every best-practice report follows</h4>
+  <ol class="order">
+    <li><b>What it would follow</b>, and why (no pick when brainstorming)</li>
+    <li><b>What is mostly agreed</b></li>
+    <li><b>Each disagreement</b>, with its camps side by side. Explained in full if picking the other side would change what you do, otherwise one line and a link</li>
+    <li><b>Official rules</b>, kept apart from advice</li>
+  </ol>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2>find-best-practice · the top of the report</h2>
+  <p class="lead">You typed: <code>find-best-practice how do apps usually let people log in?</code></p>
+  <div class="rep">
+    <h4>1 · What it would follow</h4>
+    Sign in with a <b>passkey</b>, with an <b>emailed link</b> as the backup.<br>
+    <b>Why:</b> most apps still use passwords, so passwords are what's <i>common</i>. But the most trusted guides now <i>recommend</i> passkeys, and a new app has no old passwords to keep. Common and recommended differ here, so it says which it would follow, and you decide.
+    <div class="src">[Sample: a security standards body] · primary · 2025-08 &nbsp; [Sample: a passkey alliance guide] · primary · 2025-06</div>
+    <h4>2 · What is mostly agreed</h4>
+    <ul style="margin:4px 0 0 18px;padding:0">
+      <li>Store passwords only in a scrambled form that can't be turned back. <span class="src">[Sample: a web security project] · primary · 2025-03</span></li>
+      <li>Don't force symbols. Long passwords and blocking leaked ones work better. <span class="src">[Sample: a security standards body] · primary · 2025-08</span></li>
+      <li>Let people sign out of every device at once. <span class="src">[Sample: two product teams' write-ups] · practitioner · 2024-09, 2025-01</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2>find-best-practice · a disagreement, camp by camp</h2>
+  <p class="lead">Every camp answers the same seven things, in the same order, so the camps can be read side by side.</p>
+  <div class="rep">
+    <h4>3 · Where people disagree: passwords, or no passwords?</h4>
+    <div class="camps">
+      <dl class="camp"><b>Camp 1 · Password plus a second step</b>
+        <dt>How it works</dt><dd>You type a password, then a code from your phone.</dd>
+        <dt>Why they do it</dt><dd>Everyone understands it, and it works on every device.</dd>
+        <dt>Good when · bad when</dt><dd>Users who aren't very technical · people who reuse passwords.</dd>
+        <dt>What the other camp says</dt><dd>Passwords get stolen, and codes can be phished.</dd>
+        <dt>How common · how good its reasons</dt><dd>Most apps · good, but older.</dd>
+        <dt>Read first</dt><dd><span class="src">[Sample: a big company's sign-in guide] · practitioner · 2024-11</span></dd>
+      </dl>
+      <dl class="camp"><b>Camp 2 · No password</b>
+        <dt>How it works</dt><dd>Your phone unlocks a key with your face or fingerprint.</dd>
+        <dt>Why they do it</dt><dd>Nothing to steal or reuse.</dd>
+        <dt>Good when · bad when</dt><dd>New apps · people who share old devices.</dd>
+        <dt>What the other camp says</dt><dd>Getting back into a lost account is harder.</dd>
+        <dt>How common · how good its reasons</dt><dd>Growing fast · strong, backed by the standard.</dd>
+        <dt>Read first</dt><dd><span class="src">[Sample: a passkey alliance guide] · primary · 2025-06</span></dd>
+      </dl>
+    </div>
+    <p style="font-size:13.5px;margin:10px 0 0"><b>Smaller disagreement, one line:</b> how long to keep people signed in (days or weeks). Picking either changes little for you. <span class="src">[Sample: a session guide] · practitioner · 2025-02</span></p>
+    <h4>4 · Official rules (kept apart from advice)</h4>
+    Passwords used on their own must be long and checked against lists of leaked passwords. <span class="src">[Sample: a security standards body] · primary · 2025-08</span>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2>find-best-practice · comparing your plan</h2>
+  <p class="lead">You typed: <code>find-best-practice my plan: email and password, at least 6 characters, must have a symbol</code></p>
+  <div class="rep">
+    <p style="margin:0 0 8px"><b>Overall:</b> keep email sign-in. Change the two password rules.</p>
+    <h4>What is mostly agreed · Don't force symbols</h4>
+    <div class="idea">"must have a symbol" → <b>Change it.</b> The reason behind the usual way (forced symbols lead to guessable passwords like "Pa$$word1") is true for your users too.</div>
+    <h4>Official rules · Passwords must be long</h4>
+    <div class="idea">"at least 6 characters" → <b>Change it.</b> It's below the official minimum.</div>
+    <h4>Disagreement · passwords or no passwords?</h4>
+    <div class="idea">"email and password" → <b>People disagree.</b> You're in Camp 1, which would also add a second step.</div>
+    <h4>Mostly agreed · scrambled passwords</h4>
+    <div class="idea">You store passwords with a slow scrambling method → <b>Matches.</b> Same as <span class="src">[Sample: a web security project's guide]</span>.</div>
+    <h4>Not covered</h4>
+    <div class="idea">"show a cartoon chef on the login page" → <b>Nothing to compare with.</b> Counts as neither a mistake nor a match.</div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2>find-best-practice · when there are no camps</h2>
+  <div class="grid2">
+    <div class="rep">
+      <h4>Nearly everyone agrees</h4>
+      <p style="margin:0 0 6px"><b>Nearly everyone agrees:</b> recipe apps let you change servings, and the amounts update.</p>
+      One explanation, with the same parts as a camp: how it works, why, when it's good or bad, how common it is, and what to read first.
+      <p class="src" style="margin-top:8px">Where it looked for people who disagree: three recipe-app write-ups, a cooking forum, and a design blog. Nobody argued against it.</p>
+      <p style="font-size:13px;margin:6px 0 0">It never invents a second camp.</p>
+    </div>
+    <div class="rep">
+      <h4>Hardly anyone wrote about it</h4>
+      <p style="margin:0 0 6px"><b>Hardly anyone has written about</b> two people editing one recipe at once.</p>
+      <b>Where it looked:</b> recipe app blogs, shared-document guides, two forums.<br>
+      <b>Closest thing (similar, not the same):</b> shared shopping lists, which save each change as it happens.<br>
+      <b>What it would try (a guess):</b> lock a recipe while someone edits it.<br>
+      <b>What would change its mind:</b> people often editing at the same moment.
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2>research-options · the strongest ways, and a pick</h2>
+  <p class="lead">You typed: <code>research-options which way should my recipe app save photos?</code></p>
+  <div class="rep">
+    <div class="way pick"><b>A · Upload straight to cloud storage, make small copies once ✔ pick for you</b><br>
+      How it works: the phone sends the photo to a storage service, and a small job makes a thumbnail. · Who: two photo-heavy apps that wrote up how it went. · Good when: many photos, small budget. · Costs: a little set-up, pennies a month. · Read first: <span class="src">[Sample: the storage service's upload guide] · primary · 2025-09</span></div>
+    <div class="way"><b>B · An image service that resizes on the fly</b><br>
+      How it works: upload once, ask for any size. · Who: many online shops. · Good when: lots of screen sizes. · Costs: a monthly fee that grows with traffic. · Read first: <span class="src">[Sample: an image service's docs] · primary · 2025-05</span></div>
+    <div class="way"><b>C · Your own server's disk</b><br>
+      How it works: files sit next to your app. · Who: small hobby sites. · Good when: one server, few users. · Costs: free, but breaks with a second server. · Read first: <span class="src">[Sample: a web framework guide] · primary · 2024-10</span></div>
+    <h4>Left out</h4>
+    <ul style="margin:2px 0 0 18px;padding:0;font-size:14px"><li>Photos inside the database: can't work for you, because your database plan has a size limit.</li><li>Peer-to-peer sharing: nobody shows it working for an app like yours.</li></ul>
+    <h4>Why A</h4>
+    Your app is small and photo-heavy, and A is the cheapest way that still works when you grow. Best practice was checked, because it could have changed the pick, and it agrees.
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2>The other four kinds</h2>
+  <p class="lead">They stay in <code>/cross-research</code>. They lose their word limits, and they show camps the same way as slide 3 when they find some.</p>
+  <table>
+    <tr><th>Kind</th><th>What you get</th><th>Sample line</th></tr>
+    <tr><td><code>answer</code></td><td>One direct answer, with its evidence</td><td>"Passkeys work in every major browser released since 2023." <span class="src">[Sample] · primary · 2025-04</span></td></tr>
+    <tr><td><code>principles</code></td><td>The ideas that guide decisions</td><td>"Make the safe way the easy way."</td></tr>
+    <tr><td><code>explanation</code></td><td>Why a finding is what it is</td><td>"Why passkeys can't be phished: the key only answers the site it was made for."</td></tr>
+    <tr><td><code>examples</code></td><td>Real cases, with links</td><td>"How a recipe site moved to passkeys, and what broke." <span class="src">[Sample] · practitioner · 2025-03</span></td></tr>
+  </table>
+  <p style="margin-top:14px">Every kind follows the same rules for trusting sources. See demo 5.</p>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2>What done looks like</h2>
+  <ul class="check">
+    <li>✅ A best-practice report always opens with what it would follow and why. Brainstorming gets directions and no pick.</li>
+    <li>✅ Every camp answers the same seven things, including how common it is and how good its reasons are.</li>
+    <li>✅ Official rules are in their own section, apart from advice.</li>
+    <li>✅ Your idea gets one of five comments beside each question: matches (with a link), change it, keep it, people disagree, nobody covers it.</li>
+    <li>✅ With no camps, it says "nearly everyone agrees" or "hardly anyone has written about it" first, and a guess is always marked as a guess.</li>
+    <li>✅ research-options shows 2 to 4 ways (never more than 5), each with how, who, when, cost and what to read first, then what it left out, then one pick.</li>
+    <li>✅ No report has a word limit.</li>
+  </ul>
+</section>
+
+</div>
+<div class="hint">Click the slide, then use ← and → to move between slides.</div>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+let i = 0;
+slides.forEach((s, k) => s.insertAdjacentHTML('beforeend', `<div class="num">${k + 1} / ${slides.length}</div>`));
+function show(n) { i = Math.max(0, Math.min(slides.length - 1, n)); slides.forEach((s, k) => s.classList.toggle('on', k === i)); }
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+show(0);
+</script>
+</body>
+</html>
