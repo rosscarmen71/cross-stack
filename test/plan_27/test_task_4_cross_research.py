@@ -27,9 +27,10 @@ SKILLS = ["/cross-research", "find-best-practice", "research-options"]
 
 # sha256 of the non-blank lines of each file before Task 27.4 (commit f8c0ad3) that this Task does not change,
 # joined by newlines. The new file, with the changed lines below taken out, must hash the same.
+# Plan 30 (Task 30.3) replaced the pasted report with the key points and the Report Page, so these pin its text.
 KEPT_SHA = {
-    SKILL: "2ea481a017bf8d036b8a9fd420ad5ac3b16528641cb4c07813e89258fa3627d8",
-    AGENT: "8ac1f93108398464b019920ded7f83d7c4e9f41f4e36dc9325fc7d12f62b0561",
+    SKILL: "134b2cc675adf2e3876d57ae0523d99778ffe8df1bc04ce7e27991c67277e8bb",
+    AGENT: "3a7f5f044de1dee2e2d18987af9f763e0bd29d95759b49a516660cf062194815",
 }
 # The start of every line this Task changes or adds (slides 2 to 4 and the description).
 # Plan 23 adds this line to every skill and agent, after this Task fixed KEPT_SHA.
