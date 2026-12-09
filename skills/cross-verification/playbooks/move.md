@@ -21,14 +21,14 @@ Every old Check lands on exactly one leaf. `Before` is decided by running the ol
 
 | Leaf | When | What happens to it | History row |
 |---|---|---|---|
-| `sorted in` | An ordinary test that no plan's folder holds, such as `test/test_doors.py`. | It stays where it is, unchanged, and is listed in the map of the Area it tests. | `sorted in` |
+| `sorted in` | An ordinary test that no plan's folder holds, such as `test/test_doors.py`. | It stays where it is, unchanged, is listed in the map of the Area it tests, and gets a `sorted in` row. | `sorted in` |
 | `last result` | A Check that only held while its plan was built, such as a run-only guard switched off because its plan is done. | It is deleted. | `last result` in the Area it guarded, with its last known result and its plan |
 | `moved, not run` | A Check that cannot run during the move, such as a proof-run Check that needs a real run. | It moves unchanged. The PR lists it as "moved, not run", never as passed. | `moved in` |
 | `moved` | A Check that passed both runs. | Its file moves into its Area folder, demanding exactly the same, with the same test name. It still passes after the move. | `moved in` |
-| `real bug` | A Check that fails both runs the same way, whose subject still exists, where the project, not the Check, is wrong. | It moves unchanged and stays red. The bug is listed first in the PR, and is not fixed in the move. | `moved in` |
+| `real bug` | A Check that fails twice the same way, whose subject still exists, where the project, not the Check, is wrong. | It moves unchanged and stays red. The bug is listed first in the PR, and is not fixed in the move. | `moved in` |
 | `repaired` | A broken or flaky Check that still protects something, such as one that opens a deleted file. | It is repaired to demand exactly what it did, a fresh agent breaks what it protects in a throwaway copy and sees it fail, and it moves. | `repaired` and `moved in` |
-| `removed` | A broken Check whose subject no longer exists, red only because something it was about was deleted. | It is deleted. The PR lists it near the top. | `removed`, with the reason |
-| `unclear` | A failing Check where it is unclear whether it still protects something. | It is kept and moves unchanged. The PR lists it with the real bugs. | `moved in`, saying "unclear" and why |
+| `removed` | A broken Check whose subject no longer exists, red only because something it was about was deleted. | It is deleted, and the Area it would have joined gets a `removed` row with the reason. The PR lists it near the top. | `removed`, with the reason |
+| `unclear` | A failing Check where it is unclear whether it still protects something. | It is kept and moves unchanged. The PR lists it with the real bugs. | a `moved in` row saying "unclear" and why |
 
 Every `removed`, `last result` and `unclear` row names the old Check, its plan and the reason in plain words.
 
@@ -43,10 +43,10 @@ STEPS:
 2. **Count.** In a throwaway copy, run the old whole-layer command twice, and list the proof-run Checks. Record each old Check's result of both runs. The count is the number of old Checks.
 3. **Sort.** Put every old Check on one leaf of the eight, in the sorting table, with its Area, its new file and its label. The Areas are the parts a user would call the project's parts, as few as make sense, plus `whole-app` for Checks across Areas. A plan folder goes to the Area its Checks test, and a new Area is added only when none fits.
    * **Labels:** a moved Check gets `plan <n> · <n>.<task>` from its old file (`test_task_2_*` → `· <n>.2`), and `plan <n>` for plan-level ones. A sorted-in test gets its label from its class's `PLAN` and `GROUP` when `PLAN` is a plan number (`PLAN = "19"`, `GROUP = "task-2"` → `plan 19 · 19.2`), else the plan its first commit names (`feat(plan-21): …` → `plan 21`), else `by hand`. A run-only guard keeps `run-only · plan <n>`.
-4. **Repair.** For each Check sorted `repaired`, in place, before anything moves, change only what is needed to reach what it protects again, never what it demands, and keep its test name and docstring. A Check that opens a deleted file reads a copy restored from git (`git show <commit that deleted it>^:<path>`) into `<verification home>/fixtures/plan-<n>/restored/<path>`. A Check that is only red because something it was about was deleted is `removed`, not repaired. Run each repaired Check twice: it must pass both times. Commit the repairs on their own, so the move after them is a pure rename.
+4. **Repair.** For each Check sorted `repaired`, in place, before anything moves, change only what is needed to reach what it protects again, never what it demands, and keep its test name and docstring. A Check that opens a deleted file reads a copy restored from git (`git show <commit that deleted it>^:<path>`) into `<verification home>/fixtures/plan-<n>/restored/<path>`. A Check that is only red because something it was about was deleted is removed, not repaired. Run each repaired Check twice: it must pass both times. Commit the repairs on their own, so the move after them is a pure rename.
 5. **Move.** Only filed-by-plan Checks move. Files move whole with `git mv` and are never split:
    * A Check file goes to the Area most of its Checks test, or to `whole-app` when no Area has most of them, renamed `test_plan_<n>_<old name without test_>.py`, in `<verification home>/<area>/`. The Area folder is the Area's name with `-` written `_`, so the language can import it, with an `__init__.py` when Python needs one.
-   * A module that the whole-layer run does not collect (a proof run, or a helper such as `fake_gh.py`) goes with the Checks that use it, renamed `plan_<n>_<old name>.py`.
+   * A module that the whole-layer run does not collect, such as one `discover` skips (a proof run, or a helper such as `fake_gh.py`) goes with the Checks that use it, renamed `plan_<n>_<old name>.py`.
    * A per-plan `__init__.py` with shared helpers becomes `<verification home>/helpers/plan_<n>.py`, unchanged except its own imports.
    * A moved file may change only its `import` lines (at any indent), the `python3 -m test.<module>` commands in its text, and path text that names a moved file or its Evidence folder. Anything else is a repair (step 4).
    * Evidence of a moved Check lands in `<evidence folder>/<area>/<check>/`, by one change in the shared helper that writes Evidence, reading the Area from the Check's folder. An ordinary test that stays where it is keeps its Evidence path.
@@ -54,7 +54,7 @@ STEPS:
    * Delete each Check sorted `removed` or `last result`.
    * Update every guide or skill line that names a moved path, such as the project's verify skill. Plan files and bug reports are records, and keep their old paths.
 6. **Write the Layer File and the maps.** Write `<verification home>/coverage/layer.md` from `../templates/layer.md`, and one `<verification home>/coverage/<area>.md` per Area from `../templates/coverage-map.md`. List every Check that is in the set after the move, with what it requires today (the old map's `item`, shortened to one line), its run command, its Evidence location and its label. Add one history row per old Check, by `plan <id>` of the plan running the move:
-   * `moved in`, with Why `from <old path>::<test name>, map <old map>@<commit before the move>`, so nothing the old map said is lost;
+   * `moved in`, with Why `from <old path>::<test name>, map <old map>@<commit>`, where `<commit>` is the commit before the move, so nothing the old map said is lost;
    * `sorted in`, `repaired`, `removed` or `last result` as its leaf says, with the reason or the last result in Why.
    Delete the per-plan maps `plan-<n>-coverage.md`, and every `<verification home>/plan_<n>/` folder that is now empty.
 7. **Prove it.** Run `check-move <verification home> --before <commit before the move> --table <sorting table>` and `check-coverage-maps <verification home>`. Fix every `✗` under the rules above, never by weakening a Check, until both pass. There is no PR unless `check-move` passes with `0 missing`.
