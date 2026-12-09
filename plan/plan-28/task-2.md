@@ -1,6 +1,6 @@
 # Sub-plan: Nothing left undecided
 
-**plan-id:** 28  ·  **task-id:** 28.2  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 28  ·  **task-id:** 28.2  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 28.1
 

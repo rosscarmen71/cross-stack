@@ -2,7 +2,7 @@
 import re
 import unittest
 
-from test.helpers.base import path, read, section
+from test.helpers.base import path, read, run_scoped, section
 from test.plan_28 import SKILL, Plan28Check, other_specs, prose
 
 STEP_HEADING = re.compile(r"^(##|###)\s+(\d)(?:\.(\d))?\.?\s")
@@ -11,6 +11,7 @@ STEP_HEADING = re.compile(r"^(##|###)\s+(\d)(?:\.(\d))?\.?\s")
 class DesignFirst(Plan28Check):
     GROUP = "task-3"
 
+    @run_scoped
     def test_changed_passages_match_other_specs_word_for_word(self):
         self.assertPassagesWordForWord(other_specs(3) + prose(3))
 

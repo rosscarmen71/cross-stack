@@ -2,7 +2,7 @@
 import re
 import unittest
 
-from test.helpers.base import section
+from test.helpers.base import run_scoped, section
 from test.plan_28 import PLAN_TEMPLATE, SKILL, PlanViewCheck, other_specs, prose
 
 
@@ -13,6 +13,7 @@ def headings(text, level):
 class NothingUndecided(PlanViewCheck):
     GROUP = "task-2"
 
+    @run_scoped
     def test_changed_passages_match_other_specs_word_for_word(self):
         self.assertPassagesWordForWord(other_specs(2) + prose(2))
 

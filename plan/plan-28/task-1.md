@@ -1,6 +1,6 @@
 # Sub-plan: A demo menu with no filler
 
-**plan-id:** 28  ·  **task-id:** 28.1  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 28  ·  **task-id:** 28.1  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 
 
