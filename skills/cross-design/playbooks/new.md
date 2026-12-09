@@ -18,9 +18,10 @@ Read `../../architect/SKILL.md` and follow only Phase A (ground) and Phase B (sk
 
 * Give each designer its own folder inside the session folder, `<session folder>/designer-<n>/`. Never a git worktree, because that adds files to the project.
 * Use several designers on different models, as `architect` does, unless the question is really small: one file, easy to undo, with nothing else depending on its shape. Then design it twice yourself [principle-use-helpers-on-purpose].
-* Screen every candidate against `../../architect/references/design-red-flags.md`, then stop before `arena` judges, picks a base or grafts: keep the 2 or 3 strongest that are really different, so the user picks. Really different means switching later would mean reorganizing, not changing a setting. When only one is good, keep 1 and say why.
+* Architect's Phase B runs `arena`. Run only arena's Phase A (frame) and Phase B (fan out), never its Phase C (cross-judge), D (pick a base) or E (graft), because the user picks.
+* Screen every candidate against `../../architect/references/design-red-flags.md`, then keep the 2 or 3 strongest that are really different. Really different means switching later would mean reorganizing, not changing a setting. When only one is good, or the designers all land on one shape, keep 1 and say why. Never make up a second.
 * Rank them by the principles in `SKILL.md`, in order. Put the better-organized one first only if it is not harder to use [principle-shaping-or-settled-work].
-* Stop there. Never Phase C's going straight on, Phase D or Phase E.
+* Stop there. Never architect's Phase C going straight on, its Phase D or Phase E.
 
 ## 4. Show
 

@@ -24,7 +24,7 @@ Read the parts the choice touches. When a tool decides the answer, read the tool
 
 ## 3. Design Twice
 
-* If you can start agents and the question is not really small (one file, easy to undo, nothing else depending on its shape), read `../../architect/SKILL.md` and run only its Phase A and Phase B with several designers, each in its own folder under `<tmp>/cross-design-<YYYYMMDD-HHMMSS>/`, never a git worktree. Stop at the chosen sketch. Never Phase C's going straight on, Phase D or Phase E. Building the answer is the asking agent's own work, after this playbook ends [principle-use-helpers-on-purpose].
+* If you can start agents and the question is not really small (one file, easy to undo, nothing else depending on its shape), read `../../architect/SKILL.md` and run only its Phase A and Phase B with several designers, each in its own folder under `<tmp>/cross-design-<YYYYMMDD-HHMMSS>/`, never a git worktree. `arena` may run its judge, pick a base and graft, since the asking agent needs one answer. Stop at the chosen sketch. Never architect's Phase C going straight on, its Phase D or Phase E. Building the answer is the asking agent's own work, after this playbook ends [principle-use-helpers-on-purpose].
 * If you cannot start agents, design it twice yourself: two answers of really different shape, compared on the principles in `SKILL.md`, in order [principle-shaping-or-settled-work].
 
 ## 4. Answer
