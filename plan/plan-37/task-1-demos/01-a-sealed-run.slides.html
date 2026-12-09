@@ -46,7 +46,7 @@
     <div class="box real">this project's checkout<br><small>never changed</small></div>
   </div>
   <div class="flow">
-    <div class="box">the commit being tested</div><span class="arrow">→ git archive →</span>
+    <div class="box">the working tree being tested<br><small>without the test folders and plan/</small></div><span class="arrow">→ copy →</span>
     <div class="box copy">/tmp/…/stack<br><small>a copy, not links</small></div><span class="arrow">→ README install →</span>
     <div class="box copy">/tmp/…/home/.claude<br><small>HOME for the run</small></div>
   </div>
@@ -58,7 +58,7 @@
     <tr><th>Guard</th><th>What it stops</th></tr>
     <tr><td>Only <code>PATH</code>, <code>HOME</code>, <code>LANG</code>, <code>TERM</code> and the token are passed</td><td>anything else from your shell leaking in</td></tr>
     <tr><td>Claude Code's command sandbox, plus deny rules for <code>Edit</code>/<code>Write</code> outside the two /tmp folders</td><td>a command or edit reaching your files by full path</td></tr>
-    <tr><td>Deny reading <code>cross-research</code>, <code>find-best-practice</code>, <code>research-options</code> and starting <code>cross-research-chef</code></td><td>research while it is switched off</td></tr>
+    <tr><td>Remove <code>cross-research</code>, <code>find-best-practice</code>, <code>research-options</code> and <code>cross-research-chef</code> after install, and deny them through Skill, Read and Agent</td><td>research while it is switched off</td></tr>
     <tr><td>Both /tmp folders deleted at the end</td><td>leftovers</td></tr>
   </table>
 </section>
@@ -100,7 +100,7 @@ test/&lt;area&gt;/skill-runs/grill-what/          (committed, hidden from the bu
 <span class="ok">ran</span> normal in 3m58s · skills/grill-what/SKILL.md changed since 9f2c…e1 · saved fingerprint 41aa…07</div>
   <table style="margin-top:14px">
     <tr><th>In the fingerprint</th><th>Not in it</th></tr>
-    <tr><td>the case · the skill's whole folder · every skill, agent, rule or principle file the last run read · the model · skill-runs' own version</td><td>the Claude Code version (changes almost daily)</td></tr>
+    <tr><td>the case · the skill's whole folder · every stack file the last run read or loaded · everything in rules/ · every installed agent · the sample project's .claude/ · the model · skill-runs' own version</td><td>the Claude Code version (changes almost daily)</td></tr>
   </table>
 </section>
 

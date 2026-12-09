@@ -13,8 +13,8 @@
 ## Rules
 - Every skill whose results vary is run on exactly 3 requests: a normal one, a hard one, and one where the skill should hold back. All 3 must pass for the skill's Checks to pass.
 - Every Check of that skill reads the same 3 Saved Results. No Check starts its own run.
-- A Saved Result is reused until the skill, a file the run read, the request, the Stand-in User's script or the model changes. Then it is run again.
-- A fix to the skill changes its files, so all 3 requests run again. The request that failed must pass 3 fresh runs in a row; the other two must pass once.
+- A Saved Result is reused until something in its fingerprint changes: the case, the skill's whole folder, every stack file the last run read or loaded (through `Read`, the `Skill` tool or an agent it started), everything in `rules/`, every installed agent file, the sample project's `.claude/`, the model and `skill-runs`'s own version. Then it is run again.
+- A fix to the skill changes its files, so all 3 requests run again. The request that failed must pass 3 fresh runs in a row; the other two must pass once. Only a failure on built code starts this; a failure before the build or in a break on purpose never does.
 - A script checks every quality a script can check, before any judge is started.
 - The two judges run on different models (Opus and Sonnet by default), start fresh, never see which model made the result, and answer every quality line with `pass`, `fail` or `can't tell`, each with a quote from the result as proof.
 - A proof holds only if its quote is found word for word in the result and shows what the answer claims.

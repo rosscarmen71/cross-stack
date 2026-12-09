@@ -21,7 +21,7 @@
 - Any other change to `/cross-plan` (plans 28 and 31 own those).
 
 ## Permissions
-- As the plan, including the rule on old Checks that freeze text in `test/plan_1/` and `test/plan_2/`.
+- As the plan, including the rule on old Checks that freeze text in `test/plan_1/`, `test/plan_2/`, `test/plan_31/`, `test/plan_35/` and `test/plan_36/`.
 
 >Note: the `permissions` field holds the plan's `Permissions`, plus any rule that narrows them for this `Task`. A `Sub-plan` never allows what its plan forbids.
 
@@ -37,12 +37,13 @@
 - **Non-negotiable 7** (plan): every line of each changed file before the build is still there after it, in the same order, except the lines this Task names.
 
 ## Current Delta
-- `skills/cross-plan/SKILL.md` step 1.4 (L167–186) and step 6.5 (L448–458) never count runs.
+- `skills/cross-plan/SKILL.md` step 1.4 (L133–153) and step 6.5 (L414–425) never count runs.
 - `skills/cross-plan/templates/plan.md` (L48–55) has no `Skill Runs` part.
 - `docs/plan-files.md` L64 lists the plan's parts without it, and its "Reading a verdict" sample has no skill line.
 
 ## How 
 - `/cross-plan` and the template exactly as the plan's How and demo 03 say.
+- This Task's own skill-run Checks are written in its `checks` entry (plan 35); the runs before the build use the commit just before this Task.
 - Checks in `test/plan_37/test_task_4_cross_plan.py`; old text guards in `test/plan_1/test_plan_level.py`, `test/plan_2/test_plan_level.py` and `test/plan_2/test_task_4_cross_plan.py` allow the new lines.
 
 ### How out of scope

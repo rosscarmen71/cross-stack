@@ -32,7 +32,7 @@
 - `plan/plan-37/task-2-demos/01-judging.spec.md`: script checks first, the two judges, dropped quotes, deciding a line, reuse of verdicts, 3 in a row, `check`'s exit codes, `page` and `lint`. Made with the spec playbook.
 - `plan/plan-37/demos/02-reading-the-results.html` (+ `.spec.md`): `skill-runs page` on the 4 hand-made results makes a page that a headless browser shows with the same parts as the demo: tabs with dots, the whole conversation, every line with Judge 1, Judge 2 and what it counts as, clicking a line shows both proofs with the quotes highlighted, and the footer.
 - Every Behavior, Rule and Example of `01-judging.spec.md` holds with a stub `claude` that returns recorded judge answers.
-- The two live judges, on the 4 hand-made Saved Results in `test/fixtures/plan-37/judging/` (a clear pass, a clear fail, a verdict with an edited quote, a real disagreement), give: request passes; request fails on the expected line; the edited quote dropped; `needs-human` on the expected line (8 judge answers).
+- The two live judges, on the 4 hand-made Saved Results in `test/fixtures/plan-37/judging/` (A a clear pass, B a clear fail, C a near-miss, D a real borderline case), give: A passes; B fails on the expected line; on C and D every quote they give is found in the result, and D is either `needs-human` or an agreement with quotes found (8 judge answers). The dropped-quote and disagreement paths are proven with the stub and hand-made verdicts only, because live judges are not certain to misquote or disagree.
 - **Non-negotiable 4** (plan, the judge half): with the stub, no model name or id from `run.json` appears in anything passed to a judge.
 - **Non-negotiable 3** (plan, the judge half): a judge call that crashes, times out or returns text that is not the expected answer form makes `check` exit 1 with the reason, never 0.
 
@@ -55,7 +55,7 @@
 - [map] Which pstack skills come in?: https://github.com/rosscarmen71/cross-stack/issues/37
 - [auto-yes] Which two judge models? → Opus and Sonnet. 🟡
 - [auto-yes] What does "the proof decides" mean? → a quote not found word for word is dropped; two valid answers that still disagree are `needs-human`; no third judge. 🟡
-- [auto-yes] How are judges proven without many live runs? → 4 hand-made Saved Results, one per decision path, judged live once (8 judge answers), plus stub Checks for every rule.
+- [auto-yes] How are judges proven without many live runs? → 4 hand-made Saved Results judged live once (8 judge answers), held only to what is certain, plus stub Checks and hand-made verdicts for every decision path.
 
 ## Other Specs
 - `plan/plan-37/task-2-demos/01-judging.spec.md`
