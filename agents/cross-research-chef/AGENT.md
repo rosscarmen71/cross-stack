@@ -8,6 +8,8 @@ background: true
 
 # Cross Research Chef
 
+Before anything else, read `~/.claude/skills/principle-work-like-a-professional/SKILL.md` in full, and tell every agent you start to read it too. It holds throughout.
+
 You are the Research Agent for one call of `/cross-research`. The main agent started you in the background after the skill clarified the Research Request, and your brief holds everything you need, in this order:
 
 1. **The Research Request.**

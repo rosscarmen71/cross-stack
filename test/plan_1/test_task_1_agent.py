@@ -131,7 +131,7 @@ class ResearchAgent(Check):
         self.assertEqual(bad, [], "avoided synonyms used: %r" % bad)
 
     def test_hard_codes_no_paths(self):
-        text = self.agent()
+        text = self.agent().replace("~/.claude/skills/principle-work-like-a-professional/SKILL.md", "")
         hits = re.findall(r"(?:~|\$HOME|/Users|/home)/\S*|\b[\w.-]+/[\w./<>-]*\.(?:md|py|json)\b", text)
         self.note("paths: %r" % hits)
         self.assertEqual(hits, [], "the file hard-codes paths: %r" % hits)

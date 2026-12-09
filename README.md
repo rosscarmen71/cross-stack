@@ -226,6 +226,7 @@ This is a work in progress.
 - `/cross-map` has not yet been used on a real effort. Its research tickets are switched off until `/cross-research` is ready (the note at the top of [`research.md`](skills/cross-map/playbooks/research.md)). Its hook does not reach agents started from the chat (tested on 2.1.197), so those are held by instructions only.
 - [`merge.md`](skills/cross-execute/playbooks/merge.md) is a first adaptation of pstack's merge-conflict rules and has not been reviewed.
 - The skills adapted from pstack follow pstack 0.15.36. [`ADAPTED.md`](skills/third-party/pstack/ADAPTED.md) lists each one, who can start it, and how it differs from pstack.
+- The third-party skills, from pstack and Matt Pocock, each have one added line that reads `principle-work-like-a-professional` at their start. Nothing else in them changes.
 - `skills/cross-mode/SKILL.md` is empty.
 
 Open decisions are tracked in [`TODO.md`](TODO.md).

@@ -4,6 +4,8 @@ description: Interrogate the user to uncover every non-negotiable in a request, 
 disable-model-invocation: true
 ---
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
 Given an input of a request, plan, design or task, interview the user relentlessly until every possible non-negotiable has been found and made as specific and measurable as the user will agree to. Map this as a **design tree**: every decision branches into potential non-negotiables the user may have but has not yet thought of or specified.
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.

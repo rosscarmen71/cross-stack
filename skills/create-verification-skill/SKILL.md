@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Create a verification skill
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
 In Claude Code, read [the Claude Code adapter](../third-party/pstack/claude-code.md) once per session before you follow this skill. It maps the Cursor names and paths in pstack skills to Claude Code.
 
 Every serious project needs a scripted way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, and capture evidence. This skill generates that as a project-local skill (`.claude/skills/verify-<app>/`) tailored to the repo. You write the generator's output for the next agent, not for a human: it will be read cold, mid-task, by an agent that has never seen the app.

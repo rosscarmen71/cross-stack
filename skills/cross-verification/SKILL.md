@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Cross Verification
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every prompt to an agent that you want to use this stack.
 
 ## Goal
@@ -98,7 +100,7 @@ GOALS:
 STEPS:
 1. Apply `principle-decompose-tasks`: group the Check list into batches, normally one per Task of the plan plus one for plan-level items, split further where a Task has many Checks.
 2. For each batch, list the files it creates or changes. Mark two batches **sequential** if they touch the same file or one needs a fixture or helper the other creates. Mark every other pair **parallel-safe**. Shared helpers are their own batch, done first. The Coverage Map already exists from the playbook.
-3. Add every batch to the to-do list in an order that respects the sequential marks. Whether parallel-safe batches are fanned out to sub-agents is decided by the executing agent, not by this skill.
+3. Add every batch to the to-do list in an order that respects the sequential marks. Whether parallel-safe batches are fanned out to sub-agents is decided by the executing agent, following `principle-use-helpers-on-purpose`, not by this skill.
 
 ## 5. Update The Verification Layer
 
@@ -109,6 +111,7 @@ STEPS:
 For each Check, in to-do order:
 1. Take its `final verification` item and re-read the spec row or demo it comes from.
 2. Write or change the Check in the project's existing framework, folder layout and naming. Assert what a user can observe (`principle-test-behavior-not-implementation`), and reach the code through stable entry points, such as running the app, calling its CLI or HTTP endpoints, or importing from the package's public entry, never through an internal file path unless there is no other way, so that moving or renaming files rarely breaks a Check. For a visual Check, drive the real app through the demo's flow with the project's verify skill and capture at the demo's points (`principle-prefer-visual-verification`).
+   Use the pieces the plan names, and report code that is hard to reach instead of asking for it to be reshaped (`principle-shaping-or-settled-work`).
 3. Make the Check write its Evidence to `<evidence folder>/plan-<id>/<task-n or plan>/<check>/`.
 4. Run that Check on its own (`principle-incremental-verification`). Confirm it fails, and that the failure message names the missing behavior. For a guard Check, confirm it passes now, then confirm it would fail by breaking the item in a scratch copy, never in the project. If it errors or fails for another reason, fix the Check, never by weakening it.
 5. Record it in the Coverage Map: item, Check, run command, Evidence location, status (`new`, `guard`, `existing-cited`, `altered` or `removed`).
@@ -146,6 +149,7 @@ Return a summary with exactly these parts and nothing else:
 
 Read the leaf skill in full whenever you apply one. Each entry says when it applies.
 
+* **`principle-work-like-a-professional`**: every step, read once at the start. Keep asking what a top professional, doing this exact thing, would do and ask here.
 * **`principle-extensive-verification`**: steps 3 and 5. Every requirement, rule and example gets its own Check.
 * **`principle-incremental-verification`**: steps 4 and 5. Every Check and every Task's group of Checks runs on its own.
 * **`principle-prefer-visual-verification`**: steps 3 and 5. User-facing behavior is checked by driving the real surface.
@@ -155,3 +159,5 @@ Read the leaf skill in full whenever you apply one. Each entry says when it appl
 * **`principle-prove-it-works`**: steps 5 and 6. Run the real Check and read its real output.
 * **`principle-sequence-verifiable-units`**: steps 4 and 5. Each batch ends in a state you can check.
 * **`principle-separate-before-serializing-shared-state`**: step 4. Split shared files before sequencing around them.
+* **`principle-shaping-or-settled-work`**: step 5. Writing Checks is Settled Work: use the pieces the plan names.
+* **`principle-use-helpers-on-purpose`**: step 4. Batches go to helpers only when that makes the result clearly better.

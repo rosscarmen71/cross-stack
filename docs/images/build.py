@@ -685,10 +685,35 @@ def p_decompose_tasks():
     d.e("b", "c", "needs B’s output", dash=True)
     return d
 
+def p_work_like_a_professional():
+    d = Diagram("principle-work-like-a-professional", cw=184, ch=78, nw=160, nh=58, size=11.5)
+    d.n("r", 0, 0.5, "you", "“A command that deletes old sketch files”")
+    d.n("x1", 1, 0, "stop", "Without it: deletes old sketches in any folder it is pointed at")
+    d.n("x2", 2, 0, "stop", "Or: also builds a 30-day undo bin nobody asked for")
+    d.n("g1", 1, 1, "step", "With it: refuses any folder outside plan/, and says why")
+    d.n("g2", 2, 1, "end", "Report: “Ideas, not built: a 30-day undo bin”")
+    d.e("r", "x1", route="hvh", dash=True).e("x1", "x2", dash=True)
+    d.e("r", "g1", route="hvh").e("g1", "g2")
+    return d
+
+
+def p_shaping_or_settled_work():
+    d = Diagram("principle-shaping-or-settled-work", cw=230, ch=96, nw=172, nh=72, size=11.5)
+    d.n("q", 0, 0.5, "judge", "More than one sensible way to arrange it, and other parts will depend on it?")
+    d.n("s", 1, 0, "step", "Shaping Work: making something new, designing or organizing")
+    d.n("t", 1, 1, "step", "Settled Work: a bug fix, or building a design already worked out")
+    d.n("g", 2, 0, "end", "Good organization leads: the tidiest way first, recommended; you choose")
+    d.n("l", 2, 1, "end", "Less is more: the smallest change that solves it; other mess reported")
+    d.e("q", "s", "yes", route="hvh").e("q", "t", "no", route="hvh")
+    d.e("s", "g").e("t", "l")
+    return d
+
 
 PRINCIPLES = (p_get_specific, p_get_sharp, p_get_measurable, p_clarify_first, p_prefer_visual_explanation,
               p_demonstrate_understanding, p_exhaust_the_design_space, p_experience_first,
-              p_prefer_visual_verification, p_test_behavior_not_implementation, p_decompose_tasks)
+              p_prefer_visual_verification, p_test_behavior_not_implementation, p_decompose_tasks,
+              p_shaping_or_settled_work,
+              p_work_like_a_professional)
 
 
 if __name__ == "__main__":

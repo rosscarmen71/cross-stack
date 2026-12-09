@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Cross Research
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
 Put this file's absolute path in every prompt to an agent that you want to use this stack. The agent definitions live at `../../agents/<name>/AGENT.md` from this file's real location, and are installed in `~/.claude/agents/`. The playbooks live at `./playbooks/` beside this file.
 
 ## Goal
