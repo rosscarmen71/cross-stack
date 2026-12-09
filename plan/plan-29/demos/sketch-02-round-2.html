@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>/cross-critique: round 2</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dee7; --askb:#3b5bdb; --ok:#2f8f55; }
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; color:var(--ink); max-width: 1000px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  .sub { color: var(--mute); margin-top: 0; }
+  .q { background:#eef3ff; border:1px solid #cdd8fb; border-radius:12px; padding: 14px 18px; margin: 22px 0; }
+  .q h3 { margin: 0 0 6px; }
+  .opts { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+  .opt { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14.5px; }
+  .opt.rec { border: 3px solid var(--askb); }
+  .opt h4 { margin: 0 0 6px; }
+  .rec-label { color: var(--askb); font-weight:700; font-size:13px; }
+  .gh { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; background:#f6f8fa; border:1px solid var(--line); border-radius:8px; padding:8px 10px; white-space: pre-wrap; margin-top:8px; }
+  .fail { background:#fff; border:1px solid var(--line); border-radius:10px; padding: 8px 14px; }
+  .fail li { margin: 6px 0; }
+  .done { background:#e7f6ec; border:1px solid #bfe3cb; border-radius:10px; padding: 8px 14px; font-size:14.5px; }
+  code { background:#f1f3f6; padding:1px 5px; border-radius:4px; font-size: 13.5px; }
+</style>
+</head>
+<body>
+<h1>/cross-critique: round 2</h1>
+<p class="sub">Round 1 is in the plan: title "Write cross-critique", a <code>critique/</code> folder git skips, it asks only before a test team, and a quick trusted source while research is off.</p>
+
+<div class="done"><b>Recorded from round 1, plus the four yellow guesses</b> (no objection, so they're in): a short chat summary with the link at the end, a second fresh agent re-runs every ❌ break, skills are really run inside the throwaway copy, and it reads its earlier parent tickets before making new ones.</div>
+
+<div class="q">
+<h3>Q5. It looks at <code>src/shopping</code> and finds nothing worth a ticket. What do you get?</h3>
+<div class="opts">
+  <div class="opt rec"><span class="rec-label">RECOMMENDED</span><h4>A. A parent ticket anyway</h4>
+  <div class="gh">Critique: src/shopping (2026-12-09)
+0 problems worth a ticket.
+Tried: 9 of the 12 kinds of attack …
+Couldn't check: another computer (no second OS)
+Hunches (2): …</div>
+  You keep a record of what was tried and what wasn't checked. The next run knows it has looked here before.</div>
+  <div class="opt"><h4>B. Only a line in the chat</h4>"Nothing worth a ticket. Tried …, couldn't check …". No ticket. Hunches are only in the chat and are gone when you close it.</div>
+</div>
+</div>
+
+<div class="q">
+<h3>Q6. It's halfway through and stops: you close the chat, or it hits a usage limit. What's left?</h3>
+<p>It's settled that tickets are "made straight away". This is about a run that never reaches the end.</p>
+<div class="opts">
+  <div class="opt rec"><span class="rec-label">RECOMMENDED</span><h4>A. Each problem gets its ticket as soon as it's proven</h4>
+  <div class="gh">Critique: whole recipe app  ⚠ unfinished
+Stopped after: odd input, something failing
+Not reached: 7 kinds of attack
+#1 ❌ "-3 eggs" crashes the shopping list
+#2 🏗️ Adding a unit means editing 6 files</div>
+  You keep what was already proven. The parent says it's unfinished and what wasn't reached. Worst-first order is fixed up at the end, if it gets there.</div>
+  <div class="opt"><h4>B. All tickets at the end, in one go</h4>Clean worst-first order every time, but a stopped run leaves nothing at all.</div>
+</div>
+</div>
+
+<div class="q">
+<h3>Q7. When would you say /cross-critique has failed? Yes to accept, or strike or add lines.</h3>
+<div class="fail"><ol>
+  <li>A ❌ ticket says something breaks, and you follow its steps and it doesn't.</li>
+  <li>It changed any file in your project, other than its own <code>critique/</code> folder.</li>
+  <li>A problem you closed comes back, though nothing changed.</li>
+  <li>You later hit a problem that one of its attacks would have found, in what it said it covered.</li>
+  <li>It says something is fine that it never checked.</li>
+  <li>A ticket takes you much longer than about a minute to understand.</li>
+  <li>An organization ticket was made without asking /cross-design, or for something /cross-design calls fine.</li>
+  <li>A security risk a stranger could use ended up on a public GitHub.</li>
+  <li>It started a test team without asking you first.</li>
+  <li>You get tickets for things not worth fixing, such as the messy file nobody opens.</li>
+</ol></div>
+</div>
+
+</body>
+</html>

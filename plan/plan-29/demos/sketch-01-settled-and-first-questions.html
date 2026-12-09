@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>/cross-critique: what's settled, and round 1</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dee7; --ok:#e7f6ec; --okb:#2f8f55; --guess:#fff6dc; --guessb:#b8860b; --ask:#eef3ff; --askb:#3b5bdb; }
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; color:var(--ink); max-width: 1000px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  h2 { font-size: 20px; margin-top: 40px; border-bottom: 2px solid var(--line); padding-bottom: 4px; }
+  .sub { color: var(--mute); margin-top: 0; }
+  .flow { display:flex; gap:8px; align-items:stretch; flex-wrap:wrap; margin: 18px 0; }
+  .step { flex:1; min-width:130px; border:1px solid var(--line); border-radius:10px; padding:10px; background:#fafbfc; font-size:14px; }
+  .step b { display:block; font-size:15px; margin-bottom:4px; }
+  .arrow { align-self:center; color:var(--mute); font-size:22px; }
+  table { border-collapse: collapse; width:100%; font-size:14.5px; }
+  td, th { border:1px solid var(--line); padding:7px 9px; vertical-align: top; text-align:left; }
+  th { background:#f3f5f8; }
+  .ok td:first-child { border-left: 4px solid var(--okb); }
+  .tag { display:inline-block; font-size:12px; border-radius:6px; padding:1px 7px; font-weight:600; }
+  .t-ok { background:var(--ok); color:var(--okb); }
+  .t-guess { background:var(--guess); color:var(--guessb); }
+  .guess { background: var(--guess); border:1px solid #f0dca0; border-radius:10px; padding: 10px 16px; }
+  .guess li { margin: 6px 0; }
+  .q { background: var(--ask); border:1px solid #cdd8fb; border-radius:12px; padding: 14px 18px; margin: 22px 0; }
+  .q h3 { margin: 0 0 6px; }
+  .opts { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+  .opt { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14.5px; }
+  .opt.rec { border: 3px solid var(--askb); }
+  .opt h4 { margin: 0 0 6px; }
+  .rec-label { color: var(--askb); font-weight:700; font-size:13px; }
+  .pairs { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top:10px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14px; }
+  .card .verdict { font-weight:700; }
+  .go { color: var(--okb); } .stop { color: #c0392b; }
+  code { background:#f1f3f6; padding:1px 5px; border-radius:4px; font-size: 13.5px; }
+  .ticket { font-family: ui-monospace, Menlo, monospace; font-size: 13px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 10px; white-space: pre; overflow-x:auto; }
+</style>
+</head>
+<body>
+
+<h1>/cross-critique: what's settled, and the first questions</h1>
+<p class="sub">Plan 29. Everything in green was already decided on the map. Correct anything that's wrong. Yellow is my guess. Blue is what I need from you.</p>
+
+<h2>The whole thing, using the recipe app as an example</h2>
+<div class="flow">
+  <div class="step"><b>1. You start it</b>You type <code>/cross-critique src/shopping</code>, or say yes to an offer.</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>2. It attacks a copy</b>Attackers try 12 kinds of attack on a throwaway copy. Too much for one round? A test team helps.</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>3. It checks</b>Each problem needs its proof. Organization questions go to /cross-design first.</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>4. You get tickets</b>One parent ticket, with a sub-issue for each problem, worst first.</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>5. You choose</b>You close what you don't want. What stays open is what you want done, for example by /cross-mode.</div>
+</div>
+
+<h2><span class="tag t-ok">SETTLED</span> Already decided on the map</h2>
+<table>
+<tr><th style="width:24%">Topic</th><th>What was decided</th><th style="width:15%">From</th></tr>
+<tr class="ok"><td>Its one job</td><td>It only finds problems and writes them up. It never changes the project and never fixes anything.</td><td><a href="https://github.com/rosscarmen71/cross-stack/issues/50">What does /cross-critique attack and prove?</a></td></tr>
+<tr class="ok"><td>What it looks at</td><td>Code and skills. A skill is attacked by giving it difficult requests. With nothing named: what just changed and whatever uses that, and it asks if nothing changed. You can also name a folder, a finished plan or everything.</td><td>same</td></tr>
+<tr class="ok"><td>Three kinds, three proofs</td><td>❌ Broken: it happened for two different agents. 🏗️ Badly designed: the exact place and the real trouble it causes. 💡 Could be better: what professionals do, a trusted source, and what you would gain.</td><td>same</td></tr>
+<tr class="ok"><td>12 kinds of attack</td><td><b>Always:</b> wrong result, odd input, something failing, another computer, knock-on damage, weak tests. <b>Where it makes sense:</b> interrupted or done twice, two at once, harmful input, getting past a block, leaks, overload. Any other break still counts.</td><td>same</td></tr>
+<tr class="ok"><td>Worth a ticket?</td><td>It really hurts someone or keeps costing you time, and fixing it is worth the work. A judgment, not a number. "-3 eggs" crashes the list gets a ticket. A messy file nobody opens doesn't. When unsure, it searches harder. Unproven suspicions are one line each in a "hunches" list on the parent ticket.</td><td>same</td></tr>
+<tr class="ok"><td>What you get</td><td>One parent ticket with a sub-issue for each problem, worst first, made straight away. Each is written the pstack way, about a minute to read: why it matters, what's broken, proof, root cause, the same mistake elsewhere, blast radius, and a better way. No labels.</td><td>same</td></tr>
+<tr class="ok"><td>Security on a public project</td><td>A risk a stranger could really use goes in a private file on your computer, never on GitHub.</td><td>same</td></tr>
+<tr class="ok"><td>Running it again</td><td>No repeats. What you closed doesn't come back unless it was fixed and broke again, or got clearly worse.</td><td>same</td></tr>
+<tr class="ok"><td>Honesty and safety</td><td>It says what it tried and what it couldn't check, and never invents problems. It works on a throwaway copy and never touches live sites, real data or other people's accounts. It asks before a really big run. Problems with the same cause share one ticket.</td><td>same</td></tr>
+<tr class="ok"><td>Expert comparison</td><td>It compares with an expert building something of the same size and purpose, and looks up only the few biggest choices. It uses /cross-research only once you say research is ready.</td><td>same</td></tr>
+<tr class="ok"><td>Organization questions</td><td>Before it makes tickets, it asks /cross-design about every organization question, never about a plain bug. If /cross-design says it's fine, there's no ticket. Otherwise the ticket gives its one suggested better way.</td><td><a href="https://github.com/rosscarmen71/cross-stack/issues/67">Who finds bad organization?</a></td></tr>
+<tr class="ok"><td>/cross-design's side</td><td>When you bring a critique ticket to /cross-design, it starts from it. When you ask /cross-design about something that already has a ticket, it links to it. Plan 25 left both for this plan.</td><td><a href="https://github.com/rosscarmen71/cross-stack/issues/77">Plan: /cross-design</a></td></tr>
+<tr class="ok"><td>Helpers it uses</td><td>Attackers (<code>interrogate</code>) always. A test team (<code>swarm</code>) when there is too much for one round. <code>blast-radius</code> fills in the blast radius. No contest (<code>arena</code>).</td><td><a href="https://github.com/rosscarmen71/cross-stack/issues/61">Which steps name the pstack skills?</a></td></tr>
+<tr class="ok"><td>How it's opened</td><td>It's a locked door: it opens only when you type it, name it, say yes to an offer, or a step of another open door names it. It gets a row in <code>rules/cross-doors.md</code>.</td><td><a href="https://github.com/rosscarmen71/cross-stack/issues/76">Plan: Skills that ask before they start</a></td></tr>
+<tr class="ok"><td>Leaves no PR</td><td>It leaves nothing in the project, so it never makes a PR.</td><td><a href="https://github.com/rosscarmen71/cross-stack/issues/70">Which skills make a PR without a plan?</a></td></tr>
+</table>
+
+<h2><span class="tag t-guess">MY GUESS</span> Things I'll take care of unless you object</h2>
+<div class="guess">
+<ul>
+  <li><b>What the chat shows at the end:</b> a few lines (how many problems of each kind, the worst one in one sentence, what it couldn't check) and the link to the parent ticket.</li>
+  <li><b>"Happened for two different agents":</b> a second, fresh agent follows the written steps from the ticket and gets the same break. If it can't, the problem becomes a hunch.</li>
+  <li><b>Attacking a skill:</b> it really runs the skill on the difficult requests, inside the throwaway copy, and reads what it did.</li>
+  <li><b>No repeats:</b> it reads its earlier parent tickets on the same project, open and closed, before making new ones.</li>
+</ul>
+</div>
+
+<h2>Round 1: four questions</h2>
+
+<div class="q">
+<h3>Q1. What should the plan be called?</h3>
+<div class="opts">
+  <div class="opt rec"><span class="rec-label">RECOMMENDED</span><h4>A. "Write cross-critique"</h4>Matches plan 25, "Write cross-design".</div>
+  <div class="opt"><h4>B. "/cross-critique"</h4>Matches the map ticket's name.</div>
+</div>
+</div>
+
+<div class="q">
+<h3>Q2. A project has no GitHub. Where do the problems go?</h3>
+<p>Same question for the private security file on a public project. Example: your recipe app only lives on your computer, and /cross-critique finds that "-3 eggs" crashes the shopping list.</p>
+<div class="opts">
+  <div class="opt rec"><span class="rec-label">RECOMMENDED</span><h4>A. A <code>critique/</code> folder git skips</h4>
+  <div class="ticket">recipe-app/
+  critique/                 ← git never sees it
+    01-recipe-app/          one folder per run
+      00-parent.md          worst first, hunches
+      01-minus-eggs.md      one file per problem
+      private-security.md   only if needed</div>
+  The same way plan 27 keeps saved research in <code>research/</code>: git skips it on your computer only, and no shared file changes.</div>
+  <div class="opt"><h4>B. A folder outside the project</h4><code>~/cross-critique/recipe-app/…</code>. It can never be committed, but it's harder to find next to your code.</div>
+  <div class="opt"><h4>C. Only in the chat</h4>Nothing saved. Closing the chat loses the list, and "no repeats" can't work.</div>
+</div>
+</div>
+
+<div class="q">
+<h3>Q3. What counts as a "really big run", so it asks you first?</h3>
+<p>It's settled that it asks before a really big run. The question is the rule it judges by. Two close calls:</p>
+<div class="pairs">
+  <div class="card"><span class="verdict go">Just starts</span><br><code>/cross-critique src/shopping</code>: 12 files. One round of attackers is enough. About 10 to 20 minutes.</div>
+  <div class="card"><span class="verdict stop">Asks first</span><br><code>/cross-critique everything</code> on the whole recipe app: 400 files. It wants a test team of 8 on top of the attackers. Likely over an hour, and many agents.</div>
+</div>
+<div class="opts">
+  <div class="opt rec"><span class="rec-label">RECOMMENDED</span><h4>A. It asks when it wants a test team</h4>One round of attackers never asks. The test team is the expensive part, so that's when it says how many, why, and roughly how long, then waits for your yes.</div>
+  <div class="opt"><h4>B. It asks when you named "everything" or a whole plan</h4>Goes by what you pointed it at, not by what it plans to start. A big folder with no name would still run without asking.</div>
+  <div class="opt"><h4>C. It always says what it will do and asks</h4>Every run asks once, even the small one on the left.</div>
+</div>
+</div>
+
+<div class="q">
+<h3>Q4. Research is still switched off. How does it back a "could be better" problem?</h3>
+<p>A 💡 problem needs "what professionals do, and a trusted source". Example: the recipe app keeps passwords in plain text, and it wants to say "professionals hash them".</p>
+<div class="opts">
+  <div class="opt rec"><span class="rec-label">RECOMMENDED</span><h4>A. It looks up a trusted source itself</h4>A quick look at the tool maker's own guide or another trusted source, named in the ticket. It never opens /cross-research until you say research is ready. This is what plan 25 decided for /cross-design.</div>
+  <div class="opt"><h4>B. No 💡 problems until research is on</h4>Only ❌ broken and 🏗️ badly designed get tickets for now. A suspected 💡 goes in the hunches.</div>
+  <div class="opt"><h4>C. It asks you each time</h4>"Want me to look up how professionals do this?" for each one. Interrupts the run.</div>
+</div>
+</div>
+
+</body>
+</html>

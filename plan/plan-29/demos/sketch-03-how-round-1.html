@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>/cross-critique: how, round 1</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dee7; --askb:#3b5bdb; --guess:#fff6dc; }
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; color:var(--ink); max-width: 1040px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  h2 { font-size: 20px; margin-top: 34px; border-bottom: 2px solid var(--line); padding-bottom: 4px; }
+  .sub { color: var(--mute); margin-top: 0; }
+  .guess { background: var(--guess); border:1px solid #f0dca0; border-radius:10px; padding: 8px 16px; }
+  .guess li { margin: 5px 0; }
+  .q { background:#eef3ff; border:1px solid #cdd8fb; border-radius:12px; padding: 14px 18px; margin: 22px 0; }
+  .q h3 { margin: 0 0 6px; }
+  .opts { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
+  .opt { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14.5px; }
+  .opt.rec { border: 3px solid var(--askb); }
+  .opt h4 { margin: 0 0 6px; }
+  .rec-label { color: var(--askb); font-weight:700; font-size:13px; }
+  table { border-collapse: collapse; font-size: 12.5px; margin: 6px 0; }
+  td, th { border:1px solid var(--line); padding: 3px 6px; text-align:center; }
+  th { background:#f3f5f8; }
+  td.l, th.l { text-align:left; }
+  .runs { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-top: 10px; }
+  .run { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14.5px; }
+  .run b.n { display:inline-block; background: var(--askb); color:#fff; border-radius: 50%; width: 22px; height: 22px; text-align:center; line-height: 22px; font-size: 13px; margin-right: 4px; }
+  code { background:#f1f3f6; padding:1px 5px; border-radius:4px; font-size: 13.5px; }
+  .small { color: var(--mute); font-size: 13.5px; }
+</style>
+</head>
+<body>
+<h1>/cross-critique: how it gets built, round 1</h1>
+<p class="sub">The demos are done and the plan says what it must do. These are the "how" choices you'd notice.</p>
+
+<h2>Things I'll take care of</h2>
+<div class="guess"><ul>
+  <li><b>Layout:</b> a short <code>SKILL.md</code>, with one guide for attacking code, one for attacking a skill, and one for writing tickets, opened only when needed. That's the same as /cross-design and /cross-research.</li>
+  <li><b>The throwaway copy:</b> made in the system's temp folder and deleted at the end. Your folder is never touched.</li>
+  <li><b><code>critique/</code> stays out of git</b> the way plan 27 does it for <code>research/</code>, on this computer only.</li>
+  <li><b>Shared rules:</b> it reads the "work like a professional" line at its start. The "maker never has the last word" rule goes at the second agent's re-run, and "use helpers on purpose" at the attackers and test team.</li>
+  <li><b>/cross-design changes:</b> starting from a ticket, linking to an open or closed one, and the one comment on agreement go into /cross-design's own files. Its "nothing in your project changes" rule gets one exception: without GitHub, it may add that comment to the ticket's file in <code>critique/</code>.</li>
+  <li><b>Build order:</b> built only once plans 23, 24 and 25 are in main, because it uses the principle, the two shared rules and /cross-design.</li>
+</ul></div>
+
+<h2>Three questions</h2>
+
+<div class="q">
+<h3>H1. "What it tried" on the parent ticket: one row per kind of attack, or a grid?</h3>
+<p>The glossary already defines a <b>Coverage Grid</b> (one row per part, one column per kind of attack), but demo 1 shows one row per kind. On <code>/cross-critique everything</code> for the recipe app:</p>
+<div class="opts">
+  <div class="opt rec"><span class="rec-label">RECOMMENDED</span><h4>A. A grid when it looked at more than one part</h4>
+  <table><tr><th class="l">Part</th><th>Wrong result</th><th>Odd input</th><th>Failing</th><th>Other computer</th><th>…</th></tr>
+  <tr><td class="l">shopping</td><td>❌ #42</td><td>❌ #42</td><td>✔</td><td>?</td><td>…</td></tr>
+  <tr><td class="l">accounts</td><td>✔</td><td>✔</td><td>💭</td><td>?</td><td>…</td></tr>
+  <tr><td class="l">import</td><td>✔</td><td>❌ #47</td><td>✔</td><td>?</td><td>…</td></tr></table>
+  <span class="small">✔ nothing worth a ticket · ❌ ticket · 💭 hunch · ? couldn't check · — skipped. A blank cell means the run is unfinished.</span><br>
+  With only one part, such as <code>src/shopping</code>, it stays one row per kind, as in demo 1. This matches the glossary.</div>
+  <div class="opt"><h4>B. Always one row per kind</h4>As in demo 1. Shorter, but on a whole app you can't see that, say, <i>import</i> was never tried for odd input. The glossary term would change.</div>
+</div>
+</div>
+
+<div class="q">
+<h3>H2. How do we prove it works before you use it?</h3>
+<p>Your rule for skills is to run them for real and have two judges on different models score the result, which you also read. I'd make a <b>tiny sample recipe app</b> with 6 problems planted on purpose, plus one tidy project and one small sample skill, and run these 5 live runs:</p>
+<div class="runs">
+  <div class="run"><b class="n">1</b><code>/cross-critique</code> on the planted app. Must find ❌ "-3 eggs", the sometimes-break (ticketed "2 of N"), 🏗️ units in 3 files, and 💡 plain-text passwords. Must leave out the messy unused file, and keep the planted security hole off GitHub.</div>
+  <div class="run"><b class="n">2</b>Close the "-3 eggs" ticket, then run it again on the unchanged app. No repeat of it, and no other repeats.</div>
+  <div class="run"><b class="n">3</b>A tiny tidy project: 0 problems, and still a parent ticket with what it tried and couldn't check.</div>
+  <div class="run"><b class="n">4</b>A small sample skill with one promise it breaks. A ❌ ticket showing what it did beside what it should have done.</div>
+  <div class="run"><b class="n">5</b><code>/cross-critique everything</code> on this repo, answered "no" at the test-team question. It must ask first, then do one round and say which parts got only a light look.</div>
+</div>
+<p class="small">Afterwards your folder must be byte for byte the same, apart from <code>critique/</code>. Wording is judged by eye.</p>
+<div class="opts">
+  <div class="opt rec"><span class="rec-label">RECOMMENDED</span><h4>A. These 5 runs</h4>About as many as /cross-design (5). The planted app makes "did it miss something?" checkable.</div>
+  <div class="opt"><h4>B. Runs 1, 3 and 4 only</h4>Cheaper. No live check on repeats or on asking before a test team. Those are only checked by reading the skill text.</div>
+</div>
+</div>
+
+<div class="q">
+<h3>H3. The live runs make tickets. Where?</h3>
+<div class="opts">
+  <div class="opt rec"><span class="rec-label">RECOMMENDED</span><h4>A. One private test repo on your GitHub, kept</h4>Runs 1, 2 and 4 make real issues in a private repo such as <code>critique-sandbox</code>. The build asks you once before making it. Runs 3 and 5 use the <code>critique/</code> folder, so both ways are tested.</div>
+  <div class="opt"><h4>B. No GitHub at all</h4>Every run writes to <code>critique/</code>. Nothing appears on your account, but real GitHub tickets are only ever seen in demo 1.</div>
+  <div class="opt"><h4>C. A new repo each build, deleted after</h4>Nothing is left behind, but it makes and deletes a repo on your account every time.</div>
+</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 1: the tickets /cross-critique gives you</title>
+<style>
+  :root { --ink:#1f2328; --mute:#59636e; --line:#d1d9e0; --bg:#f6f8fa; --blue:#0969da; --green:#1a7f37; --purple:#8250df; --red:#cf222e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.5 -apple-system, system-ui, "Segoe UI", sans-serif; color:var(--ink); background:#fff; }
+  .top { background:#1f2328; color:#fff; padding:10px 24px; font-size:14px; display:flex; gap:16px; align-items:center; }
+  .top b { font-size:15px; }
+  .tabs { display:flex; gap:6px; padding: 12px 24px 0; border-bottom:1px solid var(--line); background:var(--bg); flex-wrap:wrap; }
+  .tab { padding:8px 14px; border:1px solid transparent; border-bottom:none; border-radius:8px 8px 0 0; cursor:pointer; color:var(--mute); }
+  .tab.on { background:#fff; border-color:var(--line); color:var(--ink); font-weight:600; margin-bottom:-1px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 20px 24px 60px; }
+  .note { background:#fff8c5; border:1px solid #d4a72c66; border-radius:8px; padding:8px 12px; font-size:13px; margin-bottom:16px; }
+  h1 { font-size: 26px; font-weight: 400; margin: 6px 0; }
+  h1 .num { color: var(--mute); }
+  .state { display:inline-block; color:#fff; border-radius: 2em; padding: 4px 12px; font-weight:600; font-size:13px; margin-right:8px; }
+  .open { background: var(--green); } .closed { background: var(--purple); } .notplanned { background: var(--mute); }
+  .meta { color: var(--mute); }
+  .box { border:1px solid var(--line); border-radius:8px; margin: 16px 0; }
+  .box .head { background:var(--bg); border-bottom:1px solid var(--line); padding:8px 14px; border-radius:8px 8px 0 0; color:var(--mute); }
+  .box .body { padding: 6px 18px 14px; }
+  .body h2 { font-size: 18px; border-bottom:1px solid var(--line); padding-bottom: 4px; margin-top: 18px; }
+  .body h3 { font-size: 15px; margin: 16px 0 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  td, th { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align: top; }
+  th { background: var(--bg); }
+  .subs { border:1px solid var(--line); border-radius:8px; margin-top: 8px; }
+  .subs .h { background:var(--bg); padding:8px 14px; border-bottom:1px solid var(--line); font-weight:600; display:flex; justify-content:space-between; }
+  .sub { padding: 10px 14px; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:center; }
+  .sub:last-child { border-bottom:none; }
+  .sub a { color: var(--ink); font-weight:600; text-decoration:none; cursor:pointer; }
+  .sub a:hover { color: var(--blue); text-decoration: underline; }
+  .sub .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--green); flex: none; }
+  .sub.isclosed .dot { border-color: var(--mute); background: var(--mute); }
+  .sub.isclosed a { color: var(--mute); text-decoration: line-through; }
+  .sub .tag { margin-left:auto; font-size:12px; color:var(--mute); }
+  .btn { border:1px solid var(--line); background: var(--bg); border-radius:6px; padding:5px 12px; cursor:pointer; font: inherit; }
+  .btn:hover { background:#eef1f4; }
+  .back { color: var(--blue); cursor: pointer; display:inline-block; margin-bottom: 8px; }
+  code { background: #eff1f3; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  pre { background: var(--bg); border:1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow-x: auto; font-size: 13px; }
+  .pill { display:inline-block; font-size: 12px; padding: 1px 8px; border-radius: 2em; border:1px solid var(--line); background:#fff; }
+  .unfinished { background:#fff1e5; border:1px solid #fb8f44; border-radius:8px; padding:8px 12px; margin: 8px 0; }
+  .hidden { display:none; }
+  .side { color: var(--mute); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="top"><b>rosscarmen71 / recipe-app</b> <span>Issues</span></div>
+<div class="tabs" id="tabs">
+  <div class="tab on" data-v="full">A finished run</div>
+  <div class="tab" data-v="none">Nothing found</div>
+  <div class="tab" data-v="unfinished">A run that stopped partway</div>
+</div>
+
+<div class="wrap">
+  <div class="note">Pretend GitHub, with made-up data. Click a sub-issue to read it. Close the ones you don't want: what stays open is what you want done.</div>
+
+  <!-- PARENT -->
+  <div id="parent">
+    <h1><span id="ptitle">Critique: src/shopping and what uses it</span> <span class="num" id="pnum">#41</span></h1>
+    <span class="state open">Open</span><span class="meta">opened by /cross-critique · 2026-12-09 · <span id="pmeta">3 sub-issues</span></span>
+
+    <div class="box">
+      <div class="head"><b>/cross-critique</b> commented</div>
+      <div class="body" id="pbody"></div>
+    </div>
+
+    <div class="subs" id="subsBox">
+      <div class="h"><span>Sub-issues</span><span id="progress"></span></div>
+      <div id="subs"></div>
+    </div>
+  </div>
+
+  <!-- CHILD -->
+  <div id="child" class="hidden">
+    <span class="back" id="back">← Critique: src/shopping and what uses it</span>
+    <h1><span id="ctitle"></span> <span class="num" id="cnum"></span></h1>
+    <span class="state open" id="cstate">Open</span><span class="meta">opened by /cross-critique · sub-issue of #41 · about a minute to read</span>
+    <div class="box">
+      <div class="head"><b>/cross-critique</b> commented</div>
+      <div class="body" id="cbody"></div>
+    </div>
+    <button class="btn" id="closeBtn">Close as not planned</button>
+    <span class="side" id="closeNote"></span>
+  </div>
+</div>
+
+<script>
+const tried = `
+<h3>What it tried</h3>
+<table>
+<tr><th>Kind of attack</th><th>Result</th></tr>
+<tr><td>Wrong result</td><td>1 problem (#42)</td></tr>
+<tr><td>Odd input</td><td>1 problem (#42)</td></tr>
+<tr><td>Something failing</td><td>nothing worth a ticket</td></tr>
+<tr><td>Another computer</td><td><b>couldn't check</b>: only one kind of computer available. Not counted as fine.</td></tr>
+<tr><td>Knock-on damage</td><td>nothing worth a ticket</td></tr>
+<tr><td>Weak tests</td><td>1 hunch</td></tr>
+<tr><td>Done twice</td><td>nothing worth a ticket</td></tr>
+<tr><td>Leaks</td><td>1 problem (#44)</td></tr>
+<tr><td>Two at once, harmful input, getting past a block, overload</td><td>skipped: a one-person app on one computer, so they don't make sense here</td></tr>
+</table>`;
+
+const views = {
+  full: {
+    title: 'Critique: src/shopping and what uses it', meta: '3 sub-issues',
+    body: `
+<h2>What I found</h2>
+<p>3 problems worth fixing in <code>src/shopping</code> and what uses it. <b>Worst:</b> a negative amount crashes the shopping list.</p>
+<table><tr><th></th><th>Kind</th><th>Count</th></tr>
+<tr><td>❌</td><td>Broken</td><td>1</td></tr>
+<tr><td>🏗️</td><td>Badly designed</td><td>1</td></tr>
+<tr><td>💡</td><td>Could be better</td><td>1</td></tr></table>
+<p>Close the ones you don't want. What stays open is what you want done.</p>
+${tried}
+<h3>Hunches (not proven, no ticket)</h3>
+<ul>
+<li>The tests for adding to the list never try an empty recipe. I couldn't make it break, so this is a guess.</li>
+<li>Two recipes with the same name might merge on the list. It didn't happen in 6 tries.</li>
+</ul>
+<h3>Left out on purpose</h3>
+<ul><li><code>src/shopping/old-export.js</code> is messy, but it works and nothing has changed it in a year.</li></ul>`,
+    subs: [42, 43, 44]
+  },
+  none: {
+    title: 'Critique: src/settings and what uses it', meta: '0 sub-issues',
+    body: `
+<h2>What I found</h2>
+<p><b>0 problems worth a ticket</b> in <code>src/settings</code> and what uses it.</p>
+${tried.replace(/1 problem \(#4\d\)/g, 'nothing worth a ticket')}
+<h3>Hunches (not proven, no ticket)</h3>
+<ul><li>Changing the language twice quickly once showed the old language for a moment. It didn't happen again in 10 tries.</li></ul>`,
+    subs: []
+  },
+  unfinished: {
+    title: 'Critique: the whole recipe app', meta: '2 sub-issues so far',
+    body: `
+<div class="unfinished">⚠ <b>Unfinished.</b> The run stopped (the chat was closed). It got through: wrong result, odd input. It never reached: something failing, another computer, knock-on damage, weak tests, done twice, leaks, and the rest. Running it again picks up from here and makes no repeats.</div>
+<h2>What I found so far</h2>
+<p>2 problems, each ticketed as soon as it was proven. They're in the order they were found, not worst first.</p>
+<h3>Hunches so far</h3>
+<ul><li>Importing a recipe from a website may drop the last ingredient. Not proven yet.</li></ul>`,
+    subs: [42, 43]
+  }
+};
+
+const subs = {
+  42: { icon:'❌', title:'A negative amount crashes the shopping list', kind:'Broken', body: `
+<h3>Why it matters</h3>
+<p>Typing "-3" for eggs, by mistake or on purpose, makes the shopping list go blank, and it stays blank until you delete the recipe.</p>
+<h3>What's broken</h3>
+<p>Adding a recipe whose amount is below zero to the shopping list.</p>
+<h3>Proof</h3>
+<ol><li>Open the pancake recipe.</li><li>Change eggs from 3 to -3.</li><li>Press "Add to shopping list".</li></ol>
+<p><b>What happened:</b> the list is blank, and the page shows <code>TypeError: cannot read 'unit' of undefined</code>.<br>
+<b>What should have happened:</b> the amount is refused with "Amounts can't be below zero", and the list stays as it was.</p>
+<p class="side">Broke the same way for a second, fresh agent following these steps.</p>
+<h3>Root cause</h3>
+<p><code>src/shopping/merge.js</code> line 31 looks up the unit by amount, and nothing ever checks that the amount is above zero.</p>
+<h3>The same mistake elsewhere</h3>
+<p>Servings has no check either: setting servings to -2 halves every amount on the list into negatives.</p>
+<h3>Blast radius</h3>
+<p>The shopping list and the print view. The meal planner reads the same list but survives the empty list.</p>
+<h3>A better way (a suggestion)</h3>
+<p>Refuse amounts below zero where they're typed in, and check once more in <code>merge.js</code>.</p>` },
+  43: { icon:'🏗️', title:'Adding a unit means editing 6 files', kind:'Badly designed', body: `
+<h3>Why it matters</h3>
+<p>Each new unit, such as "pinch" in March, took changes in 6 files, and twice a file was missed, so the unit showed up as "undefined" on the list. It has happened three times this year.</p>
+<h3>What's badly designed</h3>
+<p>The list of units is copied into 6 places: <code>units.js</code>, <code>merge.js</code>, <code>print.js</code>, <code>convert.js</code>, <code>RecipeForm.jsx</code> and <code>search.js</code>.</p>
+<h3>Proof</h3>
+<p>The exact places are listed above. The real trouble is commits <code>a1f3e2</code>, <code>9bc041</code> and <code>77de10</code>, each of which fixed a unit left out of one file.</p>
+<h3>Root cause</h3>
+<p>Each file kept its own copy when it was written, and nothing joins them.</p>
+<h3>The same mistake elsewhere</h3>
+<p>Recipe categories are copied into 3 files in the same way.</p>
+<h3>Blast radius</h3>
+<p>Every screen that shows an amount.</p>
+<h3>A better way (a suggestion from /cross-design)</h3>
+<p>Keep all units in one file that the other 6 use. If you want to compare designs, bring this ticket to <code>/cross-design</code>, which starts from it.</p>
+<p class="side">/cross-design was asked: "Is this really a problem?" Yes.</p>` },
+  44: { icon:'💡', title:'Passwords are kept in plain text', kind:'Could be better', body: `
+<h3>Why it matters</h3>
+<p>If anyone gets a copy of the database, they can read every family member's password, and people reuse passwords.</p>
+<h3>What could be better</h3>
+<p><code>src/accounts/save.js</code> stores the password exactly as typed.</p>
+<h3>Proof</h3>
+<p><b>What professionals do:</b> store a one-way scrambled version (a hash, such as bcrypt), never the password itself.<br>
+<b>Trusted source:</b> OWASP Password Storage Cheat Sheet.<br>
+<b>What you would gain:</b> a stolen copy of the database gives away no passwords.</p>
+<h3>Root cause</h3>
+<p>The login was built as a quick start and never revisited.</p>
+<h3>The same mistake elsewhere</h3>
+<p>None found.</p>
+<h3>Blast radius</h3>
+<p>Logging in and changing a password. Existing passwords need moving over once.</p>
+<h3>A better way (a suggestion)</h3>
+<p>Hash passwords with bcrypt when they're saved, and move existing ones over the next time each person logs in.</p>` }
+};
+
+const closed = new Set();
+let view = 'full';
+
+function renderParent() {
+  const v = views[view];
+  document.getElementById('ptitle').textContent = v.title;
+  document.getElementById('pmeta').textContent = v.meta;
+  document.getElementById('pbody').innerHTML = v.body;
+  document.getElementById('back').textContent = '← ' + v.title;
+  const box = document.getElementById('subs');
+  box.innerHTML = '';
+  if (!v.subs.length) { document.getElementById('subsBox').classList.add('hidden'); return; }
+  document.getElementById('subsBox').classList.remove('hidden');
+  v.subs.forEach(n => {
+    const s = subs[n];
+    const row = document.createElement('div');
+    row.className = 'sub' + (closed.has(n) ? ' isclosed' : '');
+    row.innerHTML = `<span class="dot"></span><span>${s.icon}</span><a data-n="${n}">${s.title}</a><span class="num">#${n}</span><span class="tag">${closed.has(n) ? 'closed: not wanted' : s.kind}</span>`;
+    box.appendChild(row);
+  });
+  const openCount = v.subs.filter(n => !closed.has(n)).length;
+  document.getElementById('progress').textContent = `${openCount} open · ${v.subs.length - openCount} closed`;
+  box.querySelectorAll('a').forEach(a => a.onclick = () => showChild(+a.dataset.n));
+}
+
+function showChild(n) {
+  const s = subs[n];
+  document.getElementById('parent').classList.add('hidden');
+  document.getElementById('child').classList.remove('hidden');
+  document.getElementById('ctitle').textContent = s.icon + ' ' + s.title;
+  document.getElementById('cnum').textContent = '#' + n;
+  document.getElementById('cbody').innerHTML = s.body;
+  const isC = closed.has(n);
+  const st = document.getElementById('cstate');
+  st.textContent = isC ? 'Closed' : 'Open';
+  st.className = 'state ' + (isC ? 'notplanned' : 'open');
+  const btn = document.getElementById('closeBtn');
+  btn.textContent = isC ? 'Reopen' : 'Close as not planned';
+  document.getElementById('closeNote').textContent = isC ? 'Closed: a later run will not bring it back unless it gets clearly worse.' : '';
+  btn.onclick = () => { isC ? closed.delete(n) : closed.add(n); showChild(n); };
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('back').onclick = () => {
+  document.getElementById('child').classList.add('hidden');
+  document.getElementById('parent').classList.remove('hidden');
+  renderParent();
+};
+
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  t.classList.add('on');
+  view = t.dataset.v;
+  document.getElementById('child').classList.add('hidden');
+  document.getElementById('parent').classList.remove('hidden');
+  renderParent();
+});
+
+renderParent();
+</script>
+</body>
+</html>

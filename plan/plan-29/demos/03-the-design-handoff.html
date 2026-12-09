@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 3: /cross-critique and /cross-design hand off</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#dde2ea; --you:#e8efff; --blue:#3b5bdb; --guess:#fff6dc; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.55 -apple-system, system-ui, sans-serif; color:var(--ink); background:#f4f5f8; }
+  .tabs { display:flex; gap:6px; padding: 14px 20px 0; background:#fff; border-bottom:1px solid var(--line); flex-wrap: wrap; }
+  .tab { padding:8px 14px; border-radius:8px 8px 0 0; cursor:pointer; color:var(--mute); border:1px solid transparent; border-bottom:none; }
+  .tab.on { background:#f4f5f8; border-color:var(--line); color:var(--ink); font-weight:600; margin-bottom:-1px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 18px 20px 80px; }
+  .note { background:#fff8c5; border:1px solid #e6cf6a; border-radius:8px; padding:8px 12px; font-size:13.5px; margin-bottom:14px; }
+  .msg { border-radius: 12px; padding: 10px 14px; margin: 10px 0; max-width: 94%; }
+  .you { background: var(--you); margin-left: auto; width: fit-content; }
+  .bot { background: #fff; border:1px solid var(--line); }
+  .who { font-size: 12px; color: var(--mute); font-weight:600; margin-bottom: 2px; }
+  .work { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--mute); border-left: 3px solid var(--line); padding: 2px 10px; margin: 8px 0; }
+  .work div { margin: 2px 0; }
+  code { background:#eef0f4; padding:1px 5px; border-radius:4px; font-size: 13.5px; }
+  a { color: var(--blue); }
+  .link { border:1px solid var(--line); border-radius:8px; padding:6px 10px; background:#f8f9fb; display:inline-block; margin: 6px 0; font-size:14px; }
+  .pic { display:flex; gap:18px; align-items:center; margin: 10px 0; flex-wrap: wrap; }
+  .col { border:1px solid var(--line); border-radius:10px; padding:10px; background:#fafbfc; font-size:13.5px; min-width: 200px; }
+  .col h5 { margin: 0 0 6px; font-size: 13px; color: var(--mute); }
+  .file { display:inline-block; border:1px solid #c9d2e3; background:#fff; border-radius:6px; padding:2px 7px; margin:2px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .hub { border:2px solid var(--blue); font-weight:700; }
+  .arrow { font-size: 22px; color: var(--mute); }
+  details { margin-top: 6px; font-size: 13.5px; }
+  .guess { background: var(--guess); border:1px solid #f0dca0; border-radius: 8px; padding: 6px 10px; margin-top: 8px; font-size: 14px; }
+  .choice { display:flex; gap:8px; margin: 8px 0 0; }
+  .btn { border:1px solid var(--blue); color: var(--blue); background:#fff; border-radius:8px; padding:5px 14px; cursor:pointer; font: inherit; }
+  .btn[disabled] { opacity:.4; cursor: default; }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <div class="tab on" data-v="bring">You bring the ticket</div>
+  <div class="tab" data-v="ask">You ask about the same thing</div>
+  <div class="tab" data-v="closed">…and you had closed it</div>
+  <div class="tab" data-v="critique">What /cross-critique asks</div>
+</div>
+<div class="wrap">
+  <div class="note">Pretend chats in the recipe app. The ticket is the 🏗️ one from demo 1: <b>Adding a unit means editing 6 files</b>.</div>
+  <div id="chat"></div>
+</div>
+
+<script>
+const you = t => `<div class="msg you"><div class="who">You</div>${t}</div>`;
+const bot = t => `<div class="msg bot"><div class="who">Claude</div>${t}</div>`;
+const work = l => `<div class="work">${l.map(x => `<div>${x}</div>`).join('')}</div>`;
+const ticket = `<span class="link">🏗️ <a href="#">Adding a unit means editing 6 files</a> · sub-issue of <a href="#">Critique: src/shopping and what uses it</a></span>`;
+
+const picture = `
+<div class="pic">
+  <div class="col"><h5>TODAY</h5><span class="file">units.js</span><span class="file">merge.js</span><span class="file">print.js</span><br><span class="file">convert.js</span><span class="file">RecipeForm.jsx</span><span class="file">search.js</span><br>each keeps its own list of units</div>
+  <div class="arrow">→</div>
+  <div class="col"><h5>AGREED</h5><span class="file hub">units.js: the one list</span><br>↑ used by merge, print, convert, the form and search</div>
+</div>
+<b>Story:</b> in May you add "dash". You change one line in <code>units.js</code>, and the list, the print view, the form and search all know it.
+<details><summary>The code-level sketch (for /cross-plan)</summary>One module, <code>units.js</code>, exporting <code>UNITS</code> and <code>toBase(amount, unit)</code>. The other 5 files import it and drop their own copies. <code>convert.js</code> keeps only conversions not tied to a unit name.</details>`;
+
+const ending = (step) => {
+  let out = bot(`${picture}<br><br>Do you agree with this design?`);
+  return out;
+};
+
+const flows = {
+  bring: (step) => {
+    const out = [
+      you(`<code>/cross-design</code> ${ticket}`),
+      work(['▸ read the ticket: the 6 files, the 3 commits that fixed a missed unit, /cross-design\'s earlier suggestion', '▸ read those 6 files only, not the whole project']),
+      bot(`Starting from this ticket, so I won't search everything again. It found the units copied into 6 files, and 3 fixes for a missed copy this year.<br><br>Two ways, the first recommended:<br><b>A. One list in <code>units.js</code> that the other 5 use.</b> Good: one place to change. Bad: 5 files change once.<br><b>B. Keep the copies, and add a test that fails when they differ.</b> Good: tiny change. Bad: still 6 edits for each unit.<br><br>Which one?`),
+    ];
+    if (step) {
+      out.push(you('A'), ending());
+      out.push(you('yes'));
+      out.push(bot(`Agreed. Want me to open <b>/cross-plan</b> for it? It would start from this design. (yes/no)
+      <div class="guess">/cross-design also adds one comment on the ticket: "Design agreed: one list in units.js that the other 5 use", with the picture. It saves nothing else.</div>`));
+    } else {
+      out.push(`<div class="choice"><button class="btn" data-a="1">Pick A</button></div>`);
+    }
+    return out;
+  },
+  ask: () => [
+    you('<code>/cross-design</code> are my units a mess?'),
+    work(['▸ found an open critique ticket on the same code']),
+    bot(`There's already a ticket about this: ${ticket}<br>I'll start from it rather than look again. Nothing in those files has changed since it was made.<br><br>Two ways, the first recommended: …`),
+  ],
+  closed: () => [
+    you('<code>/cross-design</code> are my units a mess?'),
+    work(['▸ found a critique ticket on the same code, closed by you as not wanted']),
+    bot(`You closed a ticket about this on 9 December: ${ticket}<br>Nothing has changed since, so I'd say the same thing it did: the units are copied into 6 files. Want to talk it through anyway? (yes/no)`),
+  ],
+  critique: () => [
+    you('<code>/cross-critique src/shopping</code>'),
+    work([
+      '▸ units copied in 6 files, 3 fixes for a missed copy',
+      '▸ asked /cross-design: "Is this really a problem, and if so, one better way?"',
+      '  ← "Yes. Keep all units in one file that the other 6 use."',
+      '  → 🏗️ ticket, with that as its better way',
+      '▸ recipes and meal plans share a date helper in utils.js',
+      '▸ asked /cross-design: "Is this really a problem?"',
+      '  ← "No. One small helper used by two parts is fine."',
+      '  → no ticket',
+      '▸ "-3 eggs" crashes the list: a plain bug, /cross-design not asked',
+    ]),
+    bot('… <b>3 problems worth fixing</b> … 👉 <a href="#">Critique: src/shopping and what uses it</a>'),
+  ],
+};
+
+let current = 'bring';
+function render(step) {
+  const chat = document.getElementById('chat');
+  chat.innerHTML = flows[current](step).join('');
+  chat.querySelectorAll('[data-a]').forEach(b => b.onclick = () => render(b.dataset.a));
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  t.classList.add('on'); current = t.dataset.v; render();
+});
+render();
+</script>
+</body>
+</html>

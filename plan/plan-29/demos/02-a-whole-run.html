@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 2: a whole /cross-critique run</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#dde2ea; --you:#e8efff; --bot:#fff; --blue:#3b5bdb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.55 -apple-system, system-ui, sans-serif; color:var(--ink); background:#f4f5f8; }
+  .tabs { display:flex; gap:6px; padding: 14px 20px 0; background:#fff; border-bottom:1px solid var(--line); flex-wrap: wrap; }
+  .tab { padding:8px 14px; border-radius:8px 8px 0 0; cursor:pointer; color:var(--mute); border:1px solid transparent; border-bottom:none; }
+  .tab.on { background:#f4f5f8; border-color:var(--line); color:var(--ink); font-weight:600; margin-bottom:-1px; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 18px 20px 80px; }
+  .note { background:#fff8c5; border:1px solid #e6cf6a; border-radius:8px; padding:8px 12px; font-size:13.5px; margin-bottom:14px; }
+  .msg { border-radius: 12px; padding: 10px 14px; margin: 10px 0; max-width: 92%; }
+  .you { background: var(--you); margin-left: auto; width: fit-content; }
+  .bot { background: var(--bot); border:1px solid var(--line); }
+  .who { font-size: 12px; color: var(--mute); font-weight:600; margin-bottom: 2px; }
+  .work { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--mute); border-left: 3px solid var(--line); padding: 2px 10px; margin: 8px 0; }
+  .work div { margin: 2px 0; }
+  code { background:#eef0f4; padding:1px 5px; border-radius:4px; font-size: 13.5px; }
+  a { color: var(--blue); }
+  .choice { display:flex; gap:8px; margin: 8px 0 0; }
+  .btn { border:1px solid var(--blue); color: var(--blue); background:#fff; border-radius:8px; padding:5px 14px; cursor:pointer; font: inherit; }
+  .btn:hover { background: var(--you); }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .hidden { display:none; }
+  ul { margin: 6px 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <div class="tab on" data-v="small">A folder you name</div>
+  <div class="tab" data-v="big">Everything (asks first)</div>
+  <div class="tab" data-v="nothing">Nothing changed</div>
+  <div class="tab" data-v="words">Asked in plain words</div>
+</div>
+<div class="wrap">
+  <div class="note">A pretend chat in the recipe app, with made-up data. The grey lines are what it's doing while you wait. Where buttons appear, pick one.</div>
+  <div id="chat"></div>
+</div>
+
+<script>
+const you = t => `<div class="msg you"><div class="who">You</div>${t}</div>`;
+const bot = t => `<div class="msg bot"><div class="who">Claude</div>${t}</div>`;
+const work = lines => `<div class="work">${lines.map(l => `<div>${l}</div>`).join('')}</div>`;
+
+const summarySmall = `
+<b>3 problems worth fixing</b> in <code>src/shopping</code> and what uses it: ❌ 1 broken, 🏗️ 1 badly designed, 💡 1 could be better.<br>
+<b>Worst:</b> a negative amount, such as "-3 eggs", crashes the shopping list.<br>
+<b>Couldn't check:</b> another computer.<br>
+2 hunches are on the parent ticket. Close the sub-issues you don't want.<br>
+👉 <a href="#">Critique: src/shopping and what uses it</a>`;
+
+const flows = {
+  small: () => [
+    you('<code>/cross-critique src/shopping</code>'),
+    bot('Looking at <code>src/shopping</code> and the 4 files that use it, on a throwaway copy. Nothing in your project changes.'),
+    work([
+      '▸ read 16 files · 2 earlier critiques of this project',
+      '▸ attackers: wrong result, odd input, something failing, knock-on damage, weak tests, done twice, leaks',
+      '▸ "-3 eggs" breaks the list → second fresh agent: breaks again ✔ → ticket',
+      '▸ units copied in 6 files → asked /cross-design: really a problem ✔ → ticket',
+      '▸ passwords in plain text → OWASP cheat sheet → ticket',
+      '▸ same name merges? not reproduced → hunch',
+      '▸ another computer: no second kind available → couldn\'t check',
+    ]),
+    bot(summarySmall),
+  ],
+  big: (step) => {
+    const out = [
+      you('<code>/cross-critique everything</code>'),
+      work(['▸ read the recipe app: 412 files, 9 parts']),
+      bot(`This is too much for one round of attackers. I want a <b>test team of 8</b>, one for each big part (shopping, recipes, accounts, import…), on top of the attackers. Likely <b>over an hour</b>, with many agents running.<br>Start the test team? (yes/no)
+        <div class="choice"><button class="btn" data-a="yes" ${step ? 'disabled' : ''}>yes</button><button class="btn" data-a="no" ${step ? 'disabled' : ''}>no</button></div>`),
+    ];
+    if (step === 'yes') out.push(you('yes'), work([
+      '▸ test team of 8 started · attackers on every part',
+      '▸ problems ticketed as soon as each is proven…',
+      '▸ 11 proven · 3 asked /cross-design (1 was fine, no ticket) · 6 hunches',
+    ]), bot(`<b>11 problems worth fixing</b> in the whole recipe app: ❌ 5 · 🏗️ 3 · 💡 3.<br><b>Worst:</b> another family member can read your private recipes by changing one number in the link.<br>That one is a security risk a stranger could use and this project is public, so it's in a private file on your computer, <code>critique/03-whole-app/private-security.md</code>, not on GitHub.<br><b>Couldn't check:</b> another computer, overload above 50 people.<br>👉 <a href="#">Critique: the whole recipe app</a>`));
+    if (step === 'no') out.push(you('no'), bot(`OK, no test team. I'll do one round of attackers on the whole app instead. That covers less, and the parent ticket will say which parts got only a light look. Or name one part, such as <code>/cross-critique src/accounts</code>, for a full run on it.`));
+    return out;
+  },
+  nothing: () => [
+    you('<code>/cross-critique</code>'),
+    work(['▸ nothing changed since the last commit, and no earlier critique is open']),
+    bot('Nothing has changed since your last commit, so I have nothing to look at by default. What should I critique: a folder (such as <code>src/shopping</code>), a finished plan, or everything?'),
+  ],
+  words: () => [
+    you('can you find everything wrong with my app?'),
+    bot('Want me to open <b>/cross-critique</b> on the whole recipe app? It looks for what\'s broken, badly designed or could be better, and makes a ticket for each. It changes no code. On a whole app it will likely want a test team, so it takes a while and starts several agents. (yes/no)'),
+  ],
+};
+
+let current = 'small';
+function render(step) {
+  const chat = document.getElementById('chat');
+  chat.innerHTML = flows[current](step).join('');
+  chat.querySelectorAll('[data-a]').forEach(b => b.onclick = () => render(b.dataset.a));
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  t.classList.add('on'); current = t.dataset.v; render();
+});
+render();
+</script>
+</body>
+</html>

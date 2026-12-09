@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Task 29.3: /cross-design's side</title><style>
+html,body{margin:0;height:100%;font:17px/1.5 -apple-system,system-ui,sans-serif;background:#2b2d42;color:#222}
+.slide{display:none;position:absolute;inset:24px;background:#fff;border-radius:12px;padding:32px 46px;overflow:auto}.slide.on{display:block}
+h1{margin:0 0 6px;font-size:1.6rem}h2{margin:0 0 14px;font-size:1.35rem}.sub{color:#666}
+.num{position:absolute;right:22px;bottom:14px;color:#999;font-size:.85rem}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}.step{flex:1;min-width:150px;background:#f3f0fa;border:1px solid #c9bfe8;border-radius:8px;padding:10px;font-size:.9rem}
+.arr{align-self:center;color:#999;font-size:1.3rem}
+pre{background:#f6f6f2;border-radius:8px;padding:12px 14px;font-size:.82rem;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f0f0ea}
+.box{display:inline-block;border:2px solid #4a6fa5;border-radius:6px;padding:2px 9px;background:#eef3fb;margin:3px;font-size:.88rem}
+.new{border-color:#2e7d32;background:#e8f5e9}.later{border-style:dashed;color:#777}
+.guess{background:#fff1c2;color:#7a5a00;font-size:.75rem;font-weight:700;border-radius:10px;padding:1px 8px}
+code{background:#eee;padding:0 4px;border-radius:4px;font-size:.88em}
+</style></head><body><section class="slide"><h1>Task 29.3: /cross-design's side</h1><p class="sub">Changes in <code>skills/cross-design/SKILL.md</code> and <code>playbooks/exists.md</code>, after plan 25 is in main.</p></section><section class="slide"><h2>Four cases</h2><table><tr><th>You…</th><th>/cross-design…</th></tr><tr><td>bring a critique ticket</td><td>starts from it, reads only the code it names</td></tr><tr><td>ask about code an open ticket covers</td><td>links to it and starts from it</td></tr><tr><td>ask about unchanged code a ticket you closed covers</td><td>says you closed it and when, and asks whether to go on</td></tr><tr><td>agree a design that started from a ticket</td><td>adds one comment to it: the picture and one line</td></tr></table><p>Without GitHub, that comment goes in the ticket's file in <code>critique/</code>, the one exception to "nothing in the project changes".</p></section><section class="slide"><h2>Done when</h2><ul><li>Live runs 6 (bring the ticket) and 7 (closed ticket) pass both judges.</li><li>Plan 25's live runs still pass.</li><li>Global demo 03 matches what happens.</li></ul></section><script>const S=[...document.querySelectorAll('.slide')];let i=0;S.forEach((s,k)=>{const n=document.createElement('div');n.className='num';n.textContent=(k+1)+' / '+S.length;s.appendChild(n)});
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i))}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+document.addEventListener('click',e=>go(e.clientX>innerWidth/2?i+1:i-1));go(0)</script></body></html>

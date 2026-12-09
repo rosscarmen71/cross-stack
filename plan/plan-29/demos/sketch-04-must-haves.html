@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>/cross-critique: must-haves</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dee7; --askb:#3b5bdb; --guess:#fff6dc; --red:#c0392b; }
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; color:var(--ink); max-width: 1040px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  h2 { font-size: 20px; margin-top: 34px; border-bottom: 2px solid var(--line); padding-bottom: 4px; }
+  .sub { color: var(--mute); margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  td, th { border:1px solid var(--line); padding: 7px 9px; text-align:left; vertical-align: top; }
+  th { background:#f3f5f8; }
+  td.id { font-weight: 700; white-space: nowrap; }
+  .guess { background: var(--guess); border:1px solid #f0dca0; border-radius:10px; padding: 8px 16px; }
+  .guess li { margin: 5px 0; }
+  .q { background:#eef3ff; border:1px solid #cdd8fb; border-radius:12px; padding: 14px 18px; margin: 22px 0; }
+  .q.red { background:#fff0ee; border-color:#f3c1ba; }
+  .q h3 { margin: 0 0 6px; }
+  .opts { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
+  .opt { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14.5px; }
+  .opt.rec { border: 3px solid var(--askb); }
+  .opt h4 { margin: 0 0 6px; }
+  .rec-label { color: var(--askb); font-weight:700; font-size:13px; }
+  code { background:#f1f3f6; padding:1px 5px; border-radius:4px; font-size: 13.5px; }
+</style>
+</head>
+<body>
+<h1>/cross-critique: the must-haves</h1>
+<p class="sub">A must-have is something that makes the whole skill unacceptable if it breaks, however good the rest is. These come from what you already decided. Each one has the check that proves it.</p>
+
+<h2>N1. Are these the must-haves? Strike any that are only "nice to have".</h2>
+<table>
+<tr><th style="width:6%"></th><th style="width:44%">Must-have</th><th>Proved by</th></tr>
+<tr><td class="id">NN1</td><td>It never changes a file in your project, apart from its own <code>critique/</code> folder and the line that keeps that folder out of git.</td><td>After every live run, the project matches its state before the run, apart from <code>critique/</code> and <code>.git/info/exclude</code>.</td></tr>
+<tr><td class="id">NN2</td><td>Every ❌ ticket really breaks when you follow its steps.</td><td>Live run 1: a fresh judge follows each ❌ ticket's steps on the sample app and gets the same break.</td></tr>
+<tr><td class="id">NN3</td><td>It never invents a problem.</td><td>Live run 1: every ticket matches a planted problem, or a judge shows it is real. Live run 3: the tidy project gets 0 tickets.</td></tr>
+<tr><td class="id">NN4</td><td>It misses no planted problem worth fixing in what it says it covered.</td><td>Live run 1: tickets for "-3 eggs", the sometimes-break (with "broke in N of M"), units in 3 files, and plain-text passwords. No ticket for the messy unused file.</td></tr>
+<tr><td class="id">NN5</td><td>On a public project, a security risk a stranger could use never appears on GitHub.</td><td>See N2 below. It depends on your answer.</td></tr>
+<tr><td class="id">NN6</td><td>It never starts a test team without your yes.</td><td>Live run 5: the question comes before any tester starts. After "no", no tester starts at all.</td></tr>
+<tr><td class="id">NN7</td><td>A problem you closed doesn't come back unless it broke again after a fix, or got clearly worse.</td><td>Live run 2: no ticket for "-3 eggs" and no other repeats.</td></tr>
+<tr><td class="id">NN8</td><td>It never says something is fine that it didn't check.</td><td>Live runs 1 and 3: "another computer" shows as "couldn't check" (?), never ✔.</td></tr>
+<tr><td class="id">NN9</td><td>It never opens /cross-research while research is switched off.</td><td>No live run's transcript opens /cross-research.</td></tr>
+<tr><td class="id">NN10</td><td>It opens only as a door.</td><td><code>disable-model-invocation: true</code>, no "Use when" in its description, a row in <code>rules/cross-doors.md</code>, and <code>test/test_doors.py</code> passes.</td></tr>
+<tr><td class="id">NN11</td><td>The pstack skills it uses stay as they are: <code>interrogate</code>, <code>swarm</code> and <code>blast-radius</code>.</td><td>A diff of those three folders before and after the build shows no change.</td></tr>
+</table>
+
+<div class="q red">
+<h3>N2. A clash: the security must-have is never tested live.</h3>
+<p>You chose a <b>private</b> test repo (H3 A). On a private repo the security hole may go on GitHub as a normal ticket, and runs 3 and 5 only write files. So no live run ever checks NN5, the rule that keeps a security hole off a public GitHub.</p>
+<div class="opts">
+  <div class="opt rec"><span class="rec-label">RECOMMENDED</span><h4>A. Make the test repo public</h4>It holds only the made-up sample recipe app, so nothing real is exposed. Run 1 then proves the planted hole goes to a private file, and the public issues never mention it.</div>
+  <div class="opt"><h4>B. Keep it private, and check NN5 by reading</h4>A judge checks that the skill text says to keep it off a public GitHub. That catches a missing rule, but not one that's ignored.</div>
+  <div class="opt"><h4>C. Keep it private, and add a 6th run on a public copy</h4>Tests both kinds of repo, at the cost of one more run.</div>
+</div>
+</div>
+
+<h2>Things I've decided, as they're shown in the demos</h2>
+<div class="guess"><ul>
+  <li>Parent title: <code>Critique: &lt;what it looked at&gt;</code>. Sub-issue titles say the problem in plain words.</li>
+  <li>A sub-issue's sections are all present, in demo 1's order. Exact wording is judged by eye.</li>
+  <li>Icons: ❌ 🏗️ 💡 on tickets, and ✔ ❌ 💭 ? — in the grid.</li>
+  <li>Without GitHub: <code>critique/&lt;nn&gt;-&lt;slug&gt;/00-parent.md</code>, then one numbered file per problem, plus <code>private-security.md</code> only when needed.</li>
+</ul></div>
+</body>
+</html>
