@@ -32,6 +32,9 @@ KEPT_SHA = {
     AGENT: "8ac1f93108398464b019920ded7f83d7c4e9f41f4e36dc9325fc7d12f62b0561",
 }
 # The start of every line this Task changes or adds (slides 2 to 4 and the description).
+# Plan 23 adds this line to every skill and agent, after this Task fixed KEPT_SHA.
+PLAN_23_LINE = "Before anything else, read `"
+
 CHANGED = {
     SKILL: ["description: ", "* **Ask only before the Research Agent starts.**", "* Close one check",
             "  1. **What the research is for.**", "1. **Read the check", "2. **A human caller is asked only",
@@ -321,7 +324,8 @@ class OnlyTheseLinesChange(Check):
             fence = snippet(step(text, 4)) if rel == SKILL else None
             drop = set(fence.splitlines()) | {"   ```sh", "   ```"} if fence else set()
             kept = [l for l in text.splitlines()
-                    if l.strip() and l not in drop and not any(l.startswith(s) for s in starts)]
+                    if l.strip() and l not in drop and not l.startswith(PLAN_23_LINE)
+                    and not any(l.startswith(s) for s in starts)]
             now = sha("\n".join(kept))
             self.note("%s: %d kept lines, sha %s" % (rel, len(kept), now))
             if now != KEPT_SHA[rel]:

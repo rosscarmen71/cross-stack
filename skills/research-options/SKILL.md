@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Research Options
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
 ## Goal
 
 Turn the user's choice into one options report backed by sources. Check the request, then hand a fixed five-item brief to the Research Agent (`cross-research-chef`), which runs `method.md` in the background and lays out the report with `template.md`. Pass its report on unchanged, and save it only when asked.
