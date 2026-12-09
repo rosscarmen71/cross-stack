@@ -20,9 +20,20 @@ EXPECTED = ["get-specific", "get-sharp", "get-measurable", "clarify-first", "pre
             "test-behavior-not-implementation", "decompose-tasks"]
 
 
+INTERVIEWS = ["skills/grill-what/SKILL.md", "skills/grill-how/SKILL.md", "skills/grill-non-negotiables/SKILL.md"]
+
+
 def cross_plan_principles(text):
+    """Every principle cross-plan applies: its ## Principles list, and (altered for plan 26, whose new
+    principle-ask-only-real-choices reaches cross-plan only through its interviews) every principle named on the
+    **Principles:** line of an interview it runs."""
     end = section(text, r"^Principles$", level=2) or ""
-    return re.findall(r"^\s*\*\s+\*\*`(principle-[a-z0-9-]+)`\*\*", end, re.M)
+    names = re.findall(r"^\s*\*\s+\*\*`(principle-[a-z0-9-]+)`\*\*", end, re.M)
+    for rel in INTERVIEWS:
+        for line in (read(rel) or "").splitlines():
+            if line.startswith("**Principles:**"):
+                names += [n for n in re.findall(r"`(principle-[a-z0-9-]+)`", line) if n not in names]
+    return names
 
 
 def entries(page):

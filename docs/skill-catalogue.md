@@ -24,9 +24,8 @@ Typed by you, the three research skills give the key points in chat and open the
 | `grill-what` | Interviews you about what you want and what done means. Never asks how. | mine |
 | `grill-how` | Interviews you about how an already-defined request should be done. Never asks what. | mine |
 | `grill-non-negotiables` | Finds every requirement you will not compromise on and makes each measurable. | mine |
-| `grill-what-with-docs`, `grill-how-with-docs` | The same interviews, also updating the glossary and ADRs as they go. | mine |
-| `grill-with-docs`, `domain-modeling` | A general interview with docs, and glossary and ADR upkeep. | adapted from Matt Pocock |
-| `grilling`, `grill_me` | The base interview skills. | Matt Pocock, with one added line, in [`third-party/matt_pocock`](../skills/third-party/matt_pocock) |
+| `domain-modeling` | A general interview with docs, and glossary and ADR upkeep. | adapted from Matt Pocock |
+| `grilling` | The base interview skill. | Matt Pocock, edited in place, in [`third-party/matt_pocock`](../skills/third-party/matt_pocock) |
 
 **Principles**
 
@@ -38,10 +37,11 @@ Principles that every skill reads at its start:
 |---|---|
 | `principle-work-like-a-professional` | Always, from the start of every skill and agent: ask what a top professional would do and ask here. Type it for a list of what you're missing. |
 
-Short rules the other skills cite by name. Eight are mine:
+Short rules the other skills cite by name. Nine are mine:
 
 | Principle | Apply when |
 |---|---|
+| `principle-ask-only-real-choices` | About to give the user multiple choice, or a choice comes up: 2 to 4 good options, the user decides only what they would notice, the rest is listed under "I decided these". |
 | `principle-decompose-tasks` | Work is too large to verify in one pass: break it into modular pieces and mark what can run in parallel. |
 | `principle-extensive-verification` | Changing a Verification Layer: every requirement, rule and example gets its own Check. |
 | `principle-incremental-verification` | Work is built in pieces: every Check runs on its own, and each piece is checked the moment it exists. |
