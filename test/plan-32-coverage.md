@@ -6,7 +6,9 @@
 * **Plan 32 only:** `python3 -m unittest discover -s test/plan_32 -t .`
 * **Per Task:**
   * Task 32.1: `python3 -m unittest test.plan_32.test_task_1_checker`
+  * Task 32.2: `python3 -m unittest test.plan_32.test_task_2_one_set`
 * **Sample layers:** `test/fixtures/plan-32/layers/<name>/`, each a small project root with `checks.txt` (what its `List all`, `cat checks.txt`, prints) and `test/coverage/`. Every sample but `booking` is `booking` with one thing broken. A Check copies `booking` into a scratch git repo on `main`, branches off and lays the sample over it, so the history rule compares with a real merge-base.
+* **Skill text:** `/cross-verification` is Markdown an agent follows, so Task 32.2's Checks assert the instruction text an agent reads. The live behavior is proven by the practice runs (plan level).
 * **Verify skill:** `.claude/skills/verify-cross-skills/SKILL.md`. No Check of this plan is visual: the checker's surface is its terminal output, which the Checks read whole.
 * **Evidence:** `test/evidence/plan-32/<task-n or plan>/<check>/` (git-ignored): `log.txt` with every command and its output, `output.txt` with the checker's last output.
 
@@ -30,3 +32,21 @@ Statuses: `new` (red now), `guard` (true now, must stay true), `altered` (an exi
 | `--task 3.2` prints one run command per line and nothing else | `Questions.test_task_prints_one_run_command_per_line_and_nothing_else` | as above | `test/evidence/plan-32/task-1/test_task_prints_one_run_command_per_line_and_nothing_else/` | new |
 | `--check` prints the Area, what it requires today, its labels and every history row | `Questions.test_check_prints_area_requirement_labels_and_every_history_row`, `Questions.test_check_of_a_removed_check_still_shows_its_history` | as above | `test/evidence/plan-32/task-1/test_check_*/` | new |
 | Other Specs: every named sample layer exists | `Samples.test_every_sample_the_sub_plan_names_exists` | `python3 -m unittest test.plan_32.test_task_1_checker.Samples` | `test/evidence/plan-32/task-1/test_every_sample_the_sub_plan_names_exists/` | new |
+
+## Task 32.2
+
+| item | check | run command | evidence | status |
+|---|---|---|---|---|
+| Spec: a Layer File → `one-set.md`; per-plan maps and no Layer File → `from-existing.md`; neither → from scratch | `LayoutTest.test_step_1_tells_the_four_layouts_apart, LayoutTest.test_step_3_picks_the_playbook_by_the_layout` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
+| Both layouts → stop before writing, name the files, half moved | `LayoutTest.test_step_1_tells_the_four_layouts_apart` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
+| `from-existing.md` gains one first line | `LayoutTest.test_from_existing_first_line_says_it_is_for_old_projects` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
+| Output shows the one set; old-layout text stays reachable (Other Specs) | `LayoutTest.test_output_shows_the_one_set_and_keeps_the_old_layout, FromScratch.test_old_per_plan_map_stays_reachable_for_from_existing` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
+| `from-scratch.md` writes the Layer File, one map per Area, Area folders, Area Evidence | `FromScratch.test_writes_the_layer_file_one_map_per_area_and_area_folders` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
+| Spec: existing tests sorted in as `by hand`, unchanged | `FromScratch.test_existing_tests_are_sorted_in_unchanged_as_by_hand` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
+| `one-set.md` has steps 1 to 5 and the two sections; step 1 reads the Layer File and runs the checker | `OneSetPlaybook.test_has_the_five_steps_and_the_two_sections, OneSetPlaybook.test_step_1_reads_the_layer_file_and_runs_the_checker` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
+| Demo 01 paths 1 to 7 | `OneSetPlaybook.test_path_1_* to test_path_7_*` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
+| Demo 01 rules: history only added to, label forms, skill labels kept; never changed only because it fails | `OneSetPlaybook.test_rules_history_only_added_labels_and_skill_labels_kept, OneSetPlaybook.test_never_changed_only_because_it_fails` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
+| Guard bullet: run-only label, deleted when the plan finishes | `SkillSteps.test_guard_bullet_labels_run_only_and_keeps_run_scoped_for_old_projects` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
+| Steps 4 to 7: batches by Area, rows and history, checker fails the layer, every changed map returned | `SkillSteps.test_step_4_*, test_step_5_*, test_step_6_*, test_step_7_*` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
+| The agent and the two principles change only the named lines | `AgentAndPrinciples.*` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
+| Practice runs 1 and 2, and two judges | see Plan level | see Plan level | `plan/plan-32/evidence/` | new |

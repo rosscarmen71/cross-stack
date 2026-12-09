@@ -1,3 +1,5 @@
+Only for a project filed by plan. A one-set project uses `./one-set.md`.
+
 ## Verification Layer From The Existing Layer
 
 Extend and adjust the project's existing Verification Layer to cover the given plan and/or Tasks.
