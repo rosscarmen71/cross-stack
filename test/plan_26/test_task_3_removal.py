@@ -5,7 +5,7 @@ import re
 import subprocess
 import unittest
 
-from test.helpers.base import ROOT, Check, path, read
+from test.helpers.base import ROOT, Check, path, read, run_scoped
 from test.plan_26 import (CP_STEP31_NEW, REMOVED_FOLDERS, REMOVED_SKILLS, USER_GRILL_ME_COPY,
                           USER_GRILL_ME_SHA256, expected_text)
 
@@ -58,6 +58,10 @@ class Removal(Check):
     def test_cross_plan_step_3_1_runs_grill_how_with_domain_modeling(self):
         text = self.require("skills/cross-plan/SKILL.md")
         self.assertIn("1. **Determine `how` to close the delta.** " + CP_STEP31_NEW, text)
+
+    @run_scoped
+    def test_cross_plan_changes_only_the_named_lines(self):
+        text = self.require("skills/cross-plan/SKILL.md")
         self.assertEqual(text, expected_text("skills/cross-plan/SKILL.md"), "lines of /cross-plan outside the named ones changed")
 
     def test_guides_keep_the_kept_skills_in_their_rows(self):

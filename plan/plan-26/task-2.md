@@ -1,6 +1,6 @@
 # Sub-plan: Words wait in the plan
 
-**plan-id:** 26  ·  **task-id:** 26.2  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 26  ·  **task-id:** 26.2  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:**
 
