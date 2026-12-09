@@ -15,6 +15,8 @@
 | [`cross-prototype`](../skills/cross-prototype/SKILL.md) | Shows how something could look or work in small versions that really run. Asks before it builds, and keeps only your pick and a note, on a side branch. Adapted from Matt Pocock's `prototype`. |
 | [`cross-design`](../skills/cross-design/SKILL.md) | Helps decide any system or architecture question that other parts depend on: something new, something that exists, or one decision. Ends on a design you agree on, as a picture plus a story. Changes no code and keeps nothing. |
 
+Typed by you, the three research skills give the key points in chat and open the whole report as a Report Page, a drawn page with the camps side by side. Another skill gets the text only.
+
 **Interview skills**
 
 | Skill | What it does | From |
