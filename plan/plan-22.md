@@ -186,3 +186,6 @@ Measured on 2026-12-08 against pstack 0.15.36 (`~/.claude/plugins/cache/cursor-p
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-09: Tasks 22.1 to 22.7 built on branch `worktree-plan-22`. 22.1's shared notes (`claude-code.md`, `ADAPTED.md`) were written first, then 22.1 to 22.5 ran together, 22.6 after 22.5, and 22.7 last.
+- 2026-12-09: The user chose to keep the link `~/.claude/skills/sharpen`. The final verification line saying it no longer exists is not met, by the user's choice.
+- 2026-12-09: The user chose to skip the live runs of `/how`, `/why` and `/correct`. The three "Done when" lines for them, NN3's check after the `/correct` runs, and NN6 were not run. The text checks (`plan/plan-22/run/pstack.py`) and three fresh judges' comparisons with pstack 0.15.36 stand in their place.
