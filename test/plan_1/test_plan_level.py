@@ -11,7 +11,7 @@ from test.plan_5 import NEW_CONTENT as PLAN_5_PLAYBOOKS
 
 PLAN_24_DELTA = ["skills/cross-plan/SKILL.md", "skills/grill-how/SKILL.md"]
 PLAN_26_DELTA = ["skills/cross-plan/SKILL.md", "skills/grill-what/SKILL.md", "skills/grill-how/SKILL.md",
-                 "skills/grill-non-negotiables/SKILL.md"]
+                 "skills/grill-non-negotiables/SKILL.md", "skills/cross-plan/templates/plan.md"]
 
 
 def ignored(rel):
@@ -66,7 +66,7 @@ class PlanLevel(Check):
         plan 24 (plan/plan-24.md How): it also allows plan 24's lines in skills/cross-plan/SKILL.md and
         skills/grill-how/SKILL.md. That those files only gain lines is checked by
         plan/plan-24/evidence/check_additions_only.py. Altered for plan 26 (plan/plan-26.md Current Delta): it also
-        allows plan 26's lines in the four files of PLAN_26_DELTA, whose exact text is held by test/plan_26."""
+        allows plan 26's lines in the five files of PLAN_26_DELTA, whose exact text is held by test/plan_26."""
         before = snapshot()["protected_skills_sha256"]
         now = {}
         for top in ("skills/cross-plan", "skills/grill-what", "skills/grill-how", "skills/grill-non-negotiables"):
