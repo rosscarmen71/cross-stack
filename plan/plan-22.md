@@ -1,7 +1,7 @@
 
 # Plan: The pstack skills
 
-**id:** 22  ·  **Date:** 2026-12-08  ·  **Status:** in progress
+**id:** 22  ·  **Date:** 2026-12-08  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 

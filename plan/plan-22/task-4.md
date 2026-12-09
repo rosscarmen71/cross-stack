@@ -1,6 +1,6 @@
 # Sub-plan: Design, contests and long jobs
 
-**plan-id:** 22  ·  **task-id:** 22.4  ·  **Date:** 2026-12-08  ·  **Status:** in progress
+**plan-id:** 22  ·  **task-id:** 22.4  ·  **Date:** 2026-12-08  ·  **Status:** done
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
