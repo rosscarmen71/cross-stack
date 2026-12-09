@@ -81,6 +81,18 @@ REPLACED = {
     BUILD: ['    d.n("m", 1, 0, "step", "Demo menu: at least 3 ideas")'],
 }
 
+
+def without_replaced(lines, rel):
+    """lines with the first line that starts with each REPLACED prefix of rel removed. Only the first goes, because
+    4.4's "For each `Task`, in id order:" is replaced and 6.3's identical line is kept."""
+    lines = list(lines)
+    for prefix in REPLACED[rel]:
+        hit = next((i for i, l in enumerate(lines) if l.startswith(prefix)), None)
+        if hit is not None:
+            del lines[hit]
+    return lines
+
+
 # The `Principles:` lines the How extends, as (the line before the build, the rule added at its end).
 PRINCIPLES_ADDED = [
     ("Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-prefer-visual-explanation`.",

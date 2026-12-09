@@ -7,7 +7,7 @@ import re
 import unittest
 
 from test.helpers.base import Check, added_lines, baseline, missing_in_order, path, section, run_scoped
-from test.plan_28 import REPLACED as PLAN_28_REPLACED, other_specs as plan_28_specs
+from test.plan_28 import other_specs as plan_28_specs, without_replaced
 
 FILE = "skills/cross-plan/SKILL.md"
 PRINCIPLES_LINE = re.compile(r"^\s*(\*\*Principles:\*\*|\*\*Principles\*\*:|Principles:)\s*(.*)$")
@@ -206,7 +206,7 @@ class CrossPlan(Check):
         new_steps = [l for l in new if STEP_HEADING.match(l) and l != "### 3.0. Design First?"]
         self.note("old step headings: %d, new: %d" % (len(old_steps), len(new_steps)))
         self.assertEqual(new_steps, old_steps, "a step heading was added, removed, renamed or renumbered")
-        missing = [l for l in missing_in_order(old, new) if not any(l.startswith(r) for r in PLAN_28_REPLACED[FILE])]
+        missing = missing_in_order(without_replaced(old, FILE), new)
         self.note("existing lines missing or reordered: %r" % missing)
         self.assertEqual(missing, [], "existing lines of %s were deleted or reworded" % FILE)
 
@@ -230,7 +230,7 @@ class CrossPlan(Check):
         old = (section(baseline("2", FILE), r"^4\. Create The Roadmap", level=2) or "").splitlines()
         new = (section(self.require(FILE), r"^4\. Create The Roadmap", level=2) or "").splitlines()
         plan_28 = {l for task in (3, 4) for p in plan_28_specs(task) for l in p.text.splitlines()}
-        missing = [l for l in missing_in_order(old, new) if not any(l.startswith(r) for r in PLAN_28_REPLACED[FILE])]
+        missing = missing_in_order(without_replaced(old, FILE), new)
         extra = [l for l in added_lines(old, new) if l.strip() and not PRINCIPLES_LINE.match(l) and l not in plan_28]
         self.note("section 4: missing %r, added non-Principles lines %r" % (missing, extra))
         self.assertEqual(missing, [], "section 4 lost or changed lines")
