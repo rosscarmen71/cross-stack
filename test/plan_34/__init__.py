@@ -1,0 +1,165 @@
+"""Checks of plan/plan-34.md (Tests you can trust).
+
+The skills and agents this plan changes are Markdown an agent follows, so most Checks read the instruction text an
+agent reads, through the file a person opens (a skill's SKILL.md, a playbook, an agent definition, a guide). The
+pieces with a runtime are reached from outside, as a user or an agent meets them: the guard hook is run as its own
+process with the JSON Claude Code sends it, the diagram is opened in headless Chrome, and the sample layer of
+Non-negotiable 1 is run with its own runner in a scratch copy. The live behavior (an agent following the skills) is
+proven by the practice runs, which need a signed-in test home (see test/plan-34-coverage.md).
+
+Every failure message says what was expected and what was found."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from test.helpers.base import FIXTURES, ROOT, Check, baseline, path, read, section
+
+SKILL = "skills/cross-verification/SKILL.md"
+SCRATCH = "skills/cross-verification/playbooks/from-scratch.md"
+EXISTING = "skills/cross-verification/playbooks/from-existing.md"
+NEVER_WEAKEN = "skills/principle-never-weaken-a-check/SKILL.md"
+CATALOGUE = "docs/skill-catalogue.md"
+JUDGE = "agents/cross-judge-chef/AGENT.md"
+HANDLER = "agents/cross-verification-chef/AGENT.md"
+HANDLE_TASK = "skills/cross-execute/playbooks/handle-task.md"
+HANDLE_VERIFICATION = "skills/cross-execute/playbooks/handle-verification.md"
+EXECUTE = "skills/cross-execute/SKILL.md"
+PLAN_FILES = "docs/plan-files.md"
+JUDGE_PAGE = "docs/judge-decision.md"
+JUDGE_SVG = "docs/images/judge-decision.svg"
+HOOK = "agents/hooks/guard-verification-layer.py"
+
+TASK_1_FILES = [SKILL, SCRATCH, EXISTING, NEVER_WEAKEN, CATALOGUE]
+TASK_2_FILES = [JUDGE, HANDLER, HANDLE_TASK, HANDLE_VERIFICATION, EXECUTE, PLAN_FILES, JUDGE_PAGE, JUDGE_SVG, HOOK]
+SAMPLE = os.path.join(FIXTURES, "plan-34", "layers", "unclear")
+SAMPLE_RUN = [sys.executable, "-m", "unittest", "discover", "-s", "test", "-t", ".", "-p", "check_*.py", "-v"]
+
+
+def clip(text, limit=400):
+    text = re.sub(r"\s+", " ", text or "").strip()
+    return text if len(text) <= limit else text[:limit] + " …"
+
+
+def numbered_item(block, number):
+    """The text of the top-level numbered item `<number>. ` of a block, with its indented lines, or None."""
+    lines = (block or "").splitlines()
+    out, inside = [], False
+    for line in lines:
+        if re.match(r"^\d+\. ", line):
+            if inside:
+                break
+            inside = line.startswith("%d. " % number)
+        elif inside and re.match(r"^#", line):
+            break
+        if inside:
+            out.append(line)
+    return "\n".join(out) if out else None
+
+
+def item_named(block, bold, stop=r"^(\d+\. |\* \*\*|#)"):
+    """The numbered item or bullet whose text starts with `**<bold>`, up to the next item, bullet or heading."""
+    lines = (block or "").splitlines()
+    out = []
+    for line in lines:
+        if out and re.match(stop, line):
+            break
+        if not out and re.match(r"^\s*(\d+\.|\*)\s+\*\*" + re.escape(bold), line, re.I):
+            out.append(line)
+        elif out:
+            out.append(line)
+    return "\n".join(out) if out else None
+
+
+def numbers_dropped(line):
+    """A line with its leading list number taken out, so an item renumbered by an allowed insertion still matches."""
+    return re.sub(r"^(\s*)\d+\.\s", r"\1#. ", line)
+
+
+def kept_in_order(old_lines, new_lines):
+    """Lines of old_lines not found, in order, in new_lines (a renumbered list item counts as found)."""
+    new = [numbers_dropped(l) for l in new_lines]
+    j, missing = 0, []
+    for line in old_lines:
+        want = numbers_dropped(line)
+        k = j
+        while k < len(new) and new[k] != want:
+            k += 1
+        if k == len(new):
+            missing.append(line)
+        else:
+            j = k + 1
+    return missing
+
+
+class Plan34Check(Check):
+    PLAN = "34"
+
+    def text_of(self, rel):
+        """The text of a project file; the Check fails, saying what it expected and found, when it is missing."""
+        text = read(rel)
+        if text is None or not text.strip():
+            self.note("MISSING OR EMPTY: %s" % rel)
+            self.fail("expected %s to exist with text, found %s" % (rel, "no file" if text is None else "an empty file"))
+        return text
+
+    def part(self, found, what, rel):
+        if found is None:
+            self.note("NOT FOUND: %s in %s" % (what, rel))
+            self.fail("expected %s in %s, found no such part" % (what, rel))
+        self.note("--- %s in %s ---\n%s" % (what, rel, found))
+        return found
+
+    def expect(self, text, needles, where, flags=re.I | re.S):
+        """Every regex in needles is found in text; the failure names each missing one and what the text says."""
+        absent = []
+        for needle in needles:
+            hit = re.search(needle, text or "", flags)
+            self.note("%-70s %s" % (needle, ("found: %r" % clip(hit.group(0), 160)) if hit else "NOT FOUND"))
+            if not hit:
+                absent.append(needle)
+        if absent:
+            self.fail("expected %s to say: %s; found: %r" % (where, " | ".join(absent), clip(text)))
+
+    def expect_not(self, text, needles, where, flags=re.I | re.S):
+        present = []
+        for needle in needles:
+            hit = re.search(needle, text or "", flags)
+            self.note("%-70s %s" % ("must be gone: " + needle, ("STILL THERE: %r" % clip(hit.group(0), 160)) if hit else "gone"))
+            if hit:
+                present.append(hit.group(0))
+        if present:
+            self.fail("expected %s no longer to say: %s; found it still there" % (where, " | ".join(map(repr, present))))
+
+    # The sample layer of Non-negotiable 1, run as its own project with its own runner.
+    def run_sample(self):
+        """Run the sample layer in a scratch copy; returns {check name: runner outcome line}, after saving the output."""
+        root = tempfile.mkdtemp(prefix="cross-check-plan-34-")
+        self.addCleanup(shutil.rmtree, root, True)
+        shutil.copytree(SAMPLE, root, dirs_exist_ok=True)
+        proc = subprocess.run(SAMPLE_RUN, cwd=root, capture_output=True, text=True, timeout=120)
+        out = proc.stdout + proc.stderr
+        self.save("sample-run.txt", "$ %s\n%s\nexit %d\n" % (" ".join(SAMPLE_RUN[2:]), out, proc.returncode))
+        outcomes = {}
+        for name, outcome in re.findall(r"^(test_\w+) \([^)]*\)(?:\n[^\n]*?)? \.\.\. (.+)$", out, re.M):
+            outcomes[name] = outcome.strip()
+        self.note("sample outcomes: %r" % outcomes)
+        want = {"test_prints_hello_sam": r"^ok$", "test_reads_the_name_from_the_command_line": r"^ERROR$",
+                "test_logs_each_greeting_with_its_time": r"^skipped 'not written yet'$",
+                "test_greeting_passes_the_linter": r"^skipped 'could not run: cross-sample-greeting-linter not found'$",
+                "test_greeting_feels_friendly": r"^FAIL$"}
+        wrong = {k: outcomes.get(k) for k, v in want.items() if not re.match(v, outcomes.get(k) or "")}
+        if wrong:
+            self.fail("expected the sample layer to give one pass, one crash, one skip, one missing tool and one "
+                      "needs-human, found %r" % wrong)
+        return outcomes
+
+
+def run_hook(agent, payload):
+    """(exit code, stderr) of the guard hook run as Claude Code runs it, as its own process with JSON on stdin."""
+    proc = subprocess.run([sys.executable, path(HOOK), agent], input=json.dumps(payload),
+                          capture_output=True, text=True, timeout=30)
+    return proc.returncode, proc.stderr
