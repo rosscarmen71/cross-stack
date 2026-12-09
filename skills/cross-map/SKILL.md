@@ -24,7 +24,7 @@ An idea has arrived with too much undecided for one chat. Find the way to its **
 * **One ticket per chat.** Research is the exception: it runs in the background beside the ticket.
 * **Nothing is deleted.** Closed tickets, old answers and struck-through lines stay.
 * **Commit only research and prototype files**, each on a branch of its own that is never merged ([Files on their own branch](#files-on-their-own-branch)). Never commit anything else, and never open a PR. Plans, ADRs and glossary entries stay uncommitted for the user.
-* **Show names, never bare numbers.** Write every map and ticket as its name with the link inside it, in tables and "waits for" lists too. When you tell the user to type `/cross-map <map>`, write the map's full link or path, never its number. Before you send any message or write on the tracker, replace every `#<number>` in it with the ticket's name: "waits for #13" becomes "waits for [Grill: How do people log in?](<link>)".
+* **Show names, never bare numbers.** Write every map and ticket as its name with the link inside it, in tables and "waits for" lists too. When you tell the user to type `/cross-map <map>`, write the map's full link or path, never its number. Before you send any message or write on the tracker, replace every `#<number>` in it with the ticket's name: "waits for #13" becomes "waits for [Grill: How do people log in?](<link>)". The user's own words are the exception: they stay as they were said.
 * **Start every name with its type.** The name is the title on the tracker. A map's name is `Map: ` and a short title, such as "Map: Verification layer redesign". A ticket's name is `Grill: `, `Prototype: `, `Research: `, `Plan: ` or `Errand: `, matching its type, and then its question or errand in a few plain words, such as "Grill: How do people log in?". Leave the type out of file, folder and branch names.
 
 ## The Map
@@ -36,15 +36,19 @@ The map is an index. It has five sections, in this order: Destination, Notes, De
 
 ### Tickets
 
-Each ticket is a **child issue** of the map; the tracker's issue id is its identity. In a local map, it is a file of its own. Its body is the question, sized to one 100K token agent session:
+Each ticket is a **child issue** of the map; the tracker's issue id is its identity. In a local map, it is a file of its own. Its body is the question, sized to one 100K token agent session, then the user's words in full and what was going on when they said them, if any:
 
 ```markdown
 ## Question
 
 <the decision or investigation this ticket resolves>
+
+## What the user said, in full
+
+## What was going on
 ```
 
-Split a question that looks bigger. The size is a guideline: never cut a chat off for running over, and plan tickets are exempt.
+A ticket still settles one question, however long the user's words are. Split a question that looks bigger. The size is a guideline: never cut a chat off for running over, and plan tickets are exempt.
 
 Each ticket carries a `cross-map:<type>` label, one of `grill`, `prototype`, `research`, `plan`, `errand` (see [Ticket Types](#ticket-types)). `cross-map:` labels are the only labels a map and its tickets carry, never a triage label like `ready-for-agent`: they are decisions, not implementation work. A local ticket has a `**Type:**` line instead.
 
@@ -55,6 +59,17 @@ Blocking, or what a ticket waits for, uses the tracker's **native** dependency r
 A ticket on the frontier is **ready**, with two exceptions. A prototype ticket is not ready while the `cross-prototype` skill is not installed, and a research ticket is not ready while `playbooks/research.md` says research is switched off. Tell the user what those wait for.
 
 The answer isn't part of the body; it's recorded on resolution (see [Work One Ticket](#3-work-one-ticket)). Assets created while resolving a ticket are linked from the ticket, not pasted in.
+
+### The user's words
+
+What the user says goes on the ticket it is about, so that the next chat understands it as well as this one. Lean towards putting in more, never less.
+
+* **What goes in.** Their whole message, word for word, never only the part with the reason. Put it in when they ask ("add what I just said", or anything like it), however long it is, even if part of it is about something else. Put it in without being asked whenever it explains why, says what they love or hate, or gives an example. When it is unclear whether it matters, put it in.
+* **What does not.** A short reply with no reason and no example, such as "yes", "2" or "that was garbage", is never copied as a message of its own, even when it says what they love or hate. It counts only as their answer. This rule wins when you are unsure.
+* **Where.** Every ticket the message is about gets all of it. The message that starts a map goes in the map's Notes. When a ticket is made, the words go in its text after the question. Words said later go in a comment of their own, right away, because earlier text is never edited. Write them as `templates/ticket.md` says.
+* **Nothing is cut, changed or moved.** A dictation mistake stays as it is, with a guess at what was meant beside the words, never in their place. A summary may sit beside them, never replace them.
+* **Passwords and keys never go in.** Leave each out as `[left out: password or key]`, and do not ask about it.
+* **Private parts.** On a tracker strangers can read, ask once before posting a message that holds the user's own life (such as being ill), a person strangers could identify (a full name with a phone number), or real money or someone else's business (what the gym pays). Blunt opinions about the work, people nobody could identify and ideas for the project go straight in. On a no, put the message in with only that part replaced by `[left out: private]`. On any other tracker, do not ask.
 
 ## Ticket Types
 
@@ -111,7 +126,7 @@ STEPS:
 2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions, what each has to wait for, and the first steps takeable now. Do not settle them here.
 3. **Decide whether a map is needed.** You decide this, only now, and the same way for an idea and for a plan. Until then, do not say that a map is or is not needed. Never take the user's word, or the fact that a plan exists, as proof of size. A map is needed when too much is undecided for one chat. A lot of work with nothing left to decide needs no map.
    * **Not needed:** say so and why, and ask how the user wants to proceed. Make nothing, leave an existing plan unchanged, and stop.
-4. **Make the map:** Destination and Notes filled in, Decisions so far empty, the fog sketched into **Not yet specified**, and anything ruled out under **Out of scope**.
+4. **Make the map:** Destination and Notes filled in, with the message that started the map in full in the Notes ([The user's words](#the-users-words)), Decisions so far empty, the fog sketched into **Not yet specified**, and anything ruled out under **Out of scope**.
 5. **Make the tickets:** one for every question you can state exactly. Everything you can't yet specify stays in the fog. Then, in a **second pass**, add what each waits for, and any link from one ticket to another, because a ticket needs to exist before others can point to it. A decision that needs an outside fact is two tickets: the research, and the decision that waits for it.
 6. **An existing plan** is replaced by the map: set its status to `discarded`, only now that the map and its tickets exist. Change nothing else in it.
 7. **Start the research** that waits for nothing, following `playbooks/research.md`.
@@ -128,7 +143,7 @@ STEPS:
 3. **Start research** that is ready, following `playbooks/research.md`.
 4. **Choose the ticket:** the one the user named, or the first ready one in map order that is not research. If none is ready, or the named one is not, say what it is waiting for and stop. If no open ticket is left, go to step 4.
 5. **Take it** before any other work on it.
-6. **Work on it** with the user, following the playbook for its type (see [Ticket Types](#ticket-types)). Read its earlier notes first.
+6. **Work on it** with the user, following the playbook for its type (see [Ticket Types](#ticket-types)). Read the whole ticket first, its text and every comment, before you ask anything. Open with a few lines on what the user wants and why, in the reasons they gave, together with your first questions in the same message, so they can correct you right away. Keep their words as [The user's words](#the-users-words) says.
 7. **Record how it ended:**
 
    | How it ended | What to do |

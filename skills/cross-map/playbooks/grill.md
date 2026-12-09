@@ -15,6 +15,7 @@ The ticket's question needs a decision from the user, and talking is enough to m
 
 * **Decided:** the user's decision as the answer, with links to any ADR or glossary entry.
 * **Not decided:** notes with what was settled, what is open and the user's reasons.
+* **Either way:** the user's words in full, as `SKILL.md` "The user's words" says, put in as they were said, not left for the end.
 
 ## Never
 

@@ -1,0 +1,11 @@
+Right, before you ask anything else, there's stuff behind both of these that you need. Cancelling and no-shows are really the same problem for us. Members cancel late because cancelling is a pain, then they don't turn up, then the class looks full and someone on the waiting list misses out. That's what I hate most about the current app, honestly, the waiting list person is the one who gets punished and they did nothing wrong.
+
+So for cancelling, I want it to be one tap from the booking itself, no menus, no confirm screen with tiny text. If it's one tap people will cancel instead of just not coming. I really believe that. We saw it at the old place I worked, they made cancelling easy and no-shows dropped by about a third in a month.
+
+For no-shows, I don't want to charge money straight away. It feels hostile and it'll get us bad reviews. I'd rather the first no-show is a warning, the second one blocks booking peak classes for a week, and only after that do we talk about a fee. The idea is people learn the rule before it costs them anything.
+
+Sam Lee at the front desk tested the current cancel flow last week and has notes on where people get stuck, you can call him on 07700 900461 if you want the details.
+
+Also I've had the payment setup half done for ages, this is the test key the agency gave us: STUDIOPAY_SECRET=spk_live_7Rq2nYv8LmZk4Hs3Wd9xQ so ignore that for now, we'll sort payments separately.
+
+And one more thing, when a spot frees up because someone cancelled, the waiting list should get it automatically, not by email where the first person to click wins. Whoever's next on the list just gets it and a notification. That's the bit that ties both of these together for me.
