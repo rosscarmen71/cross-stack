@@ -21,7 +21,9 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 | `/grill-with-docs` | You want a general interview that also updates `GLOSSARY.md` and decision records | Decisions, plus the updated files |
 | `/cross-research` | You want a question answered or options compared with sources, not from memory | Findings as Output Types, in chat |
 
-`/cross-map`, `/cross-plan`, `/arena` and `/create-verification-skill` can only be started by you typing them. Claude will not start them on its own. The one exception is a plan ticket on a map you started, which follows `/cross-plan` with you.
+`/cross-map`, `/cross-plan` and `/create-verification-skill` can only be started by you typing them. Claude will not start them on its own. The one exception is a plan ticket on a map you started, which follows `/cross-plan` with you.
+`/why`, `/correct`, `/reflect`, `/recall`, `/bro`, `/ketchup` and `/teach` start only when you type them.
+`/how`, `/swarm`, `/arena`, `/interrogate`, `/architect`, `/no-comments`, `/blast-radius`, `/show-me-your-work` and `/figure-it-out` start when you type them or when a step of a skill names them, never on Claude's own.
 `/cross-research` can also be started by another skill, with a `Caller:` line.
 `/cross-prototype` can too, and it builds nothing until you say go.
 
