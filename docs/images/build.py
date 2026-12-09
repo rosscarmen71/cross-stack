@@ -687,7 +687,7 @@ def p_decompose_tasks():
 
 
 def p_shaping_or_settled_work():
-    d = Diagram("principle-shaping-or-settled-work", cw=196, ch=96, nw=172, nh=72, size=11.5)
+    d = Diagram("principle-shaping-or-settled-work", cw=230, ch=96, nw=172, nh=72, size=11.5)
     d.n("q", 0, 0.5, "judge", "More than one sensible way to arrange it, and other parts will depend on it?")
     d.n("s", 1, 0, "step", "Shaping Work: making something new, designing or organizing")
     d.n("t", 1, 1, "step", "Settled Work: a bug fix, or building a design already worked out")
