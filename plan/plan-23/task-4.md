@@ -1,6 +1,6 @@
 # Sub-plan: Catch skills added later
 
-**plan-id:** 23  ·  **task-id:** 23.4  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 23  ·  **task-id:** 23.4  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 
 **depends-on:** 23.2, 23.3
