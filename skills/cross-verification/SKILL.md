@@ -101,6 +101,7 @@ STEPS:
 1. Choose the playbook by the layout from step 1.5:
    * One set → `./playbooks/one-set.md`.
    * One late plan, a Layer File plus a per-plan map whose Checks are only on the current branch, not in main → `./playbooks/move.md`, One late plan, first: it moves that plan's Checks into the one set in a commit of its own and tells the user in one line. Then `./playbooks/one-set.md`.
+   * Filed by plan, for a plan that asks to move the whole project into the one set → `./playbooks/move.md`, The whole project, in place of `./playbooks/from-existing.md`.
    * Filed by plan → `./playbooks/from-existing.md`, exactly as before, even when the plan or Tasks say to start from scratch, so the project is never half moved.
    * Neither → `./playbooks/from-scratch.md`, which builds the one set and sorts in any tests the project already has.
 2. Copy the playbook's steps into the to-do list and run them.
