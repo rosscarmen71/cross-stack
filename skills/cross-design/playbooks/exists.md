@@ -2,6 +2,20 @@
 
 The user asks about what they already have: "is this repo a mess?", "is `src/cart` well organized?". They get one temporary page with at most 5 improvements, most important first, or "Nothing is wrong". Adapted from Matt Pocock's `improve-codebase-architecture`, without its glossary words and decision records.
 
+## Critique Tickets
+
+`/cross-critique` leaves each problem as a ticket. On GitHub (`gh repo view` works), it is a sub-issue of an issue titled `Critique: …`: list them with `gh issue list --state all --limit 500 --search "Critique in:title" --json number,title`, keep the titles that start with `Critique:`, then read each one's sub-issues, with their state and dates, from `gh api repos/<owner>/<repo>/issues/<number>/sub_issues`. Without GitHub, it is a file in `critique/<nn>-<slug>/` other than `00-parent.md`, whose first line is `Status: open` or `Status: closed`. Read them only. A ticket covers the code it names.
+
+The code is unchanged since the ticket when `git log --since="<when the ticket was made>" -- <the files it names>` and `git diff HEAD -- <the files it names>` both show nothing. Without GitHub, the ticket was made when its run's `00-parent.md` last changed, and closed when its own file last changed.
+
+* **The user brings a ticket:** say you are starting from it, so you won't search the whole project again. Read the ticket and only the code it names. Skip steps 1 to 4 and go to step 5 with its problem as the improvement.
+* **The user asks about code an open ticket covers:** your first reply links to the ticket and says you start from it. Then go on as for a ticket they bring.
+* **The user asks about unchanged code a ticket they closed covers:** link to it, say they closed it and on what date, give the same verdict it gave, and ask whether to talk it through anyway (yes/no). On a no, stop. On a yes, go on as for a ticket they bring.
+* **The code changed since the ticket:** read it again, say in a line or two what changed, and go on from what you see now.
+* **No ticket covers it:** start at step 1.
+
+Never contradict an unchanged ticket without saying so and why.
+
 ## 1. Where To Look
 
 * **A part is named:** look only at that part, and say so on the page.
