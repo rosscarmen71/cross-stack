@@ -27,6 +27,7 @@ These hold in every step, for every agent of the run. The Principles section bel
 6. **Run Settings are written nowhere** (ADR 0004). Not in the plan, not in the queue file, not in any other file.
 7. **Never block on the user** (`principle-never-block-on-the-human`). Work that does not depend on an open question keeps running.
 8. **Never change what the plan asks for.** No agent of the run changes the `Goal`, `Why`, `Out of scope`, `Permissions`, `Final State`, `Final Verification` or `How` of the plan or a Sub-plan, or the Tasks in the Road Map, and none creates a plan or Sub-plan file. The only changes allowed are setting statuses, adding dated lines to `road map evolution`, updating `Current Delta` on major drift (step 3.1.3), and writing the run's own files inside `plan/plan-<id>/`.
+   Step 1 may also make the three changes `../cross-plan/plans-that-wait.md` asks for: writing a `Depends-on Plans` list, or a change to it, that the user confirmed; setting `queued`; and the dated line in another plan's `road map evolution` when it gives up its turn.
 
 
 STEPS:
@@ -52,8 +53,10 @@ GOALS:
 * Update the states of the plans and tasks to `in progress`.
 
 STEPS:
+0. **Reminders first.** Before step 0's table, from the project root, run `python3 <skill-dir>/../../tools/plan-waits reminders`, where `<skill-dir>` is this skill's folder. Open your first message with its lines, and answer them as `../cross-plan/plans-that-wait.md` says ("The reminder" and "A needed plan was dropped").
 1. The input for this skill should include identification of the task or full plan that is to be executed. If it was not provided in the input or was unclear in any way, ask the user for the plan or plan and task ID. Additionally, if it was unclear of the user wanted to complete an entire plan or just a task of a plan ask the user explicitly.
 2. Identify and explicitly confirmed with the user the ID of the plan or task that is to be executed is correct. When individual tasks were selected, also tell the user which unfinished tasks will run as well because the selected ones depend on them, directly or through other tasks. This is a notice, not a question. Also tell them that the run works on a new branch in its own copy of the folder, `.cross-worktrees/cross-plan-<id>`, and the project folder stays on its branch (see `playbooks/new-branch.md`). Run `git status` once: if it shows uncommitted changes outside `plan/`, list them and ask the user whether to commit them, stash them or cancel, before going on. Ask nothing when there are none.
+   * **Check the other plans.** Once the id is confirmed, run `python3 <skill-dir>/../../tools/plan-waits check <id>`, with `--tasks` and every Task id when Tasks were picked, including the ones added because they depend on them. If it reports no list, work one out as `/cross-plan` step 2 does, show it with a reason for each plan, write it into the plan once the user confirms it, and check again. Then follow `../cross-plan/plans-that-wait.md` for everything it reports. Go on to step 3 only when the check exits 0, or for the needed plan the user chose to build first, which is checked and run instead.
 3. Update the state of the plan and or task/s to `in progress`.
 4. Hand over to the Execution Agent. Spawn `cross-execute-chef` as a background agent. Its brief holds the goal, the absolute path to this file, the project root, the confirmed ids, and the Run Settings changes from step 0. If the user changed the Execution Agent's model, pass it as the spawn's model. The Execution Agent runs steps 2 to 4.4. The main agent runs none of them: it only passes the Execution Agent's questions to the user, resumes it with the answers, and runs steps 4.5 and 4.6.
 
@@ -99,6 +102,7 @@ STEPS:
    * Fixed, in a one-set project: between that verification and the entry that ships the run, one unlabeled entry run by a fresh Verification Handler (`cross-verification-chef`) in the Plan Branch's worktree, briefed with the plan paths and `/cross-verification`'s `playbooks/one-set.md`, **When A Plan Finishes**. Each `run-only · plan <id>` Check is deleted with a `last result` row in the plan's PR, so it never reaches main.
    * One entry for each item of the plan's own `How` or `final verification` that no Task covers.
    * Any other action the run needs, such as a code change that belongs to no Task but is required by the plan.
+   * If the plan's `New Words And Decisions` section is not empty, one entry that adds its glossary entries to `GLOSSARY.md` and its decision records to `docs/adr/`, each record with the next free number, on the Plan Branch. Its file list is those files.
    * For every entry that edits code and is not a Task, work out which files it will edit. They are its file list. Like a Task, it is carried out on its own branch and ends with its own verification of the whole layer, run `with` it. An entry that edits no code, such as shipping, has neither.
    * Never an entry that changes the Verification Layer. A change to the layer only happens inside a Task (`playbooks/handle-task.md`) or after the user decides a Check is wrong (step 3.2).
 6. **Label the entries.** Go through the finished list and give each entry the one label that fits, or none:
@@ -165,6 +169,7 @@ STEPS, for the Execution Agent:
    * A Check is wrong: start a fresh Verification Handler (`cross-verification-chef`) with the user's answer, the Check named in the verdict and the plan paths. It changes only that Check. Then start a fresh judge for the entry.
    * Drop the entry: mark it `skipped`, and every entry that waits for it, directly or through others, `skipped` as well.
    * Stop the run: start nothing new, let running entries finish, mark everything still `pending` as `skipped`, set the plan to `paused`, and go on to step 4.
+   * Drop the plan: do as for stopping the run, but set the plan to `discarded`. The main agent then asks the questions of "A needed plan was dropped" in `../cross-plan/plans-that-wait.md` about every unfinished plan that lists it.
 5. **Handle a problem.** A problem is a verdict failure marked `problem`, or a report that says the work cannot go on.
    * A problem never adds a Queue Entry. The entry that met it stays `running` while it is fixed, always with the same steps (`playbooks/bug-fix.md`).
    * Inside a `task` or `plan` entry, the Execution Sub-agent handles it itself (see `handle-task.md`) and only reports the outcome.
@@ -184,6 +189,8 @@ A `## Needs human` record has this form:
 - **What the sub-agent thinks is wrong:** <its diagnosis>
 - **What it needs from the user:** <the decision or information>
 ```
+
+When a record is about a file outside the entry's file scope, look for that file in the Road Map file scopes and `file-scopes/` of every other plan being built, as `../cross-plan/plans-that-wait.md` defines it. If one holds the file, **What it needs from the user** names that plan and says the entry can go on only once that plan is done. Every entry that does not wait for it keeps building.
 
 ## 4. Wrap Up
 
