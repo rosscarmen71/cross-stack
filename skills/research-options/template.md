@@ -4,6 +4,7 @@
 ### options
 
 #### A · <the way> ✔ pick for you
+<the way's drawing block>
 How it works: <what it does, in plain words>
 Who uses it: <the teams or projects, by Finding id>
 When it's good: <the cases it fits>
@@ -24,6 +25,7 @@ Read first: <the best thing to read on it, as [title](url) · kind · date>
 
 * **Order:** the ways, then what was left out and why, then the pick and why.
 * **The ways:** 2 to 4, and never more than 5, lettered `A`, `B`, `C`. The picked way carries `✔ pick for you`. Each way has the five lines in this order: how it works, who uses it, when it's good, what it costs, read first. Never a ratings table.
+* **Drawing:** each way starts with its drawing block, before its five lines, and every way uses the same kind. How to write one is in `../cross-research/source-rules.md` (`## Drawing Block`).
 * **Left out:** one line per way, with why. When nothing was left out, it says so in one line.
 * **The pick:** exactly one, with why. It names by id the Findings it rests on, including `Part <n>·F<k>` Findings from a best-practice part.
 * **Only one good way:** the section shows it as `A`, then the line `No real second: <why no other way holds up>`, then `#### Left out` and `#### Why A`.
