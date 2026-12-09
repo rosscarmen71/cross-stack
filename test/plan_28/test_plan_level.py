@@ -8,7 +8,7 @@ from test.plan_28 import (CHANGED, FILE_SCOPE, OLD_TESTS, PRINCIPLE_ENTRIES, PRI
                           TABLE_ROWS, Plan28Check, other_specs)
 
 BASE = "08e60a1"
-OWN = ("test/plan_28/", "test/fixtures/plan-28/")
+OWN = ("test/plan_28/", "test/fixtures/plan-28/", "plan/plan-28.md", "plan/plan-28/")
 
 
 def diff(old, new):
