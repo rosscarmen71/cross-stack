@@ -1,6 +1,6 @@
 # Plan: Plans that wait for each other
 
-**id:** 31  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 31  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
