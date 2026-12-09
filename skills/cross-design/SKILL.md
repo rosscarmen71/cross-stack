@@ -42,7 +42,7 @@ Skills are also judged by [Anthropic's guide to writing skills](https://platform
 
 A design question asks how pieces fit together, where something should live, or how to arrange something other parts will depend on. A bug, how a screen looks, a step of a plan or a typo is not one.
 
-If it is not one, reply in one message: what it is, what fits better, and that you have done nothing. Then stop. Read no project file and start nothing.
+If it is not one, reply in one message: what it is, what fits better, and that you have done nothing. Then stop. Read no project file beyond this skill and `principle-work-like-a-professional`, and start nothing.
 
 | Request | Reply |
 |---|---|
