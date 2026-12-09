@@ -15,7 +15,7 @@ Words used here:
 
 * **`check-move`:** `<path to cross-verification>/tools/check-move <verification home> --before <commit before the move> --table <sorting table> [--plan <n>]`. It lists the old Checks at that commit in a throwaway worktree, runs them twice there and once now, and checks that every old Check has exactly one row in the table and a matching history row in a map, that every Check that passed both runs before passes now, that a Check that passed only one run was repaired, that every `removed` and `last result` row says why, and that a moved file changed only what a move may change. It writes nothing in the project, prints the numbers and one `✗` line per problem, and exits 1 on any.
 
-### The Eight Leaves
+### The eight leaves
 
 Every old Check lands on exactly one leaf. `Before` is decided by running the old whole layer twice at the commit before the move. A Check that passes one run and fails the other is **flaky**, which means broken: it is always sorted `repaired`, and never run again until it passes.
 
@@ -32,7 +32,7 @@ Every old Check lands on exactly one leaf. `Before` is decided by running the ol
 
 Every `removed`, `last result` and `unclear` row names the old Check, its plan and the reason in plain words.
 
-### The Whole Project
+### The whole project
 
 GOALS:
 * Every old Check is on one leaf, in one set, with its history, and `check-move` and `check-coverage-maps` both pass.
@@ -70,7 +70,7 @@ STEPS:
    Every Check is named by its old id, with its new place or its reason.
 10. **When the user asks for a removed Check back** in the PR, move it instead: its `removed` row becomes a `moved in` row in the same PR (the history at the base is unchanged, so this is allowed), its table row changes leaf, the numbers are updated, and step 7 runs again.
 
-### One Late Plan
+### One late plan
 
 For a plan whose Checks are still filed by plan on its own branch, in a project whose main has already moved: `/cross-verification` finds a Layer File plus a per-plan map whose Checks are only on the current branch.
 
@@ -79,13 +79,13 @@ GOALS:
 
 STEPS:
 1. Note the current commit: the **commit before the move** of this plan.
-2. Run the same steps as The Whole Project, for this plan's Checks only: count them, sort them into `plan/plan-<id>/sorting.md`, repair, move them into the existing Area folders (adding an Area only when none fits), and add their rows to the existing Area maps. Never edit an old history row.
+2. Run the same steps as The whole project, for this plan's Checks only: count them, sort them into `plan/plan-<id>/sorting.md`, repair, move them into the existing Area folders (adding an Area only when none fits), and add their rows to the existing Area maps. Never edit an old history row.
 3. Delete the plan's `plan-<n>-coverage.md` and its `<verification home>/plan_<n>/` folder.
 4. Run `check-move <verification home> --before <commit before the move> --table <sorting table> --plan <n>`, which checks only that plan's old Checks, and `check-coverage-maps <verification home>`. Both must pass.
 5. Commit the move on that plan's branch, in a commit of its own, and tell the user in one line that the plan's Checks moved into the one set.
 6. Carry on with `./one-set.md`.
 
-### While The PR Waits
+### While the PR waits
 
 GOALS:
 * Nothing is lost between the moment the move's PR opens and the moment it is merged.
@@ -95,7 +95,7 @@ STEPS:
 2. Before the merge, the move catches up with main: merge main into the move's branch, move any new `<verification home>/plan_<n>/` the same way, count again, and run `check-move` against the new base, with the merge base as `--before`.
 3. Update the PR's numbers and lists from the new count.
 
-### If The PR Is Closed Without Merging
+### If the PR is closed without merging
 
 GOALS:
 * The user decides what happens instead, and nothing is lost.
