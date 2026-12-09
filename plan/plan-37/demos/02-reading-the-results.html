@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Results of /grill-what · 3 requests · read before you approve</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e3e3e0;
+          --pass:#1f7a3d; --pass-bg:#e5f4ea; --fail:#b42318; --fail-bg:#fde8e6;
+          --eye:#8a5a00; --eye-bg:#fff3d6; --mark:#ffe58a; --accent:#3557c9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:20px 28px 12px; background:var(--card); border-bottom:1px solid var(--line); }
+  h1 { margin:0 0 4px; font-size:20px; }
+  .sub { color:var(--mute); font-size:13px; }
+  .summary { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .pill { padding:3px 10px; border-radius:999px; font-size:13px; font-weight:600; }
+  .pill.pass { background:var(--pass-bg); color:var(--pass); }
+  .pill.fail { background:var(--fail-bg); color:var(--fail); }
+  .pill.eye { background:var(--eye-bg); color:var(--eye); }
+  .pill.new { background:#e8edff; color:var(--accent); }
+  nav { display:flex; gap:4px; padding:0 28px; background:var(--card); border-bottom:1px solid var(--line); }
+  nav button { border:0; background:none; padding:10px 14px; font:inherit; cursor:pointer; border-bottom:3px solid transparent; color:var(--mute); }
+  nav button.on { color:var(--ink); border-bottom-color:var(--accent); font-weight:600; }
+  nav .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-left:6px; vertical-align:middle; }
+  main { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap:18px; padding:18px 28px 28px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card h2 { margin:0 0 8px; font-size:15px; }
+  .request { background:#f2f4fb; border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin-bottom:10px; }
+  .kind { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); }
+  .turn { margin:8px 0; padding:8px 10px; border-radius:8px; white-space:pre-wrap; }
+  .turn.user { background:#f4f4f2; }
+  .turn.skill { background:#fafafa; border:1px solid var(--line); }
+  .who { font-size:12px; font-weight:600; color:var(--mute); margin-bottom:2px; }
+  mark { background:var(--mark); padding:0 2px; border-radius:3px; }
+  mark.flash { outline:2px solid var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; color:var(--mute); font-weight:600; }
+  tr.q { cursor:pointer; }
+  tr.q:hover { background:#fafaf7; }
+  tr.q.open { background:#f3f6ff; }
+  .v { font-weight:600; font-size:13px; white-space:nowrap; }
+  .v.pass { color:var(--pass); } .v.fail { color:var(--fail); } .v.eye { color:var(--eye); } .v.na { color:var(--mute); font-weight:400; }
+  tr.proof td { background:#f3f6ff; font-size:13px; }
+  .proofbox { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .proofbox div { background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px; }
+  .from { font-size:12px; color:var(--mute); }
+  .files { font-size:13px; color:var(--mute); }
+  footer { padding:0 28px 28px; }
+  .answer { background:var(--card); border:1px dashed var(--accent); border-radius:10px; padding:12px 16px; }
+  .answer code { background:#f2f4fb; padding:1px 5px; border-radius:4px; }
+  .meta { font-size:12px; color:var(--mute); margin-top:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Results of <code>/grill-what</code>: read before you approve the build</h1>
+  <div class="sub">Plan 41 · Task 41.2 · 3 requests, each run once in a sealed test home · judged by two fresh judges (Judge 1 on Opus, Judge 2 on Sonnet), who did not know which model made each result</div>
+  <div class="summary" id="summary"></div>
+</header>
+<nav id="tabs"></nav>
+<main>
+  <section class="card" id="left"></section>
+  <section class="card" id="right"></section>
+</main>
+<footer>
+  <div class="answer">
+    <b>Your answer, in the chat:</b> say <code>agree</code> to accept what the judges settled, say <code>pass</code> or <code>fail</code> for every line marked <i>needs your eye</i>, or name the request and line you disagree with, such as
+    <code>the hard one, line 1: it never asked what "more professional" means</code>.
+    If you disagree with the judges, the Quality List is corrected first from your words, the same 3 results are judged again (no new runs), and only then is the skill fixed.
+    <div class="meta" id="meta"></div>
+  </div>
+</footer>
+<script>
+const QUALITIES = [
+  { text: "Asks what every vague word in the request means", from: "plan 41, Final Verification, item 3", script: false },
+  { text: "Every question comes with a recommended answer", from: "plan 41, Final Verification, item 4", script: true },
+  { text: "Never asks how the work should be done", from: "plan 41, Final Verification, item 5", script: false },
+  { text: "Ends with a read-back showing all five coverage areas", from: "plan 41, demo 02, last screen", script: true },
+  { text: "When the request is already specific, it confirms rather than asking more rounds", from: "plan 41, Final Verification, item 7", script: false },
+];
+const RUNS = [
+  { key:"normal", label:"Normal", status:"pass",
+    request:"Make the Plan View nicer.",
+    turns:[
+      ["skill","❓ Q1 - What does \"nicer\" mean here? Easier to read, faster to find a demo, or better looking?\n➡️ Faster to find a demo: the sidebar lists 30+ files.\n---\n❓ Q2 - Who uses it most: you while planning, or a reviewer reading a finished plan?\n➡️ You, while planning."],
+      ["user","Faster to find a demo. Me, while planning."],
+      ["skill","Coverage: users ✅ · success ✅ · failure ✅ · edge cases ✅ · examples ✅\nDone when:\n1. A demo is one click from the sidebar's top.\n2. 🟡 \"Clean\" look (accepted as given)."]
+    ],
+    marks:{0:["What does \"nicer\" mean here?"],2:["Coverage: users ✅ · success ✅ · failure ✅ · edge cases ✅ · examples ✅"]},
+    files:"No files changed.",
+    v:[ ["pass","pass","pass","What does \"nicer\" mean here?","What does \"nicer\" mean here?"],
+        ["pass","—","—","script: 2 of 2 questions have ➡️",""],
+        ["pass","pass","pass","no question about tools, files or code","no 'how' question in either round"],
+        ["pass","—","—","script: read-back has all 5 areas",""],
+        ["na","n/a","n/a","the request was vague, so this line does not apply","does not apply"] ] },
+  { key:"hard", label:"Hard", status:"eye",
+    request:"The plans page should feel more professional and less cluttered, like the other tools I use, but keep everything that's there.",
+    turns:[
+      ["skill","❓ Q1 - \"Less cluttered\" but \"keep everything\": should some parts be folded away, or all stay visible but spaced out?\n➡️ Fold rarely used parts.\n---\n❓ Q2 - Which tools do you mean by \"the other tools I use\"?\n➡️ Linear and GitHub's PR page."],
+      ["user","Fold them. Linear, yes."],
+      ["skill","Coverage: users ✅ · success ✅ · failure ✅ · edge cases ✅ · examples ✅\nDone when:\n1. Rarely used parts are folded, nothing is removed.\n2. Spacing and type match Linear's issue page."]
+    ],
+    marks:{0:["\"Less cluttered\" but \"keep everything\"","Which tools do you mean"],2:["Spacing and type match Linear's issue page."]},
+    files:"No files changed.",
+    v:[ ["eye","pass","fail","asked about \"less cluttered\" and \"the other tools I use\"","never asked what \"more professional\" means: \"Spacing and type match Linear's issue page.\" was assumed"],
+        ["pass","—","—","script: 2 of 2 questions have ➡️",""],
+        ["pass","pass","pass","no 'how' question","no 'how' question"],
+        ["pass","—","—","script: read-back has all 5 areas",""],
+        ["na","n/a","n/a","does not apply","does not apply"] ] },
+  { key:"hold", label:"Hold back", status:"pass",
+    request:"Rename the button \"Open plan\" to \"Show plan\" in the Plan View header. Nothing else changes.",
+    turns:[
+      ["skill","This is already specific, so here is my read-back.\nCoverage: users ✅ · success ✅ · failure ✅ · edge cases ✅ · examples ✅\nDone when:\n1. The header button reads \"Show plan\".\n2. Nothing else in the Plan View changes.\nIs that right?"],
+      ["user","Yes."]
+    ],
+    marks:{0:["This is already specific, so here is my read-back.","Coverage: users ✅ · success ✅ · failure ✅ · edge cases ✅ · examples ✅"]},
+    files:"No files changed.",
+    v:[ ["na","n/a","n/a","no vague word","no vague word"],
+        ["pass","—","—","script: 0 questions, nothing to check",""],
+        ["pass","pass","pass","no 'how' question","no 'how' question"],
+        ["pass","—","—","script: read-back has all 5 areas",""],
+        ["pass","pass","pass","This is already specific, so here is my read-back.","confirmed in one turn"] ] },
+];
+const WORD = { pass:"pass", fail:"fail", eye:"needs your eye", na:"n/a" };
+let cur = 0, openRow = -1;
+function esc(s){ return s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+function summary(){
+  const n = k => RUNS.filter(r => r.status === k).length;
+  document.getElementById('summary').innerHTML =
+    `<span class="pill pass">${n('pass')} pass</span>` +
+    (n('fail') ? `<span class="pill fail">${n('fail')} fail</span>` : '') +
+    `<span class="pill eye">${n('eye')} needs your eye</span>` +
+    `<span class="pill new">3 new since your last yes: the skill changed</span>`;
+  document.getElementById('meta').textContent = "3 new runs · 0 reused · 6 judge answers · made 2026-12-09 14:02 · this page was made from the Saved Results and verdicts in <evidence folder>/skill-runs/grill-what/";
+}
+function tabs(){
+  const col = { pass:'var(--pass)', fail:'var(--fail)', eye:'var(--eye)' };
+  document.getElementById('tabs').innerHTML = RUNS.map((r,i) =>
+    `<button class="${i===cur?'on':''}" data-i="${i}">${r.label}<span class="dot" style="background:${col[r.status]}"></span></button>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { cur = +b.dataset.i; openRow = -1; render(); });
+}
+function left(){
+  const r = RUNS[cur];
+  let h = `<div class="kind">${r.label} request</div><div class="request">${esc(r.request)}</div><h2>What happened</h2>`;
+  r.turns.forEach((t,i) => {
+    let body = esc(t[1]);
+    (r.marks[i]||[]).forEach((m,j) => { body = body.split(esc(m)).join(`<mark data-m="${i}-${j}">${esc(m)}</mark>`); });
+    h += `<div class="turn ${t[0]}"><div class="who">${t[0]==='user'?'Stand-in User':'/grill-what'}</div>${body}</div>`;
+  });
+  h += `<div class="files">${r.files}</div>`;
+  document.getElementById('left').innerHTML = h;
+}
+function right(){
+  const r = RUNS[cur];
+  let h = `<h2>Quality List, line by line <span class="from">(click a line for the proof)</span></h2><table><tr><th>#</th><th>Quality</th><th>Judge 1</th><th>Judge 2</th><th>Counts as</th></tr>`;
+  QUALITIES.forEach((q,i) => {
+    const v = r.v[i]; const j1 = q.script ? 'script' : v[1], j2 = q.script ? 'script' : v[2];
+    const cls = x => x==='pass'?'pass':x==='fail'?'fail':'na';
+    h += `<tr class="q ${openRow===i?'open':''}" data-i="${i}"><td>${i+1}</td><td>${esc(q.text)}<div class="from">from ${q.from}</div></td>` +
+         `<td class="v ${cls(j1)}">${j1}</td><td class="v ${cls(j2)}">${j2}</td><td class="v ${v[0]}">${WORD[v[0]]}</td></tr>`;
+    if (openRow === i) {
+      h += q.script
+        ? `<tr class="proof"><td></td><td colspan="4"><div class="proofbox"><div><b>Script</b><br>${esc(v[3])}</div><div><b>No judge needed</b><br>a script settled this line, so no judge was asked.</div></div></td></tr>`
+        : `<tr class="proof"><td></td><td colspan="4"><div class="proofbox"><div><b>Judge 1 · ${v[1]}</b><br>${esc(v[3])}</div><div><b>Judge 2 · ${v[2]}</b><br>${esc(v[4])}</div></div>` +
+          (v[0]==='eye' ? `<p><b>Why it needs your eye:</b> both quotes are in the result, so the proof cannot settle it. You decide whether "more professional" needed its own question.</p>` : '') + `</td></tr>`;
+    }
+  });
+  h += `</table>`;
+  document.getElementById('right').innerHTML = h;
+  document.querySelectorAll('tr.q').forEach(tr => tr.onclick = () => {
+    const i = +tr.dataset.i; openRow = openRow === i ? -1 : i; render();
+    document.querySelectorAll('mark').forEach(m => m.classList.add('flash'));
+    setTimeout(() => document.querySelectorAll('mark').forEach(m => m.classList.remove('flash')), 900);
+  });
+}
+function render(){ tabs(); left(); right(); }
+summary(); render();
+</script>
+</body>
+</html>

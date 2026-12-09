@@ -1,4 +1,5 @@
 """Plan-level items of plan/plan-28.md: Must-haves 1 and 4, Done-when 3 and 4."""
+import collections
 import difflib
 import os
 import subprocess
@@ -24,15 +25,25 @@ def diff(old, new):
 
 
 def plan_28_files():
-    """Every file a plan-28 commit touched since the base, plus uncommitted changes, so other plans merged later do
-    not count."""
-    log = subprocess.run(["git", "log", "--name-only", "--format=", "--grep=(plan-28)", "--fixed-strings",
-                          "%s..HEAD" % BASE], cwd=ROOT, capture_output=True, text=True)
+    """Every file plan-28 commits changed since the base, plus uncommitted changes, so other plans merged later do
+    not count. A file whose plan-28 commits cancel out, as a change and its revert do, does not count either."""
+    log = subprocess.run(["git", "log", "-p", "--no-renames", "--format=", "--grep=(plan-28)", "--fixed-strings",
+                          "%s..HEAD" % BASE], cwd=ROOT, capture_output=True, text=True, errors="replace")
     now = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=ROOT, capture_output=True,
                          text=True)
     if log.returncode != 0:
         raise AssertionError("git log failed in %s: %s" % (ROOT, log.stderr))
-    files = set(log.stdout.split()) | {l[3:] for l in now.stdout.splitlines()}
+    net = collections.defaultdict(collections.Counter)
+    current = None
+    for line in log.stdout.splitlines():
+        if line.startswith("diff --git "):
+            current = line.split(" b/", 1)[1]
+            net[current]["touched"] += 0
+        elif current and line[:1] in "+-" and not line.startswith(("+++ ", "--- ")):
+            net[current][line[1:]] += 1 if line[0] == "+" else -1
+        elif current and line.startswith("Binary files"):
+            net[current][line] += 1
+    files = {f for f, counts in net.items() if any(counts.values())} | {l[3:] for l in now.stdout.splitlines()}
     return sorted(f for f in files if "__pycache__" not in f and not f.startswith("test/evidence/"))
 
 
