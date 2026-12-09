@@ -60,7 +60,7 @@ class DemoMenu(Plan28Check):
         self.assertIn('"Demo menu: only good ideas"', self.require(BUILD))
 
     def test_waits_on_plan_26_principle_ask_only_real_choices_exists(self):
-        """WAITS ON PLAN 26: the principle the changed steps name is written by plan 26. Red until it lands."""
+        """WAITS ON PLAN 26: the principle the changed steps name is written by plan 26."""
         text = read("skills/principle-ask-only-real-choices/SKILL.md")
         self.note("skills/principle-ask-only-real-choices/SKILL.md: %s" % ("present" if text else "missing"))
         self.assertTrue(text and text.strip(), "skills/principle-ask-only-real-choices/SKILL.md is missing (plan 26)")
