@@ -11,6 +11,7 @@
 | [`cross-execute`](../skills/cross-execute/SKILL.md) | Executes a plan or selected Tasks with the cross agents. |
 | [`cross-research`](../skills/cross-research/SKILL.md) | Answers a Research Request with sourced findings: standards, best practices, options, examples. Runs in a background Research Agent. |
 | [`cross-prototype`](../skills/cross-prototype/SKILL.md) | Shows how something could look or work in small versions that really run. Asks before it builds, and keeps only your pick and a note, on a side branch. Adapted from Matt Pocock's `prototype`. |
+| [`cross-design`](../skills/cross-design/SKILL.md) | Helps decide any system or architecture question that other parts depend on: something new, something that exists, or one decision. Ends on a design you agree on, as a picture plus a story. Changes no code and keeps nothing. |
 
 **Interview skills**
 
