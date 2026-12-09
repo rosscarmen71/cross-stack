@@ -1,6 +1,6 @@
 # Sub-plan: Lock every door, and open it by reading
 
-**plan-id:** 21  ·  **task-id:** 21.2  ·  **Date:** 2026-12-08  ·  **Status:** approved
+**plan-id:** 21  ·  **task-id:** 21.2  ·  **Date:** 2026-12-08  ·  **Status:** done
 
 **depends-on:** 21.1
 

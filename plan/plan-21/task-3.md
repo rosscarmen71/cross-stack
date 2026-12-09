@@ -1,6 +1,6 @@
 # Sub-plan: Catch later doors
 
-**plan-id:** 21  ·  **task-id:** 21.3  ·  **Date:** 2026-12-08  ·  **Status:** approved
+**plan-id:** 21  ·  **task-id:** 21.3  ·  **Date:** 2026-12-08  ·  **Status:** done
 
 **depends-on:** 21.1, 21.2
 
