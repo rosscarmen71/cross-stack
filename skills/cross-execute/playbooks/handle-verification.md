@@ -33,7 +33,7 @@ The judge replies with exactly this:
 - **Verified:** <branch> at <commit>, in <folder>
 - **Baseline:** <the verdict file used, or baseline.md>
 - **Checks:** <one line each: name · Baseline or Target · pass or fail>
-- **Failures:** <one block each: Check · requirement · owning Task · `expected: unfinished work`, `problem`, `moved code` (with the old and new location) `flaky Check` (with what makes it unreliable) or `fooled Check` (with the break it still passed) · what the Check observed · the cause the judge found, with file and line>
+- **Failures:** <one block each: Check · requirement · owning Task · `expected: unfinished work`, `problem`, `moved code` (with the old and new location), `flaky Check` (with what makes it unreliable) or `fooled Check` (with the break it still passed) · what the Check observed · the cause the judge found, with file and line>
 - **Breaks:** <one line each: Non-negotiable · the break tried · its folder under `<evidence folder>/breaks/` · the Checks that failed on it, or "none">
 - **Checks that contradict the plan:** <each, with the plan text it contradicts, or "none">
 - **Needs your eye:** <one line each: Check · item · picture path · demo path, or "none">
