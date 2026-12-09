@@ -14,7 +14,7 @@ The Research Agent (`cross-research-chef`) follows this file for every part of e
 
 3. **Write the part's question in your own words.** It must not repeat ≥ 8 consecutive words of the brief's `Context:`. This rewritten question is the only form of the request a sub-agent ever sees. Pasted context never leaves the machine verbatim, in a prompt or in a web query.
 
-4. **Start one researcher per Output Type.** Spawn one `general-purpose` sub-agent per Output Type of the part, all at once in the background, on the Research Agent's own model. Never use the `deep-research` skill. Each researcher's whole prompt is the template below, filled in. It gets only the part's question, its Output Type, its Research Scope and the text of `conjure-<type>.md`, never the brief's raw `Context:`, the caller's answers or any other part.
+4. **Start one researcher per Output Type.** Spawn one `general-purpose` sub-agent per Output Type of the part, all at once in the background, on the Research Agent's own model. Never use the `deep-research` skill. Each researcher's whole prompt is the template below, filled in. It gets only the part's question, its Output Type, its Research Scope and the text of `conjure-<type>.md`, never the brief's raw `Context:`, the caller's answers or any other part (`principle-use-helpers-on-purpose`).
 
    ```md
    You are a researcher for one part of a /cross-research run. You read no project file and write no file.
@@ -70,7 +70,7 @@ The Research Agent (`cross-research-chef`) follows this file for every part of e
    <one line per claim: F<k>: <claim>>
    ```
 
-7. **Start one fresh Link Checker.** Spawn one more `general-purpose` sub-agent, on the Research Agent's own model, after every researcher of the part, and the camp-hunter when it ran, has returned. It did not write the claims, and it gets only the claims and their links, never the question, the brief or any researcher's notes. Its whole prompt is the template below, filled in. Findings cited `from brief` and Findings passed in from a broad part are not sent to it.
+7. **Start one fresh Link Checker.** Spawn one more `general-purpose` sub-agent, on the Research Agent's own model, after every researcher of the part, and the camp-hunter when it ran, has returned. It did not write the claims, and it gets only the claims and their links, never the question, the brief or any researcher's notes. Its whole prompt is the template below, filled in. Findings cited `from brief` and Findings passed in from a broad part are not sent to it (`principle-maker-never-has-the-last-word`).
 
    ```md
    You are the Link Checker for one /cross-research part. You read no project file and write no file.
