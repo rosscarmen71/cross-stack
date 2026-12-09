@@ -23,6 +23,9 @@ The Verification Layer's paths come from every plan/plan-*/verification-layer-pa
 in the project root, written by the Execution Agent after step 2: one path per line,
 relative to the project root, and `command: <command>` lines for commands that run Checks. In a one-set
 project the paths include coverage/, every Area folder and every Check file outside them.
+A `builder-tests: <command>` line names the command that runs only the Builder Tests. A builder or a
+runner may run a command that starts with it, on its own, when every path it names is outside the
+layer. For the Execution Agent it counts as a `command:` line.
 
 An entry's file list is plan/plan-*/file-scopes/<worktree folder>.txt, written by the
 Execution Agent when it starts the entry: one path, folder or glob per line, relative to the
@@ -44,6 +47,7 @@ SUB_AGENT_RULES = {"cross-execute-sub-chef", "cross-runner-chef"}
 WRITE_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 SEARCH_TOOLS = {"Grep", "Glob"}
 NAME_ONLY_GREP_MODES = {None, "files_with_matches", "count"}
+SHELL_JOINS = re.compile(r"[;&|`\n]|\$\(|[<>]\(")
 
 
 def deny(reason):
@@ -102,12 +106,46 @@ def load_layer(root):
                     if command:
                         commands.append(command)
                     continue
+                if line.startswith("builder-tests:"):
+                    continue
                 if line.startswith("./"):
                     line = line[2:]
                 line = line.rstrip("/")
                 if line:
                     paths.append(line)
     return paths, commands
+
+
+def load_builder_tests(root):
+    """The `builder-tests:` commands of every paths file."""
+    commands = []
+    for name in glob.glob(os.path.join(root, "plan", "*", "verification-layer-paths.txt")):
+        with open(name) as handle:
+            for line in handle:
+                line = line.strip()
+                if line.startswith("builder-tests:"):
+                    command = line[len("builder-tests:"):].strip()
+                    if command:
+                        commands.append(command)
+    return commands
+
+
+def own_tests_run(command, builder_tests, cwd):
+    """The folder a builder-tests command runs in and the part after it, or None.
+
+    The command is one of the `builder-tests:` commands, then only its arguments, optionally after
+    one `cd <folder> &&`. Anything joined to it (; & | ` $( and the like) makes it an ordinary command.
+    """
+    command = command.strip()
+    match = re.match(r"cd\s+(\S+)\s*&&\s*", command)
+    if match:
+        cwd = absolute(match.group(1).strip("\"'"), cwd)
+        command = command[match.end():]
+    for prefix in builder_tests:
+        rest = command[len(prefix):]
+        if command.startswith(prefix) and (not rest or rest[0].isspace()) and not SHELL_JOINS.search(rest):
+            return cwd, rest
+    return None
 
 
 def load_file_list(root, worktree):
@@ -223,8 +261,12 @@ def main():
 
     if tool == "Bash":
         command = tool_input.get("command", "")
+        builder_tests = load_builder_tests(root)
+        own_tests = own_tests_run(command, builder_tests, cwd) if sub_agent else None
+        if not sub_agent:
+            commands = commands + builder_tests
         for check_command in commands:
-            if check_command in command:
+            if check_command in command and not own_tests:
                 deny(refused + "only a judge runs Checks. Ask for a verification instead.")
         if sub_agent:
             for token in re.split(r"[\s=<>|;&()`\"']+", command):
@@ -232,6 +274,17 @@ def main():
                 if not token or token.startswith("-") or ("/" not in token and not token.startswith("~")):
                     continue
                 if in_layer(absolute(token, cwd), layer):
+                    deny(refused + token + " is part of the Verification Layer, which you never open.")
+        if own_tests:
+            # The runner collects tests from every folder it is given, so a folder that holds part of
+            # the layer is refused too, and a bare name such as `test` is a path to it.
+            run_in, rest = own_tests
+            if in_layer(run_in, layer) or (relative(run_in) not in (None, ".") and contains_layer(run_in, layer)):
+                deny(refused + run_in + " holds part of the Verification Layer, which you never open.")
+            for token in re.split(r"[\s=<>|;&()`\"']+", rest):
+                token = before_wildcard(token)
+                path = absolute(token, run_in)
+                if token and not token.startswith("-") and (in_layer(path, layer) or contains_layer(path, layer)):
                     deny(refused + token + " is part of the Verification Layer, which you never open.")
         return
 
