@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 01 · The Map PR</title>
+<style>
+  :root { --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#f6f8fa; --green:#1a7f37; --purple:#8250df; --blue:#0969da; --warn:#9a6700; --warnbg:#fff8c5; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--fg); margin: 0; background: #fff; }
+  .bar { background: #1f2328; color: #fff; padding: 10px 24px; font-size: 13px; }
+  .bar b { color: #fff; }
+  .states { display: flex; gap: 8px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--bg); flex-wrap: wrap; }
+  .states button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  .states button[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .states .hint { color: var(--muted); align-self: center; font-size: 12px; }
+  main { max-width: 1012px; margin: 0 auto; padding: 16px 24px 48px; }
+  h1 { font-size: 26px; font-weight: 400; margin: 8px 0 6px; }
+  h1 .num { color: var(--muted); }
+  .state { display: inline-block; border-radius: 2em; padding: 4px 12px; color: #fff; font-weight: 600; font-size: 13px; margin-right: 8px; }
+  .open { background: var(--green); } .merged { background: var(--purple); }
+  .meta { color: var(--muted); font-size: 13px; }
+  .meta code { background: #ddf4ff; color: var(--blue); border-radius: 6px; padding: 1px 5px; font-size: 12px; }
+  .tabs { border-bottom: 1px solid var(--line); margin: 16px 0; display: flex; gap: 16px; font-size: 14px; }
+  .tabs span { padding: 8px 0; } .tabs span.on { border-bottom: 2px solid #fd8c73; font-weight: 600; }
+  .comment { border: 1px solid var(--line); border-radius: 6px; }
+  .comment > header { background: var(--bg); border-bottom: 1px solid var(--line); padding: 8px 16px; font-size: 13px; color: var(--muted); }
+  .md { padding: 4px 16px 16px; }
+  .md h2 { font-size: 20px; border-bottom: 1px solid var(--line); padding-bottom: 4px; margin: 20px 0 10px; }
+  .md h3 { font-size: 15px; margin: 14px 0 6px; }
+  .md table { border-collapse: collapse; margin: 6px 0 10px; width: 100%; font-size: 13px; }
+  .md th, .md td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  .md th { background: var(--bg); }
+  .md a { color: var(--blue); text-decoration: none; }
+  .md blockquote { margin: 0 0 10px; padding: 0 12px; color: var(--muted); border-left: 4px solid var(--line); }
+  .md sub { color: var(--muted); }
+  .flag { background: var(--warnbg); border: 1px solid #d4a72c66; border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+  .files { border: 1px solid var(--line); border-radius: 6px; margin-top: 16px; }
+  .files header { background: var(--bg); padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .files div { padding: 6px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; border-top: 1px solid var(--line); }
+  .files div:first-of-type { border-top: 0; }
+  .add { color: var(--green); }
+  .side { margin-top: 16px; border: 1px solid var(--line); border-radius: 6px; padding: 10px 16px; font-size: 13px; }
+  .side h4 { margin: 0 0 6px; font-size: 13px; }
+  .chat { background: #f0f6ff; border: 1px solid #b6d4fe; border-radius: 6px; padding: 10px 16px; margin-top: 16px; font-size: 13px; }
+  .chat b { color: var(--blue); }
+  .muted { color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="bar"><b>cross-pr-sandbox</b> / Pull requests &nbsp;·&nbsp; a made-up map, "Map: Recipe sharing", for a made-up recipe app</div>
+<div class="states" role="group" aria-label="Which moment to show">
+  <button id="s1" aria-pressed="true" data-state="first">1 · After the first chat</button>
+  <button id="s2" aria-pressed="false" data-state="second">2 · After a second chat adds to it</button>
+  <button id="s3" aria-pressed="false" data-state="merged">3 · You merged it; the next chat starts a new one</button>
+  <span class="hint">Click a moment. Everything here is made up.</span>
+</div>
+
+<main>
+  <!-- ============ The open Map PR (states 1 and 2) ============ -->
+  <section id="pr7">
+    <h1><span id="pr7-title">docs(map): Recipe sharing</span> <span class="num">#7</span></h1>
+    <div><span class="state open" id="pr7-state">Open</span>
+      <span class="meta">cross-map wants to merge <span id="pr7-commits">1 commit</span> into <code>main</code> from <code>cross/job-map-2026-12-09-recipe-sharing</code></span></div>
+    <div class="tabs"><span class="on">Conversation</span><span>Commits <span id="pr7-ccount">1</span></span><span>Files changed <span id="pr7-fcount">2</span></span></div>
+
+    <div class="comment">
+      <header>cross-map commented · description</header>
+      <div class="md" id="pr7-body">
+        <h2>Why</h2>
+        <p>You asked: "I want people to be able to share a recipe with a friend without making an account…" · <a href="#">Map: Recipe sharing</a></p>
+
+        <h2>What you'll see</h2>
+        <p>Nothing works differently: these are records. Once merged, every skill reads them from main.</p>
+
+        <h2>What changed</h2>
+        <h3>Decisions</h3>
+        <table>
+          <thead><tr><th>Record</th><th>Settled in</th><th>In one line</th></tr></thead>
+          <tbody id="pr7-decisions">
+            <tr><td><a href="#">0012 · Shared recipes are seen only through a link</a></td><td><a href="#">Grill: Who can see a shared recipe?</a></td><td>No public list of shared recipes; whoever has the link can read it.</td></tr>
+            <tr data-second hidden><td><a href="#">0013 · A copy of a shared recipe is a new recipe</a></td><td><a href="#">Grill: Can a shared recipe be copied?</a></td><td>Copying makes your own recipe; later changes by the owner don't reach it.</td></tr>
+          </tbody>
+        </table>
+        <h3>Words</h3>
+        <table>
+          <thead><tr><th>Word</th><th></th><th>Settled in</th><th>Means</th></tr></thead>
+          <tbody id="pr7-words">
+            <tr><td><b>Share Link</b></td><td>new</td><td><a href="#">Grill: Who can see a shared recipe?</a></td><td>The one address that lets someone without an account read a recipe.</td></tr>
+            <tr data-second hidden><td><b>Copy</b></td><td>new</td><td><a href="#">Grill: Can a shared recipe be copied?</a></td><td>A new recipe made from a shared one, owned by whoever copied it.</td></tr>
+            <tr data-second hidden><td><b>Recipe</b></td><td>changed</td><td><a href="#">Grill: Can a shared recipe be copied?</a></td><td>Now says a recipe has one owner, even when it is shared.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Risk</h2>
+        <p>Only <code>GLOSSARY.md</code> and <code>docs/adr/</code> change. No skill, code or test changes.</p>
+
+        <h2>Not included</h2>
+        <ul>
+          <li>Decisions with no record stay only in their tickets: <a href="#">the map's Decisions so far</a>.</li>
+          <li>Plans written from this map stay in your folder until they are built.</li>
+        </ul>
+
+        <h2>Choices made for you</h2>
+        <ul id="pr7-choices">
+          <li>Record number 0012: the next one free on main, every plan branch and every other Map PR.</li>
+          <li data-second hidden>Record number 0013, the same way.</li>
+          <li data-second hidden>You said yes to 2 of the 3 words in that chat ("only some"); "Friend" was left out.</li>
+        </ul>
+
+        <div data-second hidden>
+          <h2>Changed since it was opened</h2>
+          <ul><li>2026-12-10 · <a href="#">Grill: Can a shared recipe be copied?</a> · 1 record, 2 words</li></ul>
+        </div>
+
+        <p><sub>Opened by /cross-map, with no plan. Only you can merge it.</sub></p>
+        <p class="muted" style="font-size:12px">(hidden in the real PR) <code>&lt;!-- cross-map: https://github.com/…/cross-pr-sandbox/issues/4 --&gt;</code></p>
+      </div>
+    </div>
+
+    <div class="files">
+      <header>Files changed</header>
+      <div><span class="add">+</span> docs/adr/0012-shared-recipes-are-seen-only-through-a-link.md</div>
+      <div data-second hidden><span class="add">+</span> docs/adr/0013-a-copy-of-a-shared-recipe-is-a-new-recipe.md</div>
+      <div><span class="add">±</span> GLOSSARY.md <span class="muted" id="pr7-gloss">(1 entry added)</span></div>
+    </div>
+
+    <div class="side">
+      <h4>Commits</h4>
+      <div>docs(map): Grill: Who can see a shared recipe? <span class="muted">· 2026-12-09</span></div>
+      <div data-second hidden>docs(map): Grill: Can a shared recipe be copied? <span class="muted">· 2026-12-10</span></div>
+    </div>
+
+    <div class="chat" id="chat-1">
+      <b>In the chat, after "all" to the new words and records:</b><br>
+      Added 1 record and 1 word to the map's PR: <a href="#">docs(map): Recipe sharing #7</a>. It stays open for the next chats on this map, and only you merge it.<br>
+      The ticket's answer ends: <code>**Files:** [docs(map): Recipe sharing](…/pull/7), with links to each file at commit 3f2a…</code>
+    </div>
+    <div class="chat" id="chat-2" hidden>
+      <b>In the second chat, after "only some: Copy and Recipe":</b><br>
+      Added 1 record and 2 words to the map's PR <a href="#">#7</a>, which now holds 2 records and 3 words. One PR for this map.
+    </div>
+  </section>
+
+  <!-- ============ State 3: #7 merged, #9 new ============ -->
+  <section id="after-merge" hidden>
+    <h1>docs(map): Recipe sharing <span class="num">#7</span></h1>
+    <div><span class="state merged">Merged</span><span class="meta">you merged 2 commits into <code>main</code> · branch <code>cross/job-map-2026-12-09-recipe-sharing</code> deleted</span></div>
+
+    <div class="chat">
+      <b>The next /cross-map chat on this map starts with:</b><br>
+      Merged while you were away: <a href="#">docs(map): Recipe sharing #7</a>. I deleted its branch here and on GitHub. Your folder is 1 commit behind main; nothing in it changed.
+    </div>
+
+    <h1 style="margin-top:28px">docs(map): Recipe sharing <span class="num">#9</span></h1>
+    <div><span class="state open">Open</span><span class="meta">cross-map wants to merge 2 commits into <code>main</code> from <code>cross/job-map-2026-12-12-recipe-sharing</code></span></div>
+    <div class="tabs"><span class="on">Conversation</span><span>Commits 2</span><span>Files changed 2</span></div>
+    <div class="comment">
+      <header>cross-map commented · description</header>
+      <div class="md">
+        <h2>Bad news</h2>
+        <div class="flag">⚠ Record <b>0014</b> became <b>0015</b>: plan 3's build gave its own record 0014 after this chat ended, and you merged plan 3 first. One commit, <code>renumber: 0014 → 0015</code>, moved it and every link to it.</div>
+        <h2>Why</h2>
+        <p>You asked: "I want people to be able to share a recipe with a friend without making an account…" · <a href="#">Map: Recipe sharing</a></p>
+        <h2>What changed</h2>
+        <h3>Decisions</h3>
+        <table><thead><tr><th>Record</th><th>Settled in</th><th>In one line</th></tr></thead>
+          <tbody><tr><td><a href="#">0015 · A share link lasts until its owner turns it off</a></td><td><a href="#">Grill: How long does a share link last?</a></td><td>No expiry date; the owner can turn a link off at any time.</td></tr></tbody></table>
+        <h3>Words</h3>
+        <table><thead><tr><th>Word</th><th></th><th>Settled in</th><th>Means</th></tr></thead>
+          <tbody><tr><td><b>Turned-off Link</b></td><td>new</td><td><a href="#">Grill: How long does a share link last?</a></td><td>A Share Link its owner stopped; it shows "no longer shared".</td></tr></tbody></table>
+        <h2>Risk</h2><p>Only <code>GLOSSARY.md</code> and <code>docs/adr/</code> change. No skill, code or test changes.</p>
+        <h2>Choices made for you</h2><ul><li>Record number 0015 (it was 0014, the next free one when the chat ended).</li></ul>
+        <h2>Changed since it was opened</h2><ul><li>2026-12-12 · main moved: took in main, renumbered 0014 → 0015.</li></ul>
+        <p><sub>Opened by /cross-map, with no plan. Only you can merge it.</sub></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const buttons = document.querySelectorAll('.states button');
+function show(state) {
+  buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+  const second = state === 'second';
+  document.getElementById('pr7').hidden = state === 'merged';
+  document.getElementById('after-merge').hidden = state !== 'merged';
+  document.querySelectorAll('#pr7 [data-second]').forEach(el => { el.hidden = !second; });
+  document.getElementById('chat-1').hidden = second;
+  document.getElementById('chat-2').hidden = !second;
+  document.getElementById('pr7-commits').textContent = second ? '2 commits' : '1 commit';
+  document.getElementById('pr7-ccount').textContent = second ? '2' : '1';
+  document.getElementById('pr7-fcount').textContent = second ? '3' : '2';
+  document.getElementById('pr7-gloss').textContent = second ? '(2 entries added, 1 changed)' : '(1 entry added)';
+}
+buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.state)));
+show('first');
+</script>
+</body>
+</html>
