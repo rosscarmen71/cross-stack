@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Task 25.1: the door and sessions with you</title><style>
+html,body{margin:0;height:100%;font:17px/1.5 -apple-system,system-ui,sans-serif;background:#2b2d42;color:#222}
+.slide{display:none;position:absolute;inset:24px;background:#fff;border-radius:12px;padding:32px 46px;overflow:auto}.slide.on{display:block}
+h1{margin:0 0 6px;font-size:1.6rem}h2{margin:0 0 14px;font-size:1.35rem}.sub{color:#666}
+.num{position:absolute;right:22px;bottom:14px;color:#999;font-size:.85rem}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}.step{flex:1;min-width:150px;background:#f3f0fa;border:1px solid #c9bfe8;border-radius:8px;padding:10px;font-size:.9rem}
+.arr{align-self:center;color:#999;font-size:1.3rem}
+pre{background:#f6f6f2;border-radius:8px;padding:12px 14px;font-size:.82rem;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f0f0ea}
+.box{display:inline-block;border:2px solid #4a6fa5;border-radius:6px;padding:2px 9px;background:#eef3fb;margin:3px;font-size:.88rem}
+.new{border-color:#2e7d32;background:#e8f5e9}.later{border-style:dashed;color:#777}
+.guess{background:#fff1c2;color:#7a5a00;font-size:.75rem;font-weight:700;border-radius:10px;padding:1px 8px}
+code{background:#eee;padding:0 4px;border-radius:4px;font-size:.88em}
+</style></head><body><section class="slide"><h1>Task 25.1: the door and sessions with you</h1><p class="sub">Use ← → to move.</p>
+<p>After this Task you can type <code>/cross-design</code> for something new, for one question, or for something that isn't a design question. Asking about what exists, and agents asking, arrive in Tasks 25.2 and 25.3.</p>
+<span class="box new">skills/cross-design/SKILL.md</span><span class="box new">playbooks/new.md</span><span class="box new">playbooks/one-question.md</span><span class="box new">templates/page.html</span><br>
+<span class="box later">playbooks/exists.md · 25.2</span><span class="box later">playbooks/when-an-agent-asks.md · 25.3</span></section><section class="slide"><h2>What SKILL.md holds (short)</h2><pre>---
+name: cross-design
+description: Help decide any system or architecture question that other
+  parts depend on: something new, something that exists, or one decision.
+  Changes no code and keeps nothing.            <span class="guess">wording is my default</span>
+disable-model-invocation: true
+---
+# Cross Design
+Read principle-work-like-a-professional …
+Non-negotiables: changes no file · keeps nothing · pushes back once, never overrules
+Principles, in order: you decide · easy to use beats tidy inside · …
+Is it a design question?  no → say so, name what fits, stop
+Which kind?   something new → playbooks/new.md
+              what exists   → playbooks/exists.md
+              one question  → playbooks/one-question.md
+              an agent asks → playbooks/when-an-agent-asks.md
+Every session with you ends: picture + story → "agree?" → offer /cross-plan</pre></section><section class="slide"><h2>A session with you (new.md, one-question.md)</h2><div class="flow">
+<div class="step"><b>1. Sharpen</b><br>vague? ask the grill-what way</div><div class="arr">→</div>
+<div class="step"><b>2. Look</b><br>project + maker's guide (named)</div><div class="arr">→</div>
+<div class="step"><b>3. Design</b><br>architect: ground + sketch only, stops for your yes</div><div class="arr">→</div>
+<div class="step"><b>4. Page</b><br>new: 2–3 designs (or 1)<br>one question: 2–4 choices (or 1)</div><div class="arr">→</div>
+<div class="step"><b>5. You pick</b><br>less organized? one push back, then yours<br>all turned down? ask why, redraw</div><div class="arr">→</div>
+<div class="step"><b>6. Agree</b><br>picture + story, sketch folded under → offer /cross-plan</div></div></section><section class="slide"><h2>The page (templates/page.html)</h2><table><tr><th>Where</th><td>The system's temp folder, never the project</td></tr>
+<tr><th>Updates</th><td>Itself, every 2 seconds, while you keep the tab open, like the Plan View</td></tr>
+<tr><th>Shows</th><td>The designs side by side, recommended first, good and bad · the guide it followed · later the agreed picture, the story, and the sketch folded under "for the plan"</td></tr>
+<tr><th>Opens</th><td>By itself, once per session</td></tr></table></section><section class="slide"><h2>Where else it shows up</h2><table><tr><th>File</th><th>Line added</th></tr>
+<tr><td><code>rules/cross-doors.md</code> (if it exists)</td><td>door · <code>/cross-design</code> · Help decide any system or architecture question that other parts depend on. <span class="guess">my default</span></td></tr>
+<tr><td><code>docs/skill-catalogue.md</code></td><td>a row in "The cross skills"</td></tr>
+<tr><td><code>docs/picking-a-skill.md</code></td><td>/cross-design · You have a system or architecture question · Designs to choose from, or help with one decision, ending on a design you agree on</td></tr></table></section><section class="slide"><h2>Done when</h2><ul><li>Live run 2 (something new, scripted user keeps the worse pick) passes both judges.</li><li>Live run 4 (not a design question) passes both judges.</li><li>Must-haves NN3, NN5, NN6, NN8 and NN9 hold.</li><li>Demo 01's tabs 1, 3 and 6 match what happens.</li></ul></section><script>const S=[...document.querySelectorAll('.slide')];let i=0;S.forEach((s,k)=>{const n=document.createElement('div');n.className='num';n.textContent=(k+1)+' / '+S.length;s.appendChild(n)});
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i))}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+document.addEventListener('click',e=>go(e.clientX>innerWidth/2?i+1:i-1));go(0)</script></body></html>
