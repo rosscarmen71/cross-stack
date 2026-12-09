@@ -1,6 +1,6 @@
 # Sub-plan: /cross-execute checks before it builds
 
-**plan-id:** 31  ·  **task-id:** 31.3  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**plan-id:** 31  ·  **task-id:** 31.3  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

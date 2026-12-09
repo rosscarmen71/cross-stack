@@ -6,7 +6,7 @@ import os
 import re
 import unittest
 
-from test.helpers.base import FIXTURES, ROOT, baseline
+from test.helpers.base import FIXTURES, ROOT, baseline, run_scoped
 from test.plan_32 import Plan32Check
 
 BASELINE = os.path.join(FIXTURES, "plan-32", "baseline")
@@ -89,6 +89,7 @@ def maps(folder):
 class PlanLevel(Plan32Check):
     GROUP = "plan"
 
+    @run_scoped
     def test_must_have_5_lines_no_rule_touches_stay_word_for_word(self):
         problems = {}
         for rel in baseline_files():

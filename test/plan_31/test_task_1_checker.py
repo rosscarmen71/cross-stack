@@ -7,7 +7,7 @@ import subprocess
 import sys
 import unittest
 
-from test.helpers.base import PROJECT, baseline, missing_in_order, section
+from test.helpers.base import PROJECT, baseline, missing_in_order, run_scoped, section
 from test.plan_31 import CASES, RULES, TEMPLATE, TOOL, Plan31Check, Project
 
 
@@ -200,6 +200,7 @@ class TemplateAndRules(Plan31Check):
         self.assertTrue(lines[i + 1].startswith("* `queued`: the user asked to run it, and it has to wait"), lines[i + 1])
         self.assertTrue(lines[i + 2].startswith("* `in progress`"))
 
+    @run_scoped
     def test_template_old_lines_stay_word_for_word_in_order(self):
         old = baseline("31", TEMPLATE).splitlines()
         new = self.require(TEMPLATE).splitlines()
