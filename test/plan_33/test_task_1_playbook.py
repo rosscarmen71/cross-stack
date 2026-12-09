@@ -207,12 +207,17 @@ class SkillStep3(Plan33Check):
                                       r"only on the current branch|not in main"], "step 3")
 
     def test_a_real_half_move_still_stops(self):
-        """A Layer File plus a per-plan map that is also in main still stops as "half moved", as plan 32 says, and step
-        1 itself no longer stops a late plan: its half-moved rule names main, or sends the late plan on to step 3."""
+        """Task 33.1 Final Verification: a Layer File plus a per-plan map that is also in main still stops as "half
+        moved", as plan 32 says. The skill's half-moved rule (in step 1 or step 3) must say the stop is for a map that is
+        also in main, so a late plan whose map is only on the current branch no longer stops."""
         text = self.require(SKILL)
-        step1 = section(text, r"^1\. Identify The Verification Layer$", level=2) or ""
-        self.assertRegex(step1, r"(?s)half moved.{0,300}stop|stop.{0,300}half moved")
-        self.assertContainsAll(step1, [r"(also )?in main|main itself|One late plan|move\.md"], "step 1")
+        steps = "\n\n".join(section(text, heading, level=2) or "" for heading in
+                             (r"^1\. Identify The Verification Layer$", r"^3\. Run A Playbook$"))
+        rules = [p for p in re.split(r"\n\s*\n|\n(?=\s*(?:[*-]|\d+\.) )", steps) if re.search(r"half moved", p)]
+        self.note("\n---\n".join(rules))
+        self.assertTrue(any(re.search(r"(?i)stop", p) for p in rules), "no half-moved rule stops")
+        self.assertTrue(any(re.search(r"(?i)stop", p) and re.search(r"\bmain\b", p) for p in rules),
+                        "no half-moved rule that stops says the per-plan map is also in main")
 
 
 class Readme(Plan33Check):
@@ -228,6 +233,15 @@ class Readme(Plan33Check):
         self.assertRegex(lines[at[0] + 1], r"── playbooks/\s+from scratch, from existing tests, or moving old tests$")
 
 
+def without_step_3(lines):
+    """The lines of the skill outside step 3's own span (its heading up to the next level-2 heading)."""
+    start = next((i for i, line in enumerate(lines) if re.match(r"^## 3\. Run A Playbook$", line)), None)
+    if start is None:
+        return lines
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"^#{1,2} ", lines[i])), len(lines))
+    return lines[:start] + lines[end:]
+
+
 class UntouchedLines(Plan33Check):
     """Must-have 6 (How): every line of each skill or guide the plan changes is still there, in the same order, except
     the lines this plan names. Guard: compares with the files as they were when this plan's layer was built
@@ -235,7 +249,7 @@ class UntouchedLines(Plan33Check):
     GROUP = "plan"
     NAMED = {
         README: lambda line, step3: "from scratch, or from existing tests" in line,
-        SKILL: lambda line, step3: line in step3 or line.startswith("5. **Tell the layout**"),
+        SKILL: lambda line, step3: line.startswith("5. **Tell the layout**"),
         VERIFY_SKILL: lambda line, step3: re.search(r"test/plan_\d|test\.plan_\d|plan-\d+-coverage\.md", line),
         FEATURES + "README.md": lambda line, step3: re.search(r"test/plan_\d|test\.plan_\d|plan-\d+-coverage\.md", line),
         FEATURES + "docs-diagrams.md": lambda line, step3: re.search(r"test/plan_\d|test\.plan_\d|plan-\d+-coverage\.md", line),
@@ -250,13 +264,14 @@ class UntouchedLines(Plan33Check):
 
     @run_scoped
     def test_must_have_6_lines_no_rule_touches_stay_word_for_word(self):
-        step3 = set((section(open(os.path.join(BASELINE, self.BASE[SKILL])).read(), r"^3\. Run A Playbook$",
-                             level=2) or "").splitlines())
         bad = {}
         for rel, named in self.NAMED.items():
             old = open(os.path.join(BASELINE, self.BASE[rel]), encoding="utf-8").read().splitlines()
-            kept = [line for line in old if not named(line, step3)]
-            missing = missing_in_order(kept, self.require(rel).splitlines())
+            new = self.require(rel).splitlines()
+            if rel == SKILL:  # step 3 is named as a whole: drop its span (only), in the old file and in the new one
+                old, new = without_step_3(old), without_step_3(new)
+            kept = [line for line in old if not named(line, None)]
+            missing = missing_in_order(kept, new)
             self.note("%s: %d lines the plan does not name, missing or reworded: %r" % (rel, len(kept), missing))
             if missing:
                 bad[rel] = missing
