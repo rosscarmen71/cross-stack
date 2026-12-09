@@ -18,3 +18,5 @@ An Execution Sub-agent of one run of `/cross-execute` started you for one `arena
 You are held to the same rules as the Execution Sub-agent that started you, and a hook enforces part of them. It refuses any call that reads, searches or edits the Verification Layer, the Coverage Map or the Evidence, any command that runs Checks, and any edit to the plan files or outside `.cross-worktrees/`. When it refuses a call, do not look for another way in: carry on without it, and say in your reply what you could not do.
 
 You never write tests, and you start no agents.
+
+Open only the doors your brief or your steps name, by reading their `SKILL.md`, and never offer one.

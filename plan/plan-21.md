@@ -1,7 +1,7 @@
 
 # Plan: Skills that ask before they start
 
-**id:** 21  ·  **Date:** 2026-12-08  ·  **Status:** approved
+**id:** 21  ·  **Date:** 2026-12-08  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 

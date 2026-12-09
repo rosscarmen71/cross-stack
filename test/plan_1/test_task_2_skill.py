@@ -12,10 +12,6 @@ from test.plan_1 import AVOID, OUTPUT_TYPES, PLAYBOOKS, SKILL, frontmatter, list
 STEPS = ["1. Take The Input", "2. Clarify", "3. Split Into Parts", "4. Check Earlier Results", "5. Build The Brief",
          "6. Start The Research Agent", "7. Return The Findings"]
 HEADINGS = ["Goal", "Non-Negotiables", "Input", "Output"] + STEPS
-TRIGGERS = [r"I don['’]t know what to do", r"not sure", r"not sold on this", r"get into the weeds",
-            r"come up with examples", r"explain", r"research", r"what does this mean"]
-
-
 class SkillFile(Check):
     PLAN = "1"
     GROUP = "task-2"
@@ -34,14 +30,15 @@ class SkillFile(Check):
         pairs, _ = frontmatter(text)
         self.note("frontmatter: %r" % pairs)
         self.assertEqual(dict(pairs).get("name"), "cross-research")
-        self.assertEqual(len(re.findall(r"^disable-model-invocation: false$", text, re.M)), 1,
-                         "disable-model-invocation: false is not set exactly once")
+        self.assertEqual(len(re.findall(r"^disable-model-invocation: true$", text, re.M)), 1,
+                         "disable-model-invocation: true is not set exactly once (plan 21 locks every door)")
 
     def test_description_names_sourced_findings_triggers_and_excludes_teach_me(self):
         desc = dict(frontmatter(self.skill())[0]).get("description", "")
         self.note("description: %r" % desc)
         self.assertNotRegex(desc, r"TODO", "description still has a TODO")
-        self.assertContainsAll(desc, [r"finding", r"sourc", r"Output Types?"] + TRIGGERS, "description")
+        self.assertContainsAll(desc, [r"finding", r"sourc", r"Output Types?"], "description")
+        self.assertNotRegex(desc, r"\bUse (?:when|for)\b", "description invites starting it by itself (plan 21)")
         teach = [c for c in re.split(r"(?<=[.;])\s", desc) if re.search(r"teach me", c, re.I)]
         self.note("teach-me clauses: %r" % teach)
         self.assertTrue(any(re.search(r"\b(not|never|n['’]t)\b", c, re.I) for c in teach),

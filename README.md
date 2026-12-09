@@ -159,6 +159,15 @@ ln -sf "$PWD/agents/hooks/guard-cross-map.py" ~/.claude/hooks/cross-guard-map.py
 
 The hooks only work in Claude Code, and only in a project folder you have trusted. In other tools the written rules are the only guard. Link `cross-guard-map.py` before you use `/cross-map`: without it, Claude Code refuses every edit and command in that chat.
 
+**The door rules**, which tell Claude when a big cross skill may open:
+
+```sh
+mkdir -p ~/.claude/rules
+ln -sf "$PWD/rules/cross-doors.md" ~/.claude/rules/cross-doors.md
+```
+
+A big cross skill, such as `/cross-plan` or `/cross-map`, opens only when you type it, name it in words, or say yes to Claude's offer, or as a step of another big skill you already opened. Claude offers one only when its one job clearly fits your request, in a single question that ends with "(yes/no)". For an everyday job it just does the job.
+
 Then, in the project you want to change: `/cross-plan`, and once the plan is approved, `/cross-execute`.
 
 ## Tools

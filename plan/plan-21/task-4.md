@@ -1,6 +1,6 @@
 # Sub-plan: The docs
 
-**plan-id:** 21  ·  **task-id:** 21.4  ·  **Date:** 2026-12-08  ·  **Status:** approved
+**plan-id:** 21  ·  **task-id:** 21.4  ·  **Date:** 2026-12-08  ·  **Status:** done
 
 **depends-on:** 
 
