@@ -26,7 +26,7 @@ That covers the session (`<session>.jsonl`) and subagent (`<session>/subagents/<
 
 One message, three `Agent` calls, `subagent_type: "general-purpose"`. Reviewers need MCP access to look up the tickets, chat threads, and observability traces the transcript references, and `general-purpose` keeps the session's MCP servers.
 
-Each reviewer and the synthesizer name a role line in the `~/.claude/rules/pstack-models.md` rule and a default. Set `model` and `effort` to that line's value, or to the default if the rule or the line is missing. Leave `model` unset when the value is `auto` or `inherit-parent`. If the `Agent` tool rejects a model, use the default and say so. If it rejects the default, use the closest valid model from its error message. Pick each subagent's reasoning level for the job, per the Subagents section of [the Claude Code adapter](../third-party/pstack/claude-code.md).
+Each reviewer and the synthesizer name a role line in the `~/.claude/rules/pstack-models.md` rule and a default. Set `model` and `effort` to that line's value, or to the default if the rule or the line is missing. Leave `model` unset when the value is `auto` or `inherit-parent`. If the `Agent` tool rejects a model, use the default and say so. If it rejects the default, use the closest valid model of the same family from its error message. Pick each subagent's reasoning level for the job, per the Subagents section of [the Claude Code adapter](../third-party/pstack/claude-code.md).
 
 | Lens | Role line | Default `model` | Prompt template |
 |---|---|---|---|

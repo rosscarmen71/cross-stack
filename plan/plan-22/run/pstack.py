@@ -70,6 +70,8 @@ CURSOR_ONLY = [
     r"~/\.cursor", r"\.cursor/", r"create-skill", r"bugbot", r"\bcursor\b", r"/pstack:", r"pstack:",
     r"docs/harness", r"environment: \"cloud\"", r"cloud (agent|machine|vm)", r"\bTask tool\b",
     r"`Task`", r"claude-(opus|sonnet|haiku)-\d", r"-xhigh-fast", r"agent-transcripts",
+    r"fast or standard speed", r"/visualize", r"image-generation tool",
+    r"\*\*(Opening a PR|Perf issue|Hillclimb|Babysit|Shipping|Session pickup)\*\* playbook",
 ]
 # ketchup reads bro's file for its voice and never starts bro.
 BORROWS = {("ketchup", "bro")}
@@ -134,7 +136,7 @@ def text_checks(path, own, fails):
         for t in TYPED_ONLY:
             if t == own or (own, t) in BORROWS:
                 continue
-            if re.search(rf"\*\*{t}\*\*|`{t}`|\.\./{t}/|(?<![\w/.-])/{t}\b|\b{t} skill\b", line):
+            if re.search(rf"\*\*{t}\*\*|`{t}`|\.\./{t}/(?!references/)|(?<![\w/.-])/{t}\b|\b{t} skill\b", line):
                 fails.append(f"names typed-only `{t}` at {where}: {line.strip()[:140]}")
         for target in LINK.findall(line):
             if re.match(r"[a-z]+:", target) or not re.search(r"[./]", target):

@@ -12,7 +12,7 @@ When the task matches no playbook, design one. The deliverable before any code i
 
 ## Start
 
-Open a todolist whose first item is to read the Subagents section of [the Claude Code adapter](../third-party/pstack/claude-code.md) and the principle skills this skill names. Then add the phases below as todos.
+Open a todolist whose first item is to read the Subagents section of [the Claude Code adapter](../third-party/pstack/claude-code.md) and the description of every `principle-*` skill, which says when that principle applies. Read a principle in full when it applies. Then add the phases below as todos.
 
 ## Phase A: Frame
 

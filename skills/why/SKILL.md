@@ -10,7 +10,7 @@ In Claude Code, read [the Claude Code adapter](../third-party/pstack/claude-code
 
 Investigate the motivation and intent behind code. The companion `how` skill answers what the code does and how it works. `why` answers what forces led to its shape.
 
-Each spawn below names a role line in the `~/.claude/rules/pstack-models.md` rule and a default. Set `model` to that line's value, or to the default if the rule or the line is missing. Leave `model` unset when the value is `auto` or `inherit-parent`. If the Agent tool rejects a model, use the default and say so. If it rejects the default, use the closest valid model from its error message. Pick each subagent's reasoning level for the job, per the Subagents section of [the Claude Code adapter](../third-party/pstack/claude-code.md).
+Each spawn below names a role line in the `~/.claude/rules/pstack-models.md` rule and a default. Set `model` to that line's value, or to the default if the rule or the line is missing. Leave `model` unset when the value is `auto` or `inherit-parent`. If the Agent tool rejects a model, use the default and say so. If it rejects the default, use the closest valid model of the same family from its error message. Pick each subagent's reasoning level for the job, per the Subagents section of [the Claude Code adapter](../third-party/pstack/claude-code.md).
 
 Every spawn is `subagent_type: "general-purpose"`. **Do not use `Explore`.** It may strip MCP access, which disables the MCP-backed investigators and the synthesizer's citation spot-checks. Investigators still shouldn't write anything.
 
