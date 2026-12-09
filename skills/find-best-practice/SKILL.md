@@ -31,6 +31,7 @@ STEPS:
    * **The Research Scope.** `narrow` when the findings serve one specific task, choice, plan or problem. `broad` when the user wants to get grounded in a field, or is brainstorming.
 4. **Offer a better-fitting skill once.** When the request is really one choice between ways to do a thing, offer `research-options`: it finds the strongest ways and picks one. When it needs several kinds of research, offer `/cross-research`: it does them all in one report. Make the offer in one message, say what the user gets, and end it with "(yes/no)". On a yes, switch to that skill. On a no, run what was typed and offer nothing again in this chat. When the user typed the right skill, offer nothing.
 5. **Say in one line what it is looking up**, such as "Looking up how apps usually handle login. I'll tell you when the report is ready."
+6. **Check earlier results**, so the Research Agent builds on them instead of starting over. List `research/` in the project. If it does not exist, there is no earlier result. Read only each file's frontmatter (`date`, `request`, `output-types`, `scope`, `caller`), never a body, to decide. Say which file, if any, is on the same topic, and why in one line. Only that file is read in full, and it goes into the brief (item 2).
 
 ## 2. Prepare The Save
 
@@ -54,7 +55,7 @@ STEPS:
 STEPS:
 1. **Write the brief's five items:**
    1. **The Research Request**, as the user typed it, or the chat's topic when only the name was typed.
-   2. **The context**, pasted in as text: what the chat is about, the answer to the question of step 1, the user's plan or idea, and whether the user is brainstorming.
+   2. **The context**, pasted in as text: what the chat is about, the answer to the question of step 1, the earlier saved result from step 1, the user's plan or idea, and whether the user is brainstorming.
    3. **One part**, of kind `best-practice`, with its Research Scope from step 1.
    4. **The save decision**: `no`, or `yes` with the save path from step 2 and the frontmatter to write (`date`, `request`, `output-types: best-practice`, `scope`, `caller`).
    5. **The absolute paths** of exactly these four files, and say what each is for:

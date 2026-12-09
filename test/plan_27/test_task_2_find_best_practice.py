@@ -159,6 +159,21 @@ class FindBestPracticeSkill(Check):
         finally:
             shutil.rmtree(tmp)
 
+    def test_earlier_saved_result_goes_into_the_brief(self):
+        """Run owner's extra: like /cross-research step 4, it lists research/, reads only frontmatter to decide,
+        reads the one matching file in full and pastes it into brief item 2, before the Research Agent starts."""
+        text = self.skill()
+        read_request = flat(step(text, 1))
+        self.note(read_request)
+        self.assertContainsAll(read_request, [r"Check earlier results", r"List research/ in the project",
+                                              r"If it does not exist, there is no earlier result",
+                                              r"Read only each file's frontmatter \(date, request, output-types, "
+                                              r"scope, caller\), never a body",
+                                              r"Only that file is read in full, and it goes into the brief "
+                                              r"\(item 2\)"], "the earlier-result step")
+        self.assertContainsAll(flat(step(text, 3)), [r"The context, pasted in as text: .{0,120}the earlier saved "
+                                                     r"result from step 1"], "brief item 2")
+
     def test_slide_2_steps_hold(self):
         """Slide 2 / demo 1 find-best-practice tab / demo 2 path 6: only the name uses the chat's topic and asks
         only in a new chat or when several things were discussed; one question with 2 to 4 answers only when the

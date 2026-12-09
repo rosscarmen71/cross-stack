@@ -23,8 +23,9 @@ Nothing else opens a door. Never start one because it looks useful. Reading a do
 | `grill-what`, `grill-how`, `grill-non-negotiables`, `grilling` | Interview the user |
 | `grill-what-with-docs`, `grill-how-with-docs`, `grill-with-docs` | Interview the user and keep the docs up to date |
 | `find-best-practice` | Find how a thing is done: the camps, which to follow, and the official rules |
+| `research-options` | Find the strongest different ways to do one thing, and pick one for you |
 
-Later plans add rows for `/cross-design`, `/cross-critique` and `research-options`.
+Later plans add rows for `/cross-design` and `/cross-critique`.
 
 ## Offers
 
