@@ -65,10 +65,12 @@ class PlanLevel(Check):
     @run_scoped
     def test_guard_prototypes_skill_and_agent_byte_identical(self):
         """FV Files / How non-negotiable: conjure-prototypes.md, skills/cross-research/SKILL.md and
-        agents/cross-research-chef/AGENT.md are byte-identical to before the plan (hash Check)."""
+        agents/cross-research-chef/AGENT.md are byte-identical to before the plan (hash Check). Altered for Task
+        27.4 (plan/plan-27/task-4.md): SKILL.md and AGENT.md are pinned to their hashes after that Task."""
         snap = snapshot()
-        want = {PROTOTYPES: snap["playbooks_sha256"][PROTOTYPES], SKILL: snap["tracked_sha256"][SKILL],
-                AGENT: snap["tracked_sha256"][AGENT]}
+        want = {PROTOTYPES: snap["playbooks_sha256"][PROTOTYPES],
+                SKILL: "77ea8407cceb41b7767a38974043af152f5158ccf3d4951051266197853573db",
+                AGENT: "b64af81ad2e12dc3e8db31bee63d4c5b852cad1036aeba9d5df0201d4b54b640"}
         diff = {}
         for rel, digest in want.items():
             now = sha(rel)

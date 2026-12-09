@@ -18,7 +18,9 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 | `/grill-how` | What you want is settled and the approach is not | A list of directions for building it |
 | `/cross-prototype` | It's easier to choose by trying it than by talking about it | Small versions that really run, then your pick and a note |
 | `/grill-non-negotiables` | You want to find the requirements you will not trade away | Each one made specific, with a way to verify it |
-| `/cross-research` | You want a question answered or options compared with sources, not from memory | Findings as Output Types, in chat |
+| `/cross-research` | You want something found out with sources, and aren't sure which kind of research | One report |
+| `/find-best-practice` | You want to know how a thing is usually done, and which way to follow | A report with the camps and a pick |
+| `/research-options` | You are choosing between ways to do one thing | The strongest ways and one pick |
 
 `/cross-map`, `/cross-plan` and `/create-verification-skill` can only be started by you typing them. Claude will not start them on its own. The one exception is a plan ticket on a map you started, which follows `/cross-plan` with you.
 `/why`, `/correct`, `/reflect`, `/recall`, `/bro`, `/ketchup` and `/teach` start only when you type them.

@@ -1,11 +1,12 @@
 # Research reports
 
-What `/cross-research` returns: the Research Agent's final message (Markdown in chat), made by following the playbooks in `skills/cross-research/playbooks/`. A person reads it in chat; a calling skill passes it on unchanged.
+What `/cross-research` returns: the Research Agent's final message (Markdown in chat), made by following `skills/cross-research/source-rules.md` (every shared rule, once) and the playbooks in `skills/cross-research/playbooks/`, whose section layouts are in `playbooks/templates/`. A person reads it in chat; a calling skill passes it on unchanged.
 
 ## Sub-features
 
 - Parts (`## Part <n> (<scope>): ...`), each opening with a `**TL;DR**` of 2-3 sentences and ending with `What this means for your decision` (narrow) or `Map of the field` (broad).
 - Type sections `### <type>` / `### <type> (closest fit)` holding Findings `**F<n>** · <confidence>: <claim>`, a `_Why <confidence>: ..._` line and sources `- [title](url) · <kind> · <date>[ ⚠ stale]` or `- from brief: <fact>`.
+- Camps shown with the camp block of `source-rules.md` (`**Camp <n>: <name>**` and its seven parts) when both sides could be right under different conditions. No section has a word limit.
 - Notices `No reliable source found`, `⚖ Sources disagree`, `⚠ The brief lacked the facts needed`; the `Link Checker dropped <n> finding(s): <reasons>` line; `## Assumptions` last for an agent caller.
 
 ## How to get to it (user POV)

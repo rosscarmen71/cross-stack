@@ -21,8 +21,10 @@ Nothing else opens a door. Never start one because it looks useful. Reading a do
 | `/cross-research` | Find out what is known, with sources |
 | `/cross-prototype` | Show how something could work, in small versions that really run |
 | `grill-what`, `grill-how`, `grill-non-negotiables`, `grilling` | Interview the user |
+| `find-best-practice` | Find how a thing is done: the camps, which to follow, and the official rules |
+| `research-options` | Find the strongest different ways to do one thing, and pick one for you |
 
-Later plans add rows for `/cross-design`, `/cross-critique`, `find-best-practice` and `research-options`.
+Later plans add rows for `/cross-design` and `/cross-critique`.
 
 ## Offers
 
