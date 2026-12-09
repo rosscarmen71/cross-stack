@@ -685,10 +685,22 @@ def p_decompose_tasks():
     d.e("b", "c", "needs B’s output", dash=True)
     return d
 
+def p_work_like_a_professional():
+    d = Diagram("principle-work-like-a-professional", cw=184, ch=78, nw=160, nh=58, size=11.5)
+    d.n("r", 0, 0.5, "you", "“A command that deletes old sketch files”")
+    d.n("x1", 1, 0, "stop", "Without it: deletes old sketches in any folder it is pointed at")
+    d.n("x2", 2, 0, "stop", "Or: also builds a 30-day undo bin nobody asked for")
+    d.n("g1", 1, 1, "step", "With it: refuses any folder outside plan/, and says why")
+    d.n("g2", 2, 1, "end", "Report: “Ideas, not built: a 30-day undo bin”")
+    d.e("r", "x1", route="hvh", dash=True).e("x1", "x2", dash=True)
+    d.e("r", "g1", route="hvh").e("g1", "g2")
+    return d
+
 
 PRINCIPLES = (p_get_specific, p_get_sharp, p_get_measurable, p_clarify_first, p_prefer_visual_explanation,
               p_demonstrate_understanding, p_exhaust_the_design_space, p_experience_first,
-              p_prefer_visual_verification, p_test_behavior_not_implementation, p_decompose_tasks)
+              p_prefer_visual_verification, p_test_behavior_not_implementation, p_decompose_tasks,
+              p_work_like_a_professional)
 
 
 if __name__ == "__main__":
