@@ -1,7 +1,7 @@
 
 # Plan: The research report page
 
-**id:** 28  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 28  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 

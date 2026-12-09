@@ -4,7 +4,7 @@ import difflib
 import subprocess
 import unittest
 
-from test.helpers.base import ROOT, baseline, read, section
+from test.helpers.base import ROOT, baseline, read, run_scoped, section
 from test.plan_28 import (CHANGED, FILE_SCOPE, OLD_TESTS, PRINCIPLE_ENTRIES, PRINCIPLES_LINES, PROSE, REPLACED, SKILL,
                           TABLE_ROWS, Plan28Check, other_specs)
 
@@ -49,6 +49,7 @@ def plan_28_files():
 class PlanLevel(Plan28Check):
     GROUP = "plan"
 
+    @run_scoped
     def test_must_have_1_untouched_lines_stay_word_for_word_in_order(self):
         allowed = {l for task in (1, 2, 3, 4) for p in other_specs(task) for l in p.text.splitlines()}
         allowed |= set(PRINCIPLE_ENTRIES.values()) | set(TABLE_ROWS) | set(PRINCIPLES_LINES)
@@ -67,6 +68,7 @@ class PlanLevel(Plan28Check):
                 problems[rel] = {"gone but not named": unnamed, "named but unchanged": kept, "added": extra}
         self.assertEqual(problems, {}, "lines changed other than those the plan names: %r" % problems)
 
+    @run_scoped
     def test_must_have_4_only_the_named_files_change(self):
         changed = plan_28_files()
         outside = [f for f in changed if f not in FILE_SCOPE + OLD_TESTS and not f.startswith(OWN)]
@@ -85,6 +87,7 @@ class PlanLevel(Plan28Check):
         for heading, rule in named.items():
             self.assertIn("`%s`" % rule, self.principles_line(heading), heading)
 
+    @run_scoped
     def test_every_old_test_it_changes_is_listed_in_what_changes_from_before(self):
         listed = section(read("plan/plan-28.md") or "", r"^What Changes From Before$", level=2) or ""
         old = [f for f in plan_28_files() if f.startswith("test/") and not f.startswith(OWN)]
