@@ -19,14 +19,15 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 | `/cross-prototype` | It's easier to choose by trying it than by talking about it | Small versions that really run, then your pick and a note |
 | `/grill-non-negotiables` | You want to find the requirements you will not trade away | Each one made specific, with a way to verify it |
 | `/grill-with-docs` | You want a general interview that also updates `GLOSSARY.md` and decision records | Decisions, plus the updated files |
-| `/cross-research` | You want something found out with sources, and aren't sure which kind of research | The key points in chat, and the whole report as a page that opens by itself |
-| `/find-best-practice` | You want to know how a thing is usually done, and which way to follow | The key points, and a page with the camps side by side and a pick |
-| `/research-options` | You are choosing between ways to do one thing | The pick in chat, and a page with the strongest ways side by side |
+| `/cross-research` | You want something found out with sources, and aren't sure which kind of research | One report |
+| `/find-best-practice` | You want to know how a thing is usually done, and which way to follow | A report with the camps and a pick |
+| `/research-options` | You are choosing between ways to do one thing | The strongest ways and one pick |
 
 `/cross-map`, `/cross-plan` and `/create-verification-skill` can only be started by you typing them. Claude will not start them on its own. The one exception is a plan ticket on a map you started, which follows `/cross-plan` with you.
 `/why`, `/correct`, `/reflect`, `/recall`, `/bro`, `/ketchup` and `/teach` start only when you type them.
 `/how`, `/swarm`, `/arena`, `/interrogate`, `/architect`, `/no-comments`, `/blast-radius`, `/show-me-your-work` and `/figure-it-out` start when you type them or when a step of a skill names them, never on Claude's own.
 `/cross-research` can also be started by another skill, with a `Caller:` line.
+When you type a research skill, its report comes back as the key points in chat and the whole report as a Report Page, a drawn page that opens by itself. Another skill gets the text only.
 `/cross-prototype` can too, and it builds nothing until you say go.
 
 ## What the two main skills call for you

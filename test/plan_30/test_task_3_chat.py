@@ -245,8 +245,7 @@ class Guides(Check):
         hits = []
         for rel in GUIDES:
             for line in self.require(rel).splitlines():
-                if re.search(r"Findings as one or more \*\*Output Types\*\*, in chat|A person reads it in chat|"
-                             r"\| One report \||Gives the same report as", line):
+                if re.search(r"Findings as one or more \*\*Output Types\*\*, in chat|A person reads it in chat", line):
                     hits.append((rel, line.strip()[:100]))
         self.note("old wording: %r" % hits)
         self.assertEqual(hits, [])

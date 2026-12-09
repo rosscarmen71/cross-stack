@@ -29,7 +29,7 @@ SKILLS = ["/cross-research", "find-best-practice", "research-options"]
 # joined by newlines. The new file, with the changed lines below taken out, must hash the same.
 # Plan 30 (Task 30.3) replaced the pasted report with the key points and the Report Page, so these pin its text.
 KEPT_SHA = {
-    SKILL: "134b2cc675adf2e3876d57ae0523d99778ffe8df1bc04ce7e27991c67277e8bb",
+    SKILL: "fdf2d50b2495696391f46b88537e1cd236a831312fb817bb40b227e1e63e275c",
     AGENT: "3a7f5f044de1dee2e2d18987af9f763e0bd29d95759b49a516660cf062194815",
 }
 # The start of every line this Task changes or adds (slides 2 to 4 and the description).
