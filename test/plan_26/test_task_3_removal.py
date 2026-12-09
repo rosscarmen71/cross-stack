@@ -6,7 +6,7 @@ import subprocess
 import unittest
 
 from test.helpers.base import ROOT, Check, path, read
-from test.plan_26 import (CP_STEP31_NEW, REMOVED_FOLDERS, REMOVED_SKILLS, USER_GRILL_ME_COPY,
+from test.plan_26 import (as_built, CP_STEP31_NEW, REMOVED_FOLDERS, REMOVED_SKILLS, USER_GRILL_ME_COPY,
                           USER_GRILL_ME_SHA256, expected_text)
 
 SKIP = ("plan/", "test/fixtures/", "test/evidence/", ".git/")
@@ -58,7 +58,8 @@ class Removal(Check):
     def test_cross_plan_step_3_1_runs_grill_how_with_domain_modeling(self):
         text = self.require("skills/cross-plan/SKILL.md")
         self.assertIn("1. **Determine `how` to close the delta.** " + CP_STEP31_NEW, text)
-        self.assertEqual(text, expected_text("skills/cross-plan/SKILL.md"), "lines of /cross-plan outside the named ones changed")
+        self.assertEqual(as_built("skills/cross-plan/SKILL.md"), expected_text("skills/cross-plan/SKILL.md"),
+                         "lines of /cross-plan outside the named ones changed")
 
     def test_guides_keep_the_kept_skills_in_their_rows(self):
         catalogue = self.require("docs/skill-catalogue.md")

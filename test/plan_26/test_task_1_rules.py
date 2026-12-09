@@ -6,7 +6,7 @@ import re
 import unittest
 
 from test.helpers.base import Check, read, section
-from test.plan_26 import (CP_CLARIFY_NEW, CP_EXPLAIN_NEW, DECIDED, FACTS_NEW, INTERVIEWS, NEW_PRINCIPLE,
+from test.plan_26 import (as_built, CP_CLARIFY_NEW, CP_EXPLAIN_NEW, DECIDED, FACTS_NEW, INTERVIEWS, NEW_PRINCIPLE,
                           NEW_PRINCIPLE_TEXT, baseline_text, expected_text, files_of, head)
 
 INTERVIEW_PRINCIPLES = ["principle-get-specific", "principle-clarify-first", "principle-prefer-visual-explanation",
@@ -33,7 +33,7 @@ class InterviewRules(Check):
         """Must-have 1 for this Task's skill files: Other Specs word for word, every other line kept in order."""
         bad = []
         for rel in files_of("26.1"):
-            same = (read(rel) or "") == expected_text(rel)
+            same = (as_built(rel) or "") == expected_text(rel)
             self.note("%s: %s" % (rel, "as specified" if same else "DIFFERS"))
             if not same:
                 self.save(rel.replace("/", "__"), read(rel) or "")

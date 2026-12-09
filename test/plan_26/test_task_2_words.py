@@ -6,7 +6,7 @@ import unittest
 from test.helpers.base import Check, read, section
 from test.helpers.cdp import Browser
 from test.helpers.plan_view import Server, free_port
-from test.plan_26 import (DM_ADR_NEW, DM_GLOSSARY_NEW, EXECUTE_STOPGAP, TEMPLATE_SECTION, baseline_text,
+from test.plan_26 import (as_built, DM_ADR_NEW, DM_GLOSSARY_NEW, EXECUTE_STOPGAP, TEMPLATE_SECTION, baseline_text,
                           expected_text, files_of)
 
 COLOR_TAG = """
@@ -25,7 +25,7 @@ class WordsWait(Check):
         """Must-have 1 for this Task's files."""
         bad = []
         for rel in files_of("26.2"):
-            same = (read(rel) or "") == expected_text(rel)
+            same = (as_built(rel) or "") == expected_text(rel)
             self.note("%s: %s" % (rel, "as specified" if same else "DIFFERS"))
             if not same:
                 bad.append(rel)
