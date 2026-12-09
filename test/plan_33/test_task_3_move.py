@@ -117,8 +117,7 @@ class TheMove(MoveCheck):
     @run_scoped
     def test_list_all_prints_every_check_the_table_keeps_and_no_other(self):
         """Task 33.3 Final Verification: the Layer File's `List all` prints every Check that sorting.md does not remove
-        (the unittest ids and the proof-run Checks), and no other, apart from plan 33's own Checks, which the maps label
-        `plan 33`."""
+        (the unittest ids and the proof-run Checks), and no other."""
         command = layer_value("List all")
         self.assertTrue(command, "the Layer File has no List all command")
         proc = subprocess.run(command, shell=True, cwd=ROOT, capture_output=True, text=True, timeout=1800,
@@ -137,14 +136,9 @@ class TheMove(MoveCheck):
                 continue
             old = row["Old Check"]
             kept.add((row["New file"], "" if old.endswith(".py") or "/" in old else old.split(".")[-1]))
-        # This plan's own Checks of 33.2 and 33.3 were written after the commit the table counts, so the table cannot
-        # hold them; they are the only other Checks allowed, in files named test_plan_33_*.
-        own = {key(r["Check"]) for checks, _ in maps().values() for r in checks
-               if re.search(r"plan 33\b", r["Labels"]) and os.path.basename(r["Check"].split("::")[0]).startswith(
-                   "test_plan_33_")}
         got = {key(e) for e in listed}
         missing = sorted(kept - got)
-        other = sorted(got - kept - own)
+        other = sorted(got - kept)
         self.note("listed %d, kept by the table %d\nmissing: %r\nother: %r" % (len(got), len(kept), missing, other))
         self.assertEqual((missing, other), ([], []))
 

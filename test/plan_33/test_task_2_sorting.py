@@ -104,9 +104,22 @@ class SortingTable(SortingCheck):
 
     def test_a_broken_check_is_never_simply_moved(self):
         """Demo 01 and the plan's Final Verification: a Check that failed, or passed one run and failed the other, is
-        repaired, removed, kept as a real bug or kept as unclear, never just `moved`."""
-        self.assertEqual([r["Old Check"] for r in self.rows if r["Before"] in ("fail", "flaky") and r["Leaf"] == "moved"],
-                         [])
+        repaired, removed, kept as a real bug or kept as unclear, never just `moved`. The one exception is a Check red
+        at the count only because its own plan was still being built (its plan file at that commit is not `done`):
+        it moves as it is, and its Reason says so."""
+        commit, _ = old_checks()
+        bad = []
+        for r in self.rows:
+            if r["Before"] not in ("fail", "flaky") or r["Leaf"] != "moved":
+                continue
+            plan = re.match(r"test/plan_(\d+)/", module_path(r["Old Check"]))
+            status = subprocess.run(["git", "show", "%s:plan/plan-%s.md" % (commit, plan.group(1))], cwd=ROOT,
+                                    capture_output=True, text=True).stdout if plan else ""
+            building = plan and status and not re.search(r"\*\*Status:\*\*\s*done", status)
+            if r["Before"] == "flaky" or not building or not re.search(r"(?i)plan \d+.{0,80}(not done|being built|"
+                                                                      r"in progress|still)", r["Reason"]):
+                bad.append(r["Old Check"])
+        self.assertEqual(bad, [])
 
     def test_gone_and_unclear_rows_say_what_the_check_was_about(self):
         """Spec Behavior 2 and demo 01's Rules: a `removed`, `last result` or `unclear` row says in plain words what the

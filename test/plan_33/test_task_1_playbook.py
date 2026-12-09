@@ -207,12 +207,12 @@ class SkillStep3(Plan33Check):
                                       r"only on the current branch|not in main"], "step 3")
 
     def test_a_real_half_move_still_stops(self):
-        """A Layer File plus a per-plan map that is also in main still stops as "half moved", as plan 32 says."""
+        """A Layer File plus a per-plan map that is also in main still stops as "half moved", as plan 32 says, and step
+        1 itself no longer stops a late plan: its half-moved rule names main, or sends the late plan on to step 3."""
         text = self.require(SKILL)
-        steps = (section(text, r"^1\. Identify The Verification Layer$", level=2) or "") + \
-                (section(text, r"^3\. Run A Playbook$", level=2) or "")
-        self.assertContainsAll(steps, [r"half moved", r"(also )?in main|main itself"], "steps 1 and 3")
-        self.assertRegex(steps, r"(?s)half moved.{0,300}stop|stop.{0,300}half moved")
+        step1 = section(text, r"^1\. Identify The Verification Layer$", level=2) or ""
+        self.assertRegex(step1, r"(?s)half moved.{0,300}stop|stop.{0,300}half moved")
+        self.assertContainsAll(step1, [r"(also )?in main|main itself|One late plan|move\.md"], "step 1")
 
 
 class Readme(Plan33Check):
@@ -238,12 +238,14 @@ class UntouchedLines(Plan33Check):
         SKILL: lambda line, step3: line in step3 or line.startswith("5. **Tell the layout**"),
         VERIFY_SKILL: lambda line, step3: re.search(r"test/plan_\d|test\.plan_\d|plan-\d+-coverage\.md", line),
         FEATURES + "README.md": lambda line, step3: re.search(r"test/plan_\d|test\.plan_\d|plan-\d+-coverage\.md", line),
+        FEATURES + "docs-diagrams.md": lambda line, step3: re.search(r"test/plan_\d|test\.plan_\d|plan-\d+-coverage\.md", line),
         FEATURES + "research-reports.md": lambda line, step3: re.search(r"test/plan_\d|test\.plan_\d|plan-\d+-coverage\.md",
                                                                        line),
     }
     BASE = {README: "README.md", SKILL: "skills/cross-verification/SKILL.md",
             VERIFY_SKILL: "dot-claude/skills/verify-cross-skills/SKILL.md",
             FEATURES + "README.md": "dot-claude/skills/verify-cross-skills/features/README.md",
+            FEATURES + "docs-diagrams.md": "dot-claude/skills/verify-cross-skills/features/docs-diagrams.md",
             FEATURES + "research-reports.md": "dot-claude/skills/verify-cross-skills/features/research-reports.md"}
 
     @run_scoped

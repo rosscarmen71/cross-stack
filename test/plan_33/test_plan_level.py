@@ -20,8 +20,8 @@ OLD_PATH = re.compile(r"test/plan_\d+/|test\.plan_\d+\.|plan-\d+-coverage\.md")
 
 
 def stale_plans():
-    """Plans not yet built (approved, in progress or paused, other than 33) whose files name a `test/plan_<n>/` path or
-    a `plan-<n>-coverage.md`."""
+    """Plans not yet built (approved, in progress or paused, other than 33, with no `test/plan_<n>/` of their own here)
+    whose files name a real `test/plan_<n>/` path or `plan-<n>-coverage.md` (with a number, not a placeholder)."""
     folder = os.path.join(ROOT, "plan")
     stale = []
     for name in sorted(os.listdir(folder)):
@@ -29,11 +29,13 @@ def stale_plans():
         if not hit or hit.group(1) == "33" or not re.search(r"\*\*Status:\*\*\s*(approved|in progress|paused)",
                                                            read("plan/" + name) or ""):
             continue
+        if os.path.isdir(os.path.join(ROOT, "test", "plan_%s" % hit.group(1))):
+            continue  # built here: its Checks are moved by this move, so the plan is not "unbuilt"
         texts = [read("plan/" + name) or ""]
         for top, _, files in os.walk(os.path.join(folder, "plan-%s" % hit.group(1))):
             texts += [open(os.path.join(top, f), encoding="utf-8", errors="replace").read()
                       for f in files if f.endswith(".md")]
-        if any(re.search(r"test/plan_(\d+|<n>)/|plan-(\d+|<n>)-coverage\.md", t) for t in texts):
+        if any(re.search(r"test/plan_\d+/|plan-\d+-coverage\.md", t) for t in texts):
             stale.append(hit.group(1))
     return stale
 
@@ -179,7 +181,8 @@ class MainKeepsTheOldChecks(Plan33Check):
         on_main = set(git(ROOT, "ls-tree", "-r", "--name-only", ref, "--", "test").split())
         gone = sorted(set(old) - on_main)
         self.note("old Check files at %s: %d; gone from %s: %r" % (base[:7], len(old), ref, gone))
-        self.assertTrue(old)
+        if not old:
+            self.skipTest("the merge-base with %s holds no old Check file: the move is merged" % ref)
         self.assertEqual(gone, [])
 
 
