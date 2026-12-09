@@ -7,6 +7,7 @@
 * **Per Task:**
   * Task 32.1: `python3 -m unittest test.plan_32.test_task_1_checker`
   * Task 32.2: `python3 -m unittest test.plan_32.test_task_2_one_set`
+  * Task 32.3: `python3 -m unittest test.plan_32.test_task_3_readers`
 * **Sample layers:** `test/fixtures/plan-32/layers/<name>/`, each a small project root with `checks.txt` (what its `List all`, `cat checks.txt`, prints) and `test/coverage/`. Every sample but `booking` is `booking` with one thing broken. A Check copies `booking` into a scratch git repo on `main`, branches off and lays the sample over it, so the history rule compares with a real merge-base.
 * **Skill text:** `/cross-verification` is Markdown an agent follows, so Task 32.2's Checks assert the instruction text an agent reads. The live behavior is proven by the practice runs (plan level).
 * **Verify skill:** `.claude/skills/verify-cross-skills/SKILL.md`. No Check of this plan is visual: the checker's surface is its terminal output, which the Checks read whole.
@@ -50,3 +51,19 @@ Statuses: `new` (red now), `guard` (true now, must stay true), `altered` (an exi
 | Steps 4 to 7: batches by Area, rows and history, checker fails the layer, every changed map returned | `SkillSteps.test_step_4_*, test_step_5_*, test_step_6_*, test_step_7_*` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
 | The agent and the two principles change only the named lines | `AgentAndPrinciples.*` | `python3 -m unittest test.plan_32.test_task_2_one_set` | `test/evidence/plan-32/task-2/<check>/` | new |
 | Practice runs 1 and 2, and two judges | see Plan level | see Plan level | `plan/plan-32/evidence/` | new |
+
+## Task 32.3
+
+| item | check | run command | evidence | status |
+|---|---|---|---|---|
+| One-set `verification-layer-paths.txt` lists `coverage/`, Area folders, outside Check files and `--task` commands | `Execute.test_layer_paths_file_lists_the_one_set_and_task_commands` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new |
+| The hook blocks a builder from `coverage/`, each Area folder and each listed Check | `Hook.test_builder_is_refused_coverage_area_folders_and_listed_checks, Hook.test_builder_may_still_edit_its_own_files` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | guard (the hook already reads the paths file; only what is written into it changes) |
+| The hook's refusal names the Coverage Maps | `Hook.test_refusal_names_the_coverage_maps` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new |
+| `/cross-execute` and the judge find a Task's Checks with `--task`; old projects use the plan's map | `Execute.test_reads_task_checks_through_the_checker, Judge.*` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new |
+| Demo 01 path 9: run-only Checks deleted on the Plan Branch before the PR, `last result` row | `Execute.test_path_9_run_only_checks_deleted_on_the_plan_branch_before_the_pr` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new |
+| Demo 01 paths 10 and 11: dropped plan, keep or take out with a recommendation; Tasks not in main | `Execute.test_paths_10_and_11_dropped_plan_asks_keep_or_take_out_with_a_recommendation` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new |
+| Demo 01 path 12: a paused plan changes nothing | `Execute.test_path_12_paused_plan_changes_nothing_and_asks_nothing` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new |
+| Builders never open the one set | `Execute.test_builders_never_open_the_one_set` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new |
+| Every guide names the one set | `Guides.test_every_guide_names_the_one_set` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new |
+| Demo 01 path 8 (a `<skill> · <date>` label is kept, its `added` row carries the PR link) | `test_task_2_one_set.OneSetPlaybook.test_rules_history_only_added_labels_and_skill_labels_kept`, and practice run 3 | see Task 32.2 | see Task 32.2 | existing-cited |
+| Practice run 3, and two judges | see Plan level | see Plan level | `plan/plan-32/evidence/` | new |

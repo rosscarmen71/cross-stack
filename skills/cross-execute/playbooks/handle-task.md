@@ -8,7 +8,7 @@ This playbook contains the universal steps that are always run for every Task th
 
 ## Rules For The Execution Sub-agent
 
-* **Never open the Verification Layer**, the Coverage Map or the Evidence, and never run Checks (ADR 0003, ADR 0005). A hook refuses these calls. If one is refused, do not look for another way in. You learn whether your work is correct only from a judge's verdict.
+* **Never open the Verification Layer**, the Coverage Map (in a one-set project, `coverage/` and every Area folder) or the Evidence, and never run Checks (ADR 0003, ADR 0005). A hook refuses these calls. If one is refused, do not look for another way in. You learn whether your work is correct only from a judge's verdict.
   This is enforced by the hook in `cross-execute-sub-chef`, which refuses your reads, searches and edits of the layer and every command listed as running Checks. Shell commands are checked on a best-effort basis only, and the hook works only in Claude Code with a trusted project folder.
 * **Never write tests.** You may run the app and write throwaway scripts to see what your code does. Keep them in `<project root>/.cross-worktrees/scratch-<your branch with every "/" replaced by "-">/`, never commit them, and delete them before step 5.
 * **Stay inside your worktree and your Task.** Never edit files outside the Task's file scope (in the plan's Road Map), `out of scope` or `Permissions`. Never write the plan, Sub-plan or queue files: put what they need in your report.
