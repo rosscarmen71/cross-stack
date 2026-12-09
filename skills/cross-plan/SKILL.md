@@ -93,14 +93,14 @@ STEPS:
 
 ### 1.2. Create Global Demo
 
-Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-prefer-visual-explanation`.
+Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-prefer-visual-explanation`, `principle-ask-only-real-choices`.
 
 GOALS:
 * Create one or more demos that show the intended behavior of the code base once it is in the final state that meets the request.
 * Create a spec file to go along with each demo, for any specifications that cannot be shown in the selected demo format.
 
 STEPS:
-0. **Show the demo menu first.** Before building any demo, show the user a menu of at least 3 demo ideas, each with the demo playbook that would make it, and tell the user which it will start with. Ask which other ideas they want too. Build the one it starts with in steps 1–3, then every other idea the user picked. After each approved demo, the 1.3 revision loop offers new ideas and asks "another, or enough?".
+0. **Show the demo menu first.** Before building any demo, show the user a menu of the good, clearly different demo ideas, 1 to 4, each with the demo playbook that would make it, and tell the user which it will start with (`principle-ask-only-real-choices`). With only one good idea, say so and ask whether the user agrees. Otherwise ask which other ideas they want too. Build the one it starts with in steps 1–3, then every other idea the user picked. After each approved demo, the 1.3 revision loop offers any new ideas and asks "another, or enough?".
 1. **Demonstrate understanding.** Match the description of `what` needs to be done from `/grill-what` in step 1.1 to one or more demo playbooks, and open each one at `./playbooks-demos/<title>.md`, with the title in kebab case. **You should have a very strong preference for visual playbooks. Only select the `spec.md` playbook if all other playbooks are impractical.**
 2. Copy the selected playbook's `Creation Steps` into the to-do list tool. Run each of those steps now to create the demo. Store global demos in `project_root_folder/plan/plan-<id>/demos/`, named as the playbook's `Output` section says.
 3. Run the `Show User Steps` in the playbook to show the user the demo.
@@ -109,7 +109,7 @@ STEPS:
 
 ### 1.3. Revision Loop
 
-Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-get-specific`, `principle-clarify-first`.
+Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-get-specific`, `principle-clarify-first`, `principle-ask-only-real-choices`.
 
 GOALS:
 * Revise the demos that represent the intended behavior after the request is met, until the user is satisfied with each.
@@ -124,7 +124,7 @@ STEPS:
 2. If the user is satisfied, skip to step 1.4. **If the user is not satisfied, explicitly ask the user what they want changed about the demo. Explicitly ask the user what about the demo does not reflect the intended final state or functionality that should be present once the request is done.**
 3. Sharpen the definition of the final state, and how the demo needs to change, by inputting the answers to the last 2 questions into the **`/grill-what`** skill. Add any reasons the user gives for the result they want to the "why this result" part of the `why` field.
 4. Update the demo with the requested changes. Then show the updated demo to the user.
-5. **Offer new demos.** Each time the user approves a demo, offer at least 2 new demo ideas, each with its playbook, based on what the demos so far have shown. Then ask "another, or enough?", for example "Want another demo, or is that enough?". Build each new idea the user picks with steps 1–3 of 1.2, show it, and revise it with steps 1–4 above.
+5. **Offer new demos.** Each time the user approves a demo, offer the good new demo ideas, 1 to 4, each with its playbook, that would show something the demos so far have not (`principle-ask-only-real-choices`). If there is none, say so: "I have no other demo that would show you something new." Then ask "another, or enough?", for example "Want another demo, or is that enough?". Build each new idea the user picks with steps 1–3 of 1.2, show it, and revise it with steps 1–4 above.
 6. **Only "enough" ends the loop.** The demo loop ends only when the user explicitly says "enough" or an explicit equivalent, such as "no more demos". Approving one demo, "ok", "yeah" or "looks good" do not end it: answer with step 5.
 
 Repeat steps 1–4 of 1.3 until the user says they are satisfied with the demo. Then move on to step 1.4.
@@ -434,7 +434,8 @@ Read the leaf skill in full whenever you apply one. Each entry says when it appl
 * **`principle-clarify-first`**: steps 0, 1, 1.1, 1.3, 3, 3.1, 5, 5.1, 5.2 and 6.4, and at any step when the user asks to explain, elaborate, give options or "get in the weeds", asks a direct question or says "I don't understand". Ask the follow-up rather than guess, and offer research before recommending; research runs only on the user's yes.
 * **`principle-prefer-visual-explanation`**: steps 0, 1, 1.1, 1.2, 2, 3.1, 4.3, 6, 6.2 and 6.5, and at any step when the user asks to explain, elaborate, give options or "get in the weeds", asks a direct question or says "I don't understand". Explain, compare and show with a visual plus text whenever a visual can be made, starting with the Plan View opened in step 0.
 * **`principle-demonstrate-understanding`**: steps 1, 1.2, 1.3, 4, 4.4, 6, 6.2 and 6.3. Show demos of the result, for the plan and for each `Task`, and get the user's feedback before anything is built.
-* **`principle-exhaust-the-design-space`**: steps 1, 1.2, 1.3, 3 and 3.1. Offer several candidates side by side: the demo menu of at least 3 ideas, at least 2 new ideas after each approved demo, and the options for `how`.
+* **`principle-exhaust-the-design-space`**: steps 1, 1.2, 1.3, 3 and 3.1. Offer the good, clearly different candidates side by side, as `principle-ask-only-real-choices` says: the demo menu, new demo ideas after an approved demo, and the options for `how`.
+* **`principle-ask-only-real-choices`**: steps 1.2, 1.3, 3.0, 3.1 and 4.3, and at any step that gives the user multiple choice. Show only good, clearly different options, put to the user only the choices they would notice, and list the rest under **I decided these**, hard-to-undo picks first.
 * **`principle-experience-first`**: steps 3 and 3.1. When a `how` choice trades the user's experience against implementation convenience, recommend the user's experience.
 * **`principle-prefer-visual-verification`**: step 1.4. Write `final verification` items that drive the real surface the user sees, so a Judge can capture it.
 * **`principle-test-behavior-not-implementation`**: steps 1.4, 4 and 4.4. Every `final verification` item, for the plan and for each `Task`, describes what the user can observe, not how the code does it.

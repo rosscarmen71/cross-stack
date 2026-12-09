@@ -606,7 +606,7 @@ def p_prefer_visual_explanation():
 def p_demonstrate_understanding():
     d = Diagram("principle-demonstrate-understanding", cw=164, ch=100, nw=124, nh=64, size=11.5)
     d.n("r", 0, 0, "you", "The request is defined")
-    d.n("m", 1, 0, "step", "Demo menu: at least 3 ideas")
+    d.n("m", 1, 0, "step", "Demo menu: only good ideas")
     d.n("b", 2, 0, "step", "Build it: a mockup, a transcript, a sample")
     d.n("f", 3, 0, "judge", "The user looks at it")
     d.n("a", 4, 0, "judge", "Another, or enough?")

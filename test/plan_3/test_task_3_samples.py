@@ -166,7 +166,7 @@ class Sample1(SampleCheck):
     ACTIONS = ["Ask what they want changed", "Ask what does not reflect the final state",
                "Run /grill-what on both answers", "Add reasons to 'why this result'", "Update the demo",
                "Show the updated demo"]
-    OFFER = "Offer at least 2 new demo ideas, each with its playbook"
+    OFFER = "Offer the good new demo ideas, 1 to 4, each with its playbook"
     CHOICE = "Another, or enough?"
     BUILD = ["Build the picked idea with steps 1–3 of 1.2", "Show the new demo"]
     # answers of the choice: (answer label, chain under it)
@@ -174,16 +174,16 @@ class Sample1(SampleCheck):
     ANOTHER = ("another", [("action", a) for a in BUILD] + [("outcome", "↺ Repeat from step 1")])
     NOT_ENOUGH = ("ok / looks good", [("outcome", "↺ Repeat from step 5")])
     BEHAVIORS = [
-        '**Given** the user is satisfied with the demos and has been offered at least 2 new demo ideas, **when** '
+        '**Given** the user is satisfied with the demos and has been offered the good new demo ideas, if any, **when** '
         'they say "enough", **then** cross-plan moves on to step 1.4.',
         '**Given** the demos from step 1.2 have been shown, **when** the user says they are not satisfied, **then** '
         'cross-plan asks what they want changed, asks what does not reflect the intended final state, runs '
         '`/grill-what` on both answers, adds any reasons to "why this result", updates the demo, shows it again and '
         'repeats from step 1.',
-        '**Given** the user is satisfied with the demos and has been offered at least 2 new demo ideas, **when** '
+        '**Given** the user is satisfied with the demos and has been offered the good new demo ideas, if any, **when** '
         'they pick another, **then** cross-plan builds it with steps 1–3 of 1.2, shows it and repeats from step 1 '
         'to revise it.',
-        '**Given** the user is satisfied with the demos and has been offered at least 2 new demo ideas, **when** '
+        '**Given** the user is satisfied with the demos and has been offered the good new demo ideas, if any, **when** '
         'they only say "ok", "yeah" or "looks good", **then** the loop does not end and cross-plan offers new demos '
         'again from step 5.',
     ]
@@ -231,7 +231,7 @@ class Sample1(SampleCheck):
     def test_rule_tree_is_the_step_1_3_revision_loop(self):
         """Rule (user decision, §1.3 steps 1-6): question "Is the user satisfied with the demos?".
         no -> the 6 revision actions in order, then "↺ Repeat from step 1".
-        yes -> "Offer at least 2 new demo ideas, each with its playbook" -> question "Another, or enough?":
+        yes -> "Offer the good new demo ideas, 1 to 4, each with its playbook" -> question "Another, or enough?":
           enough -> "Go to step 1.4"; another -> "Build the picked idea with steps 1–3 of 1.2" -> "Show the new
           demo" -> "↺ Repeat from step 1"; ok / looks good -> "↺ Repeat from step 5".
         The order of sibling branches is free; labels compare with | read as a space."""
@@ -269,8 +269,8 @@ class Sample1(SampleCheck):
             (r"^update the demo", r"update the demo", False, 1),
             (r"show the updated demo", r"show the updated demo", False, 1),
             (r"repeat from step 1$", r"repeat steps 1.4 of 1\.3", True, 2),
-            (r"offer at least 2 new demo ideas, each with its playbook",
-             r"offer at least 2 new demo ideas, each with its playbook", False, 1),
+            (r"offer the good new demo ideas, 1 to 4, each with its playbook",
+             r"offer the good new demo ideas, 1 to 4, each with its playbook", False, 1),
             (r"another, or enough", r"ask \"another, or enough\?\"", False, 1),
             (r"build the picked idea with steps 1.3 of 1\.2", r"build each new idea the user picks with steps 1.3 of 1\.2",
              False, 1),
