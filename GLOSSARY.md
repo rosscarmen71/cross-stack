@@ -398,7 +398,7 @@ A skill that opens only when the user types its slash command, names it in words
 _Avoid_: entry point, main skill, command
 
 **Part**:
-A skill that agents may use while they work, without asking the user. Some may be used whenever they fit, such as the principles, and expensive ones only at a `Named Step`, such as `swarm` or `arena`. The user can type it too.
+A skill that agents may use while they work, without asking the user. Some may be used whenever they fit, such as `unslop` or `technical-writing`, and others only at a `Named Step`, such as `swarm`, `arena` or a principle. The user can type it too.
 _Avoid_: helper (that is a `Helper`, an agent), sub-skill, building block
 
 **Named Step**:
