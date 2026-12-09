@@ -17,6 +17,7 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 | `/grill-what` | You have an idea and want it pinned down | A list of decisions and a "done when" list |
 | `/grill-how` | What you want is settled and the approach is not | A list of directions for building it |
 | `/cross-prototype` | It's easier to choose by trying it than by talking about it | Small versions that really run, then your pick and a note |
+| `/cross-design` | You have a system or architecture question | Designs to choose from, or help with one decision, ending on a design you agree on |
 | `/grill-non-negotiables` | You want to find the requirements you will not trade away | Each one made specific, with a way to verify it |
 | `/cross-research` | You want something found out with sources, and aren't sure which kind of research | One report |
 | `/find-best-practice` | You want to know how a thing is usually done, and which way to follow | A report with the camps and a pick |

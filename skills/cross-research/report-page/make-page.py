@@ -81,7 +81,6 @@ def drawing(kind, lines):
 
 
 def blocks(lines):
-    """The page blocks of a run of report lines, in order."""
     out = []
     i = 0
     while i < len(lines):
