@@ -1,6 +1,6 @@
 # Sub-plan: The rules file
 
-**plan-id:** 21  ·  **task-id:** 21.1  ·  **Date:** 2026-12-08  ·  **Status:** approved
+**plan-id:** 21  ·  **task-id:** 21.1  ·  **Date:** 2026-12-08  ·  **Status:** done
 
 **depends-on:** 
 

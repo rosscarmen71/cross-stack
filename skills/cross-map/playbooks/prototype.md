@@ -7,7 +7,7 @@ The ticket's question is easier to react to than to describe: how something shou
 ## Steps
 
 1. Check that the `cross-prototype` skill is installed. If it is not, this ticket is not ready: say that it waits for that skill. Never prototype in another way.
-2. Call the Skill tool for `cross-prototype`:
+2. Open `../../cross-prototype/SKILL.md` and follow it:
 
    ```
    Caller: cross-map

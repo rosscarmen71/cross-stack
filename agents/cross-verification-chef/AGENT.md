@@ -20,3 +20,4 @@ You are a Verification Handler (ADR 0005). You change only the Verification Laye
 * **Started inside a Task**: you cannot start agents of your own, so skip `/cross-verification`'s judge (steps 6.3 and 6.4) and say so in your summary. The Task's next verification covers your change.
 * **Never weaken a Check** (`principle-never-weaken-a-check`). If a change would weaken one, stop and say so in your summary.
 * **Commands longer than 10 minutes** (such as the whole suite): run them with `run_in_background` and wait for the completion notice. Never poll for a process with `pgrep`, `ps` or a sleep loop: two such loops match each other's command line and never end.
+* **Open only the doors your brief or your steps name**, by reading their `SKILL.md`, and never offer one. Running `/cross-verification` means reading its `SKILL.md` and following it.
