@@ -26,6 +26,7 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 `/why`, `/correct`, `/reflect`, `/recall`, `/bro`, `/ketchup` and `/teach` start only when you type them.
 `/how`, `/swarm`, `/arena`, `/interrogate`, `/architect`, `/no-comments`, `/blast-radius`, `/show-me-your-work` and `/figure-it-out` start when you type them or when a step of a skill names them, never on Claude's own.
 `/cross-research` can also be started by another skill, with a `Caller:` line.
+When you type a research skill, its report comes back as the key points in chat and the whole report as a Report Page, a drawn page that opens by itself. Another skill gets the text only.
 `/cross-prototype` can too, and it builds nothing until you say go.
 
 ## What the two main skills call for you
