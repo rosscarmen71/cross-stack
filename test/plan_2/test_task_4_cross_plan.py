@@ -84,7 +84,7 @@ class CrossPlan(Check):
         for sid, lines in table.items():
             self.note("%-4s %s" % (sid, lines or "NO Principles: line"))
         lacking = [sid for sid, lines in table.items() if len(lines) != 1]
-        self.assertEqual(len(table), 26, "expected the 26 step headings of sections 0-6, found %d" % len(table))
+        self.assertEqual(len(table), 27, "expected the 27 step headings of sections 0-6 (plan 28 adds 3.0), found %d" % len(table))
         self.assertEqual(lacking, [], "steps without exactly one Principles: line: %s" % lacking)
 
     def test_every_named_principle_has_a_skill_file(self):

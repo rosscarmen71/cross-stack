@@ -182,6 +182,19 @@ GOALS:
 
 STEPS:
 
+### 3.0. Design First?
+
+Principles: `principle-shaping-or-settled-work`, `principle-ask-only-real-choices`.
+
+GOALS:
+* Every design choice that other parts depend on is settled by `/cross-design` before or during the `how`, and nothing a `/cross-design` session settled is asked again.
+
+STEPS:
+1. **A session already ran.** If a `/cross-design` session ran earlier in this chat, start `how` from its code-level sketch: copy each decision into the `how` field, marked `(from /cross-design)`, and never ask the user again about what it settled.
+2. **A big design choice.** Otherwise, if a design choice is open with more than one really different way to arrange the pieces, and other parts will depend on it, offer a session in one line, for example: "There are really different ways to build sharing. Want to work out the design with /cross-design first?" On yes, open `../cross-design/SKILL.md` and follow it in this chat, then do step 1. On no, work the design out in 3.1.
+3. **A small design choice.** If other parts depend on a choice but one way is clearly right, ask `/cross-design` yourself, as its `playbooks/when-an-agent-asks.md` says, and write the answer in the `how` field, marked `(decided with /cross-design)`.
+4. With no design choice, such as a typo fix, skip this step and say nothing about design.
+
 ### 3.1. Grill The `How`
 
 Principles: `principle-clarify-first`, `principle-exhaust-the-design-space`, `principle-experience-first`, `principle-prefer-visual-explanation`, `principle-shaping-or-settled-work`, `principle-ask-only-real-choices`.
@@ -272,6 +285,8 @@ GOALS:
 * Each `Sub-plan` stands on its own for an Execution Sub-agent and does not contradict the plan created in step 0.
 
 STEPS:
+>**Note: a big design choice that first turns up while writing a `Sub-plan` gets step 3.0 for that choice before the `Sub-plan` goes on.**
+
 For each `Task`, in id order:
 1. Create the `Sub-plan` file following the template at `./templates/sub-plan.md` at `project_root_folder/plan/plan-<id>/task-<n>.md`. Set its `status` to `writing in progress`.
 2. Fill in the `Sub-plan` fields from what is already known in the plan created in step 0:

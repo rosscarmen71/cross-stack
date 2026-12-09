@@ -39,7 +39,7 @@ From step 0, `/cross-plan` opens the plan in the **Plan View**, one page in your
 | 0. Setup | A new plan file is created | Give the plan a title |
 | 1. What | An interview, then one or more demos of the finished result | Answer, then say what is wrong with the demos until nothing is |
 | 2. Delta | Claude reads the code and writes down the gap between today and the demos | Nothing |
-| 3. How | An interview about how it should be built, then about what must hold no matter what | Answer. Each non-negotiable gets a way to verify it |
+| 3. How | An interview about how it should be built, then about what must hold no matter what. If a big design choice is open, you're offered a `/cross-design` session first. | Answer. Each non-negotiable gets a way to verify it |
 | 4. Tasks | The work is split into Tasks, each with the files it may touch, the Tasks it waits for, a Sub-plan and its own demos | Approve the breakdown, then each Task's demos |
 | 5. Permissions | Questions about risky work only, such as deleting data | Answer. Often there are none |
 | 6. Finalize | Loose ends are swept up, then everything is shown to you once more | Approve each Task, then the whole plan |
