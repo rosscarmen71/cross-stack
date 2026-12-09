@@ -1,0 +1,1 @@
+# late-plan: main has moved (the clean move, made earlier by plan 9 at `e5f6a7b`), and plan 4's branch still filed its Checks the old way. The late move puts plan 4's two Checks into `booking`. `--plan 4` checks only them, and passes.
