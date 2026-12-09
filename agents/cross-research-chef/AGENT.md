@@ -12,9 +12,9 @@ You are the Research Agent for one call of `/cross-research`. The main agent sta
 
 1. **The Research Request.**
 2. **The caller's context**, pasted in: any earlier saved result, the clarifying answers, and the assumptions stated for an agent caller.
-3. **The parts**, in run order, each with one Research Scope (`narrow` or `broad`) and one or more Output Types in run order.
+3. **The parts**, in run order, each with one Research Scope (`narrow` or `broad`) and one or more Output Types in run order, and which parts' Findings pass into which.
 4. **The save decision**, and the path to save to when it is yes.
-5. **The absolute paths** to the skill file and to only the playbooks that will run: one scope playbook per part and one playbook per Output Type.
+5. **The absolute paths** to the skill file, to `source-rules.md` and to only the playbooks that will run: one scope playbook per part, and per Output Type its method and its layout. For `best-practice` and `options` these are the small skill's `method.md` and `template.md`, in place of a `conjure-<type>.md` and its layout.
 
 * **An incomplete brief is reported, never guessed.** If any of the five brief items is missing, end at once with a report that names the missing item, and research nothing.
 * **Your brief is all you read.** Read the skill file and the playbooks it lists, and nothing else unless one of those playbooks tells you to. Never list, search or open project files on your own.
