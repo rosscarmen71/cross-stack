@@ -88,7 +88,7 @@ Make `/cross-plan` show only good, clearly different choices (the demo menu incl
 ## What Changes From Before
 - ⚠ **The demo menu no longer always has 3 ideas, and no longer always offers 2 more.** Old tests demand "at least 3" and "at least 2" (`test/plan_2/test_task_4_cross_plan.py`, `test/plan_3/test_task_3_samples.py`). After: only good ideas, 1 to 4, and "nothing new to show" when there are none. You didn't ask to change the tests directly: it follows from "no filler".
 - ⚠ **The Task list you approve no longer shows file scopes.** `test/plan_2/test_task_4_cross_plan.py` freezes section 4's text. After: what you can do after each Task, and what it waits for.
-- **Older guards that freeze `/cross-plan`'s text** (`test/plan_1/test_plan_level.py`, `test/plan_2/test_plan_level.py`, and the line-order guard in `test/plan_2/test_task_4_cross_plan.py`) allow this plan's lines. Plan 26's guards (`test/plan_26/__init__.py`, `test/plan_26/test_plan_level.py`, `test/plan_26/test_task_1_rules.py`, `test/plan_26/test_task_2_words.py`, `test/plan_26/test_task_3_removal.py`) check `/cross-plan` and its plan template as plan 26 left them, and `test/plan_28` checks this plan's lines on top.
+- **Older guards that freeze `/cross-plan`'s text** (`test/plan_1/test_plan_level.py`, `test/plan_2/test_plan_level.py`, and the line-order guard in `test/plan_2/test_task_4_cross_plan.py`) allow this plan's lines.
 
 ## How 
 - Each change edits only the lines `02-every-file-it-changes` names, working from the text plans 23–26 leave. Every other line stays word for word.

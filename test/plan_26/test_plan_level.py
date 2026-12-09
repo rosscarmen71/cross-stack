@@ -5,7 +5,7 @@ import os
 import unittest
 
 from test.helpers.base import Check, path, read
-from test.plan_26 import BASELINE, EDITS, as_built, expected_text
+from test.plan_26 import BASELINE, EDITS, expected_text
 
 
 class PlanLevel(Check):
@@ -13,7 +13,7 @@ class PlanLevel(Check):
     GROUP = "plan"
 
     def test_must_have_1_every_other_line_stays_word_for_word(self):
-        bad = [rel for rel in sorted(EDITS) if (as_built(rel) or "") != expected_text(rel)]
+        bad = [rel for rel in sorted(EDITS) if (read(rel) or "") != expected_text(rel)]
         self.note("files checked: %d, differing: %r" % (len(EDITS), bad))
         self.assertEqual(bad, [])
 

@@ -6,8 +6,7 @@ word for word, in order (Must-have 1).
 """
 import os
 
-from test.helpers.base import FIXTURES, read
-from test.plan_28 import CROSS_PLAN_DELTA as PLAN_28_DELTA
+from test.helpers.base import FIXTURES
 
 BASELINE = os.path.join(FIXTURES, "plan-26", "baseline")
 
@@ -150,16 +149,6 @@ def expected_text(rel):
             raise AssertionError("%s: the passage to replace is not in the baseline exactly once: %r" % (rel, old[:70]))
         text = text.replace(old, new)
     return text
-
-
-def as_built(rel):
-    """rel as plan 26 left it. Altered for plan 28 (plan/plan-28.md What Changes From Before): plan 28 changes
-    /cross-plan and its templates after plan 26, so for those files this is plan 28's pre-build copy, and
-    test/plan_28 checks that plan 28 changed only its own lines."""
-    if rel in PLAN_28_DELTA:
-        with open(os.path.join(FIXTURES, "plan-28", "baseline", rel), encoding="utf-8") as handle:
-            return handle.read()
-    return read(rel)
 
 
 def files_of(task):

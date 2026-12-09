@@ -26,9 +26,7 @@ CHANGED = [SKILL, PLAN_TEMPLATE, SUB_TEMPLATE, WORKFLOW, PLAN_FILES, PRINCIPLES_
 
 FILE_SCOPE = sorted(CHANGED + [SVG])
 OLD_TESTS = ["test/plan_1/test_plan_level.py", "test/plan_2/test_plan_level.py",
-             "test/plan_2/test_task_4_cross_plan.py", "test/plan_3/test_task_3_samples.py",
-             "test/plan_26/__init__.py", "test/plan_26/test_plan_level.py", "test/plan_26/test_task_1_rules.py",
-             "test/plan_26/test_task_2_words.py", "test/plan_26/test_task_3_removal.py"]
+             "test/plan_2/test_task_4_cross_plan.py", "test/plan_3/test_task_3_samples.py"]
 CROSS_PLAN_DELTA = [SKILL, PLAN_TEMPLATE, SUB_TEMPLATE]
 
 Passage = collections.namedtuple("Passage", "task file text inline")
