@@ -22,7 +22,7 @@ Ask about what it reports in this order, and stop at the first section below tha
 **Choices:**
 
 1. **Build the needed one first** (recommended). The plan at the front of the chain is checked and run instead. The plan the user asked for is `queued` (see Queued), and so is every plan between them in the chain.
-2. **Not now.** Nothing runs. The plan is `queued` (see Queued).
+2. **Not now.** Nothing runs. Only the plan the user asked for is `queued` (see Queued); the plans in its chain keep their status.
 3. **The list is wrong.** Correct the `Depends-on Plans` list with the user, write it into the plan, and check the plan again from the start.
 
 There is no start anyway.
