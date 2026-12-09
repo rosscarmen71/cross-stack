@@ -4,7 +4,7 @@ import hashlib
 import os
 import re
 
-from test.helpers.base import ROOT, path
+from test.helpers.base import ROOT, path, run_scoped
 from test.plan_29 import SkillText
 
 PSTACK_HELPERS = {
@@ -20,6 +20,7 @@ DEMOS = ["01-the-tickets", "02-a-whole-run", "03-the-design-handoff", "04-critiq
 class PlanLevel(SkillText):
     GROUP = "plan"
 
+    @run_scoped
     def test_nn11_interrogate_swarm_and_blast_radius_stay_as_they_are(self):
         found = {}
         for folder in ("interrogate", "swarm", "blast-radius"):
@@ -30,6 +31,7 @@ class PlanLevel(SkillText):
         self.note("found: %r" % found)
         self.assertEqual(found, PSTACK_HELPERS)
 
+    @run_scoped
     def test_cross_critique_holds_only_its_four_files(self):
         root = path("skills/cross-critique")
         files = sorted(os.path.relpath(f, root) for f in glob.glob(os.path.join(root, "**", "*"), recursive=True)
