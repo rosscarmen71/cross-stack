@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Cross Execute
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every prompt to an agent that you want to use this stack. The agent definitions live at `../../agents/<name>/AGENT.md` from this file's real location, and are installed in `~/.claude/agents/`.
 
 GOALS:
@@ -221,6 +223,7 @@ Every unlabeled entry is carried out by a fresh Execution Sub-agent (`cross-exec
 
 Read the leaf skill in full whenever you apply one. Each entry says when it applies.
 
+* **`principle-work-like-a-professional`**: every step, read once at the start. Keep asking what a top professional, doing this exact thing, would do and ask here.
 * **`principle-decompose-tasks`**: step 3.1, to break the run into Queue Entries with their `waits-for`. Step 3.2, when an Execution Sub-agent breaks its entry into Actionable Items (`playbooks/task-decompose.md`).
 * **`principle-incremental-verification`**: step 3.1, to place the `verification` entries. Step 3.2, at every verification point: Baseline, Target Checks, run, compare.
 * **`principle-sequence-verifiable-units`**: steps 3.1 and 3.2. Each entry of work ends in a state its verification can check before anything that waits for it starts.

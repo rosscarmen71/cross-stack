@@ -20,6 +20,7 @@ This page covers every principle `/cross-plan` applies, as listed in the `## Pri
 | [`test-behavior-not-implementation`](#principle-test-behavior-not-implementation) | A Check asserts what users can observe, not how the code does it. | cross-plan, cross-verification |
 | [`decompose-tasks`](#principle-decompose-tasks) | Break large work into pieces that verify on their own, and mark what can run in parallel. | cross-plan, cross-execute, cross-verification |
 | [`shaping-or-settled-work`](#principle-shaping-or-settled-work) | While the shape is open, the better-organized way leads; once it is settled, the smallest change does. | cross-plan, grill-how, cross-verification |
+| [`work-like-a-professional`](#principle-work-like-a-professional) | Keep asking what a top professional, doing this exact thing, would do and ask. Push once, never bluff. | every skill and agent |
 
 ## principle-get-specific
 
@@ -316,3 +317,29 @@ A shape is cheap to get right before anything leans on it and expensive to redo 
 
 ### Related
 `exhaust-the-design-space` produces the options this principle puts in order. `decompose-tasks` makes agreed tidying a Task of its own. `foundational-thinking` and `laziness-protocol`, in the [catalogue](skill-catalogue.md), are the two habits it chooses between.
+
+## principle-work-like-a-professional
+
+> Apply from the start of every skill and agent, whenever you clear something up, make a decision, shape a design, do the work or check it. Typed by the user, it lists what a top professional would do that their request doesn't ask for.
+
+### What it does
+Every skill and agent keeps asking one question: what would someone at the top of their field, doing this exact thing, do here, and what would they ask? It reads the principle once when it starts, and the question then shapes its questions, choices, work and checks all the way through. You notice better questions and choices. A typo gets no word about professionals.
+
+### Why it matters
+You should not have to be the expert to get expert work. An agent left to itself asks about what's on the surface and does exactly what was written. A top professional asks what the work is really for, guards what can go wrong, and knows what would prove it right.
+
+### What it asks of the agent
+- Picture an expert of the same size and purpose as the work, not a huge company.
+- Do what the request needs to really work, and say why. Ask before an extra. Working alone, put extras in the report.
+- Push once, and a second time only if the damage can't be undone. Then drop it.
+- Unsure? Read one or two trusted pages. Ask before a big search.
+- Never say "a professional would" about a big choice without a source you can name. Otherwise say you are guessing.
+
+### How it gets that across
+![One request, "a command that deletes old sketch files", two outcomes: without the principle it deletes old sketches in any folder, or also builds a 30-day undo bin nobody asked for; with it, it refuses any folder outside plan/ and says why, and its report lists the undo bin as an idea, not built](images/principle-work-like-a-professional.svg)
+
+- **Bad:** asked to "make the Plan View nicer", the agent asks "What colour should the header be?" and "Sidebar left or right? A professional would put it left."
+- **Good:** "When you open it, what are you trying to find first?" and "Sidebar or tabs? I'm guessing here, with no source: a sidebar, because you jump between many files."
+
+### Related
+`get-sharp` works only on what you already said. This one brings up what you didn't think to ask. `clarify-first` asks the follow-up. This one makes it the follow-up an expert would ask.

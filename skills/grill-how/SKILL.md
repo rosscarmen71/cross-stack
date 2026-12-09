@@ -4,6 +4,7 @@ description: Interrogate the user relentlessly about how an already-defined requ
 disable-model-invocation: true
 ---
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
 **Principles:** `principle-shaping-or-settled-work`, for questions about how pieces are arranged: read it in full and print `📖 Applying principle-shaping-or-settled-work` before the first such question.
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.

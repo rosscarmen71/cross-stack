@@ -4,7 +4,7 @@ description: Interrogate the user relentlessly about what they want from a reque
 disable-model-invocation: true
 ---
 
-**Principles:** `principle-get-specific`, `principle-get-measurable`, `principle-get-sharp`, `principle-clarify-first`, `principle-prefer-visual-explanation`.
+**Principles:** `principle-get-specific`, `principle-get-measurable`, `principle-get-sharp`, `principle-clarify-first`, `principle-prefer-visual-explanation`, `principle-work-like-a-professional`.
 
 Before the first round, read each principle named above in full (`../principle-<name>/SKILL.md`) and print one line for each: `📖 Applying principle-<name>`. They hold in every round.
 

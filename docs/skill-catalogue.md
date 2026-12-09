@@ -21,11 +21,17 @@
 | `grill-non-negotiables` | Finds every requirement you will not compromise on and makes each measurable. | mine |
 | `grill-what-with-docs`, `grill-how-with-docs` | The same interviews, also updating the glossary and ADRs as they go. | mine |
 | `grill-with-docs`, `domain-modeling` | A general interview with docs, and glossary and ADR upkeep. | adapted from Matt Pocock |
-| `grilling`, `grill_me` | The base interview skills. | Matt Pocock, unchanged, in [`third-party/matt_pocock`](../skills/third-party/matt_pocock) |
+| `grilling`, `grill_me` | The base interview skills. | Matt Pocock, with one added line, in [`third-party/matt_pocock`](../skills/third-party/matt_pocock) |
 
 **Principles**
 
 Every principle `/cross-plan` applies has a full entry, with a diagram and a bad and a good example, in [Principles](principles.md).
+
+Principles that every skill reads at its start:
+
+| Principle | When it applies |
+|---|---|
+| `principle-work-like-a-professional` | Always, from the start of every skill and agent: ask what a top professional would do and ask here. Type it for a list of what you're missing. |
 
 Short rules the other skills cite by name. Eight are mine:
 

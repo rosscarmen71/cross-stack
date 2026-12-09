@@ -12,6 +12,8 @@ hooks:
 
 # Cross Map
 
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
 ## Goal
 
 An idea has arrived with too much undecided for one chat. Find the way to its **destination** by charting a **map**: one ticket for every open question. Then settle the tickets with the user, one per chat, until nothing is left to decide. The map makes decisions. It never builds the thing.
