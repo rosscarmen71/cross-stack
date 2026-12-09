@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+"""Work out which plans a plan waits for, and which plans share its files.
+
+    plan-waits check 31                  what stands in the way of running plan 31
+    plan-waits check 31 --tasks 31.2     the same, for Task 31.2 and the unfinished Tasks it depends on
+    plan-waits reminders                 queued plans whose wait is over, and unanswered dropped plans
+    plan-waits ... --json                the same facts as one JSON object
+
+Run it anywhere inside a project that has a `plan/` folder. A plan is done in main when its file on the
+latest default branch says `done`; it fetches `origin` quietly first. A plan is being built when its status
+is `in progress`, or `gh` shows an open PR from `cross/plan-<id>`.
+
+Exit codes: 0 nothing stands in the way (`reminders`: nothing to tell), 1 something does (`reminders`:
+something to tell), 2 the project could not be read. The rules for what to ask the user are in
+skills/cross-plan/plans-that-wait.md.
+
+It never writes a file, never pushes and never opens a page. The fetch changes only `origin`'s
+remote-tracking refs. Python 3 standard library only.
+"""
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+TIMEOUT = 20
+UNFINISHED_NOT = ("done", "discarded")
+
+
+@dataclass(frozen=True)
+class Need:
+    plan: int
+    title: str
+    why: str
+    answered: bool
+
+
+@dataclass(frozen=True)
+class Task:
+    id: str
+    scope: Tuple[str, ...]
+    depends_on: Tuple[str, ...]
+    status: str
+
+
+@dataclass(frozen=True)
+class Plan:
+    id: int
+    title: str
+    status: str
+    needs: Optional[Tuple[Need, ...]]
+    tasks: Tuple[Task, ...]
+    added_scope: Tuple[str, ...]
+
+    def open_needs(self):
+        return [n for n in self.needs or () if not n.answered]
+
+    def scope(self, task_ids=None):
+        if task_ids is None:
+            return [p for t in self.tasks for p in t.scope] + list(self.added_scope)
+        return [p for t in self.tasks if t.id in task_ids for p in t.scope]
+
+
+@dataclass
+class Finding:
+    kind: str
+    plan: Optional[int] = None
+    title: str = ""
+    files: List[str] = field(default_factory=list)
+    plans: List[int] = field(default_factory=list)
+    why: str = ""
+
+    @property
+    def stands_in_way(self):
+        return KINDS[self.kind][0]
+
+    @property
+    def text(self):
+        return KINDS[self.kind][1](self)
+
+
+def _files(f):
+    return ", ".join("`%s`" % p for p in f.files)
+
+
+# In the order the questions are asked (plan/plan-31/demos/01-running-a-plan.spec.md): kind -> (stands in the
+# way, line printed).
+KINDS = {
+    "dropped": (True, lambda f: "needs plan %d (%s), which was dropped, with no answer" % (f.plan, f.title)),
+    "no list": (True, lambda f: "no list: plan %d has no `## Depends-on Plans` section" % f.plan),
+    "needs": (True, lambda f: "needs plan %d: not done in main" % f.plan),
+    "front": (False, lambda f: ("Front of the chain: plan %d" % f.plans[0]) if len(f.plans) == 1
+              else "Fronts: " + ", ".join("plan %d" % p for p in f.plans)),
+    "loop": (True, lambda f: "Loop " + " → ".join(str(p) for p in f.plans)),
+    "being built": (True, lambda f: "Shares %s with plan %d, being built (%s)" % (_files(f), f.plan, f.why)),
+    "paused": (False, lambda f: "Paused plan %d shares %s" % (f.plan, _files(f))),
+    "can start": (False, lambda f: "Plan `%d` can start now: %s." % (f.plan, f.why)),
+    "drop question": (True, lambda f: "Plan %d needs plan %d (%s), which was dropped, with no answer"
+                      % (f.plans[0], f.plan, f.title)),
+}
+
+
+class Unreadable(Exception):
+    pass
+
+
+def section(text, title):
+    match = re.search(r"^## +%s *\n(.*?)(?=^## |\Z)" % re.escape(title), text, re.M | re.S)
+    return match.group(1) if match else None
+
+
+def status_of(text):
+    match = re.search(r"\*\*Status:\*\* *([^·\n]+)", text)
+    return match.group(1).strip() if match else ""
+
+
+def parse_needs(text):
+    body = section(text, "Depends-on Plans")
+    if body is None:
+        return None
+    needs = []
+    for line in body.splitlines():
+        struck = re.match(r"\s*-\s*~~\s*plan\s+(\d+)\s*(?:\(([^)]*)\))?", line)
+        plain = re.match(r"\s*-\s*plan\s+(\d+)\s*(?:\(([^)]*)\))?\s*:?\s*(.*)", line)
+        if struck:
+            needs.append(Need(int(struck.group(1)), struck.group(2) or "", "", True))
+        elif plain:
+            needs.append(Need(int(plain.group(1)), plain.group(2) or "", plain.group(3).strip(), False))
+    return tuple(needs)
+
+
+def parse_tasks(text, project):
+    body = section(text, "Road Map") or ""
+    rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in body.splitlines()
+            if line.strip().startswith("|")]
+    if not rows:
+        return ()
+    head = [c.lower() for c in rows[0]]
+    col = {name: head.index(name) for name in ("id", "file scope", "depends-on", "sub-plan") if name in head}
+    tasks = []
+    for row in rows[1:]:
+        if len(row) < len(head) or set("".join(row)) <= set("-: "):
+            continue
+        scope = tuple(p for p in (re.sub(r"`", "", part).strip()
+                                  for part in re.split(r"<br\s*/?>", row[col["file scope"]])) if p) \
+            if "file scope" in col else ()
+        depends = tuple(re.findall(r"\d+\.\d+", row[col["depends-on"]])) if "depends-on" in col else ()
+        sub_plan = project / row[col["sub-plan"]].strip("` ") if "sub-plan" in col else None
+        status = status_of(sub_plan.read_text(encoding="utf-8")) if sub_plan and sub_plan.is_file() else ""
+        tasks.append(Task(row[col["id"]].strip("` "), scope, depends, status))
+    return tuple(tasks)
+
+
+def read_plan(project, path):
+    plan_id = int(re.fullmatch(r"plan-(\d+)\.md", path.name).group(1))
+    text = path.read_text(encoding="utf-8")
+    title = re.search(r"^# *Plan: *(.+)$", text, re.M)
+    added = []
+    for listing in sorted((project / "plan" / ("plan-%d" % plan_id) / "file-scopes").glob("*.txt")):
+        added += [line.strip() for line in listing.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return Plan(plan_id, title.group(1).strip() if title else "", status_of(text), parse_needs(text),
+                parse_tasks(text, project), tuple(added))
+
+
+def run(args, cwd):
+    try:
+        proc = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT,
+                              stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return proc.stdout if proc.returncode == 0 else None
+
+
+class Facts:
+    """The plan folder, plus what main and the open PRs say. Main and PRs are read only when first needed."""
+
+    def __init__(self, project):
+        self.project = project
+        plans = [read_plan(project, p) for p in (project / "plan").glob("plan-*.md")
+                 if re.fullmatch(r"plan-\d+\.md", p.name)]
+        self.plans: Dict[int, Plan] = {plan.id: plan for plan in plans}
+        self.notes: List[str] = []
+        self._read_main, self._ref, self._prefix, self._main_status = False, None, "", {}
+        self._prs: Dict[int, bool] = {}
+        self._gh_ok = True
+
+    def _main(self):
+        """(ref, path prefix) of the latest default branch; ref is None outside git, "" when no main was found."""
+        top = run(["git", "rev-parse", "--show-toplevel"], self.project)
+        if top is None:
+            self.notes.append("Not a git repository: read the plan folder.")
+            return None, ""
+        prefix = Path(self.project).resolve().relative_to(Path(top.strip()).resolve()).as_posix()
+        prefix = "" if prefix == "." else prefix + "/"
+        if run(["git", "remote", "get-url", "origin"], self.project) is not None \
+                and run(["git", "fetch", "--quiet", "--no-write-fetch-head", "origin"], self.project) is not None:
+            head = run(["git", "symbolic-ref", "--short", "refs/remotes/origin/HEAD"], self.project)
+            for ref in ([head.strip()] if head else []) + ["origin/main", "origin/master"]:
+                if run(["git", "rev-parse", "--verify", "--quiet", ref], self.project):
+                    return ref, prefix
+        default = (run(["git", "config", "init.defaultBranch"], self.project) or "").strip()
+        for ref in [b for b in (default, "main", "master") if b]:
+            if run(["git", "rev-parse", "--verify", "--quiet", "refs/heads/" + ref], self.project):
+                self.notes.append("Could not reach origin: read the local `%s`." % ref)
+                return ref, prefix
+        self.notes.append("Could not reach origin, and found no local main: no plan counts as done in main.")
+        return "", prefix
+
+    def done_in_main(self, plan_id):
+        if self._ref is None and not self._read_main:
+            self._ref, self._prefix = self._main()
+            self._read_main = True
+        if plan_id not in self._main_status:
+            if self._ref is None:
+                status = self.plans[plan_id].status if plan_id in self.plans else ""
+            else:
+                text = self._ref and run(["git", "show", "%s:%splan/plan-%d.md" % (self._ref, self._prefix, plan_id)],
+                                         self.project)
+                status = status_of(text) if text else ""
+            self._main_status[plan_id] = status
+        return self._main_status[plan_id] == "done"
+
+    def open_pr(self, plan_id):
+        if plan_id not in self._prs:
+            out = run(["gh", "pr", "list", "--head", "cross/plan-%d" % plan_id, "--state", "open",
+                       "--json", "number"], self.project) if self._gh_ok else None
+            if out is None:
+                if self._gh_ok:
+                    self.notes.append("Could not check open PRs")
+                self._gh_ok = False
+                self._prs[plan_id] = False
+            else:
+                try:
+                    self._prs[plan_id] = bool(json.loads(out or "[]"))
+                except ValueError:
+                    self._prs[plan_id] = False
+        return self._prs[plan_id]
+
+    def unfinished(self, plan_id):
+        plan = self.plans.get(plan_id)
+        return plan is not None and plan.status != "discarded" and not self.done_in_main(plan_id)
+
+
+def fixed_start(path):
+    match = re.search(r"[*?\[]", path)
+    return path[:match.start()] if match else path
+
+
+def overlap(a, b, project):
+    a, b = (re.sub(r"^\./", "", p) for p in (a, b))
+    if a.rstrip("/") == b.rstrip("/"):
+        return True
+    fa, fb = fixed_start(a), fixed_start(b)
+    if fa != a or fb != b:
+        return fa.startswith(fb) or fb.startswith(fa)
+    for outer, inner in ((a, b), (b, a)):
+        if (outer.endswith("/") or (project / outer).is_dir()) and inner.startswith(outer.rstrip("/") + "/"):
+            return True
+    return False
+
+
+def shared(mine, theirs, project):
+    pairs = []
+    for a in mine:
+        for b in theirs:
+            if overlap(a, b, project):
+                pairs.append(a if a == b else "%s` and `%s" % (a, b))
+    return sorted(set(pairs))
+
+
+def task_closure(plan, picked):
+    by_id = {t.id: t for t in plan.tasks}
+    seen, stack = set(), list(picked)
+    while stack:
+        tid = stack.pop()
+        if tid in seen or tid not in by_id:
+            continue
+        if tid not in picked and by_id[tid].status == "done":
+            continue
+        seen.add(tid)
+        stack += list(by_id[tid].depends_on)
+    return seen
+
+
+def fronts(facts, plan):
+    found, seen = set(), set()
+
+    def walk(pid):
+        if pid in seen:
+            return
+        seen.add(pid)
+        waiting = [n.plan for n in facts.plans[pid].open_needs()
+                   if facts.unfinished(n.plan)] if pid in facts.plans else []
+        if not waiting:
+            found.add(pid)
+        for nxt in waiting:
+            walk(nxt)
+
+    for need in plan.open_needs():
+        if facts.unfinished(need.plan):
+            walk(need.plan)
+    return sorted(found)
+
+
+def loop_through(facts, start):
+    """The shortest cycle of open needs among unfinished plans that goes through `start`, or None."""
+    paths, queue = {start: [start]}, [start]
+    while queue:
+        pid = queue.pop(0)
+        for need in facts.plans[pid].open_needs() if pid in facts.plans else ():
+            if need.plan == start:
+                return paths[pid] + [start]
+            if need.plan not in paths and facts.unfinished(need.plan):
+                paths[need.plan] = paths[pid] + [need.plan]
+                queue.append(need.plan)
+    return None
+
+
+def check(facts, plan_id, task_ids=None):
+    plan = facts.plans[plan_id]
+    found = []
+    for need in plan.open_needs():
+        other = facts.plans.get(need.plan)
+        if other is not None and other.status == "discarded":
+            found.append(Finding("dropped", need.plan, other.title or need.title))
+    if plan.needs is None:
+        found.append(Finding("no list", plan_id))
+    waiting = [n for n in plan.open_needs() if not facts.done_in_main(n.plan)
+               and (facts.plans.get(n.plan) is None or facts.plans[n.plan].status != "discarded")]
+    found += [Finding("needs", n.plan, n.title) for n in waiting]
+    if waiting:
+        found.append(Finding("front", plans=fronts(facts, plan)))
+    cycle = loop_through(facts, plan_id)
+    if cycle:
+        found.append(Finding("loop", plans=cycle))
+    mine = plan.scope(task_closure(plan, task_ids) if task_ids else None)
+    for other in sorted(facts.plans.values(), key=lambda p: p.id):
+        if other.id == plan_id or other.status in UNFINISHED_NOT:
+            continue
+        files = shared(mine, other.scope(), facts.project)
+        if not files:
+            continue
+        if other.status == "in progress":
+            found.append(Finding("being built", other.id, other.title, files, why="status in progress"))
+        elif other.status == "paused":
+            found.append(Finding("paused", other.id, other.title, files))
+        elif facts.open_pr(other.id):
+            found.append(Finding("being built", other.id, other.title, files,
+                                 why="open PR from cross/plan-%d" % other.id))
+    order = list(KINDS)
+    return sorted(found, key=lambda f: order.index(f.kind))
+
+
+def reminders(facts):
+    found = []
+    for plan in sorted(facts.plans.values(), key=lambda p: p.id):
+        if plan.status in UNFINISHED_NOT:
+            continue
+        for need in plan.open_needs():
+            other = facts.plans.get(need.plan)
+            if other is not None and other.status == "discarded":
+                found.append(Finding("drop question", need.plan, other.title or need.title, plans=[plan.id]))
+    for plan in sorted(facts.plans.values(), key=lambda p: p.id):
+        if plan.status != "queued" or any(f.stands_in_way for f in check(facts, plan.id)):
+            continue
+        ready = [n.plan for n in plan.open_needs()]
+        why = (" and ".join("plan %d" % p for p in ready) + (" is" if len(ready) == 1 else " are") + " in main") \
+            if ready else "no plan being built shares its files now"
+        found.append(Finding("can start", plan.id, plan.title, why=why))
+    return found
+
+
+def find_project(start):
+    for folder in [start, *start.parents]:
+        if any((folder / "plan").glob("plan-*.md")):
+            return folder
+    return None
+
+
+def report(command, found, notes, as_json, extra):
+    blocked = any(f.stands_in_way for f in found)
+    code = 1 if (blocked if command == "check" else found) else 0
+    if as_json:
+        out = dict(command=command, **extra, notes=notes, exit=code, stands_in_way=blocked,
+                   findings=[dict(kind=f.kind, text=f.text, stands_in_way=f.stands_in_way, plan=f.plan,
+                                  title=f.title, files=f.files, plans=f.plans, why=f.why) for f in found])
+        print(json.dumps(out, indent=1, ensure_ascii=False))
+        return code
+    for line in notes + [f.text for f in found]:
+        print(line)
+    if command == "check" and not blocked:
+        print("Nothing stands in the way of plan %d." % extra["plan"])
+    return code
+
+
+def fail(message, as_json):
+    if as_json:
+        print(json.dumps({"error": message, "exit": 2}))
+    else:
+        print(message, file=sys.stderr)
+    return 2
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="plan-waits", description=__doc__.split("\n")[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    one = sub.add_parser("check", help="what stands in the way of running a plan")
+    one.add_argument("plan", help="the plan's number, such as 31")
+    one.add_argument("--tasks", nargs="+", help="Task ids, such as 31.2 31.3 or 31.2,31.3")
+    one.add_argument("--json", action="store_true")
+    two = sub.add_parser("reminders", help="queued plans whose wait is over, and unanswered dropped plans")
+    two.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    project = find_project(Path.cwd().resolve())
+    if project is None:
+        return fail("plan-waits: no plan/ folder with plans here or in any folder above", args.json)
+    try:
+        facts = Facts(project)
+    except (OSError, UnicodeDecodeError) as error:
+        return fail("plan-waits: could not read %s: %s" % (project / "plan", error), args.json)
+
+    if args.command == "reminders":
+        found = reminders(facts)
+        return report("reminders", found, facts.notes, args.json, {})
+
+    match = re.fullmatch(r"(?:plan-?)?(\d+)(?:\.md)?", args.plan.strip())
+    if not match or int(match.group(1)) not in facts.plans:
+        return fail("No plan %s in plan/" % args.plan, args.json)
+    plan_id = int(match.group(1))
+    task_ids = None
+    if args.tasks:
+        task_ids = set()
+        for raw in ",".join(args.tasks).split(","):
+            raw = raw.strip()
+            if raw:
+                task_ids.add(raw if "." in raw else "%d.%s" % (plan_id, raw))
+        unknown = sorted(task_ids - {t.id for t in facts.plans[plan_id].tasks})
+        if unknown:
+            return fail("No Task %s in plan %d's Road Map" % (", ".join(unknown), plan_id), args.json)
+    found = check(facts, plan_id, task_ids)
+    return report("check", found, facts.notes, args.json,
+                  {"plan": plan_id, "tasks": sorted(task_ids) if task_ids else []})
+
+
+if __name__ == "__main__":
+    sys.exit(main())

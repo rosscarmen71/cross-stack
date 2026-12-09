@@ -59,6 +59,7 @@ STEPS:
 5. Fill in the `date` field of the new plan with the current date.
 6. Fill in the `status` field of the new plan with `writing in progress`.
 7. **Open the Plan View.** From the project root, run `python3 <skill-dir>/../../tools/show-plan <id>`, where `<skill-dir>` is this skill's folder. It opens one page with the plan, its demos, its sketches and its `Sub-plans` in a sidebar. The page updates by itself every 2 seconds, so run this once per plan, and again only if the user asks for the page. From then on, never open a plan, demo, sketch or `Sub-plan` in its own tab: save the file, and tell the user which sidebar entry to click. New entries are marked ●.
+   * **Then ask about dropped plans.** From the project root, run `python3 <skill-dir>/../../tools/plan-waits reminders`. For every unfinished plan it says needs a dropped plan, ask the questions of "A needed plan was dropped" in `./plans-that-wait.md` before anything else. Its lines about queued plans are for `/cross-execute`; leave them.
 8. **Show the extraction table for the request.** If the request has more than one point, show where each point will go (point → plan field), write the points that fit no field to `context`, and ask about every point that cannot be placed, as the Non-Negotiables say.
 
 ## 1. Define The `What`
@@ -166,6 +167,8 @@ STEPS:
 1. **Identify the behavioral difference.** Read the code base and identify the differences between the demos and defined final state, and the current behavior and state of the project.
 2. **Pinpoint the differences.** Identify what in the existing code base needs to be added, changed or removed to close the delta between the current and intended final state.
 3. Record your findings in the `current delta` field of the plan created in step 0. Then fill in `What Changes From Before`: every way the project will work differently from today, as today → after. Mark ⚠ and put first every change the user did not directly ask for. Where a Check already proves what the plan asks for, say that it is reused, not copied.
+4. **Read the other unfinished plans.** Read every other plan in `plan/` whose status is not `done` or `discarded`: its `goal`, `final verification`, `how`, `What Changes From Before` and `road map`. When this plan and one of them cannot both be true once both are built, such as one showing 3 options and the other 5, or one deleting a file the other changes, ask the user which wins, with a recommendation and why. The plan that loses is corrected before this plan is approved. When the other plan loses, show its changed lines in the Plan View and add a dated line to its `road map evolution` saying what changed and why. A plan being built (as `./plans-that-wait.md` defines it) is never changed: if it loses, this plan lists it in `Depends-on Plans` and changes that part back itself. Plans that change the same files in ways that fit together raise no question. New words and decisions are compared by `domain-modeling`, not here.
+5. **Write the `Depends-on Plans` list.** List every unfinished plan whose output this plan uses, and every plan the user names, each as `- plan <id> (<title>): <why it is needed>`, or write `- none`. Plans that only edit the same files never go on it. Then, from the project root, run `python3 <skill-dir>/../../tools/plan-waits check <id>`. If it reports a loop, draw the loop for the user and ask which plan gives way, with a recommendation, and change that plan so the loop is gone before this plan is approved. Approving the plan approves the list.
 
 ## 3. Scope The `How`
 
@@ -443,6 +446,7 @@ STEPS:
 1. **Explicitly ask the user if they approve the whole plan.** If not, ask what should change and follow step 6.4.
 2. Once the user approves, set the `status` of the plan created in step 0 and of every `Sub-plan` to `approved`.
 3. Tell the user the path to the plan, and that it is ready for `/cross-execute`. **Do not start executing the plan.**
+4. **If the user drops the plan** instead of approving it, set its `status` to `discarded`, and ask the questions of "A needed plan was dropped" in `./plans-that-wait.md` about every unfinished plan that lists it.
 
 ## Principles
 
