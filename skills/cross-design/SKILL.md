@@ -16,7 +16,7 @@ Paths below are relative to this file's real location (resolve the symlink first
 
 ## Non-Negotiables
 
-* **Never change a file in the project.** Read anything. Write no code, design file, picture, glossary word or decision record into it, and offer none. Run nothing that changes it: no commit, no branch, no `git worktree add`, no install.
+* **Never change a file in the project.** Read anything. Write no code, design file, picture, glossary word or decision record into it, and offer none. Run nothing that changes it: no commit, no branch, no `git worktree add`, no install. The one exception: without GitHub, the one comment on a critique ticket (see "How Every Session With The User Ends") goes in that ticket's file in `critique/`.
 * **Pages and sketches go only in the system's temp folder.** Each session gets one folder, `<tmp>/cross-design-<YYYYMMDD-HHMMSS>/`, where `<tmp>` is `$TMPDIR`, or `/tmp` when it is unset. Every file you or a helper writes goes there, briefs and grounding notes included, never loose in the temp folder or a scratchpad.
 * **The user decides.** Recommend, never pick. Push back at most once per choice, then go with theirs.
 * **Never invent a problem.** "Nothing is wrong" and "there is only one good way" are real answers. Never pad a list to reach a number.
@@ -57,7 +57,7 @@ Read only the playbook that fits, and follow it.
 | Who asks | What they ask | Playbook |
 |---|---|---|
 | The user | Something new: a skill, a feature, a system | [`playbooks/new.md`](playbooks/new.md) |
-| The user | What exists: "is this a mess?", "is `src/cart` well organized?" | [`playbooks/exists.md`](playbooks/exists.md) |
+| The user | What exists: "is this a mess?", "is `src/cart` well organized?", or a `/cross-critique` ticket they bring | [`playbooks/exists.md`](playbooks/exists.md) |
 | The user | One decision: "one skill or two?", "where should this rule live?" | [`playbooks/one-question.md`](playbooks/one-question.md) |
 | An agent that plans or builds, or `/cross-critique` | One open design choice | [`playbooks/when-an-agent-asks.md`](playbooks/when-an-agent-asks.md) |
 
@@ -70,8 +70,8 @@ A session with the user shows its pictures on one page in the browser. Copy `tem
 When a design was talked through:
 
 1. **Picture and story.** Show the agreed design as a picture plus a short story of using it: one concrete change and what it touches. Put both on the page, under "What we agreed", and in the chat. Fold the code-level sketch (the pieces, their names, what passes between them) under them, "For the plan".
-2. **Only then ask "Agree?"** On a no, ask what is wrong and go back to drawing.
+2. **Only then ask "Agree?"** On a no, ask what is wrong and go back to drawing. On a yes in a session that started from a critique ticket, add one comment to that ticket, once: the picture as boxes and arrows in a code block, and one line, such as "Design agreed: one list in `units.js` that the other 5 use". On GitHub, write it to `<session folder>/comment.md` and run `gh issue comment <number> --body-file <session folder>/comment.md`. Without GitHub, add it at the end of the ticket's file in `critique/`, under `## Design agreed`, and change nothing else in that file.
 3. **Offer `/cross-plan`** in the same chat when there is something to build, with this design and its sketch as the plan's starting point. Make the offer the way `rules/cross-doors.md` says.
-4. **Say nothing is saved.** The design lives only in this chat and the temp page.
+4. **Say nothing is saved.** The design lives only in this chat and the temp page, and in the ticket's one comment when the session started from a ticket.
 
 When nothing was, as after "Nothing is wrong", only say nothing is saved.

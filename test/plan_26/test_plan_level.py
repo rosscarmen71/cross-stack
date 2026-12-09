@@ -4,7 +4,7 @@ import json
 import os
 import unittest
 
-from test.helpers.base import Check, path, read
+from test.helpers.base import Check, path, read, run_scoped
 from test.plan_26 import BASELINE, EDITS, expected_text
 
 
@@ -12,11 +12,13 @@ class PlanLevel(Check):
     PLAN = "26"
     GROUP = "plan"
 
+    @run_scoped
     def test_must_have_1_every_other_line_stays_word_for_word(self):
         bad = [rel for rel in sorted(EDITS) if (read(rel) or "") != expected_text(rel)]
         self.note("files checked: %d, differing: %r" % (len(EDITS), bad))
         self.assertEqual(bad, [])
 
+    @run_scoped
     def test_must_have_2_and_4_untouched_areas_stay_byte_for_byte(self):
         """skills/cross-map/, agents/, the pstack skills, GLOSSARY.md and docs/adr/ are as before the build."""
         with open(os.path.join(BASELINE, "snapshot.json")) as handle:
