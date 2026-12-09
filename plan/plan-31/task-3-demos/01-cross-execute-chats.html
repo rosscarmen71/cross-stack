@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>/cross-execute checks the other plans before it builds</title>
+<style>
+:root{--bg:#fafaf7;--ink:#1f2328;--muted:#6b7280;--line:#e5e7eb;--you:#e8f0fe;--agent:#fff;--accent:#2f6f4f;--warn:#9a3412}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 24px;border-bottom:1px solid var(--line);background:#fff}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--muted)}
+main{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 80px)}
+nav{border-right:1px solid var(--line);padding:12px;background:#fff}
+nav button{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;padding:8px 10px;border-radius:8px;font:inherit;cursor:pointer;color:var(--ink)}
+nav button:hover{background:#f3f4f6}nav button.on{background:#eef6f1;border-color:#b7d7c4}
+nav .n{color:var(--muted);margin-right:6px}
+section.case{padding:18px 24px}section.case h2{margin:0 0 4px;font-size:18px}section.case .what{color:var(--muted);margin:0 0 14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.col h3{margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.col.after h3{color:var(--accent)}
+.chat{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.msg{padding:8px 11px;border-radius:10px;max-width:92%;white-space:pre-wrap}
+.msg.you{align-self:flex-end;background:var(--you)}.msg.agent{align-self:flex-start;background:#f6f7f9;border:1px solid var(--line)}
+.msg .who{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.msg.note{align-self:center;background:none;color:var(--muted);font-style:italic;font-size:13px}
+.choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.choices span{border:1px solid #b7d7c4;border-radius:999px;padding:2px 10px;font-size:13px;background:#f4faf6}
+.choices span.rec{border-color:var(--accent);font-weight:600}
+.after .chat{border-color:#b7d7c4}
+code{background:#f3f4f6;padding:0 4px;border-radius:4px;font-size:13px}
+</style></head><body>
+<header><h1>/cross-execute checks the other plans before it builds</h1><p>Pick a situation on the left. Today is how /cross-execute answers now; after is how it answers once this plan is built. Plan numbers are made up.</p></header>
+<main><nav id="nav"></nav><section class="case" id="case"></section></main>
+<script>
+const DATA = {"title": "/cross-execute checks the other plans before it builds", "intro": "Pick a situation on the left. Today is how /cross-execute answers now; after is how it answers once this plan is built. Plan numbers are made up.", "cases": [{"title": "A plan it needs isn't in main", "what": "Plan 31 needs plan 28, which is approved but not merged.", "today": [{"who": "you", "text": "/cross-execute plan 31"}, {"who": "agent", "text": "Plan 31: Plans that wait for each other. Run the whole plan?"}, {"who": "you", "text": "yes"}, {"who": "note", "text": "It builds on a /cross-plan that doesn't have plan 28's changes yet."}], "after": [{"who": "you", "text": "/cross-execute plan 31"}, {"who": "agent", "text": "Plan 31: Plans that wait for each other. Run the whole plan?"}, {"who": "you", "text": "yes"}, {"who": "agent", "text": "Plan 31 needs plan 28 (/cross-plan): it reads the list of what a plan changes from before. Plan 28 isn't in main yet.", "rec": true, "choices": ["Build plan 28 first (recommended)", "Not now", "The list is wrong"]}, {"who": "you", "text": "not now"}, {"who": "agent", "text": "Plan 31 is queued. I'll remind you the first time you use /cross-execute after plan 28 is in main."}]}, {"title": "A chain of plans", "what": "31 needs 30, 30 needs 29. None is in main.", "today": [{"who": "you", "text": "/cross-execute plan 31"}, {"who": "note", "text": "It builds plan 31 alone."}], "after": [{"who": "you", "text": "/cross-execute plan 31"}, {"who": "agent", "text": "Plan 31 needs plan 30, which needs plan 29. None is in main. Plan 29 is at the front.", "rec": true, "choices": ["Build plan 29 first (recommended)", "Not now", "The list is wrong"]}, {"who": "you", "text": "build it first"}, {"who": "agent", "text": "Plan 29 runs now. Plans 30 and 31 are queued, and I'll remind you of each once its wait is over."}]}, {"title": "A plan being built edits the same file", "what": "Plan 29 is in progress and edits skills/cross-plan/SKILL.md, as plan 31 does.", "today": [{"who": "you", "text": "/cross-execute plan 31"}, {"who": "note", "text": "Both runs edit the same file in two worktrees. Someone has to fit the edits together later."}], "after": [{"who": "you", "text": "/cross-execute plan 31"}, {"who": "agent", "text": "Plan 29 is being built and also edits `skills/cross-plan/SKILL.md`. Plan 31 can't start until plan 29 is done. There's no way to start it anyway. Plan 31 is queued, and I'll remind you once plan 29 is in main."}]}, {"title": "A paused plan edits the same file", "what": "Plan 29 was paused halfway. Plan 31 edits the same file.", "today": [{"who": "you", "text": "/cross-execute plan 31"}, {"who": "note", "text": "Nothing is said. Resuming plan 29 later clashes with plan 31's edits."}], "after": [{"who": "you", "text": "/cross-execute plan 31"}, {"who": "agent", "text": "Plan 29 is paused and also edits `skills/cross-plan/SKILL.md`. Plan 31 starts now, and plan 29 gives up its turn: it can resume once plan 31 is done, and then takes in the new main and runs its Checks again first."}, {"who": "note", "text": "Later: /cross-execute plan 29 while plan 31 is still being built gets the 'being built' answer."}]}, {"title": "An older plan without a list", "what": "Plan 19 was written before the list existed.", "today": [{"who": "you", "text": "/cross-execute plan 19"}, {"who": "note", "text": "No plans are checked."}], "after": [{"who": "you", "text": "/cross-execute plan 19"}, {"who": "agent", "text": "Plan 19 has no list of the plans it needs. From what it changes, I'd write:\n- none: it uses nothing an unfinished plan adds.\nSave that?", "rec": true, "choices": ["Yes, save it", "Change it"]}, {"who": "you", "text": "yes"}, {"who": "agent", "text": "Saved. Nothing stands in the way, so plan 19 starts."}]}, {"title": "A plan it needs was dropped", "what": "Plan 31 needs plan 26. Plan 26's status was set to discarded by hand.", "today": [{"who": "you", "text": "/cross-execute plan 31"}, {"who": "note", "text": "It builds plan 31 on a part that will never exist."}], "after": [{"who": "you", "text": "/cross-execute plan 31"}, {"who": "agent", "text": "Plan 31 needs plan 26 (Interviews), which was dropped. Plan 31 can't be built until you choose:", "rec": true, "choices": ["Change plan 31 to work without it (recommended)", "Move that part into plan 31", "Drop plan 31 too"]}, {"who": "you", "text": "change it"}, {"who": "agent", "text": "Plan 31 is back to draft, and its line for plan 26 is struck through with today's date and your answer. Change it with /cross-plan, then run it again."}]}, {"title": "The reminder after \"not now\"", "what": "A week later, plan 28 is in main. Plan 31 is still queued.", "today": [{"who": "you", "text": "/cross-execute plan 33"}, {"who": "note", "text": "Plan 31 is forgotten."}], "after": [{"who": "you", "text": "/cross-execute plan 33"}, {"who": "agent", "text": "First: plan 31 can start now, because plan 28 is in main. Start it?", "rec": true, "choices": ["Start it", "Not now"]}, {"who": "you", "text": "not now"}, {"who": "agent", "text": "Plan 31 stays queued. Now plan 33: …"}]}, {"title": "A file found during the build", "what": "Mid-build, Task 31.3 finds it also needs a file in plan 29's file scope, and plan 29 is being built.", "today": [{"who": "note", "text": "Task 31.3 stops with needs-human: a file outside its scope."}], "after": [{"who": "agent", "text": "Task 31.3 needs `docs/architecture.md`, which is outside its file scope and in plan 29's, and plan 29 is being built. 31.3 can go on only once plan 29 is done. Everything else keeps building."}]}]};
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/`([^`]+)`/g, '<code>$1</code>');
+function chat(msgs){
+  return msgs.map(m => {
+    if (m.who === 'note') return `<div class="msg note">${esc(m.text)}</div>`;
+    const ch = m.choices ? `<div class="choices">${m.choices.map((c,i)=>`<span class="${i===0&&m.rec?'rec':''}">${esc(c)}</span>`).join('')}</div>` : '';
+    return `<div class="msg ${m.who}"><span class="who">${m.who==='you'?'You':'Claude'}</span>${esc(m.text)}${ch}</div>`;
+  }).join('');
+}
+function show(i){
+  const c = DATA.cases[i];
+  document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on', j===i));
+  document.getElementById('case').innerHTML = `<h2>${esc(c.title)}</h2><p class="what">${esc(c.what)}</p>
+   <div class="cols"><div class="col today"><h3>Today</h3><div class="chat">${chat(c.today)}</div></div>
+   <div class="col after"><h3>After this plan</h3><div class="chat">${chat(c.after)}</div></div></div>`;
+}
+document.getElementById('nav').innerHTML = DATA.cases.map((c,i)=>`<button onclick="show(${i})"><span class="n">${i+1}</span>${esc(c.title)}</button>`).join('');
+show(0);
+</script></body></html>
