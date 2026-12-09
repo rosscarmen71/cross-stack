@@ -1,6 +1,6 @@
 # Sub-plan: Tickets keep your words
 
-**plan-id:** 20  ·  **task-id:** 20.1  ·  **Date:** 2026-12-08  ·  **Status:** approved
+**plan-id:** 20  ·  **task-id:** 20.1  ·  **Date:** 2026-12-08  ·  **Status:** done
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

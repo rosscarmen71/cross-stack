@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task 27.2 · find-best-practice</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d9dde5; --ok:#1f7a4d; --okbg:#e8f5ee; --rec:#2456c7; --recbg:#eef3ff; --note:#fff4dc; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body { font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:#e9ecf1; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .deck { width:min(1100px,96vw); height:min(700px,90vh); position:relative; }
+  .slide { display:none; position:absolute; inset:0; background:#fff; border-radius:14px; box-shadow:0 4px 24px rgba(0,0,0,.08); padding:34px 44px 50px; overflow:auto; }
+  .slide.on { display:block; }
+  .num { position:absolute; right:22px; bottom:14px; color:var(--mute); font-size:13px; }
+  .hint { color:var(--mute); font-size:13px; margin-top:10px; }
+  .sample { display:inline-block; background:var(--note); color:#8a5a00; font-size:12px; font-weight:600; padding:2px 8px; border-radius:6px; }
+  h2 { margin:0 0 6px; font-size:26px; }
+  .lead { color:var(--mute); margin:0 0 18px; }
+  .rep { border:1px solid var(--line); border-radius:10px; padding:14px 18px; font-size:14.5px; }
+  .rep h4 { margin:12px 0 4px; font-size:15px; }
+  .rep h4:first-child { margin-top:0; }
+  .src { font-size:12.5px; color:var(--mute); }
+  .camps { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .camp { border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13.5px; }
+  .camp dt { font-weight:600; margin-top:4px; } .camp dd { margin:0 0 2px; }
+  .idea { background:#fffbe9; border-left:3px solid #e0b050; padding:4px 10px; margin:6px 0; font-size:14px; }
+  .way { border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin:6px 0; font-size:14px; }
+  .way.pick { border:2px solid var(--ok); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .box { border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:14px; }
+  .box h4 { margin:0 0 6px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:#eef0f4; }
+  .order { counter-reset:o; list-style:none; padding:0; margin:0; }
+  .order li { counter-increment:o; padding:8px 12px 8px 44px; position:relative; border:1px solid var(--line); border-radius:8px; margin:6px 0; }
+  .order li::before { content:counter(o); position:absolute; left:12px; top:8px; width:22px; height:22px; border-radius:50%; background:var(--rec); color:#fff; text-align:center; font-size:13px; line-height:22px; }
+  .check li { margin:6px 0; }
+  code { font-family:ui-monospace, Menlo, monospace; font-size:0.92em; background:#eef0f4; padding:0 4px; border-radius:4px; }
+</style>
+<style>
+ .files { font-family:ui-monospace, Menlo, monospace; font-size:13px; background:#fff; border:1px dashed var(--line); border-radius:8px; padding:12px; white-space:pre; line-height:1.45; overflow-x:auto; }
+ .new { color:#1f7a4d; font-weight:600; } .gone { color:#a33; text-decoration:line-through; } .chg { color:#8a5a00; font-weight:600; }
+ .ba { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+ .before { border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:#f7f7f9; font-size:14px; }
+ .after { border:2px solid var(--ok); border-radius:10px; padding:10px 14px; background:var(--okbg); font-size:14px; }
+ .before h4,.after h4 { margin:0 0 6px; }
+ ol.steps li, ul.steps li { margin:4px 0; font-size:14.5px; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<section class="slide"><h2>Task 27.2 · find-best-practice</h2><p class="lead">A new skill you can type, and the method /cross-research uses for best practice.</p><div class="files">skills/find-best-practice/      <span class="new">NEW</span>
+├── SKILL.md       what happens when you type it: one check, one offer, then the background research agent
+├── method.md      how it searches and sorts: camps first, which to follow, official rules, your plan
+└── template.md    the order of the report
+
+rules/cross-doors.md   <span class="chg">+ one row:</span> find-best-practice · door · "Find how a thing is done: the camps, which to follow, and the official rules"</div></section>
+<section class="slide"><h2>SKILL.md · when you type it</h2><p class="lead">Locked: it opens only when you type it, say yes to an offer, or as a step of another skill you opened.</p><ol class="steps">
+<li>Reads your question. With only the name, it uses what the chat is about and says in one line what it's looking up. It asks only in a new chat, or when several things were being discussed.</li>
+<li>If it's unclear what the research is for, it asks one question with 2 to 4 answers. Otherwise it asks nothing.</li>
+<li>If it's really one choice, it offers <code>research-options</code> once. If it needs several kinds, it offers <code>/cross-research</code> once. A no means it does what you typed, with no second offer.</li>
+<li>If you said "save it", it makes sure git skips <code>research/</code> on this computer.</li>
+<li>It starts the background research agent with a brief listing <code>method.md</code>, <code>template.md</code>, <code>source-rules.md</code> and the scope file. You can keep chatting.</li>
+<li>When the report comes back, it passes it on unchanged.</li>
+</ol></section>
+<section class="slide"><h2>method.md · how it searches and sorts</h2><ol class="steps">
+<li><b>Camps first.</b> Search for where people disagree, as well as for what they do. Sources in order: official rules and standards, the maker's own guide, named teams' write-ups and talks. Forums only confirm that something is common.</li>
+<li><b>Sort</b> into what is mostly agreed, each disagreement with its camps, and official rules, kept apart.</li>
+<li><b>For each camp</b>, fill the camp block, including how common it is and how good its reasons are.</li>
+<li><b>Explain in full</b> any disagreement where picking the other side would change what you do. The rest get one line and a link.</li>
+<li><b>Decide what it would follow.</b> When common and recommended differ, say both and which it would follow, and why. When each camp wins in different cases, say which fits your case, or when to use each. When brainstorming, give directions and no pick.</li>
+<li><b>No camps?</b> Say "nearly everyone agrees" or "hardly anyone has written about it" first, as demo 3 slide 5 shows.</li>
+<li><b>Your plan</b>, when you give one: one comment beside each question it touches (matches with a link, change it, keep it, people disagree, nothing to compare with), and one line at the top.</li>
+</ol></section>
+<section class="slide"><h2>What done looks like</h2><ul class="check">
+<li>✅ <code>skills/find-best-practice/</code> has <code>SKILL.md</code>, <code>method.md</code> and <code>template.md</code>.</li>
+<li>✅ It is locked, with no "Use when…" line, and has the shared line plan 23 gives every skill.</li>
+<li>✅ It is listed in <code>rules/cross-doors.md</code> as a door, with its one job.</li>
+<li>✅ <code>template.md</code> has the order: what it would follow, what is agreed, each disagreement, official rules, and your plan beside each question.</li>
+<li>✅ Every behavior of demo 1's find-best-practice tab and demo 3's slides 1 to 5 can be pointed to in its text.</li>
+<li><b>Try it:</b> read <code>template.md</code> next to demo 3, slides 2 to 5.</li>
+</ul></section>
+</div>
+<div class="hint">Click the slide, then use ← and → to move between slides.</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let i=0;
+slides.forEach((s,k)=>s.insertAdjacentHTML('beforeend',`<div class="num">${k+1} / ${slides.length}</div>`));
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);});show(0);
+</script>
+</body>
+</html>

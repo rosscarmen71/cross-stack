@@ -10,7 +10,7 @@ A decision waits for a fact from outside this project, such as documentation, an
 
 1. Take the ticket before anything else.
 2. Make its branch, as `SKILL.md` says. Keep its temporary folder until step 4.
-3. Call the Skill tool for `cross-research`. It runs in the background and asks the user nothing. Several research tickets can run at once, each with its own call.
+3. Open `../../cross-research/SKILL.md` and follow it. It runs in the background and asks the user nothing. Several research tickets can run at once, each with its own call.
 
    ```
    Caller: cross-map

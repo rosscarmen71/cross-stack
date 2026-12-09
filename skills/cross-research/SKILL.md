@@ -1,7 +1,7 @@
 ---
 name: cross-research
-description: Return researched findings backed by sources, as one or more Output Types (answer, options, best-practices, standards, principles, explanation, examples), for a Research Request from the user or from another skill. Use when someone says "I don't know what to do", "not sure", "not sold on this", "get into the weeds", "come up with examples", "explain", "research" or "what does this mean". Not for "teach me" requests, which belong to a future /cross-teach.
-disable-model-invocation: false
+description: Return researched findings backed by sources, as one or more Output Types (answer, options, best-practices, standards, principles, explanation, examples), for a Research Request from the user or from another skill. Not for "teach me" requests, which belong to a future /cross-teach.
+disable-model-invocation: true
 ---
 
 # Cross Research

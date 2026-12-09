@@ -394,7 +394,7 @@ Real-world work that must happen before a decision on a `Map` can be made, such 
 _Avoid_: task, chore
 
 **Door**:
-A skill that opens only when the user types its slash command or says yes to an offer, or as a step of another `Door` the user already opened. Each has one job that no other `Door` does.
+A skill that opens only when the user types its slash command, names it in words or says yes to an offer, or as a step of another `Door` the user already opened. Each has one job that no other `Door` does.
 _Avoid_: entry point, main skill, command
 
 **Part**:

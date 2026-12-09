@@ -1,6 +1,7 @@
 ---
 name: grill-how
 description: Interrogate the user relentlessly about how an already-defined request, plan or task should be accomplished. Never asks what.
+disable-model-invocation: true
 ---
 
 **Principles:** `principle-shaping-or-settled-work`, for questions about how pieces are arranged: read it in full and print `📖 Applying principle-shaping-or-settled-work` before the first such question.

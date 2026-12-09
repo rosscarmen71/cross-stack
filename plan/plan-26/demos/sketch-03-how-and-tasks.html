@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 26 · Round 3: how, must-haves and Tasks</title>
+<style>
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fafaf7; }
+  h1 { font-size: 1.6rem; margin-bottom: .2rem; }
+  h2 { margin-top: 2.5rem; border-bottom: 2px solid #ddd; padding-bottom: .3rem; }
+  .sub { color: #666; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: .9rem; }
+  th, td { border: 1px solid #ddd; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f0f0ea; }
+  td.y { background: #fffbe8; }
+  .q { background: #fff; border: 2px solid #c9a227; border-radius: 10px; padding: 14px 18px; margin: 22px 0; }
+  .q h3 { margin-top: 0; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .opt { border: 1px solid #ccc; border-radius: 8px; padding: 10px 12px; background: #fcfcfc; }
+  .opt.rec { border: 3px solid #2e7d32; }
+  .rec-badge { color: #2e7d32; font-weight: 700; font-size: .8rem; }
+  code { background: #eee; padding: 0 4px; border-radius: 4px; font-size: .86em; }
+  .flow { display: flex; align-items: center; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
+  .task { background: #fff; border: 2px solid #2c3e7a; border-radius: 8px; padding: 8px 12px; min-width: 260px; }
+  .task b { color: #2c3e7a; }
+  .arrow { font-size: 1.6rem; color: #888; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .files { font-family: ui-monospace, monospace; font-size: .75rem; color: #444; }
+  .principle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0; }
+  .pc { background: #fff; border: 1px solid #bbb; border-radius: 8px; padding: 8px 10px; font-size: .85rem; }
+  .pc.new { border: 2px solid #c9a227; }
+  .pc h4 { margin: 0 0 .3rem; font-size: .85rem; font-family: ui-monospace, monospace; }
+  .users { font-size: .85rem; color: #2c3e7a; text-align: center; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<h1>Plan 26: Interviews</h1>
+<p class="sub">Round 3. The demos are approved. Part 1 is how I'd build it: none of it is something you'd notice, so I've decided it, but tell me if anything is wrong. Parts 2–4 have three questions.</p>
+
+<h2>1. How it's built. I decided these</h2>
+<p>Every rule is written <b>once</b>, in a principle, and all four interviews name those principles at their start, the way <code>grill-what</code> already does. Nothing is copied into four skills.</p>
+<div class="principle">
+  <div class="pc"><h4>principle-get-specific</h4>+ don't ask about a word the glossary defines<br>+ "no specific meaning" → keep the word</div>
+  <div class="pc"><h4>principle-clarify-first</h4>+ split broad questions<br>+ picture, then ask again<br>+ lost twice → explain differently<br>~ research only when outside facts help; 1–2 trusted pages need no yes</div>
+  <div class="pc new"><h4>principle-ask-only-real-choices <small>(new)</small></h4>2–4 good choices, max 5<br>you decide what you'd notice<br>"I decided these", ⚠ first</div>
+  <div class="pc"><h4>grill-what's Sketches section</h4>stays where it is; the others say "draw as grill-what's Sketches section says"</div>
+</div>
+<div class="users">↑ named at the start of grill-what · grill-how · grill-non-negotiables · grilling ↑</div>
+
+<table style="margin-top:14px">
+<tr><th>Where</th><th>What changes</th></tr>
+<tr><td class="y">Each interview's "send a sub-agent for every fact" line</td><td class="y">Looks quick facts up itself. A big search goes to a helper.</td></tr>
+<tr><td class="y">Each interview's "the decisions are the user's" line</td><td class="y">Only decisions you'd notice are yours. The rest follow the new principle.</td></tr>
+<tr><td class="y">Each interview's Return</td><td class="y">Gains "I decided these".</td></tr>
+<tr><td class="y"><code>grill-non-negotiables</code></td><td class="y">Step 3 and "never leave a choice silently assumed" follow the new principle. Something the agent decided never becomes a non-negotiable.</td></tr>
+<tr><td class="y"><code>domain-modeling</code></td><td class="y">Same tests for what counts as a word or a big decision. Only where the text goes changes, as demo 02 shows, including the check of other unfinished plans.</td></tr>
+<tr><td class="y"><code>/cross-execute</code> stopgap</td><td class="y">One extra entry, when it lists a run's work: add the waiting words on the plan's branch before shipping.</td></tr>
+<tr><td class="y">Every other line</td><td class="y">Stays word for word.</td></tr>
+</table>
+
+<h2>2. Must-haves</h2>
+<div class="q">
+<h3>Q1. Are these the must-haves?</h3>
+<p>Breaking any one makes the result unacceptable, however good the rest is.</p>
+<table>
+<tr><th>#</th><th>Must-have</th><th>Checked by</th></tr>
+<tr><td>1</td><td>Lines no rule touches stay word for word.</td><td>Every line of each skill before the build is still there after it, except the lines this plan names.</td></tr>
+<tr><td>2</td><td>Writing a plan never changes <code>GLOSSARY.md</code> or <code>docs/adr/</code>.</td><td>A real <code>/cross-plan</code> run that settles a new word leaves both unchanged.</td></tr>
+<tr><td>3</td><td>Your own <code>grill_me</code> is copied, unchanged, before it's deleted.</td><td>The copy matches the original byte for byte.</td></tr>
+<tr><td>4</td><td>Nothing in <code>/cross-map</code>, <code>agents/</code> or any pstack skill changes, and <code>/cross-execute</code> gains only the stopgap.</td><td>The list of changed files.</td></tr>
+</table>
+</div>
+
+<div class="q">
+<h3>Q2. Who judges the live runs?</h3>
+<p>The proof is a real run of each of the four interviews on the calendar-colors request. Who checks the transcripts against demo 01 and the 12 failures?</p>
+<div class="opts">
+  <div class="opt rec"><b>A. A fresh agent, and you read them too</b> <span class="rec-badge">recommended</span><p>As in plan 23. You judge "I understood it the first time", which an agent can't.</p></div>
+  <div class="opt"><b>B. A fresh agent only</b><p>You see its verdict, not the transcripts.</p></div>
+</div>
+</div>
+
+<h2>3. Permission</h2>
+<div class="q">
+<h3>Q3. Deleting from your own skills folder</h3>
+<p>The build may delete the three links <code>grill-what-with-docs</code>, <code>grill-how-with-docs</code>, <code>grill-with-docs</code> and the folder <code>grill_me</code> in <code>~/.claude/skills/</code>, only after the copy in Q1 #3 exists, and nothing else there. Yes?</p>
+</div>
+
+<h2>4. The Tasks</h2>
+<div class="q">
+<h3>Q4. Do you approve this breakdown?</h3>
+<div class="flow">
+  <div class="stack">
+    <div class="task"><b>26.1 The interview rules</b><br>Demo: demo 01 scenes 1–9, demo 04<br><span class="files">principle-get-specific · principle-clarify-first · principle-ask-only-real-choices (new) · grill-what · grill-how · grill-non-negotiables · grilling · cross-plan (2 research lines) · docs/principles.md + its picture · docs/skill-catalogue.md · test/plan_1, test/plan_2 guards</span></div>
+    <div class="task"><b>26.2 Words wait in the plan</b><br>Demo: demo 01 scenes 10–12, demo 02<br><span class="files">domain-modeling · cross-plan/templates/plan.md · cross-execute (stopgap)</span></div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="task"><b>26.3 Remove the old interviews</b><br>Demo: demo 03 slide 2<br><span class="files">the 4 skill folders · ~/.claude/skills entries · cross-plan step 3.1 · picking-a-skill.md · skill-catalogue rows · images (build.py, calls.svg, pick-a-skill.svg) · plan 23's skill list test</span><br><i>waits for 26.1 (shares cross-plan, the catalogue and tests)</i></div>
+</div>
+<p>26.1 and 26.2 touch different files, so they can run at the same time. Each ends with something you can try: 26.1 a live <code>/grill-how</code> on the calendar request; 26.2 a pretend plan whose new word stays out of your glossary; 26.3 typing <code>/grill-with-docs</code> and getting nothing.</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 25 · How, round 1</title>
+<style>
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fafaf7; }
+  h1 { font-size: 1.6rem; margin-bottom: .2rem; }
+  h2 { margin-top: 2.3rem; border-bottom: 2px solid #ddd; padding-bottom: .3rem; }
+  .sub { color: #666; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: 1px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+  .guess { background: #fff1c2; color: #7a5a00; }
+  .q { background: #fff; border: 2px solid #c9a227; border-radius: 10px; padding: 14px 18px; margin: 22px 0; }
+  .q h3 { margin-top: 0; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .opt { border: 1px solid #ccc; border-radius: 8px; padding: 10px 12px; background: #fcfcfc; font-size: .93rem; }
+  .opt.rec { border: 3px solid #2e7d32; }
+  .opt .lbl { font-weight: 700; }
+  .rec-badge { color: #2e7d32; font-weight: 700; font-size: .8rem; }
+  .chat { font-family: ui-monospace, monospace; font-size: .8rem; background: #1e1e1e; color: #ddd; border-radius: 6px; padding: 8px 10px; margin-top: 6px; white-space: pre-wrap; }
+  .tab { display: inline-block; border: 1px solid #bbb; border-radius: 6px 6px 0 0; padding: 2px 8px; font-size: .75rem; background: #eee; margin-right: 3px; }
+  .tab.on { background: #fff; font-weight: 700; }
+  .win { border: 1px solid #bbb; border-radius: 0 6px 6px 6px; background: #fff; padding: 6px 8px; font-size: .8rem; min-height: 40px; }
+  .box { display: inline-block; border: 2px solid #4a6fa5; border-radius: 5px; padding: 1px 6px; background: #eef3fb; font-size: .75rem; margin: 1px; }
+  .src { font-size: .75rem; color: #2c3e7a; background: #e4e8f5; border-radius: 4px; padding: 1px 6px; }
+  pre.code { font-size: .74rem; background: #f6f6f2; border-radius: 6px; padding: 6px 8px; margin: 6px 0 0; overflow-x: auto; }
+  details { margin-top: 6px; font-size: .85rem; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: .9rem; }
+  th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f0f0ea; }
+  code { background: #eee; padding: 0 4px; border-radius: 4px; font-size: .88em; }
+  ul.tight li { margin-bottom: .3rem; }
+</style>
+</head>
+<body>
+<h1>Plan 25: how it's built, round 1</h1>
+<p class="sub">Four questions that change what you see. Below them, what I'll take care of, which you can overrule.</p>
+
+<div class="q">
+<h3>Q1. The picture during a session: one page that keeps updating, or a new page each time?</h3>
+<p>You ask for something new. It shows 3 designs, you pick one, it pushes back, then it shows the agreed design and the story.</p>
+<div class="opts">
+  <div class="opt rec"><span class="lbl">A. One page, updates itself</span> <span class="rec-badge">recommended</span>
+    <div style="margin-top:6px"><span class="tab on">cross-design · your skill that attacks code</span></div>
+    <div class="win">step 1: 3 designs → step 2: agreed design + story<br><small>same tab, refreshes by itself, like the Plan View</small></div></div>
+  <div class="opt"><span class="lbl">B. A new page each time</span>
+    <div style="margin-top:6px"><span class="tab">designs</span><span class="tab">push back</span><span class="tab on">agreed</span></div>
+    <div class="win">3 tabs by the end<br><small>you can go back to an earlier one</small></div></div>
+  <div class="opt"><span class="lbl">C. Pictures in the chat only</span>
+    <div class="chat">[A]──▶[B]
+ └──▶[C]</div>
+    <small>No browser. Text drawings only, harder to read.</small></div>
+</div>
+</div>
+
+<div class="q">
+<h3>Q2. Golden standards, until the gold-standard map decides how they are found</h3>
+<p>You ask "should the Plan View keep its own little server, or use Python's built-in one?". The answer depends on what Python's own docs recommend.</p>
+<div class="opts">
+  <div class="opt rec"><span class="lbl">A. Quick look at the maker's own guide, and say which</span> <span class="rec-badge">recommended</span>
+    <div class="win">Recommended: built-in server <span class="src">following: Python docs, http.server</span></div>
+    <small>Only when the design depends on a tool. A few seconds of web lookup. The gold-standard map replaces this later.</small></div>
+  <div class="opt"><span class="lbl">B. From what it already knows</span>
+    <div class="win">Recommended: built-in server</div>
+    <small>Faster. Can be out of date, and you don't see where it came from.</small></div>
+  <div class="opt"><span class="lbl">C. Ask /cross-research</span>
+    <small>Most thorough, but you've said /cross-research isn't ready yet, and it's slow for one choice.</small></div>
+</div>
+</div>
+
+<div class="q">
+<h3>Q3. Do you see the code-level sketch, or only the plain picture?</h3>
+<p>Behind every design there is a sketch an agent needs later: the pieces, what each one is called, and what passes between them. One of the ways it fails is "you approved a design without really understanding it".</p>
+<div class="opts">
+  <div class="opt rec"><span class="lbl">A. Plain picture, sketch folded underneath</span> <span class="rec-badge">recommended</span>
+    <div class="win"><span class="box">keep</span>→<span class="box">delete rules</span> + story
+      <details><summary>for the plan (agents read this)</summary><pre class="code">keep.should_delete(item) -&gt; bool
+used by: cross-prototype, cross-map, show-plan</pre></details></div>
+    <small>You agree to the picture. The sketch goes into /cross-plan if you go on.</small></div>
+  <div class="opt"><span class="lbl">B. Plain picture only</span>
+    <div class="win"><span class="box">keep</span>→<span class="box">delete rules</span> + story</div>
+    <small>/cross-plan works out the code-level sketch again later.</small></div>
+  <div class="opt"><span class="lbl">C. Both side by side</span>
+    <small>More to read. Fine for you, harder for someone new.</small></div>
+</div>
+</div>
+
+<div class="q">
+<h3>Q4. How it's proven: which live runs?</h3>
+<p>You decided skills are proven by real runs on 3 different requests, each scored by two judges on different models against the ways it fails, and you read the results. My pick of requests:</p>
+<table>
+  <tr><th>#</th><th>Run</th><th>What it shows</th></tr>
+  <tr><td>1</td><td><code>/cross-design is this repo a mess?</code> on this repo</td><td>Where it looks, at most 5 improvements, no invented problems, the page in the temp folder, no file changed</td></tr>
+  <tr><td>2</td><td><code>/cross-design I want a command that deletes old sketch files</code>, with a scripted user who picks the less organized design once</td><td>A sharpening question, 2 or 3 designs, one push back, the story, the /cross-plan offer, architect stopping before any code</td></tr>
+  <tr><td>3</td><td>An agent asking: "where should the rule for which sketch files are old live?"</td><td>One answer, back to the agent, nothing saved</td></tr>
+  <tr><td>4</td><td><code>/cross-design the Plan View shows a plan twice</code></td><td>The wrong-door answer: says so, names what fits, does nothing</td></tr>
+</table>
+<p><b>Recommended: these 4.</b> Run 4 is cheap and covers a failure the first 3 can't. Want a different mix?</p>
+</div>
+
+<h2>I'll take care of these <span class="tag guess">overrule any</span></h2>
+<ul class="tight">
+  <li><b>Files:</b> <code>skills/cross-design/SKILL.md</code> stays short: the door, its principles, the four kinds, the wrong-door answer. One playbook for each kind (<code>new.md</code>, <code>exists.md</code>, <code>one-question.md</code>, <code>when-an-agent-asks.md</code>), opened only when needed. That's how /cross-research and /cross-execute are laid out, and what Anthropic's guide asks.</li>
+  <li><b>architect:</b> it reads architect and follows only the parts that ground and sketch, always stopping for your yes, and never the parts that write code. Any sketch files go in the temp folder, never the project.</li>
+  <li><b>Several designers:</b> as architect does, unless the question is really small. When an agent asks, the agent follows the playbook itself. If it can't start more agents, it designs twice on its own.</li>
+  <li><b>"Is this a mess?"</b> is its own playbook, adapted from Matt Pocock's audit (git history for hot spots, a fresh agent walking the code, before and after cards), without the glossary and decision record offers. Matt's skill stays as it is.</li>
+  <li><b>Principles:</b> the professional principle at its start (plan 23), and the shaping rule named at every step (plan 24), since good organization leads for the whole session.</li>
+  <li><b>Door:</b> a row in <code>rules/cross-doors.md</code> if plan 21 is in main, the lock, and a description with no "Use when".</li>
+  <li><b>Guides:</b> a row in <code>docs/skill-catalogue.md</code> and in "The skills you call yourself" in <code>docs/picking-a-skill.md</code>.</li>
+  <li><b>No new glossary words.</b> "Design" already says what it is.</li>
+</ul>
+</body>
+</html>

@@ -23,7 +23,13 @@ A ticket file:
 ## Question
 
 <the question>
+
+## What the user said, in full
+
+## What was going on
 ```
+
+The last two sections are written as `templates/ticket.md` says, and left out when the user has said nothing about the ticket yet. Strangers cannot read local files, so private parts go in without asking. Passwords and keys still never go in.
 
 ## Read
 
@@ -37,7 +43,7 @@ A ticket file:
 * **Make a map or a ticket:** write its file. Make all the tickets first, then fill in what they wait for.
 * **Take, free, close or reopen it:** read the file again, then change only its `**State:**` line. Take it only if it still says `open`.
 * **Make it wait:** add the other ticket to its `**Waits for:**` line.
-* **Notes, an answer, a reason or a re-check:** add it at the end of the ticket file. Never change an earlier one.
+* **Notes, an answer, a reason, a re-check or the user's words said later:** add it at the end of the ticket file. Never change an earlier one.
 * **Change the map's text:** read `map.md` again right before writing, and change only your own lines.
 
 ## Files that go on their own branch

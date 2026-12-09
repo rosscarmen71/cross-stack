@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Task 25.2: is this a mess?</title><style>
+html,body{margin:0;height:100%;font:17px/1.5 -apple-system,system-ui,sans-serif;background:#2b2d42;color:#222}
+.slide{display:none;position:absolute;inset:24px;background:#fff;border-radius:12px;padding:32px 46px;overflow:auto}.slide.on{display:block}
+h1{margin:0 0 6px;font-size:1.6rem}h2{margin:0 0 14px;font-size:1.35rem}.sub{color:#666}
+.num{position:absolute;right:22px;bottom:14px;color:#999;font-size:.85rem}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}.step{flex:1;min-width:150px;background:#f3f0fa;border:1px solid #c9bfe8;border-radius:8px;padding:10px;font-size:.9rem}
+.arr{align-self:center;color:#999;font-size:1.3rem}
+pre{background:#f6f6f2;border-radius:8px;padding:12px 14px;font-size:.82rem;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f0f0ea}
+.box{display:inline-block;border:2px solid #4a6fa5;border-radius:6px;padding:2px 9px;background:#eef3fb;margin:3px;font-size:.88rem}
+.new{border-color:#2e7d32;background:#e8f5e9}.later{border-style:dashed;color:#777}
+.guess{background:#fff1c2;color:#7a5a00;font-size:.75rem;font-weight:700;border-radius:10px;padding:1px 8px}
+code{background:#eee;padding:0 4px;border-radius:4px;font-size:.88em}
+</style></head><body><section class="slide"><h1>Task 25.2: "Is this a mess?"</h1><p class="sub">One new file: <code>skills/cross-design/playbooks/exists.md</code>. Adapted from Matt Pocock's audit, which stays unchanged.</p></section><section class="slide"><h2>The steps</h2><div class="flow">
+<div class="step"><b>1. Where</b><br>Part named? only that.<br>Else everything, most weight on what git history shows changing most</div><div class="arr">→</div>
+<div class="step"><b>2. Walk</b><br>a fresh agent walks the code, noting where one change has to be made in many places</div><div class="arr">→</div>
+<div class="step"><b>3. Choose</b><br>at most 5, most important first. None worth it? "nothing is wrong"</div><div class="arr">→</div>
+<div class="step"><b>4. Page</b><br>where it looked · big picture · cards with now, after, story</div><div class="arr">→</div>
+<div class="step"><b>5. Talk</b><br>you pick one → it goes on like new.md, ending in picture + story</div></div></section><section class="slide"><h2>What it drops from Matt's version</h2><table><tr><th>Matt's audit</th><th>exists.md</th></tr>
+<tr><td>Offers to write glossary words while you talk</td><td>Never</td></tr><tr><td>Offers a decision record when you say no</td><td>Never</td></tr>
+<tr><td>Strength badges (Strong, Worth exploring, Speculative)</td><td>Most important first, at most 5</td></tr>
+<tr><td>Tailwind and Mermaid from the internet</td><td>The same self-updating page as Task 25.1</td></tr></table></section><section class="slide"><h2>Done when</h2><ul><li>Live run 1 (this repo) and live run 5 (a tiny tidy project) pass both judges.</li><li>Must-haves NN1, NN2, NN4 and NN7 hold.</li><li>Demo 02 and demo 01's tab 2 match what happens.</li></ul></section><script>const S=[...document.querySelectorAll('.slide')];let i=0;S.forEach((s,k)=>{const n=document.createElement('div');n.className='num';n.textContent=(k+1)+' / '+S.length;s.appendChild(n)});
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i))}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+document.addEventListener('click',e=>go(e.clientX>innerWidth/2?i+1:i-1));go(0)</script></body></html>

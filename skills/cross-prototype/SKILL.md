@@ -1,6 +1,7 @@
 ---
 name: cross-prototype
-description: Show how something could look or work in small, rough versions that really run, so the user can try them and decide. Proposes first and builds only after the user says go, then keeps only the pick and a short note on a side branch. Use for "prototype this", "try it", "show me a few versions", "which way feels better" or "would this idea work", when another skill hands over such a question, and when the user asks to see a saved prototype again. Not for building the real thing.
+description: Show how something could look or work in small, rough versions that really run, so the user can try them and decide. Proposes first and builds only after the user says go, then keeps only the pick and a short note on a side branch. Not for building the real thing.
+disable-model-invocation: true
 ---
 
 # Cross Prototype

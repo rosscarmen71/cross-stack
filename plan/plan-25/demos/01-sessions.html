@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 25 · Demo 01: /cross-design sessions</title>
+<style>
+  body { font: 15px/1.5 -apple-system, system-ui, sans-serif; margin: 0; background: #f4f4ef; color: #222; }
+  header { background: #2b2d42; color: #fff; padding: 14px 22px; }
+  header h1 { margin: 0; font-size: 1.25rem; }
+  header p { margin: 2px 0 0; color: #c9cbe0; font-size: .9rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 22px 0; }
+  nav button { border: 1px solid #bbb; background: #fff; border-radius: 8px 8px 0 0; padding: 8px 12px; cursor: pointer; font-size: .9rem; }
+  nav button.on { background: #fff; border-bottom-color: #fff; font-weight: 700; box-shadow: 0 -3px 0 #4a6fa5 inset; }
+  main { background: #fff; margin: 0 22px 22px; border: 1px solid #bbb; border-radius: 0 8px 8px 8px; padding: 16px 20px; min-height: 420px; }
+  .intro { color: #555; margin-top: 0; }
+  .msg { max-width: 860px; margin: 10px 0; padding: 10px 14px; border-radius: 10px; }
+  .msg.fresh { animation: in .25s ease; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+  .you { background: #e3efff; margin-left: auto; max-width: 560px; }
+  .design { background: #f3f0fa; border-left: 4px solid #7a5cc7; }
+  .agent { white-space: pre-wrap; background: #f1f1f1; border-left: 4px solid #888; font-family: ui-monospace, monospace; font-size: .85rem; }
+  .note { background: #fff8db; border: 1px dashed #c9a227; font-size: .88rem; }
+  .who { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #666; margin-bottom: 2px; }
+  .controls { margin-top: 14px; display: flex; gap: 8px; align-items: center; }
+  .controls button { padding: 7px 16px; border-radius: 6px; border: 1px solid #4a6fa5; background: #4a6fa5; color: #fff; cursor: pointer; }
+  .controls button.alt { background: #fff; color: #4a6fa5; }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  .count { color: #888; font-size: .85rem; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
+  .opt { border: 1px solid #ccc; border-radius: 8px; padding: 8px 10px; background: #fff; font-size: .88rem; }
+  .opt.rec { border: 3px solid #2e7d32; }
+  .opt b.t { display: block; margin-bottom: 4px; }
+  .good { color: #2e7d32; } .bad { color: #b23b3b; }
+  .box { display: inline-block; border: 2px solid #4a6fa5; border-radius: 6px; padding: 2px 8px; margin: 2px; background: #eef3fb; font-size: .82rem; }
+  .box.deep { border-width: 3px; background: #dfe7f5; font-weight: 700; }
+  .box.new { border-color: #2e7d32; background: #e8f5e9; }
+  .box.gone { border-style: dashed; color: #999; text-decoration: line-through; background: #fafafa; }
+  .arr { color: #888; margin: 0 2px; }
+  .page { border: 2px solid #7a5cc7; border-radius: 8px; padding: 10px 12px; background: #fff; margin-top: 8px; }
+  .page h4 { margin: 0 0 6px; }
+  .imp { border-top: 1px solid #eee; padding: 6px 0; font-size: .88rem; }
+  .imp .n { display: inline-block; width: 20px; height: 20px; border-radius: 50%; background: #7a5cc7; color: #fff; text-align: center; font-size: .75rem; line-height: 20px; margin-right: 6px; }
+  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .ba div { background: #fafafa; border-radius: 6px; padding: 6px; }
+  .ba .lbl { font-size: .7rem; font-weight: 700; color: #888; }
+  .ticket { border: 1px solid #d0d7de; border-radius: 6px; padding: 8px 10px; background: #fff; font-size: .86rem; }
+  .ticket .ttl { font-weight: 700; }
+  .story { background: #eaf6ec; border-radius: 6px; padding: 8px 10px; margin-top: 6px; }
+  .switch { margin: 0 0 10px; font-size: .88rem; }
+  .switch label { margin-right: 14px; cursor: pointer; }
+  code { background: #eee; padding: 0 4px; border-radius: 4px; font-size: .88em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>/cross-design: six sessions</h1>
+  <p>Pretend chats. Pick a tab, then press Next to step through. Nothing here is real code.</p>
+</header>
+<nav id="tabs"></nav>
+<main>
+  <p class="intro" id="intro"></p>
+  <div class="switch" id="switch"></div>
+  <div id="chat"></div>
+  <div class="controls">
+    <button id="next">Next ▸</button>
+    <button id="all" class="alt">Show all</button>
+    <button id="restart" class="alt">Restart</button>
+    <span class="count" id="count"></span>
+  </div>
+</main>
+
+<script>
+const Y = (t) => ({ k: 'you', who: 'You', t });
+const D = (t) => ({ k: 'design', who: '/cross-design', t });
+const A = (who, t) => ({ k: 'agent', who, t });
+const N = (t) => ({ k: 'note', who: 'What to notice', t });
+
+const SESSIONS = [
+{
+  id: 'new', label: '1. Something new',
+  intro: 'You want something that doesn\'t exist yet. You get 2 or 3 really different designs, recommended first. It pushes back once, then goes with you.',
+  steps: [
+    Y('/cross-design I want a skill that attacks my code'),
+    D('Before I draw anything: should it <b>only find</b> problems, or also <b>fix</b> them?'),
+    Y('Only find them. I\'ll decide what to fix.'),
+    D('Looking at your project (13 cross skills, <code>interrogate</code> already exists) and at Anthropic\'s guide to writing skills.'),
+    D(`Three really different ways. Recommended first.
+      <div class="row">
+        <div class="opt rec"><b class="t">A. One door that uses interrogate ✓ recommended</b>
+          <span class="box deep">/cross-critique</span><span class="arr">→</span><span class="box">interrogate</span>
+          <div class="good">+ one thing to type, a lot inside</div><div class="good">+ reuses what you have</div><div class="bad">− interrogate's rules shape it</div></div>
+        <div class="opt"><b class="t">B. Two doors</b>
+          <span class="box">/find-problems</span> <span class="box">/prove-problems</span>
+          <div class="good">+ each small and tidy</div><div class="bad">− two things to learn for one job</div></div>
+        <div class="opt"><b class="t">C. All in one, from scratch</b>
+          <span class="box deep">/cross-critique</span> <span class="box gone">interrogate</span>
+          <div class="good">+ nothing borrowed</div><div class="bad">− copies what interrogate already does</div></div>
+      </div>`),
+    Y('B. I like small pieces.'),
+    D('One push back, then it\'s yours: with B you\'d type two commands for one job, and easy to use beats tidy inside. Still B?'),
+    Y('Fair. A then.'),
+    D(`Here\'s what we agreed:
+      <div style="margin-top:6px"><span class="box deep">/cross-critique</span><span class="arr">→</span><span class="box">interrogate</span><span class="arr">→</span><span class="box new">one ticket per problem</span></div>
+      <div class="story"><b>Say you want it to look for security problems too:</b> you\'d add one attack area to <code>/cross-critique</code>. <code>interrogate</code> and the tickets don\'t change.</div>
+      Agree?`),
+    Y('Yes.'),
+    D('There\'s something to build. Want to start <code>/cross-plan</code> here? This design becomes its starting point.'),
+    N('Nothing was saved. If you close this chat now, a new chat won\'t know this design. If you had said "still B", it would have gone with B.'),
+  ]
+},
+{
+  id: 'exists', label: '2. What exists',
+  intro: 'You ask about what you already have, without naming a part. It looks everywhere, mostly at what keeps changing, and opens one temporary page.',
+  variants: { a: 'Something to fix', b: 'Nothing wrong' },
+  steps: [
+    Y('/cross-design is this repo a mess?'),
+    D(`Looking everywhere, mostly at what you keep changing:
+      <div class="agent" style="margin-top:6px">skills/cross-plan/      changed 14× this month  ◀ most weight
+skills/cross-execute/   changed 9×
+skills/grill-*/          changed 4×
+docs/old/               untouched since June     ◀ barely</div>`),
+    { k: 'design', who: '/cross-design', t: {
+      a: `Opened a page in your browser (temporary, not saved):
+      <div class="page"><h4>Your repo, the big picture</h4>
+        <span class="box deep">cross-plan</span><span class="arr">→</span><span class="box">grill-what</span><span class="box">grill-how</span><span class="box">grill-how-with-docs</span><span class="box">grill-what-with-docs</span><span class="box">grill-with-docs</span>
+        <div class="imp"><span class="n">1</span><b>Five grill skills where two would do.</b> A change to how questions are asked is made 5 times.
+          <div class="ba"><div><div class="lbl">NOW</div><span class="box">grill-what</span><span class="box">…-with-docs</span><span class="box">grill-how</span><span class="box">…-with-docs</span><span class="box">grill-with-docs</span></div>
+          <div><div class="lbl">AFTER</div><span class="box deep">grill-what</span><span class="box deep">grill-how</span><br><small>docs part is one shared step</small></div></div></div>
+        <div class="imp"><span class="n">2</span><b>Plan View code lives in two places.</b></div>
+        <div class="imp"><span class="n">3</span><b>Each principle repeats the same 3-line intro.</b></div>
+      </div>
+      3 improvements, most important first. Want to talk through number 1?`,
+      b: `Opened a page in your browser (temporary, not saved):
+      <div class="page"><h4>Your repo, the big picture</h4>
+        <span class="box deep">cross-plan</span><span class="arr">→</span><span class="box">grill-what</span><span class="box">grill-how</span>
+        <p style="margin:6px 0 0"><b>Nothing is wrong.</b> The parts you keep changing are each in one place, and nothing is repeated. I didn't go looking for something to say.</p>
+      </div>` } },
+    { k: 'you', who: 'You', t: { a: 'Yes, number 1.', b: 'Great, thanks.' } },
+    { k: 'design', who: '/cross-design', t: {
+      a: `Agreed shape:
+      <div style="margin-top:6px"><span class="box deep">grill-what</span> <span class="box deep">grill-how</span> <span class="arr">both use</span> <span class="box new">one "keep the docs" step</span></div>
+      <div class="story"><b>Say you change how questions are drawn:</b> you\'d change it in 2 places, not 5.</div>
+      Agree?`,
+      b: null } },
+    { k: 'you', who: 'You', t: { a: 'Yes.', b: null } },
+    { k: 'design', who: '/cross-design', t: { a: 'That\'s something to build. Want to start <code>/cross-plan</code> here?', b: null } },
+    { k: 'note', who: 'What to notice', t: { a: 'At most 5 improvements. The page goes away, and nothing is written to the project.', b: '"Nothing is wrong" is a real answer. Inventing problems is one of the ways it fails.' } },
+  ]
+},
+{
+  id: 'one', label: '3. One question',
+  intro: 'You have one decision. You get 2 to 4 clearly different choices, recommended first, or just one if there\'s only one good answer.',
+  steps: [
+    Y('/cross-design should find-best-practice and research-options be one skill or two?'),
+    D(`Two choices:
+      <div class="row">
+        <div class="opt rec"><b class="t">A. Two skills ✓ recommended</b><span class="box">find-best-practice</span> <span class="box">research-options</span>
+          <div class="good">+ each has one job you can name</div><div class="bad">− two files to keep</div></div>
+        <div class="opt"><b class="t">B. One skill, two modes</b><span class="box deep">research-kinds</span>
+          <div class="good">+ one file</div><div class="bad">− you have to say which mode, every time</div></div>
+      </div>`),
+    Y('A.'),
+    D(`Agreed: two skills.
+      <div class="story"><b>Say /cross-research wants both:</b> it calls one, then the other, and each report says which it is.</div>
+      Agree?`),
+    Y('Yes.'),
+    N('No push back here: you picked the recommended one.'),
+  ]
+},
+{
+  id: 'agent', label: '4. An agent, while building',
+  intro: 'A build hits a design choice. It asks /cross-design only when the plan left the choice open, then carries on. You see it in the report.',
+  variants: { a: 'Plan left it open', b: 'Plan already says' },
+  steps: [
+    A('builder · Task 31.2', 'Writing the delete rules for prototypes…'),
+    { k: 'agent', who: 'builder · Task 31.2', t: {
+      a: 'Where do the delete rules go? Others will use them. The plan doesn\'t say. → asking /cross-design',
+      b: 'Where do the delete rules go? The plan says: in keep.py. → following the plan, not asking' } },
+    { k: 'design', who: '/cross-design', t: {
+      a: 'In one place, the keep module, so the 3 skills that delete things all ask it. Nothing you approved changes.',
+      b: null } },
+    { k: 'agent', who: 'builder · Task 31.2', t: { a: 'Carrying on.', b: 'Carrying on.' } },
+    { k: 'note', who: 'In the report you read', t: {
+      a: '<b>Design choices made during the build:</b> delete rules are in the keep module (asked /cross-design; the plan left it open).',
+      b: 'Nothing about this in the report. The plan already decided it.' } },
+    N('If its answer would give you something different from what you approved, you are asked: right away when hands-on, and first thing in the report when hands-off.'),
+  ]
+},
+{
+  id: 'critique', label: '5. /cross-critique asks',
+  intro: '/cross-critique runs into an organization question before making its tickets. It asks, and gets back whether it is really a problem and one better way.',
+  variants: { a: 'A real problem', b: 'Actually fine' },
+  steps: [
+    { k: 'agent', who: '/cross-critique', t: {
+      a: 'Units of measure are worked out in 6 different files. Problem? → asking /cross-design',
+      b: 'Every skill has its own templates folder. Problem? → asking /cross-design' } },
+    { k: 'design', who: '/cross-design', t: {
+      a: 'Yes. Keep all units in one file that the other 6 use.',
+      b: 'Fine. Each skill\'s templates change only with that skill.' } },
+    { k: 'agent', who: '/cross-critique', t: {
+      a: `<div class="ticket"><div class="ttl">Units are worked out in 6 places</div>Trouble: a fix to one unit has to be made 6 times, and two already disagree.<br><b>One better way:</b> keep all units in one file that the other 6 use.</div>`,
+      b: 'No ticket.' } },
+    N('Not asked about plain bugs. For a big change, you take the ticket to /cross-design later and it starts from there.'),
+  ]
+},
+{
+  id: 'wrong', label: '6. Not a design question',
+  intro: 'You type /cross-design for something it doesn\'t cover. It says so, names what fits, and does nothing else.',
+  variants: { a: 'A bug', b: 'How a screen looks' },
+  steps: [
+    { k: 'you', who: 'You', t: { a: '/cross-design the shopping list shows eggs twice', b: '/cross-design make the Save button green' } },
+    { k: 'design', who: '/cross-design', t: {
+      a: 'That\'s a bug, not a design question. /cross-critique, or just asking for a fix, fits better. I haven\'t done anything.',
+      b: 'That\'s how a screen looks, not how the pieces fit together. Just asking for it fits better. I haven\'t done anything.' } },
+    N('No looking around, no fix, no design talk.'),
+  ]
+},
+];
+
+let cur = 0, shown = 0, variant = 'a';
+const $ = (id) => document.getElementById(id);
+
+function textOf(s) { return (typeof s.t === 'object' && s.t !== null) ? s.t[variant] : s.t; }
+function steps() { return SESSIONS[cur].steps.filter(s => textOf(s)); }
+
+function render() {
+  const S = SESSIONS[cur];
+  $('intro').textContent = S.intro;
+  $('switch').innerHTML = S.variants ? Object.entries(S.variants).map(([k, v]) =>
+    `<label><input type="radio" name="v" value="${k}" ${k === variant ? 'checked' : ''}> ${v}</label>`).join('') : '';
+  document.querySelectorAll('#switch input').forEach(i => i.onchange = () => { variant = i.value; shown = 1; render(); });
+  const st = steps();
+  $('chat').innerHTML = st.slice(0, shown).map((s, i) =>
+    `<div class="msg ${s.k}${i === shown - 1 ? ' fresh' : ''}"><div class="who">${s.who}</div>${textOf(s)}</div>`).join('');
+  $('count').textContent = `${shown} of ${st.length}`;
+  $('next').disabled = shown >= st.length;
+  document.querySelectorAll('#tabs button').forEach((b, i) => b.classList.toggle('on', i === cur));
+}
+
+$('tabs').innerHTML = SESSIONS.map((s, i) => `<button data-i="${i}">${s.label}</button>`).join('');
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { cur = +b.dataset.i; shown = 1; variant = 'a'; render(); });
+$('next').onclick = () => { shown++; render(); };
+$('all').onclick = () => { shown = steps().length; render(); };
+$('restart').onclick = () => { shown = 1; render(); };
+const h = location.hash.match(/^#(\d)([ab])?(all)?$/);
+if (h) { cur = +h[1]; variant = h[2] || 'a'; }
+shown = h && h[3] ? steps().length : 1; render();
+</script>
+</body>
+</html>
