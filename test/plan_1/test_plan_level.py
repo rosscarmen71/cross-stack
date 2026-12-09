@@ -66,10 +66,10 @@ class PlanLevel(Check):
         Current Delta and Road Map). Their exact content is held by test/plan_3. Altered for plan 3. Altered for
         plan 24 (plan/plan-24.md How): it also allows plan 24's lines in skills/cross-plan/SKILL.md and
         skills/grill-how/SKILL.md. That those files only gain lines is checked by
-        plan/plan-24/evidence/check_additions_only.py. Altered for plan 28 (plan/plan-28.md What Changes From
-        Before): it also allows plan 28's lines in skills/cross-plan/SKILL.md and both plan templates. Which lines
-        is checked by test/plan_28. Altered for plan 26 (plan/plan-26.md Current Delta): it also allows plan 26's
-        lines in the five files of PLAN_26_DELTA, whose exact text is held by test/plan_26."""
+        plan/plan-24/evidence/check_additions_only.py. Altered for plan 26 (plan/plan-26.md Current Delta): it also
+        allows plan 26's lines in the five files of PLAN_26_DELTA, whose exact text is held by test/plan_26. Altered
+        for plan 28 (plan/plan-28.md What Changes From Before): it also allows plan 28's lines in
+        skills/cross-plan/SKILL.md and both plan templates. Which lines is checked by test/plan_28."""
         before = snapshot()["protected_skills_sha256"]
         now = {}
         for top in ("skills/cross-plan", "skills/grill-what", "skills/grill-how", "skills/grill-non-negotiables"):
@@ -81,8 +81,8 @@ class PlanLevel(Check):
         changed = sorted(k for k in set(before) | set(now) if before.get(k) != now.get(k))
         self.note("files checked: %d\nchanged, added or removed: %r" % (len(now), changed))
         allowed = sorted(set(CROSS_PLAN_DELTA) | set(PLAN_24_DELTA) | set(PLAN_26_DELTA) | set(PLAN_28_DELTA))
-        self.assertEqual(changed, allowed,
-                         "protected skills changed other than plans 3, 24, 26 and 28's delta %r: %r" % (allowed, changed))
+        self.assertEqual(changed, allowed, "protected skills changed other than plans 3, 24, 26 and 28's delta %r: %r"
+                         % (allowed, changed))
 
     @run_scoped
     def test_guard_no_new_file_outside_the_research_agent_definition(self):
