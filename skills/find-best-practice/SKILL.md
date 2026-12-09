@@ -1,0 +1,74 @@
+---
+name: find-best-practice
+description: Find how a thing is usually done and how it should be done, with sources. Gives the camps people fall into, how common each is, how good its reasons are, which one to follow and why, and the official rules kept apart from advice. Compares the user's own plan when given one, and lists directions with no pick when the user is brainstorming.
+disable-model-invocation: true
+---
+
+# Find Best Practice
+
+## Goal
+
+Turn the user's question into one best-practice report backed by sources. Check the request, then hand a fixed five-item brief to the Research Agent (`cross-research-chef`), which runs `method.md` in the background and lays out the report with `template.md`. Pass its report on unchanged, and save it only when asked.
+
+Paths below are relative to this file's real location (resolve the symlink first).
+
+## Non-Negotiables
+
+* **Never research inline.** Every run goes through `cross-research-chef` in the background.
+* **At most one question before starting.** Ask only when it is unclear what the research is for, or when there is nothing to look up. The Research Agent never asks the user.
+* **At most one offer of another skill**, before the research starts. A no runs what was typed, with no second offer in this chat. Never open the other skill without a yes.
+* **A fixed brief, passed inline.** Exactly the five items of step 3, in that order, inside the spawn prompt. Never write a brief file, and never list project files for the Research Agent to explore: what it needs is pasted in.
+* **Not saved unless asked.** No file is written unless the user said to save it. Saved research stays on this computer: `research/` is in `.git/info/exclude`, and no tracked file such as `.gitignore` changes.
+
+## 1. Read The Request
+
+STEPS:
+1. **Find what to look up.** Take the question the user typed with the skill's name. With only the name typed, use what the chat is about. When the chat is new, or several things were being discussed, there is nothing to look up yet: ask what to look up, as the one question.
+2. **Check what the research is for.** When it is unclear what the findings are for, ask one question with 2 to 4 answers to pick from, and start once answered. Otherwise ask nothing.
+3. **Note the request's shape**, for the brief:
+   * **The user's plan or idea**, when the request holds one. The report then compares it.
+   * **Brainstorming**, when the user says so. The report then lists directions and makes no pick.
+   * **The Research Scope.** `narrow` when the findings serve one specific task, choice, plan or problem. `broad` when the user wants to get grounded in a field, or is brainstorming.
+4. **Offer a better-fitting skill once.** When the request is really one choice between ways to do a thing, offer `research-options`: it finds the strongest ways and picks one. When it needs several kinds of research, offer `/cross-research`: it does them all in one report. Make the offer in one message, say what the user gets, and end it with "(yes/no)". On a yes, switch to that skill. On a no, run what was typed and offer nothing again in this chat. When the user typed the right skill, offer nothing.
+5. **Say in one line what it is looking up**, such as "Looking up how apps usually handle login. I'll tell you when the report is ready."
+
+## 2. Prepare The Save
+
+Skip this step unless the user said to save the report.
+
+STEPS:
+1. **Make git skip `research/` on this computer.** In a git project only, from the project root, add the line `research/` to `.git/info/exclude` if it is not there yet. This also works in a worktree:
+
+   ```sh
+   if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+     f=$(git rev-parse --git-path info/exclude); mkdir -p "$(dirname "$f")"; touch "$f"
+     grep -qxF 'research/' "$f" || { [ -z "$(tail -c1 "$f")" ] || echo >> "$f"; echo 'research/' >> "$f"; }
+   fi
+   ```
+
+   Change no tracked file.
+2. **Pick the save path**: `research/<nn>-<slug>.md` in the project. `<nn>` is the next free two-digit number in `research/`, starting at `01`. `<slug>` is the first few words of the request, lowercase, joined by `-`.
+
+## 3. Start The Research Agent
+
+STEPS:
+1. **Write the brief's five items:**
+   1. **The Research Request**, as the user typed it, or the chat's topic when only the name was typed.
+   2. **The context**, pasted in as text: what the chat is about, the answer to the question of step 1, the user's plan or idea, and whether the user is brainstorming.
+   3. **One part**, of kind `best-practice`, with its Research Scope from step 1.
+   4. **The save decision**: `no`, or `yes` with the save path from step 2 and the frontmatter to write (`date`, `request`, `output-types: best-practice`, `scope`, `caller`).
+   5. **The absolute paths** of exactly these four files, and say what each is for:
+      * `method.md` in this folder: the part's method, in place of a `conjure-<type>.md` playbook.
+      * `template.md` in this folder: the part's Output Shape, in place of a `templates/<type>.md` layout.
+      * `../cross-research/source-rules.md`: the rules for trusting sources.
+      * `../cross-research/playbooks/scope-<scope>.md`: the scope file for the part's Research Scope.
+2. **Spawn `cross-research-chef` once, in the background**, with the brief as its whole prompt. Do not research or read on its behalf while it runs. The user can keep chatting.
+3. **When it reports it is stuck**, relay its question to the user, then resume the same Research Agent with the answer.
+4. **When it reports an incomplete brief**, fix the missing item and spawn a fresh `cross-research-chef` with the full brief.
+
+## 4. Pass On The Report
+
+STEPS:
+1. **Paste its final message unchanged** into the chat. Never summarise, shorten or reword it.
+2. **When the report was saved**, check the file exists at the save path. Then say in one line where it is, and that git skips `research/` on this computer only, so it never reaches GitHub.
+3. **When the report shows the request was really one choice, or needed several kinds of research**, and nothing was offered in step 1, end with the offer of step 1, once.
