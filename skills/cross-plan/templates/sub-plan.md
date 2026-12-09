@@ -6,6 +6,10 @@
 
 **depends-on:** <list task-ids>
 
+**After this you can:** <one line on what the user can use or see once this Task is done>
+
+**Worth attacking:** <only when the Task had serious alternatives and is hard to change later: one line on why; otherwise leave this line out>
+
 
 ## Goal
 <one or two sentences>

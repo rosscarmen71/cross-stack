@@ -7,6 +7,7 @@ import re
 import unittest
 
 from test.helpers.base import Check, added_lines, baseline, missing_in_order, path, section, run_scoped
+from test.plan_28 import other_specs as plan_28_specs, without_replaced
 
 FILE = "skills/cross-plan/SKILL.md"
 PRINCIPLES_LINE = re.compile(r"^\s*(\*\*Principles:\*\*|\*\*Principles\*\*:|Principles:)\s*(.*)$")
@@ -83,7 +84,7 @@ class CrossPlan(Check):
         for sid, lines in table.items():
             self.note("%-4s %s" % (sid, lines or "NO Principles: line"))
         lacking = [sid for sid, lines in table.items() if len(lines) != 1]
-        self.assertEqual(len(table), 26, "expected the 26 step headings of sections 0-6, found %d" % len(table))
+        self.assertEqual(len(table), 27, "expected the 27 step headings of sections 0-6 (plan 28 adds 3.0), found %d" % len(table))
         self.assertEqual(lacking, [], "steps without exactly one Principles: line: %s" % lacking)
 
     def test_every_named_principle_has_a_skill_file(self):
@@ -158,15 +159,17 @@ class CrossPlan(Check):
         text = self.require(FILE)
         step = section(text, r"^1\.2\.", level=3) or ""
         self.note(step)
-        self.assertContainsAll(step, [r"at least 3", r"playbook", r"which it will start with", r"which other"], "step 1.2")
+        self.assertContainsAll(step, [r"good, clearly different demo ideas, 1 to 4", r"playbook", r"which it will start with",
+                                      r"which other"], "step 1.2")
 
     def test_step_1_3_loops_until_an_explicit_enough(self):
         text = self.require(FILE)
         step = section(text, r"^1\.3\.", level=3) or ""
         self.note(step)
-        self.assertContainsAll(step, [r"(at least 2|at least two|≥\s*2|two or more)", r"another, or enough", r"explicit", r"enough"], "step 1.3")
+        self.assertContainsAll(step, [r"good new demo ideas, 1 to 4", r"I have no other demo that would show you something new",
+                                      r"another, or enough", r"explicit", r"enough"], "step 1.3")
         both = (section(text, r"^1\.2\.", level=3) or "") + "\n" + step
-        self.assertContainsAll(both, [r"at least 3", r"which it will start with", r"another, or enough"],
+        self.assertContainsAll(both, [r"1 to 4", r"which it will start with", r"another, or enough"],
                                "steps 1.2 and 1.3 (spec example row 'Step 1.2 text')")
 
     def test_accepted_as_given_items_are_marked_yellow_in_the_plan(self):
@@ -195,14 +198,15 @@ class CrossPlan(Check):
 
     @run_scoped
     def test_guard_step_numbering_kept_and_lines_only_added(self):
-        """Guard: step numbering 0-6 unchanged; in SKILL.md lines are only added (plan Permissions)."""
+        """Guard: step numbering 0-6 unchanged; in SKILL.md lines are only added (plan Permissions). Altered for
+        plan 28 (plan/plan-28.md What Changes From Before): its new step 3.0 and the lines it replaces are allowed."""
         old = baseline("2", FILE).splitlines()
         new = self.require(FILE).splitlines()
         old_steps = [l for l in old if STEP_HEADING.match(l)]
-        new_steps = [l for l in new if STEP_HEADING.match(l)]
+        new_steps = [l for l in new if STEP_HEADING.match(l) and l != "### 3.0. Design First?"]
         self.note("old step headings: %d, new: %d" % (len(old_steps), len(new_steps)))
         self.assertEqual(new_steps, old_steps, "a step heading was added, removed, renamed or renumbered")
-        missing = missing_in_order(old, new)
+        missing = missing_in_order(without_replaced(old, FILE), new)
         self.note("existing lines missing or reordered: %r" % missing)
         self.assertEqual(missing, [], "existing lines of %s were deleted or reworded" % FILE)
 
@@ -221,11 +225,13 @@ class CrossPlan(Check):
 
     @run_scoped
     def test_guard_section_4_gains_only_principles_lines(self):
-        """Guard: section 4's breakdown logic is unchanged; only Principles: lines are added."""
+        """Guard: section 4's breakdown logic is unchanged; only Principles: lines are added. Altered for plan 28
+        (plan/plan-28.md What Changes From Before): the lines its Sub-plans' Other Specs add or replace are allowed."""
         old = (section(baseline("2", FILE), r"^4\. Create The Roadmap", level=2) or "").splitlines()
         new = (section(self.require(FILE), r"^4\. Create The Roadmap", level=2) or "").splitlines()
-        missing = missing_in_order(old, new)
-        extra = [l for l in added_lines(old, new) if l.strip() and not PRINCIPLES_LINE.match(l)]
+        plan_28 = {l for task in (3, 4) for p in plan_28_specs(task) for l in p.text.splitlines()}
+        missing = missing_in_order(without_replaced(old, FILE), new)
+        extra = [l for l in added_lines(old, new) if l.strip() and not PRINCIPLES_LINE.match(l) and l not in plan_28]
         self.note("section 4: missing %r, added non-Principles lines %r" % (missing, extra))
         self.assertEqual(missing, [], "section 4 lost or changed lines")
         self.assertEqual(extra, [], "section 4 gained lines other than Principles: lines")

@@ -93,14 +93,14 @@ STEPS:
 
 ### 1.2. Create Global Demo
 
-Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-prefer-visual-explanation`.
+Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-prefer-visual-explanation`, `principle-ask-only-real-choices`.
 
 GOALS:
 * Create one or more demos that show the intended behavior of the code base once it is in the final state that meets the request.
 * Create a spec file to go along with each demo, for any specifications that cannot be shown in the selected demo format.
 
 STEPS:
-0. **Show the demo menu first.** Before building any demo, show the user a menu of at least 3 demo ideas, each with the demo playbook that would make it, and tell the user which it will start with. Ask which other ideas they want too. Build the one it starts with in steps 1–3, then every other idea the user picked. After each approved demo, the 1.3 revision loop offers new ideas and asks "another, or enough?".
+0. **Show the demo menu first.** Before building any demo, show the user a menu of the good, clearly different demo ideas, 1 to 4, each with the demo playbook that would make it, and tell the user which it will start with (`principle-ask-only-real-choices`). With only one good idea, say so and ask whether the user agrees. Otherwise ask which other ideas they want too. Build the one it starts with in steps 1–3, then every other idea the user picked. After each approved demo, the 1.3 revision loop offers any new ideas and asks "another, or enough?".
 1. **Demonstrate understanding.** Match the description of `what` needs to be done from `/grill-what` in step 1.1 to one or more demo playbooks, and open each one at `./playbooks-demos/<title>.md`, with the title in kebab case. **You should have a very strong preference for visual playbooks. Only select the `spec.md` playbook if all other playbooks are impractical.**
 2. Copy the selected playbook's `Creation Steps` into the to-do list tool. Run each of those steps now to create the demo. Store global demos in `project_root_folder/plan/plan-<id>/demos/`, named as the playbook's `Output` section says.
 3. Run the `Show User Steps` in the playbook to show the user the demo.
@@ -109,7 +109,7 @@ STEPS:
 
 ### 1.3. Revision Loop
 
-Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-get-specific`, `principle-clarify-first`.
+Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-get-specific`, `principle-clarify-first`, `principle-ask-only-real-choices`.
 
 GOALS:
 * Revise the demos that represent the intended behavior after the request is met, until the user is satisfied with each.
@@ -124,7 +124,7 @@ STEPS:
 2. If the user is satisfied, skip to step 1.4. **If the user is not satisfied, explicitly ask the user what they want changed about the demo. Explicitly ask the user what about the demo does not reflect the intended final state or functionality that should be present once the request is done.**
 3. Sharpen the definition of the final state, and how the demo needs to change, by inputting the answers to the last 2 questions into the **`/grill-what`** skill. Add any reasons the user gives for the result they want to the "why this result" part of the `why` field.
 4. Update the demo with the requested changes. Then show the updated demo to the user.
-5. **Offer new demos.** Each time the user approves a demo, offer at least 2 new demo ideas, each with its playbook, based on what the demos so far have shown. Then ask "another, or enough?", for example "Want another demo, or is that enough?". Build each new idea the user picks with steps 1–3 of 1.2, show it, and revise it with steps 1–4 above.
+5. **Offer new demos.** Each time the user approves a demo, offer the good new demo ideas, 1 to 4, each with its playbook, that would show something the demos so far have not (`principle-ask-only-real-choices`). If there is none, say so: "I have no other demo that would show you something new." Then ask "another, or enough?", for example "Want another demo, or is that enough?". Build each new idea the user picks with steps 1–3 of 1.2, show it, and revise it with steps 1–4 above.
 6. **Only "enough" ends the loop.** The demo loop ends only when the user explicitly says "enough" or an explicit equivalent, such as "no more demos". Approving one demo, "ok", "yeah" or "looks good" do not end it: answer with step 5.
 
 Repeat steps 1–4 of 1.3 until the user says they are satisfied with the demo. Then move on to step 1.4.
@@ -153,7 +153,7 @@ STEPS:
 
 ## 2. Identify The Delta
 
-Principles: `principle-get-specific`, `principle-prefer-visual-explanation`.
+Principles: `principle-get-specific`, `principle-prefer-visual-explanation`, `principle-shaping-or-settled-work`.
 
 GOALS:
 * Fill in the `current delta` field of the plan created in step 0.
@@ -162,9 +162,10 @@ GOALS:
 * Identify what needs to happen to close the difference between the current state and the intended state.
 
 STEPS:
+0. **Study unfamiliar code first.** For code the change touches that you have not studied in this chat, open `../how/SKILL.md` and follow it on that code before reading on. Skip code you already know (`principle-shaping-or-settled-work`).
 1. **Identify the behavioral difference.** Read the code base and identify the differences between the demos and defined final state, and the current behavior and state of the project.
 2. **Pinpoint the differences.** Identify what in the existing code base needs to be added, changed or removed to close the delta between the current and intended final state.
-3. Record your findings in the `current delta` field of the plan created in step 0.
+3. Record your findings in the `current delta` field of the plan created in step 0. Then fill in `What Changes From Before`: every way the project will work differently from today, as today → after. Mark ⚠ and put first every change the user did not directly ask for. Where a Check already proves what the plan asks for, say that it is reused, not copied.
 
 ## 3. Scope The `How`
 
@@ -177,11 +178,26 @@ GOALS:
 * Optional: Add any scope restrictions identified in this section to the `out of scope` field in the plan created in step 0.
 * Optional: Add any explicit permissions, or restrictions of permissions, that the user mentions about how the code may be edited to the `permissions` field in the plan created in step 0.
 
+>**Note: to check a fact, or a choice the user would not notice, you may write throwaway code in the system's temp folder, never in the project, and delete it when the check is done. A choice the user would notice, shown by building versions, is a prototype and needs their yes.**
+
 STEPS:
+
+### 3.0. Design First?
+
+Principles: `principle-shaping-or-settled-work`, `principle-ask-only-real-choices`.
+
+GOALS:
+* Every design choice that other parts depend on is settled by `/cross-design` before or during the `how`, and nothing a `/cross-design` session settled is asked again.
+
+STEPS:
+1. **A session already ran.** If a `/cross-design` session ran earlier in this chat, start `how` from its code-level sketch: copy each decision into the `how` field, marked `(from /cross-design)`, and never ask the user again about what it settled.
+2. **A big design choice.** Otherwise, if a design choice is open with more than one really different way to arrange the pieces, and other parts will depend on it, offer a session in one line, for example: "There are really different ways to build sharing. Want to work out the design with /cross-design first?" On yes, open `../cross-design/SKILL.md` and follow it in this chat, then do step 1. On no, work the design out in 3.1.
+3. **A small design choice.** If other parts depend on a choice but one way is clearly right, ask `/cross-design` yourself, as its `playbooks/when-an-agent-asks.md` says, and write the answer in the `how` field, marked `(decided with /cross-design)`.
+4. With no design choice, such as a typo fix, skip this step and say nothing about design.
 
 ### 3.1. Grill The `How`
 
-Principles: `principle-clarify-first`, `principle-exhaust-the-design-space`, `principle-experience-first`, `principle-prefer-visual-explanation`, `principle-shaping-or-settled-work`.
+Principles: `principle-clarify-first`, `principle-exhaust-the-design-space`, `principle-experience-first`, `principle-prefer-visual-explanation`, `principle-shaping-or-settled-work`, `principle-ask-only-real-choices`.
 
 GOALS:
 * Fill in the `how` field and the "why this approach" part of the `why` field of the plan created in step 0.
@@ -190,6 +206,7 @@ STEPS:
 0. **Review the notes in the `how` field of the plan template.**
 1. **Determine `how` to close the delta.** Run the **`/grill-how`** skill, with **`domain-modeling`**, to get specifications for how the user wants to update the code base to reach the intended final result. Input all known information about `what` the plan must do, the current delta, and every `how` item marked `(from initial request)`. Add the output list of specs to the `how` list in the plan created in step 0, and the reasons the user gives to the "why this approach" part of the `why` field.
 2. If the returned list has any **What changes**, go back to section 1 (Define The `What`) and apply them through `/grill-what` and the 1.3 revision loop. Then redo section 2 (Identify The Delta) for anything the change affects, before continuing.
+3. **Every gap gets a decision.** Do not leave 3.1 while an item of `current delta` has no decision in `how`. Before moving on, show the user one table of every gap, its decision and who decided it (the user, or you), with your hard-to-undo picks first, marked ⚠ (`principle-ask-only-real-choices`). Change what the user objects to.
 
 ### 3.2. Interrogate For Non-Negotiables
 
@@ -234,6 +251,8 @@ STEPS:
    * **Own demo.** The `Task` has at least one demo. If a visual demo is impractical, a spec file counts as the demo.
    * **File scope.** The `Task` lists the exact files it is allowed to create, change or delete. A `Task` that changes something other code uses (renaming, moving or changing a function, a file or a setting) also updates every place that uses it, and those places are part of its file scope.
    * **Task scope.** The `Task` states what is and is not included in it, and what it means for it to be done.
+   * **Usable.** The `Task` is narrow but complete: it ends with something the user can use or see, written as one line, "After this you can …". One agent can finish it in one chat. The first `Task` is the smallest version that works, and bigger tidying the user agreed to is its own `Task`, first (`principle-shaping-or-settled-work`).
+   * **Worth attacking.** When a `Task` had serious alternatives and its result is hard to change later, add one line saying so, as a hint for the build. Otherwise add none.
 2. Give each `Task` an id of the form `<plan-id>.<n>` (for example `7.1`, `7.2`), numbered in the order the `Tasks` were created.
 
 ### 4.2. Identify Dependencies
@@ -250,13 +269,13 @@ STEPS:
 
 ### 4.3. Approve The Breakdown
 
-Principles: `principle-prefer-visual-explanation`.
+Principles: `principle-prefer-visual-explanation`, `principle-ask-only-real-choices`.
 
 GOALS:
 * The user approves the list of `Tasks` before any `Sub-plan` is written.
 
 STEPS:
-1. Show the user the `Task` list: id, title, goal, file scope, task scope and `depends-on` for each one.
+1. Show the user the `Task` list: for each one, its id, title, what they can do after it, what it waits for, and any Worth attacking line. Say that this is also the list of PRs to expect, plus one last PR for the whole plan. File scopes stay in the road map, for the agents.
 2. **Explicitly ask the user if they approve the breakdown.** If not, ask what should change, update the `Task` list (repeating 4.1 and 4.2 as needed), and show it again. Repeat until the user approves.
 
 ### 4.4. Write The Sub-plans
@@ -268,7 +287,9 @@ GOALS:
 * Each `Sub-plan` stands on its own for an Execution Sub-agent and does not contradict the plan created in step 0.
 
 STEPS:
-For each `Task`, in id order:
+>**Note: a big design choice that first turns up while writing a `Sub-plan` gets step 3.0 for that choice before the `Sub-plan` goes on.**
+
+For each `Task`, in id order, write the `Sub-plan` yourself, with no helpers drafting it (`principle-use-helpers-on-purpose`):
 1. Create the `Sub-plan` file following the template at `./templates/sub-plan.md` at `project_root_folder/plan/plan-<id>/task-<n>.md`. Set its `status` to `writing in progress`.
 2. Fill in the `Sub-plan` fields from what is already known in the plan created in step 0:
    * `goal`, `out of scope`, `final state` and `final verification`: specific to this `Task`.
@@ -291,7 +312,7 @@ GOALS:
 
 STEPS:
 1. **Check coverage.** Confirm that every item in the plan's `current delta` and `final verification` is covered by at least one `Task`. Show the user anything uncovered, and add or update `Tasks` (back to 4.1) until everything is covered.
-2. In the `road map` field of the plan created in step 0, add one row to the table for every `Task`: its id, title, `Sub-plan` path, file scope, `depends-on` and whether it can run in parallel.
+2. In the `road map` field of the plan created in step 0, add one row to the table for every `Task`: its id, title, what the user can do after it, `Sub-plan` path, file scope, `depends-on` and whether it can run in parallel.
 3. Leave `road map evolution` empty. It is a log that the Execution Agent adds to if the road map changes during execution.
 
 ## 5. Define The Permissions
@@ -378,7 +399,7 @@ GOALS:
 * The user has reviewed and accepted the plan created in step 0 and its global demos.
 
 STEPS:
-1. Show the user the plan created in step 0.
+1. Show the user the plan created in step 0, starting with `What Changes From Before`, its ⚠ items on top.
 2. Show the user every global demo by running the `Show User Steps` in each demo's playbook.
 3. **Explicitly ask the user if they want any changes.** If they do, follow step 6.4, then continue from here.
 
@@ -434,9 +455,10 @@ Read the leaf skill in full whenever you apply one. Each entry says when it appl
 * **`principle-clarify-first`**: steps 0, 1, 1.1, 1.3, 3, 3.1, 5, 5.1, 5.2 and 6.4, and at any step when the user asks to explain, elaborate, give options or "get in the weeds", asks a direct question or says "I don't understand". Ask the follow-up rather than guess, split broad questions, explain with a picture and ask again, and offer research only when outside facts would help or a recommendation is a guess; a bigger search runs only on the user's yes.
 * **`principle-prefer-visual-explanation`**: steps 0, 1, 1.1, 1.2, 2, 3.1, 4.3, 6, 6.2 and 6.5, and at any step when the user asks to explain, elaborate, give options or "get in the weeds", asks a direct question or says "I don't understand". Explain, compare and show with a visual plus text whenever a visual can be made, starting with the Plan View opened in step 0.
 * **`principle-demonstrate-understanding`**: steps 1, 1.2, 1.3, 4, 4.4, 6, 6.2 and 6.3. Show demos of the result, for the plan and for each `Task`, and get the user's feedback before anything is built.
-* **`principle-exhaust-the-design-space`**: steps 1, 1.2, 1.3, 3 and 3.1. Offer several candidates side by side: the demo menu of at least 3 ideas, at least 2 new ideas after each approved demo, and the options for `how`.
+* **`principle-exhaust-the-design-space`**: steps 1, 1.2, 1.3, 3 and 3.1. Offer the good, clearly different candidates side by side, as `principle-ask-only-real-choices` says: the demo menu, new demo ideas after an approved demo, and the options for `how`.
+* **`principle-ask-only-real-choices`**: steps 1.2, 1.3, 3.0, 3.1 and 4.3, and at any step that gives the user multiple choice. Show only good, clearly different options, put to the user only the choices they would notice, and list the rest under **I decided these**, hard-to-undo picks first.
 * **`principle-experience-first`**: steps 3 and 3.1. When a `how` choice trades the user's experience against implementation convenience, recommend the user's experience.
 * **`principle-prefer-visual-verification`**: step 1.4. Write `final verification` items that drive the real surface the user sees, so a Judge can capture it.
 * **`principle-test-behavior-not-implementation`**: steps 1.4, 4 and 4.4. Every `final verification` item, for the plan and for each `Task`, describes what the user can observe, not how the code does it.
 * **`principle-decompose-tasks`**: steps 4, 4.1, 4.2 and 4.5. Break the plan into modular `Tasks` that verify on their own, and mark which run in sequence and which in parallel.
-* **`principle-shaping-or-settled-work`**: steps 3, 3.1, 4, 4.1 and 4.4. Working out how to build it is Shaping Work: the better-organized way first and recommended, and the user chooses. Making the Tasks is Settled Work: tidying the user agreed to is a Task of its own, and goes first.
+* **`principle-shaping-or-settled-work`**: steps 2, 3, 3.0, 3.1, 4, 4.1 and 4.4. Working out how to build it is Shaping Work: the better-organized way first and recommended, and the user chooses. Making the Tasks is Settled Work: tidying the user agreed to is a Task of its own, and goes first.
