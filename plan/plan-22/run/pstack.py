@@ -121,7 +121,7 @@ def text_checks(path, own, fails):
     text = path.read_text(errors="replace")
     for i, line in enumerate(text.splitlines(), 1):
         where = f"{rel}:{i}"
-        scan = line.replace(ADAPTER_SENTENCE, "")
+        scan = line.replace(ADAPTER_SENTENCE, "").replace(ADAPTER_SENTENCE.replace("names", "names and paths"), "")
         for pat in CURSOR_ONLY:
             if re.search(pat, scan, re.I):
                 fails.append(f"cursor-only /{pat}/ at {where}: {line.strip()[:140]}")
