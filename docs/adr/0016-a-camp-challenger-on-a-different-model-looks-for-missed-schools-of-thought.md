@@ -4,6 +4,8 @@ status: accepted
 
 # A Camp Challenger on a different model looks for missed Schools of Thought
 
+Changed on 2026-12-09: the Camp Challenger is now the camp-hunter step of `skills/cross-research/source-rules.md`, the one file of shared research rules.
+
 When people could disagree about the topic of a research part, of any Output Type, it gets one more fresh sub-agent after its researchers: the Camp Challenger. The Research Agent judges this, and uses one when unsure. A plain fact gets none. It sees only the researchers' claims, never the brief. It looks for Schools of Thought they missed and for evidence against their claims, and its new Findings go through the Link Checker like any other. It runs on a different model from the Research Agent's: Sonnet when the Research Agent runs on Opus, and Opus otherwise. We chose this because deep research tools stay one-sided on contested questions most of the time. Agents on the same model tend to agree too early. An independent check on another model catches a missed camp more cheaply than a debate.
 
 ## Considered Options

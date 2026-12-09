@@ -1,6 +1,6 @@
-"""Task 5.1 (plan/plan-5/task-1.md): the two scope playbooks hold the run method of a part and every rule shared
-by all research reports, worded identically in both, and differ only in the ending, the source range and the
-word cap."""
+"""Task 5.1 (plan/plan-5/task-1.md), altered for Task 27.1 (plan/plan-27/task-1.md): every rule shared by all
+research reports is written once, in skills/cross-research/source-rules.md. The two scope playbooks point to it
+and differ only in the ending and the source range. No file sets a word cap."""
 import re
 import unittest
 
@@ -8,9 +8,11 @@ from test.helpers.base import Check
 from test.plan_5 import SCOPE_FILES, SECTIONS, flat, h2_body, h2_headings
 
 NARROW, BROAD = SCOPE_FILES
+RULES = "skills/cross-research/source-rules.md"
+WORD_CAP = r"\b\d+ words\b|count(s)? (and trim )?the words|over the cap|word caps?\b"
 
 # Every shared rule of Task 5.1 `final verification` (and the shared rules of plan 5's demo specs), as the
-# phrases a reader must find in BOTH scope files. Case-insensitive unless the rule is an exact string.
+# phrases a reader must find in source-rules.md. Case-insensitive unless the rule is an exact string.
 SHARED = {
     "finding_format": [r"F1\s*(…|\.\.\.|to|-|–)\s*Fn", r"(through|across) the whole part",
                        r"F\d+ · (high|medium|low): ", r"Why (high|medium|low): ", r"YYYY-MM", r"\bYYYY\b"],
@@ -49,24 +51,23 @@ SHARED = {
                               r"never .{0,60}(raw )?Context:|(raw )?Context:.{0,60}never"],
     "tools": [r"WebSearch", r"WebFetch", r"standard( mode)? first|standard mode", r"extended",
               r"\bthin\b", r"\bniche\b", r"\brecent\b", r"deep-research"],
-    "words_and_trimming": [r"count(s)? (the )?words", r"trim", r"lowest[- ]confidence .{0,40}first",
-                           r"longest .{0,30}why|why.{0,30}longest",
-                           r"never (cut|drop|trim)s? .{0,80}(recommendation|decision)|"
-                           r"(recommendation|decision).{0,80}never (cut|trimmed|dropped)"],
+    "dropping_when_too_many": [r"lowest[- ]confidence .{0,40}(first|until)",
+                               r"never (cut|drop|trim)s? .{0,80}(recommendation|decision)|"
+                               r"(recommendation|decision).{0,80}never (cut|trimmed|dropped)"],
     "broad_to_narrow_handoff": [r"Part <n>·F<k>", r"(not|never) (re-?)?research(ed)?.{0,30}(or )?link-checked again|"
                                 r"not researched or link-checked again", r"count(s)? toward"],
     "assumptions_last": [r"Assumptions", r"last"],
 }
 EXACT = {"notice_strings", }
-# Tokens a line may differ by between the two files: the ending, the distinct-source range and the word cap.
+# Tokens a line may differ by between the two files: the ending and the distinct-source range.
 SCOPE_TOKENS = (r"what this means for your decision|map of the field|camps|open debates|key sources|"
-                r"3[–-]6|8[–-]15|\b400\b|\b900\b")
+                r"3[–-]6|8[–-]15")
 
 
 def same_but_scope(line):
     """A line with the scope's own name and values replaced, so lines that differ only by them compare equal."""
     line = re.sub(r"\b(narrow|broad)\b", "<scope>", line, flags=re.I)
-    return re.sub(r"3[–-]6|8[–-]15|\b400\b|\b900\b", "<n>", line)
+    return re.sub(r"3[–-]6|8[–-]15", "<n>", line)
 
 
 class ScopeFiles(Check):
@@ -97,9 +98,9 @@ class ScopeFiles(Check):
                 bad.append(f)
         self.assertEqual(bad, [], "## Steps is not a numbered list in %r" % bad)
 
-    def test_the_two_files_differ_only_in_ending_source_range_and_word_cap(self):
-        """Final State / spec rule: the files differ only in the ending, the distinct-source range and the word
-        cap; every other line is worded identically in both."""
+    def test_the_two_files_differ_only_in_ending_and_source_range(self):
+        """Final State / spec rule: the files differ only in the ending and the distinct-source range; every
+        other line is worded identically in both."""
         t = self.texts()
         n = [l.strip() for l in t[NARROW].splitlines() if l.strip()]
         b = [l.strip() for l in t[BROAD].splitlines() if l.strip()]
@@ -110,28 +111,27 @@ class ScopeFiles(Check):
         norm_n, norm_b = set(map(same_but_scope, n)), set(map(same_but_scope, b))
         stray = [l for l in only_n if not re.search(SCOPE_TOKENS, l, re.I) and same_but_scope(l) not in norm_b]
         stray += [l for l in only_b if not re.search(SCOPE_TOKENS, l, re.I) and same_but_scope(l) not in norm_n]
-        self.note("differing lines that are not about the ending, the source range or the cap:\n  " +
-                  "\n  ".join(stray))
-        self.assertEqual(stray, [], "the scope files differ in lines that are not about the ending, the source "
-                                    "range or the word cap: %r" % stray)
+        self.note("differing lines that are not about the ending or the source range:\n  " + "\n  ".join(stray))
+        self.assertEqual(stray, [], "the scope files differ in lines that are not about the ending or the source "
+                                    "range: %r" % stray)
 
-    def test_narrow_alone_has_its_ending_source_range_and_cap(self):
-        """FV: scope-narrow.md has the ending "What this means for your decision", 3-6 distinct sources, <= 400
-        words per section, and none of the broad values."""
+    def test_narrow_alone_has_its_ending_and_source_range(self):
+        """FV (Task 27.1 spec): scope-narrow.md has the ending "What this means for your decision", 3-6 distinct
+        sources or up to 10 when it shows camps, and none of the broad values."""
         text = flat(self.texts()[NARROW])
         self.assertContainsAll(text, [r"What this means for your decision", r"3[–-]6 distinct sources",
-                                      r"(≤|at most|no more than) ?400 words"], NARROW)
-        wrong = [p for p in (r"8[–-]15 distinct", r"(≤|at most|no more than) ?900 words") if re.search(p, text, re.I)]
+                                      r"up to 10 when it shows camps"], NARROW)
+        wrong = [p for p in (r"8[–-]15 distinct",) if re.search(p, text, re.I)]
         self.note("broad values found in narrow: %r" % wrong)
         self.assertEqual(wrong, [], "scope-narrow.md carries broad values %r" % wrong)
 
-    def test_broad_alone_has_its_ending_source_range_and_cap(self):
+    def test_broad_alone_has_its_ending_and_source_range(self):
         """FV: scope-broad.md has the ending "Map of the field" (camps, key sources, open debates), 8-15 distinct
-        sources, <= 900 words per section, and none of the narrow values."""
+        sources, and none of the narrow values."""
         text = flat(self.texts()[BROAD])
         self.assertContainsAll(text, [r"Map of the field", r"camps", r"key sources", r"open debates",
-                                      r"8[–-]15 distinct sources", r"(≤|at most|no more than) ?900 words"], BROAD)
-        wrong = [p for p in (r"(≤|at most|no more than) ?400 words",) if re.search(p, text, re.I)]
+                                      r"8[–-]15 distinct sources"], BROAD)
+        wrong = [p for p in (r"3[–-]6 distinct", r"up to 10 when") if re.search(p, text, re.I)]
         self.note("narrow values found in broad: %r" % wrong)
         self.assertEqual(wrong, [], "scope-broad.md carries narrow values %r" % wrong)
 
@@ -145,10 +145,25 @@ class ScopeFiles(Check):
         self.note("files that do not tell the part to end with their ending: %r" % missing)
         self.assertEqual(missing, [], "these files do not say the part ends with their ending: %r" % missing)
 
+    def test_each_scope_file_sends_the_agent_to_source_rules(self):
+        """Task 27.1 spec: the scope file sends the Research Agent to source-rules.md for every shared step."""
+        missing = [f for f, t in self.texts().items()
+                   if not re.search(r"Follow every step and check of source-rules\.md", flat(t))]
+        self.note("scope files without the pointer: %r" % missing)
+        self.assertEqual(missing, [], "these scope files do not point to source-rules.md: %r" % missing)
+
+    def test_no_word_cap_in_the_scope_files_or_source_rules(self):
+        """Task 27.1 FV: no research file sets a word limit (the old <= 400 / <= 900 caps are gone)."""
+        texts = dict(self.texts(), **{RULES: self.require(RULES)})
+        found = {f: [m.group(0) for m in re.finditer(WORD_CAP, flat(t), re.I)] for f, t in texts.items()}
+        found = {f: hits for f, hits in found.items() if hits}
+        self.note("word caps found: %r" % found)
+        self.assertEqual(found, {}, "word caps remain: %r" % found)
+
 
 def _make(rule, patterns):
     def test(self):
-        texts = self.texts()
+        texts = {RULES: self.require(RULES)}
         flags = 0 if rule in EXACT else re.I
         absent = {}
         for f, text in texts.items():
@@ -160,12 +175,12 @@ def _make(rule, patterns):
                 if not hit:
                     absent.setdefault(f, []).append(p)
         self.assertEqual(absent, {}, "shared rule '%s' is missing from: %r" % (rule, absent))
-    test.__doc__ = ("FV: the shared rule '%s' appears in both scope files (ADR 0009: only there)." % rule)
+    test.__doc__ = ("FV: the shared rule '%s' appears in source-rules.md (ADR 0009, altered for Task 27.1)." % rule)
     return test
 
 
 for _rule, _patterns in SHARED.items():
-    setattr(ScopeFiles, "test_shared_rule_%s_in_both" % _rule, _make(_rule, _patterns))
+    setattr(ScopeFiles, "test_shared_rule_%s_in_source_rules" % _rule, _make(_rule, _patterns))
 
 
 if __name__ == "__main__":

@@ -99,18 +99,18 @@ class SkillFile(Check):
         self.assertContainsAll(body, [r"teach", r"/cross-teach", r"stop", r"Request:?.*(missing|absent|no |empty)|"
                                       r"(missing|absent|no |empty).*Request", r"required"], "step 1")
 
-    def test_step_2_names_the_three_gates_and_branches_on_the_caller(self):
+    def test_step_2_names_the_one_check_and_branches_on_the_caller(self):
+        """Altered for Task 27.4: one check, what the research is for, replaces the three gates."""
         body = self.step(2)
         self.assertContainsAll(body, [
-            r"three gates|gates?",
-            r"decision|task|problem", r"broad",                      # gate 1
-            r"Output Types?.*confirm|confirm.*Output Types?",       # gate 2
-            r"already knows|ruled out",                             # gate 3
-            r"human", r"ask", r"open",
+            r"one check", r"What the research is for",
+            r"decision|task|problem", r"broad",
+            r"human", r"one question with 2 to 4", r"open",
             r"agent caller|Caller:", r"(ask|asks) nothing|no questions", r"assumptions", r"closed",
         ], "step 2")
+        self.assertNotRegex(body, r"(?i)three gates|lean hard toward asking", "step 2 still has the three gates")
 
-    def test_step_3_defines_scope_by_outcome_and_lists_the_seven_output_types_once(self):
+    def test_step_3_defines_scope_by_outcome_and_lists_the_six_output_types_once(self):
         body = self.step(3)
         self.assertContainsAll(body, [r"`?narrow`?", r"`?broad`?", r"outcome|serves?\b", r"exactly one|one scope|a single scope", r"at least one|≥ ?1",
                                       r"broad.*(before|first).*narrow|narrow.*after.*broad", r"closest",
@@ -120,10 +120,10 @@ class SkillFile(Check):
             m = (re.match(r"^\s*(?:\d+\.|[*-])\s+[*`]*([a-z-]+)[*`]*\s*[:\-–—]+\s*\S", item) or
                  re.match(r"^\|\s*[*`]*([a-z-]+)[*`]*\s*\|\s*[^|\s]", item))
             if m and m.group(1) in OUTPUT_TYPES + ["answers", "option", "example", "prototype", "principle",
-                                                   "standard", "best-practice", "explanations"]:
+                                                   "standard", "standards", "best-practices", "explanations"]:
                 typed.setdefault(m.group(1), []).append(item)
         self.note("listed types: %r" % sorted(typed))
-        self.assertEqual(sorted(typed), sorted(OUTPUT_TYPES), "step 3 does not list exactly the 7 Output Types "
+        self.assertEqual(sorted(typed), sorted(OUTPUT_TYPES), "step 3 does not list exactly the 6 Output Types "
                          "with a one-line meaning each")
         twice = [t for t, items in typed.items() if len(items) > 1]
         self.assertEqual(twice, [], "Output Types listed more than once: %r" % twice)

@@ -18,7 +18,7 @@ plan/plan-5/task-1-demos/01-narrow-vs-broad.html:
 import re
 from urllib.parse import urlparse
 
-TYPES = ["principles", "best-practices", "standards", "examples", "options", "explanation", "answer"]
+TYPES = ["principles", "best-practice", "examples", "options", "explanation", "answer"]
 CONFIDENCE = ("high", "medium", "low")
 KINDS = ("primary", "practitioner", "forum")
 NOTICES = {
@@ -38,14 +38,6 @@ ANY_SOURCE_LINE = re.compile(r"^\s+- ")
 LINK_CHECKER = re.compile(r"^[_*]*Link Checker dropped (\d+) (?:finding\(s\)|findings?): (\S.*?)[_*]*\s*$")
 HANDOFF = re.compile(r"Part (\d+)·F(\d+)")
 LOCAL_ID = re.compile(r"(?<![\w·])F(\d+)\b(?![ -]?(?:score|measure))")
-
-
-def words(text):
-    """Words of Markdown text as a reader counts them: link targets and table rows are not counted."""
-    kept = [l for l in text.splitlines() if not re.match(r"^\s*\|", l)]
-    plain = re.sub(r"\]\([^)]*\)", "]", "\n".join(kept))
-    plain = re.sub(r"[#*_`>|\[\]]", " ", plain)
-    return [w for w in plain.split() if re.search(r"\w", w)]
 
 
 def sentences(text):
