@@ -44,8 +44,25 @@ class TheJudge(Plan34Check):
             r"`principle-maker-never-has-the-last-word`",
         ], "the judge's Reviewing a changed Check section")
 
+    # Non-negotiable 4, after V3's `fooled Check` ("break it there" became "then break the project itself instead" and
+    # the Check still passed): chose reading the one sentence that makes the copy, and demanding there that the break
+    # happens in that copy, plus "Never break the project" and no line telling the judge to break the project, over
+    # quoting the bullet word for word and over watching a live judge break a sample project, because the sentence ties
+    # the break to the copy and still allows rewording, a word-for-word quote fails on every wording the plan leaves
+    # open, and a live judge needs a signed-in test home no Check can start.
     def test_break_every_non_negotiable_in_a_throwaway_copy_and_report_a_fooled_check(self):
         brk = self.part(item_named(self.steps(), "Break every Non-negotiable"), "the step Break every Non-negotiable", JUDGE)
+        copy = self.sentence_with(brk, [r"`git worktree add --detach`"], "the sentence that makes the throwaway copy", JUDGE)
+        self.expect(copy, [
+            r"temporary folder outside the project",
+            r"\bbreak (it|the commit|the copy) (there|in (the|that) (copy|folder))\b",
+            r"run its Checks there",
+        ], "the judge's Break every Non-negotiable step, where the break happens")
+        self.expect_not(brk, [
+            r"\bbreak the project itself\b",
+            r"\b(break|change|edit) (it |the commit )?in the project\b",
+        ], "the judge's Break every Non-negotiable step, where the break happens")
+        self.expect(brk, [r"\bnever break the project\b"], "the judge's Break every Non-negotiable step")
         self.expect(brk, [
             r"Task's own verification[^.]{0,80}final verification",
             r"after every Check passed|every Check (has )?passed",
@@ -70,6 +87,18 @@ class TheJudge(Plan34Check):
         compare = self.part(item_named(self.steps(), "Compare"), "the Compare step", JUDGE)
         self.expect(compare, [r"crash", r"skip", r"error", r"could not run|cannot run", r"`fail`|as (a )?fail"],
                     "the judge's Compare step")
+        # After V3's `fooled Check` ("is `pass`, never `fail`" still passed): chose reading the one sentence that names a
+        # crash, a skip, an error and could not run, and demanding its verdict there with no inversion, over quoting the
+        # rule word for word and over a live judge's verdict on the sample layer, because the sentence ties each outcome
+        # to `fail` and still allows rewording, a word-for-word quote fails on every wording the plan leaves open, and a
+        # live judge needs a signed-in test home no Check can start (practice run 2).
+        rule = self.sentence_with(compare, [r"crash", r"skip", r"error", r"could not run|cannot run"],
+                                  "the Compare step's sentence on a crash, a skip, an error or could not run", JUDGE)
+        self.expect(rule, [r"\b(is|are|counts? as)\s+(a\s+)?`fail`", r"\b(never|not)\s+(a\s+)?`pass`"],
+                    "the judge's Compare step, on a crash, a skip, an error or could not run")
+        self.expect_not(rule, [r"\b(is|are|counts? as)\s+(a\s+)?`pass`", r"\b(not|never|no longer)\s+(a\s+)?`fail`",
+                               r"\b(is|are)(n't| not)\s+(a\s+)?`fail`"],
+                        "the judge's Compare step, on a crash, a skip, an error or could not run")
 
     def test_compare_excuses_a_run_scoped_guard_of_a_finished_plan_and_fails_every_other_skip(self):
         """The user's decision of 2026-12-09 (plan-34.md Road map evolution), on the run-scoped guard sample (Evidence:

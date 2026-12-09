@@ -136,6 +136,17 @@ class Plan34Check(Check):
         if present:
             self.fail("expected %s no longer to say: %s; found it still there" % (where, " | ".join(map(repr, present))))
 
+    def sentence_with(self, text, needles, what, rel, flags=re.I | re.S):
+        """The first sentence of text in which every regex in needles is found, so a rule's subject and its verdict are
+        read together; the Check fails, saying what it expected and found, when no sentence holds them all."""
+        for sentence in re.split(r"(?<=[.!?])\s+", text or ""):
+            if all(re.search(n, sentence, flags) for n in needles):
+                self.note("--- %s in %s ---\n%s" % (what, rel, sentence))
+                return sentence
+        self.note("NOT FOUND: %s in %s (one sentence naming %s)" % (what, rel, " + ".join(needles)))
+        self.fail("expected %s in %s: one sentence naming %s, found no such sentence in %r"
+                  % (what, rel, " and ".join(needles), clip(text)))
+
     # The sample layer of Non-negotiable 1, run as its own project with its own runner.
     def run_sample(self):
         """Run the sample layer in a scratch copy; returns {check name: runner outcome line}, after saving the output."""

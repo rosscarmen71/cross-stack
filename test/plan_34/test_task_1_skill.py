@@ -56,21 +56,43 @@ class WhereAChecksTests(Plan34Check):
 
 
 class StrictWhenInDoubt(Plan34Check):
-    """The new Non-negotiable and step 6.1's second run in reverse order (Non-negotiable 1, demo paths 10 and 11)."""
+    """The new Non-negotiable and step 6.1's second run in reverse order (Non-negotiable 1, demo paths 10 and 11).
+
+    Red-first rule, after V3's `fooled Check` (the rule inverted with every keyword kept still passed): chose reading
+    the one sentence that names a crash, a skip, an error and could not run, and demanding its verdict there with no
+    negation, over quoting the rule word for word and over a live red-first run, because the sentence ties each
+    outcome to its verdict and still allows rewording, a word-for-word quote fails on every wording the plan leaves
+    open, and a live run needs a signed-in test home no Check can start."""
     GROUP = "task-1"
+
+    # The red-first rule's sentence: what it names, the verdict it must give, and the inversions it must not say.
+    RULE_SUBJECT = [r"crash", r"skip", r"errored|error", r"could not run|cannot run"]
+    RULE_VERDICT = [r"\b(is|are|counts? as)\s+`red for the wrong reason`", r"\b(is|are)\s+fixed before the judge"]
+    RULE_INVERTED = [r"\bnot\s+`red for the wrong reason`", r"\b(not|never|no longer)\s+fixed before the judge",
+                     r"\b(is|are|counts? as)\s+(a\s+)?`?pass(ed)?\b"]
+    MISSING_TOOL_INVERTED = [r"missing tool" + S + r"{0,80}\b(not|never|no longer|does not|doesn't)\b" + S + r"{0,20}\bfail"]
 
     def bullet(self):
         nn = self.part(section(self.text_of(SKILL), r"^Non-Negotiables$", level=2), "Non-Negotiables", SKILL)
         return self.part(item_named(nn, "Strict when in doubt"), "the Strict when in doubt bullet", SKILL)
 
+    def red_first_rule(self, bullet):
+        return self.sentence_with(bullet, self.RULE_SUBJECT, "the red-first rule's sentence", SKILL)
+
     def test_strict_when_in_doubt_is_a_non_negotiable(self):
-        self.expect(self.bullet(), [
+        bullet = self.bullet()
+        self.expect(bullet, [
             r"crash", r"skip", r"errored|error", r"could not run|cannot run",
             r"`red for the wrong reason`", r"red-first run",
             r"fixed before the judge",
             r"never skips itself",
             r"missing tool[^.]{0,80}fail[^.]{0,40}with what is missing",
         ], "the Strict when in doubt Non-negotiable")
+        rule = self.red_first_rule(bullet)
+        self.expect(rule, self.RULE_VERDICT + [r"red-first run"],
+                    "the red-first rule's sentence (a crash, a skip, an error or could not run)")
+        self.expect_not(rule, self.RULE_INVERTED, "the red-first rule's sentence")
+        self.expect_not(bullet, self.MISSING_TOOL_INVERTED, "the Strict when in doubt Non-negotiable, on a missing tool")
 
     def test_sample_layer_crash_skip_and_missing_tool_are_red_for_the_wrong_reason(self):
         """Non-negotiable 1, Task 34.1 half: the sample layer really gives a crash, a skip and a missing tool when run
@@ -78,11 +100,16 @@ class StrictWhenInDoubt(Plan34Check):
         `red for the wrong reason`, the missing tool with what is missing. The live run is practice run 1."""
         outcomes = self.run_sample()
         self.note("runner outcomes the red-first rule must classify: %r" % outcomes)
-        self.expect(self.bullet(), [
+        bullet = self.bullet()
+        self.expect(bullet, [
             r"crash[^.]{0,200}`red for the wrong reason`|`red for the wrong reason`[^.]{0,200}crash",
             r"skip[^.]{0,200}`red for the wrong reason`|`red for the wrong reason`[^.]{0,200}skip",
             r"missing tool[^.]{0,120}what is missing",
         ], "the red-first rule, for the sample's crash, skip and missing tool")
+        rule = self.red_first_rule(bullet)
+        self.expect(rule, self.RULE_VERDICT, "the red-first rule's sentence, for the sample's crash and skip")
+        self.expect_not(rule, self.RULE_INVERTED, "the red-first rule's sentence, for the sample's crash and skip")
+        self.expect_not(bullet, self.MISSING_TOOL_INVERTED, "the red-first rule, for the sample's missing tool")
 
     # The user's decision of 2026-12-09 (plan-34.md Road map evolution): a run-scoped guard of a finished plan is
     # excused, and every other skip is still red for the wrong reason.
