@@ -5,7 +5,7 @@ import os
 import re
 import unittest
 
-from test.helpers.base import PROJECT, added_lines, baseline, missing_in_order, section
+from test.helpers.base import PROJECT, added_lines, baseline, missing_in_order, run_scoped, section
 from test.plan_31 import SKILLS, WORKFLOW, Plan31Check
 
 SKILL = SKILLS["cross-execute"]
@@ -17,6 +17,7 @@ class CrossExecute(Plan31Check):
     def added(self, rel):
         return [l for l in added_lines(baseline("31", rel).splitlines(), self.require(rel).splitlines()) if l.strip()]
 
+    @run_scoped
     def test_must_have_4_every_old_line_kept_in_order(self):
         for rel in (SKILL, WORKFLOW):
             old, new = baseline("31", rel).splitlines(), self.require(rel).splitlines()
@@ -44,6 +45,7 @@ class CrossExecute(Plan31Check):
                        "only when the check exits 0", "the needed plan the user chose to build first"):
             self.assertIn(needle, check)
 
+    @run_scoped
     def test_non_negotiable_8_gains_exactly_the_three_allowed_changes(self):
         lines = self.require(SKILL).splitlines()
         eight = next(i for i, l in enumerate(lines) if l.startswith("8. **Never change what the plan asks for.**"))
@@ -72,6 +74,7 @@ class CrossExecute(Plan31Check):
         for needle in ("Drop the plan", "`discarded`", "A needed plan was dropped", "every unfinished plan that lists it"):
             self.assertIn(needle, drop)
 
+    @run_scoped
     def test_new_lines_point_to_the_rules_and_copy_none_of_them(self):
         for line in self.added(SKILL):
             self.assertIn("plans-that-wait.md", line)
