@@ -1,0 +1,15 @@
+- **Verified:** worktree-plan-34 at 46c7fb0, in .claude/worktrees/plan-34
+- **Baseline:** plan/plan-34/verdicts/V1.md (commit 9da361a)
+- **Checks:** Task 34.2 Targets: 14 pass, 8 fail; WordForWord pass; Task 34.1 Checks (21) pass; test_guard_build_py_regenerates_every_committed_svg_unchanged fail (passed in V1); 73 existing Baseline failures unchanged. Whole layer: 82 failed, 572 passed, 25 skipped.
+- **Failures:** (all `problem`, Task 34.2)
+  - TheJudge.test_reviewing_a_changed_check_answers_three_questions_and_replies_approved_or_rejected · heading "Reviewing A Changed Check" vs How "Reviewing a changed Check"; "the breaks recorded in" vs "the recorded breaks"
+  - TheJudge.test_break_every_non_negotiable_in_a_throwaway_copy_and_report_a_fooled_check · "Break every Non-negotiable" is a continuation paragraph, not a step or bullet
+  - TheJudge.test_classify_has_needs_human_and_fooled_check_and_never_a_pass · "Neither is ever a pass" vs "never a pass"
+  - TheBuilder.test_a_changed_check_is_reviewed_by_a_fresh_judge_before_any_verification · "Never open its reasons" vs "Never open the reasons"
+  - TheBuilder.test_a_reviewer_that_says_anything_else_or_cannot_run · never states another reply counts as `rejected`
+  - TheExecutionAgent.test_step_5_reviews_the_handlers_change_and_handles_a_fooled_check_like_flaky · handle-verification step 5 points elsewhere instead of stating the review; wrong reference
+  - TheExecutionAgent.test_the_final_verification_is_done_only_with_a_yes_for_every_needs_human_check · "no later change to the files of its item's Task" vs "no later change to the Task's files"
+  - TheExecutionAgent.test_a_check_the_user_says_is_wrong_is_reviewed_before_the_judge · SKILL.md L165 names no `cross-judge-chef` reviewer, no "before the judge"
+  - test/plan_1/test_task_4_diagrams.py::Diagrams::test_guard_build_py_regenerates_every_committed_svg_unchanged · judge-decision.svg edited by hand; docs/images/build.py `verdict()` still draws the old diagram; build.py is outside Task 34.2's file scope
+- **Checks that contradict the plan:** none
+- **Result:** problem
