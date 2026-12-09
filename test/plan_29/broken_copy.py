@@ -55,6 +55,21 @@ CASES = [
      edit("skills/interrogate/SKILL.md", "# Interrogate", "# Interrogate!")),
     ("cross-research opened", "test/plan_29/test_plan_level.py",
      edit("skills/cross-critique/playbooks/code.md", "Never open `/cross-research`.", "Open `/cross-research` for it.")),
+    ("design side forgets critique tickets", "test/plan_29/test_task_3_design.py::FindingTickets",
+     edit("skills/cross-design/playbooks/exists.md", "`/cross-critique` leaves", "`/cross-review` leaves")),
+    ("closed ticket not asked about", "test/plan_29/test_task_3_design.py::TheFourCases",
+     edit("skills/cross-design/playbooks/exists.md", "and ask whether to talk it through anyway (yes/no). On a no, stop.",
+          "and go on.")),
+    ("brought ticket searches everything", "test/plan_29/test_task_3_design.py::TheFourCases",
+     edit("skills/cross-design/playbooks/exists.md", "Skip steps 1 to 4 and go to step 5", "Go on from step 1")),
+    ("comment written before the yes", "test/plan_29/test_task_3_design.py::OneComment",
+     edit("skills/cross-design/SKILL.md", "On a yes in a session that started from a critique ticket, add one comment",
+          "In a session that started from a critique ticket, add a comment")),
+    ("critique exception dropped", "test/plan_29/test_task_3_design.py::OneComment",
+     edit("skills/cross-design/SKILL.md", " The one exception: without GitHub, the one comment on a critique ticket "
+          "(see \"How Every Session With The User Ends\") goes in that ticket's file in `critique/`.", "")),
+    ("plan 25's agent playbook changed", "test/plan_29/test_task_3_design.py::RestOfCrossDesign",
+     edit("skills/cross-design/playbooks/when-an-agent-asks.md", "# When An Agent Asks", "# When An Agent Asks!")),
 ]
 
 def copy_tree(dest):
