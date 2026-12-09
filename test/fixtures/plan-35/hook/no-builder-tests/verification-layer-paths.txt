@@ -1,0 +1,3 @@
+test/coverage
+test/booking
+command: python3 -m pytest

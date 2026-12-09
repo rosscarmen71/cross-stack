@@ -1,0 +1,9 @@
+{
+ "place": "builder-tests/",
+ "layout": "filed by plan",
+ "lines_in": "test/plan-1-coverage.md",
+ "builder_tests": [],
+ "checks": [
+  "test/plan_0/test_task_1_entries.py"
+ ]
+}
