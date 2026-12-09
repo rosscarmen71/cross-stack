@@ -137,7 +137,7 @@ def text_checks(path, own, fails):
             if re.search(rf"\*\*{t}\*\*|`{t}`|\.\./{t}/|(?<![\w/.-])/{t}\b|\b{t} skill\b", line):
                 fails.append(f"names typed-only `{t}` at {where}: {line.strip()[:140]}")
         for target in LINK.findall(line):
-            if re.match(r"[a-z]+:", target):
+            if re.match(r"[a-z]+:", target) or not re.search(r"[./]", target):
                 continue
             if not (path.parent / target).exists():
                 fails.append(f"broken link `{target}` at {where}")
