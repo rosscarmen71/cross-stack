@@ -46,15 +46,29 @@ Short rules the other skills cite by name. Five are mine:
 
 **Other skills from pstack**
 
-| Skill | What it does | State |
+Each is pstack 0.15.36's text, changed only where it named something Cursor-only or left out. [`ADAPTED.md`](../skills/third-party/pstack/ADAPTED.md) lists every source and every deliberate difference, and [`claude-code.md`](../skills/third-party/pstack/claude-code.md) is the table that turns Cursor names into Claude Code names.
+
+| Skill | What it does | Who starts it |
 |---|---|---|
-| `arena` | Several agents attempt the same task; the best is picked and the others' strong parts are grafted in. | pstack's current text, with its [Claude Code sheet](../skills/third-party/pstack/claude-code.md) |
-| `architect` | Sketch the shape of a change before writing code. | shortened |
-| `interrogate` | Adversaries try to break a change; only findings proven by a run survive. | adapted |
-| `why` | A cited read on why code works the way it does. | adapted |
-| `tdd` | Failing-test-first, when asked for. | adapted |
-| `in-your-own-words` | Restate the user's goal before acting. | adapted |
-| `create-verification-skill`, `maintain-verification-skill` | Build and maintain a per-project skill that drives the app the way a user does. | adapted |
-| `blast-radius`, `sharpen` | Find what a change could break elsewhere; deepen a task and rewrite its prompt. | unchanged, in [`third-party/pstack`](../skills/third-party/pstack) |
+| `how` | Explains how code works: the steps, the owners, the layers. | you, or a step that names it |
+| `why` | A cited read on why code works the way it does, from every source it can reach. | only you |
+| `architect` | Sketch the shape of a change before writing code, with several designers on different models. | you, or a step that names it |
+| `arena` | Several agents attempt the same task; the best is picked and the others' strong parts are grafted in. | you, or a step that names it |
+| `interrogate` | Adversaries try to break a change; only findings proven by a run survive. | you, or a step that names it |
+| `swarm` | Many agents at once, for coverage, races or gauntlets. It says how many and why first. | you, or a step that names it |
+| `figure-it-out` | Designs a playbook for a large change no other skill fits, and keeps a decision trail. | you, or a step that names it |
+| `show-me-your-work` | A decision trail for long or unattended work. | you, or a step that names it |
+| `blast-radius` | Finds what a change could break somewhere else. | you, or a step that names it |
+| `no-comments` | Removes comments that don't earn their place, using the `comment-sicko` agent. | you, or a step that names it |
+| `correct` | Finds the mistakes agents keep repeating here and makes each one impossible, one local commit each. | only you |
+| `reflect` | Reviews the chat for lessons and routes each to an edit on a skill, made only after your yes. | only you |
+| `recall` | Loads what you worked on before, from this project's chats and its commits and PRs. | only you |
+| `bro`, `ketchup`, `teach` | Restates the last message in plain words; catches you up on what changed and what waits on you; teaches a piece of work. | only you |
+| `unslop`, `technical-writing`, `benchmark-checklist` | Clean prose, docs and PR text, and trustworthy benchmark numbers. | any agent, when it fits |
+| `tdd` | Failing-test-first, when asked for. | any agent, when it fits |
+| `in-your-own-words` | Restate the user's goal before acting. | any agent, when it fits |
+| `create-verification-skill`, `maintain-verification-skill` | Build and maintain a per-project skill that drives the app the way a user does. | you, or a step that names it |
+
+"Only you" means you type it, and no skill tells an agent to start it. No skill in this table pushes, opens a PR or merges, except `maintain-verification-skill`, which can open one PR of corrections.
 
 Licences for third-party material are in [`skills/third-party/`](../skills/third-party).

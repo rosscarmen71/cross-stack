@@ -117,8 +117,8 @@ The Execution Agent first writes down everything the run will do and what each e
     │   └── playbooks/              one per kind of question
     ├── grill-*/  domain-modeling/  interview skills, and glossary and ADR upkeep
     ├── principle-*/                working principles the other skills cite
-    ├── architect/  arena/  interrogate/  why/  tdd/  ...   adapted from pstack
-    └── third-party/                unchanged third-party skills and their licences
+    ├── how/  why/  architect/  arena/  swarm/  ...   adapted from pstack 0.15.36
+    └── third-party/                third-party licences, and the pstack source list and conversion table
 ```
 
 The playbooks of `/cross-execute`:
@@ -153,6 +153,7 @@ done
 for a in cross-execute-chef cross-execute-sub-chef cross-runner-chef cross-judge-chef cross-verification-chef; do
   ln -sf "$PWD/agents/$a/AGENT.md" ~/.claude/agents/$a.md
 done
+ln -sf "$PWD/agents/comment-sicko/AGENT.md" ~/.claude/agents/comment-sicko.md
 ln -sf "$PWD/agents/hooks/guard-verification-layer.py" ~/.claude/hooks/cross-guard-verification-layer.py
 ln -sf "$PWD/agents/hooks/guard-cross-map.py" ~/.claude/hooks/cross-guard-map.py
 ```
@@ -224,7 +225,7 @@ This is a work in progress.
 - Claude Code does not apply a sub-agent's hook to the agents that sub-agent starts (tested on 2.1.197), so `arena` and `interrogate` agents are started as `cross-runner-chef`, which carries the hook itself. Agents starting agents three levels deep, the frontmatter hooks and the hook's `agent_type` input were confirmed by the same test.
 - `/cross-map` has not yet been used on a real effort. Its research tickets are switched off until `/cross-research` is ready (the note at the top of [`research.md`](skills/cross-map/playbooks/research.md)). Its hook does not reach agents started from the chat (tested on 2.1.197), so those are held by instructions only.
 - [`merge.md`](skills/cross-execute/playbooks/merge.md) is a first adaptation of pstack's merge-conflict rules and has not been reviewed.
-- `architect` is a two-line version of pstack's skill, and `interrogate` is behind pstack's current one.
+- The skills adapted from pstack follow pstack 0.15.36. [`ADAPTED.md`](skills/third-party/pstack/ADAPTED.md) lists each one, who can start it, and how it differs from pstack.
 - `skills/cross-mode/SKILL.md` is empty.
 
 Open decisions are tracked in [`TODO.md`](TODO.md).

@@ -1,6 +1,6 @@
 # Sub-plan: The principles get back what they lost
 
-**plan-id:** 22  ·  **task-id:** 22.6  ·  **Date:** 2026-12-08  ·  **Status:** approved
+**plan-id:** 22  ·  **task-id:** 22.6  ·  **Date:** 2026-12-08  ·  **Status:** done
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
