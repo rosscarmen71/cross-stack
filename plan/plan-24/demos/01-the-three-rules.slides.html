@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Plan 24 · The three rules</title><style>
+body{margin:0;font:17px/1.5 -apple-system,system-ui,sans-serif;background:#1d2330;color:#222}
+section{display:none;box-sizing:border-box;width:min(1200px,96vw);min-height:88vh;margin:3vh auto;background:#fafaf7;border-radius:12px;padding:28px 40px 50px;position:relative}
+section.on{display:block} h1{font-size:2rem} h2{margin-top:0;border-bottom:2px solid #ddd;padding-bottom:6px}
+.num{position:absolute;bottom:14px;right:24px;color:#888;font-size:.85rem}
+.big{font-size:1.3rem} .three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+.box{background:#fff;border:2px solid #4a6fa5;border-radius:10px;padding:16px}
+.two{display:grid;grid-template-columns:1fr 1.6fr;gap:22px} .side{background:#eef2fa;border-radius:10px;padding:4px 16px}
+pre.file{background:#fff;border:1px solid #ccc;border-left:5px solid #4a6fa5;border-radius:6px;padding:12px 14px;font-size:.74rem;line-height:1.4;white-space:pre-wrap;max-height:72vh;overflow:auto;margin:0}
+.note{font-size:.85rem;background:#fff6d6;padding:6px 8px;border-radius:6px}
+.tree .q{text-align:center;font-weight:700;font-size:1.2rem;background:#fff;border:2px solid #555;border-radius:10px;width:420px;margin:10px auto;padding:10px}
+.branches{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:20px}
+.br{border-radius:10px;padding:12px 20px;border:2px solid} .shape{background:#e8f4ea;border-color:#2e7d32} .settled{background:#eef1fb;border-color:#3949ab}
+.lead{font-weight:700;font-size:1.1rem;margin-top:8px;padding-top:8px;border-top:1px dashed #999}
+.test{background:#fff;border-radius:8px;padding:10px 14px;margin-top:20px}
+.add{background:#c9f2cf;font-weight:700} pre.chat{background:#1e1e1e;color:#e0e0e0;padding:10px;border-radius:6px;width:fit-content}
+.done li{margin:10px 0;font-size:1.1rem}
+.hint{position:fixed;bottom:6px;left:12px;color:#aab;font-size:.8rem}
+</style></head><body><section class="title"><h1>Plan 24: The other shared rules</h1>
+<p class="big">Three rules, each written once, that skills point to.</p>
+<div class="three">
+<div class="box"><b>1. Shaping or settled work</b><br>When good organization leads, and when less is more</div>
+<div class="box"><b>2. Use helpers on purpose</b><br>When another agent makes the result clearly better</div>
+<div class="box"><b>3. The maker never has the last word</b><br>A fresh agent decides that it works</div></div>
+<p>The next slides show each rule <b>word for word</b>, as an agent will read it.</p></section><section><h2>Rule 1: which one leads?</h2><p>Your "absolutely perfect" diagram, with the glossary's names on top.</p>
+<div class="tree"><div class="q">What are you doing right now?</div>
+<div class="branches"><div class="br shape"><h3>Shaping Work</h3><ul><li>making something new</li><li>designing or organizing</li><li>"what's the best architecture?"</li></ul><div class="lead">Good organization leads<br><small>better-organized way shown first and recommended; you choose</small></div></div>
+<div class="br settled"><h3>Settled Work</h3><ul><li>fixing a bug</li><li>building a design already worked out</li><li>a quick implementation</li></ul><div class="lead">Less is more<br><small>smallest change that really solves it</small></div></div></div>
+<p class="test"><b>The test:</b> is there more than one sensible way to arrange the pieces, and will other parts depend on the choice? <i>"Let show-plan hide finished plans"</i> has one sensible place, so it's settled work, even though it's new.</p></div></section><section><h2>Rule 1: Shaping or settled work</h2><div class="two"><div class="side"><h3>In short</h3><p>Which kind of work you're in decides what leads.</p><p><b>Shaping:</b> tidiest way first, you choose, and asked again next time.</p><p><b>Settled:</b> smallest change. Mess is reported, never fixed unasked.</p><p><b>During a build:</b> what the plan says or what works today can't be traded away. Major changes are asked about (hands-on) or done and shown first (hands-off).</p><p class="note">The build part is written here once, but /cross-execute points to it only once Plan: Builds that solve problems changes its steps.</p></div><pre class="file">---
+name: principle-shaping-or-settled-work
+description: Apply at a step that names it, before deciding how to arrange or change code or skills. Says whether good organization leads (Shaping Work) or the smallest change does (Settled Work), and what a build may repair by itself.
+disable-model-invocation: true
+---
+
+# Shaping or Settled Work
+
+Two good instincts pull against each other. Deep modules: pieces that do a lot but are easy to use, things that change together kept in one place, and tests where pieces meet. Less is more: the smallest change that really solves it, with nothing extra. The kind of work decides which one leads.
+
+```
+             What are you doing right now?
+                          │
+        ┌─────────────────┴──────────────────┐
+        ▼                                    ▼
+  SHAPING WORK                       SETTLED WORK
+  · making something new             · fixing a bug
+  · designing or organizing          · building a design that
+  · &quot;what&#x27;s the best                   is already worked out
+     architecture?&quot;                  · a quick implementation
+        │                                    │
+        ▼                                    ▼
+  Good organization leads            Less is more
+```
+
+## Which one are you in?
+
+Is there more than one sensible way to arrange the pieces, and will other parts depend on the choice? If yes, it is Shaping Work. If not, it is Settled Work. Being new is not enough: &quot;let `show-plan` hide finished plans&quot; has one sensible place, so it just gets done.
+
+## Shaping Work: good organization leads
+
+- Show the better-organized way first, and recommend it. The user always chooses. A choice made once is never a standing rule, so ask again next time.
+- Look first for a design that is both tidy inside and easy to use. If there is none, show both with what each costs, and recommend the one that is easier to use.
+- Tidy only what the user asked about. Mention other mess in one line.
+- Question an earlier decision record only when its reason is gone, and say what changed.
+- Skills are judged by [Anthropic&#x27;s guide to writing skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) as well: concise, a short main file, details opened only when needed, and links one step deep.
+
+## Settled Work: less is more
+
+- Make the smallest change that really solves it. Reorganize nothing the user did not agree to, and report any mess you find.
+- If the design caused a bug, the fix still stays small. Say so, and offer a redesign, which starts only on a yes.
+- Bigger tidying the user agreed to is a Task of its own, and goes first.
+
+## When a design does not work during a build
+
+| What is in the way | What the build does |
+|---|---|
+| Something the plan specifies, or something that works today and that the plan does not say to change | It is fixed. Find another way that keeps it, and ask only if you can prove there is none |
+| Not fixed, and a `Major Change` | `Hands-on`: ask, and keep building the rest. `Hands-off`: go ahead, and make it the first thing the user reads |
+| Not fixed, and not major | Go ahead, and say so in the PR |
+
+A `Major Change` is hard to go back on, or would surprise the user when there was a real alternative. The number of files does not matter. Example: a plan adds colors to a calendar that starts on Monday. The build cannot switch it to Sunday, even if the plan never mentions Monday. How the colors are saved is major. Which file some code goes in is not.
+
+What the plan puts out of scope or forbids is fixed too. A Task&#x27;s file list is not, because the user does not choose it. In both modes, ask before anything that cannot be undone.
+
+Why: decision records 0026 and 0040.
+</pre></div></section><section><h2>Rule 2: Use helpers on purpose</h2><div class="two"><div class="side"><h3>In short</h3><p>A helper only when it makes the result <b>clearly better</b>, even if it costs more.</p><p>Split only into separate parts whose shared choices are made: 3 real parts, or 2 big ones.</p><p>Rules and blocks pass down. Undone work passes up.</p><p>No limits of our own: 3–5 helpers is advice.</p></div><pre class="file">---
+name: principle-use-helpers-on-purpose
+description: Apply at a step that names it, before starting a helper agent or doing a big piece of work alone. Says when a helper makes the result clearly better, how to split work, and what passes down and comes back.
+disable-model-invocation: true
+---
+
+# Use Helpers on Purpose
+
+Start a helper every time it would make the result clearly better, even if it costs more. Never start one just because you can. Honest checking comes first, then better work. Speed and saving usage come last.
+
+## When to use one
+
+- **Making:** do it yourself, unless you can name what a helper would make better.
+- **Looking up:** hand off big searches. Do quick ones yourself.
+- **Splitting a job:** only into separate parts that share no files and whose shared choices are already made. It takes 3 or more parts of real work, or 2 big ones. Otherwise one agent does it all.
+- **Helpers of helpers:** allowed, by the same test. Hand down pieces of your job, never the whole of it. You stay responsible for the result.
+- **A long job that can&#x27;t be split:** a fresh agent takes over only when you are running out of room, right after a step that passed its check.
+
+## Handing work over
+
+- **Going down:** the goal and why, the files it may change, the rules, what has been tried, and what to send back.
+- **Coming back:** what is done, what isn&#x27;t, and any surprises. Look at the real result, not only the report. Pass undone work up until someone does it or the user hears about it.
+- **Rules and blocks** you are under apply to every helper below you. Only checkers differ, because they have to see the tests.
+
+## Limits
+
+There are no limits of our own. 3 to 5 helpers for one agent is advice, and Claude Code&#x27;s own limits are the safety net. If one is hit, do the piece yourself. A check waits for a place and is never skipped.
+
+Why: decision record 0029.
+</pre></div></section><section><h2>Rule 3: The maker never has the last word</h2><div class="two"><div class="side"><h3>In short</h3><p>A fresh agent decides that it works, without hearing the maker's reasons.</p><p>No check for typo-only changes. No fresh agent for what <b>you</b> judge, like a plan or prototype.</p><p>It looks for cheating even when every test passes. Unproven suspicions are a note, never a failure.</p><p>Every changed test gets a second fresh look.</p></div><pre class="file">---
+name: principle-maker-never-has-the-last-word
+description: Apply at a step that names it, when something you made is about to be called done, or a test is about to change. A fresh agent decides that it works, looks for cheating, and reviews every changed test.
+disable-model-invocation: true
+---
+
+# The Maker Never Has the Last Word
+
+The agent that made something never decides that it works. A fresh agent does, without hearing the maker&#x27;s reasons. Agents go easy on their own work, and telling them not to cheat barely helps.
+
+## Who checks what
+
+- **Anything else that was made or changed:** one fresh agent.
+- **A change to nothing but wording,** such as a typo: no check. Changing what a skill tells an agent to do is never only wording, because the skill then acts differently.
+- **What the user judges themselves,** such as a plan or a prototype: the user has the last word. Only make sure they open it first.
+
+## When every test passes
+
+The checker still looks for cheating, because work can be fitted to a test without the test being touched. It reads the new work next to what was asked for, tries something the tests did not, and proves a cheat by running something. A proven cheat fails the work. A suspicion it cannot prove is one line of notes, never a failure.
+
+## When a test changes
+
+A second fresh agent reviews every changed test before anyone relies on it. It asks: did the plan ask for this, or is it a repair that still demands the same thing? Does it check less? Does it still fail when the code is broken on purpose? If it says no, the change is undone and another agent redoes it.
+
+The maker may read tests and add new ones, but never change existing ones.
+
+## When a fix fails
+
+A fresh agent takes over, with a list of what was tried, and must try something different.
+
+No single check catches everything, which is why several are used together.
+
+Why: decision record 0028.
+</pre></div></section><section><h2>How a skill points to a rule</h2><p>One line at the step. The rule is never copied in. Example: /cross-verification step 4.3.</p>
+<div class="two"><div><h3>Today</h3><pre class="file">3. Add every batch to the to-do list in an order that
+   respects the sequential marks. Whether parallel-safe
+   batches are fanned out to sub-agents is decided by the
+   executing agent, not by this skill.</pre></div>
+<div><h3>After this plan</h3><pre class="file">3. Add every batch to the to-do list in an order that
+   respects the sequential marks. Whether parallel-safe
+   batches are fanned out to sub-agents is decided by the
+   executing agent<span class="add">, following
+   `principle-use-helpers-on-purpose`</span>.</pre></div></div>
+<p>When the agent reaches that step, the chat shows:</p><pre class="chat">📖 Applying principle-use-helpers-on-purpose</pre></section><section><h2>What done looks like</h2><ul class="done">
+<li>Three new rule files, each one screen or two long, listed as parts in the list of skills.</li>
+<li>Pointers at the 7 places from round 1 where the step already agrees: /cross-plan steps 3, 4 and 4.4, grill-how, /cross-verification (twice), and /cross-research (twice).</li>
+<li>No step gets a pointer that clashes with what it says today.</li>
+<li>No pstack skill is changed.</li>
+<li>One line for each rule in the skill guide.</li></ul></section><div class="hint">Click, then ← → to move</div><script>
+const s=[...document.querySelectorAll('section')];let i=0;
+s.forEach((x,k)=>{const n=document.createElement('div');n.className='num';n.textContent=(k+1)+' / '+s.length;x.appendChild(n)});
+function show(){s.forEach((x,k)=>x.classList.toggle('on',k===i))}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&i<s.length-1)i++;if(e.key==='ArrowLeft'&&i>0)i--;show()});show();
+</script></body></html>

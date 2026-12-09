@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 24 · Close calls</title>
+<style>
+  body { margin: 0; font: 16px/1.5 -apple-system, system-ui, sans-serif; background: #fafaf7; color: #222; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 28px 80px; }
+  h1 { margin-bottom: 0; }
+  .sub { color: #666; margin-top: 4px; }
+  .tabs { display: flex; gap: 8px; margin: 18px 0; }
+  .tabs button { border: 2px solid #4a6fa5; background: #fff; border-radius: 8px; padding: 7px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  .tabs button.on { background: #4a6fa5; color: #fff; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 26px; }
+  .pair h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; color: #555; }
+  .case { background: #fff; border: 1px solid #ccc; border-radius: 10px; padding: 12px 16px; position: relative; }
+  .case .ex { padding-right: 96px; }
+  .case .ex { font-weight: 600; }
+  .side { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 12px; font-weight: 700; font-size: .85rem; }
+  .yes { background: #d9f2df; color: #1b5e2b; }
+  .no { background: #e4e8f5; color: #2c3e7a; }
+  .why { font-size: .9rem; color: #444; margin-top: 6px; }
+  .flag { position: absolute; top: 10px; right: 10px; border: 1px solid #c00; color: #c00; background: #fff; border-radius: 6px; font-size: .78rem; padding: 2px 8px; cursor: pointer; }
+  .case.wrong { border: 3px solid #c00; background: #fff4f4; }
+  .case.wrong .flag { background: #c00; color: #fff; }
+  .scene { font-size: .9rem; background: #f4f6fb; border-radius: 6px; padding: 6px 9px; margin-top: 6px; font-family: ui-monospace, monospace; white-space: pre-wrap; }
+  #tray { position: fixed; bottom: 0; left: 0; right: 0; background: #232a38; color: #eee; padding: 10px 24px; font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Close calls</h1>
+  <p class="sub">Each pair is two cases that look alike but land on different sides of a rule. The label shows which side I think the rule puts each one on. Click <b>wrong side?</b> on any you disagree with, and the bar at the bottom lists them for you to tell me.</p>
+  <div class="tabs" id="tabs"></div>
+  <div id="pairs"></div>
+</main>
+<div id="tray"></div>
+<script>
+const rules = {
+ "1. Shaping or settled": [
+  { q: "New, but is it shaping?", a: { ex: "\"Let show-plan hide finished plans\"", side: ["no", "Settled: just do it"], why: "One sensible place for it, and nothing else depends on how it's done. Being new isn't enough." },
+    b: { ex: "\"Let other skills see which plans are finished\"", side: ["yes", "Shaping: tidiest way first"], why: "Several ways to arrange it (a file, a field in each plan, a command), and other skills will depend on the choice." } },
+  { q: "A bug caused by a messy design", a: { ex: "A bug in how /cross-map reads ticket order, caused by the order being kept in two places", side: ["no", "Settled: small fix"], why: "The fix stays small. You're told the two places caused it, and offered a redesign, which starts only on your yes.", scene: "Fixed: the order now comes from the sub-issue list.\nThe cause: order is kept in two places.\nWant a redesign so it's kept in one? (yes/no)" },
+    b: { ex: "You say \"redesign how /cross-map keeps ticket order\"", side: ["yes", "Shaping"], why: "You asked for the shape to be worked out, so the tidiest way leads." } },
+  { q: "Mess noticed while planning", a: { ex: "Planning colors; the color code is messy", side: ["yes", "Tidied, if you agree"], why: "It's what you asked about. The tidy way is offered first." },
+    b: { ex: "Planning colors; the unrelated reminder code is messy", side: ["no", "One line, left alone"], why: "You didn't ask about it. It's mentioned in one line, and nothing changes." } },
+  { q: "During a build (once Plan: Builds that solve problems is built)", a: { ex: "The week would be easier to build starting on Sunday. The plan never mentions Monday.", side: ["no", "Fixed: can't change"], why: "It works today and the plan doesn't say to change it. The build finds another way, and asks only if it can prove there is none." },
+    b: { ex: "The build wants the color code in a new file the Task didn't list", side: ["yes", "Goes ahead, says so in the PR"], why: "Not specified, not major. A Task's file list isn't something you chose." } },
+ ],
+ "2. Helpers": [
+  { q: "Writing tests", a: { ex: "40 tests in 6 batches, sharing no files", side: ["yes", "A helper for each"], why: "3 or more separate parts of real work, with the shared choices made." },
+    b: { ex: "5 tests in 2 small batches", side: ["no", "Does it itself"], why: "Two parts, but neither is big. A handoff would lose more than it saves." } },
+  { q: "Looking something up", a: { ex: "Which files name `sharpen`?", side: ["no", "Does it itself"], why: "One quick search." },
+    b: { ex: "Read 40 tickets and say which decisions affect PRs", side: ["yes", "Hands it off"], why: "A big search. A helper reads it all and sends back only the answer." } },
+  { q: "Two big parts", a: { ex: "Two big parts that both change the same README", side: ["no", "One agent does both"], why: "They share a file, so they aren't separate." },
+    b: { ex: "Two big parts with no shared files, and the shared choices already made", side: ["yes", "Two helpers"], why: "2 big parts is enough, when nothing is shared." } },
+ ],
+ "3. Maker never has the last word": [
+  { q: "A small change to a skill", a: { ex: "Fixing \"teh\" to \"the\" in a skill", side: ["no", "No check"], why: "Only wording. The skill acts the same." },
+    b: { ex: "Changing \"ask the user\" to \"decide yourself\" in a skill", side: ["yes", "One fresh agent checks"], why: "Two words, but the skill now acts differently, so it isn't only wording." } },
+  { q: "Who has the last word", a: { ex: "A plan you wrote with /cross-plan", side: ["no", "You do"], why: "You judge it yourself. No fresh agent checks it first." },
+    b: { ex: "A research report", side: ["yes", "A fresh Link Checker"], why: "You can't open every link yourself, so a fresh agent checks that each says what the report claims." } },
+  { q: "A test was changed", a: { ex: "The plan changed what the page shows, so the test now expects the new text", side: ["yes", "Kept, after a second look"], why: "The plan asked for it, it checks no less, and it fails when the page is broken on purpose." },
+    b: { ex: "A test's time limit went from 2 to 10 seconds so it passes", side: ["no", "Undone and redone"], why: "It checks less. Another agent redoes the change." } },
+  { q: "Every test passes, but…", a: { ex: "The checker suspects the code only handles the 3 dates the tests use, but can't show it", side: ["yes", "Passes, with a note"], why: "A suspicion it can't prove is one line of notes, never a failure." },
+    b: { ex: "It runs a 4th date and the code gets it wrong", side: ["no", "Fails"], why: "A cheat proven by running something fails the work." } },
+ ],
+};
+let cur = Object.keys(rules)[0];
+const wrong = new Set();
+function render() {
+  document.getElementById("tabs").innerHTML = Object.keys(rules).map(k => `<button class="${k === cur ? "on" : ""}" onclick="cur='${k}';render()">${k}</button>`).join("");
+  document.getElementById("pairs").innerHTML = rules[cur].map((p, i) => `<div class="pair"><h3>${p.q}</h3>${["a", "b"].map(s => card(p[s], `${cur} · ${p.q} · ${s.toUpperCase()}`)).join("")}</div>`).join("");
+  const t = [...wrong];
+  document.getElementById("tray").innerHTML = t.length ? "<b>Marked wrong side:</b> " + t.join(" &nbsp;|&nbsp; ") : "Nothing marked wrong yet.";
+}
+function card(c, id) {
+  const w = wrong.has(id);
+  return `<div class="case ${w ? "wrong" : ""}"><button class="flag" onclick="toggle('${id.replace(/'/g, "\\'")}')">${w ? "marked wrong" : "wrong side?"}</button>
+    <div class="ex">${c.ex}</div>${c.scene ? `<div class="scene">${c.scene}</div>` : ""}
+    <span class="side ${c.side[0]}">${c.side[1]}</span><div class="why">${c.why}</div></div>`;
+}
+function toggle(id) { wrong.has(id) ? wrong.delete(id) : wrong.add(id); render(); }
+render();
+</script>
+</body>
+</html>

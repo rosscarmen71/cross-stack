@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 24 · Pretend chats, today and after</title>
+<style>
+  body { margin: 0; font: 16px/1.5 -apple-system, system-ui, sans-serif; background: #fafaf7; color: #222; display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+  nav { background: #232a38; color: #dde; padding: 18px 12px; }
+  nav h1 { font-size: 1.05rem; margin: 0 0 12px; color: #fff; }
+  nav button { display: block; width: 100%; text-align: left; background: none; border: 0; color: #cfd6e6; padding: 9px 10px; border-radius: 6px; font: inherit; cursor: pointer; margin-bottom: 4px; }
+  nav button.on { background: #3d4a63; color: #fff; }
+  nav small { display: block; color: #8f9ab0; font-size: .78rem; }
+  main { padding: 24px 36px; max-width: 1050px; }
+  .toggle { display: inline-flex; border: 2px solid #4a6fa5; border-radius: 8px; overflow: hidden; margin: 6px 0 16px; }
+  .toggle button { border: 0; padding: 7px 22px; font: inherit; font-weight: 600; background: #fff; cursor: pointer; }
+  .toggle button.on { background: #4a6fa5; color: #fff; }
+  .story { background: #eef2fa; border-radius: 8px; padding: 10px 14px; }
+  .chat { background: #1e1e1e; color: #ddd; border-radius: 10px; padding: 16px 18px; font: 14px/1.55 ui-monospace, Menlo, monospace; white-space: pre-wrap; margin-top: 14px; }
+  .chat .you { color: #8fd18f; }
+  .chat .read { color: #f2c46d; }
+  .chat .new { background: #26432b; }
+  .chat .rec { color: #7fc1ff; font-weight: 700; }
+  .diff { margin-top: 14px; padding: 10px 14px; border-left: 5px solid #2e7d32; background: #eef8ef; border-radius: 6px; }
+  .diff.same { border-color: #888; background: #f0f0f0; }
+  .diff.wait { border-color: #c9a227; background: #fff7dc; }
+  h2 { margin-top: 0; }
+</style>
+</head>
+<body>
+<nav>
+  <h1>Plan 24: pretend chats</h1>
+  <div id="list"></div>
+</nav>
+<main id="main"></main>
+<script>
+const scenes = [
+ { t: "Planning how to build it", s: "/cross-plan step 3 · rule 1",
+   story: "You're planning colors for your calendar app, which starts weeks on Monday. /cross-plan reaches the question of how colors are saved.",
+   today: `<span class="you">you › </span>how should the colors be saved?
+
+Here are three ways:
+  A. a color column on each event
+  B. a separate list of color rules
+  C. colors kept only in the browser
+Which do you want?`,
+   after: `<span class="you">you › </span>how should the colors be saved?
+
+<span class="read">📖 Applying principle-shaping-or-settled-work</span>
+<span class="new">This is shaping work: there's more than one sensible way, and
+the week view and the reminders will both depend on it.</span>
+
+  <span class="rec">A. a separate list of color rules   ← recommended</span>
+     <span class="new">one place to change colors, easy for the week view to use</span>
+  B. a color column on each event
+     quicker, but each event repeats its color
+  C. colors kept only in the browser
+     lost on another computer
+
+<span class="new">Also seen: the reminder code repeats the date logic. I'm not
+touching it unless you ask.</span>
+Which do you want?`,
+   diff: "The better-organized way comes first and is marked recommended, with what each costs. You still choose, and you'll be asked again next time. Mess it noticed elsewhere gets one line and is left alone." },
+
+ { t: "Breaking the plan into Tasks", s: "/cross-plan step 4 · rule 1",
+   story: "Same plan. Earlier you agreed to tidy the date logic in the reminders. Now /cross-plan proposes the Tasks.",
+   today: `Proposed Tasks:
+  24.1  Colors, plus tidy the reminder date logic
+  24.2  Color picker in settings`,
+   after: `<span class="read">📖 Applying principle-shaping-or-settled-work</span>
+Proposed Tasks:
+  <span class="new">24.1  Tidy the reminder date logic   (goes first)</span>
+  24.2  Colors
+  24.3  Color picker in settings`,
+   diff: "The tidying you agreed to becomes a Task of its own and goes first, so the Tasks that build new things stay small." },
+
+ { t: "A question that isn't about arranging", s: "grill-how · rule 1",
+   story: "grill-how asks you something that has nothing to do with how pieces are arranged.",
+   today: `Q3. Which color should weekends be? Grey (recommended) or none?`,
+   after: `Q3. Which color should weekends be? Grey (recommended) or none?`,
+   diff: "Nothing changes. Rule 1 applies in grill-how only to questions about how pieces are arranged. Then it behaves like the first scene.", same: true },
+
+ { t: "Writing tests", s: "/cross-verification · rule 1",
+   story: "/cross-verification writes the tests for the colors plan. The colors code would be easier to test if it were split differently.",
+   today: `Writing the Check for "weekend events are grey".
+The color code is hard to reach from a test.
+Adding a new hook into the color module so the Check can reach it.`,
+   after: `<span class="read">📖 Applying principle-shaping-or-settled-work</span>
+Writing the Check for "weekend events are grey".
+<span class="new">Testing through the week view, the piece the plan names.
+Note for the report: the color code is hard to reach from a test.</span>`,
+   diff: "Tests use the pieces the plan names and never force a new design. Anything awkward is reported, not reorganized." },
+
+ { t: "Lots of tests to write", s: "/cross-verification step 4.3 · rule 2",
+   story: "/cross-verification has 40 tests to write across 6 Tasks. Then, another time, only 3 tests for one small Task.",
+   today: `Batches: 6 (no shared files)
+Whether parallel batches go to sub-agents is up to the agent.
+Writing batch 1 of 6…`,
+   after: `<span class="read">📖 Applying principle-use-helpers-on-purpose</span>
+Batches: 6 (no shared files, shared choices made)
+<span class="new">6 separate parts of real work → a helper for each.
+Each gets: the goal, its files, the rules, what to send back.</span>
+
+── another plan ──
+Batches: 1 (3 tests)
+<span class="new">One small part → writing it myself.</span>`,
+   diff: "Helpers are used when they make the result clearly better, and not for small jobs. Today it's left to chance." },
+
+ { t: "Research and its Link Checker", s: "/cross-research · rules 2 and 3",
+   story: "You run research. It starts researchers, then a Link Checker that opens every link.",
+   today: `Starting 3 researchers…
+Starting a fresh Link Checker…
+Link Checker dropped 1 finding: the page doesn't say that.`,
+   after: `<span class="read">📖 Applying principle-use-helpers-on-purpose</span>
+Starting 3 researchers…
+<span class="read">📖 Applying principle-maker-never-has-the-last-word</span>
+Starting a fresh Link Checker…
+Link Checker dropped 1 finding: the page doesn't say that.`,
+   diff: "It does what it already did. Only the 📖 lines are new, because these steps already follow the rules. Plan: Research may change more later.", same: true },
+
+ { t: "What does NOT change yet", s: "/cross-execute · waits for later plans",
+   story: "After this plan is built, you build another plan. Its design doesn't fit the code the way the plan said.",
+   today: `The How of Task 9.2 can't be followed as written.
+Stopping to ask you.`,
+   after: `The How of Task 9.2 can't be followed as written.
+Stopping to ask you.`,
+   diff: "Still the same after this plan. The rule for repairing a design is written in rule 1, but /cross-execute points to it only once Plan: Builds that solve problems changes its steps. Pointing now would give the build two clashing orders. The same goes for helpers in builds, the checker looking for cheating, and reviewing changed tests.", wait: true },
+];
+let cur = 0, mode = "after";
+function render() {
+  document.getElementById("list").innerHTML = scenes.map((x, i) =>
+    `<button class="${i === cur ? "on" : ""}" onclick="cur=${i};render()">${i + 1}. ${x.t}<small>${x.s}</small></button>`).join("");
+  const x = scenes[cur];
+  document.getElementById("main").innerHTML = `
+    <h2>${cur + 1}. ${x.t}</h2>
+    <div class="story">${x.story}</div>
+    <div class="toggle"><button class="${mode === "today" ? "on" : ""}" onclick="mode='today';render()">Today</button><button class="${mode === "after" ? "on" : ""}" onclick="mode='after';render()">After plan 24</button></div>
+    <div class="chat">${mode === "today" ? x.today : x.after}</div>
+    <div class="diff ${x.same ? "same" : ""} ${x.wait ? "wait" : ""}"><b>What changed:</b> ${x.diff}</div>`;
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown" && cur < scenes.length - 1) { cur++; render(); }
+  if (e.key === "ArrowUp" && cur > 0) { cur--; render(); }
+  if (e.key === "ArrowLeft") { mode = "today"; render(); }
+  if (e.key === "ArrowRight") { mode = "after"; render(); }
+});
+render();
+</script>
+</body>
+</html>

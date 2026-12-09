@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 24 · Round 1: what is settled, and what's left</title>
+<style>
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; max-width: 1050px; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fafaf7; }
+  h1 { font-size: 1.6rem; margin-bottom: .2rem; }
+  h2 { margin-top: 2.5rem; border-bottom: 2px solid #ddd; padding-bottom: .3rem; }
+  .sub { color: #666; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: 1px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+  .decided { background: #d9f2df; color: #1b5e2b; }
+  .guess { background: #fff1c2; color: #7a5a00; }
+  .later { background: #e4e8f5; color: #2c3e7a; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+  .card .name { font-family: ui-monospace, monospace; font-size: .8rem; color: #555; }
+  .scene { background: #f4f6fb; border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: .9rem; }
+  .scene b { color: #2c3e7a; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: .92rem; }
+  th, td { border: 1px solid #ddd; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f0f0ea; }
+  td.now { background: #eef9f0; }
+  td.wait { background: #f1f3fa; color: #444; }
+  .q { background: #fff; border: 2px solid #c9a227; border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+  .q h3 { margin-top: 0; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .opt { border: 1px solid #ccc; border-radius: 8px; padding: 10px 12px; background: #fcfcfc; }
+  .opt.rec { border: 3px solid #2e7d32; }
+  .opt .lbl { font-weight: 700; }
+  .rec-badge { color: #2e7d32; font-weight: 700; font-size: .8rem; }
+  code { background: #eee; padding: 0 4px; border-radius: 4px; font-size: .88em; }
+  .chat { font-family: ui-monospace, monospace; font-size: .82rem; background: #1e1e1e; color: #ddd; border-radius: 6px; padding: 8px 10px; margin-top: 6px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+
+<h1>Plan 24: The other shared rules</h1>
+<p class="sub">Round 1. Green means you already decided it in an earlier ticket. Yellow is my guess, and you can overrule it. Two questions are at the bottom.</p>
+
+<h2>The three rules <span class="tag decided">you decided all three</span></h2>
+<p>Each one becomes a short rule file that skills point to. None is copied into a skill.</p>
+
+<div class="cards">
+  <div class="card">
+    <h3>1. When good organization leads, and when less is more</h3>
+    <div class="name">principle-shaping-or-settled-work <span class="tag guess">name is my guess</span></div>
+    <p>Still working out the shape? The better-organized way is shown first and recommended, and you choose. Shape already settled (a bug fix, building a plan)? The smallest change that really solves it.</p>
+    <div class="scene"><b>Example:</b> a plan adds colors to a calendar that starts on Monday. While planning, you're shown the tidiest way to store colors first. While building, it can't switch the week to Sunday, even if the plan never mentions Monday.</div>
+  </div>
+  <div class="card">
+    <h3>2. Use helpers on purpose</h3>
+    <div class="name">principle-use-helpers-on-purpose <span class="tag guess">name is my guess</span></div>
+    <p>An agent starts a helper every time that makes the result clearly better, even if it costs more, and never just because it can. Big searches are handed off, quick ones aren't. Work is split only into separate parts whose shared choices are made.</p>
+    <div class="scene"><b>Example:</b> /cross-verification has 40 tests to write for 6 Tasks: 6 separate batches, so helpers write them. One small batch? It writes it itself.</div>
+  </div>
+  <div class="card">
+    <h3>3. The maker never has the last word</h3>
+    <div class="name">principle-maker-never-has-the-last-word <span class="tag guess">name is my guess</span></div>
+    <p>Whoever made something never decides that it works. A fresh agent does, without hearing the maker's reasons. A typo-only change gets no check. What you judge yourself, such as a plan or a prototype, needs no fresh agent first.</p>
+    <div class="scene"><b>Example:</b> /cross-research writes a report. A fresh Link Checker opens every link and confirms it says what the report claims.</div>
+  </div>
+</div>
+
+<h2>Where each rule is pointed to</h2>
+<p>Your map ticket says this plan does <b>only the rules and plain pointers</b>. Wherever a skill has to act differently, its own plan does it. So I split the places from your earlier tickets like this:</p>
+
+<table>
+  <tr><th>Skill and step</th><th>Rule</th><th>Who adds the pointer</th><th>Why there</th></tr>
+  <tr><td>/cross-plan, working out how to build it (steps 3 and 4.4)</td><td>1: organization leads</td><td class="now">This plan</td><td>Nothing in those steps says otherwise today</td></tr>
+  <tr><td>/cross-plan, making the Tasks (step 4)</td><td>1: less is more</td><td class="now">This plan</td><td>Same</td></tr>
+  <tr><td>grill-how, questions about how pieces are arranged</td><td>1: organization leads</td><td class="now">This plan</td><td>Same</td></tr>
+  <tr><td>/cross-verification, writing tests</td><td>1: less is more</td><td class="now">This plan</td><td>Same</td></tr>
+  <tr><td>/cross-verification, sending batches of tests to helpers (step 4.3)</td><td>2: helpers</td><td class="now">This plan</td><td>Today it says "the agent decides". The rule tells it how</td></tr>
+  <tr><td>/cross-research, where researchers are started</td><td>2: helpers</td><td class="now">This plan</td><td>Only a pointer, as you decided</td></tr>
+  <tr><td>/cross-research, the Link Checker step</td><td>3: maker</td><td class="now">This plan</td><td>Only a pointer, as you decided</td></tr>
+  <tr><td>/cross-execute, repairing a design during a build</td><td>1</td><td class="wait">Plan: Builds that solve problems</td><td>Today a build stops. The rule says repair, so the steps must change</td></tr>
+  <tr><td>/cross-execute builders splitting a Task, the checker looking for cheating, a fresh agent after a failed fix</td><td>2 and 3</td><td class="wait">Plan: Helpers and honest checking, and Plan: Builds that solve problems</td><td>The steps must change</td></tr>
+  <tr><td>A second fresh agent reviewing every changed test</td><td>3</td><td class="wait">Plan: Tests you can trust</td><td>The steps must change</td></tr>
+  <tr><td>Interviews doing quick lookups themselves</td><td>2</td><td class="wait">Plan: Interviews</td><td>The steps must change</td></tr>
+  <tr><td>/cross-plan writing every Task itself</td><td>2</td><td class="wait">Plan: /cross-plan</td><td>That plan already covers it</td></tr>
+  <tr><td>/cross-map re-checking a fact a decision depends on</td><td>3</td><td class="wait">Plan: One PR for each map</td><td>The steps must change</td></tr>
+  <tr><td>/cross-design and /cross-mode</td><td>1, 2, 3</td><td class="wait">Their own plans</td><td>Neither skill has any text yet</td></tr>
+</table>
+
+<h2>I'll take care of these <span class="tag guess">my picks: say if any is wrong</span></h2>
+<ul>
+  <li><b>No pointer where it would clash.</b> If a step says "stop" and the rule says "repair", the agent would get two orders. So until that skill's own plan is built, the old step stays as it is, with no pointer.</li>
+  <li><b>The pstack skills get no pointers.</b> You chose to change them as little as possible, and they already have pstack's own rules about helpers and checking.</li>
+  <li><b>Each rule is short</b>, as Anthropic's guide for skills asks, with the decision record linked for the reasons behind it.</li>
+  <li><b>A skill reads the rule in full and shows</b> <code>📖 Applying principle-…</code> in the chat, as every principle does today.</li>
+  <li><b>Each rule is listed as a part</b> in the list of skills from plan 21, and gets one line in the skill guide.</li>
+</ul>
+
+<h2>Two questions</h2>
+
+<div class="q">
+  <h3>Q1. Is "The other shared rules" a good title for this plan?</h3>
+  <p>It is the map ticket's name. It's what you'll see in the list of plans, next to "Work like a professional".</p>
+</div>
+
+<div class="q">
+  <h3>Q2. Which pictures should I make first, to show you what this plan delivers?</h3>
+  <p>You approve these before anything else. I'll start with <b>A</b>. Pick any others you want too.</p>
+  <div class="opts">
+    <div class="opt rec"><div class="lbl">A. The three rules, word for word <span class="rec-badge">I'll start here</span></div>
+      <p>One slide per rule with its exact text, as an agent will read it, plus your "absolutely perfect" diagram for rule 1.</p><p><i>Slides</i></p></div>
+    <div class="opt"><div class="lbl">B. Pretend chats, today vs after</div>
+      <div class="chat">/cross-plan: "add colors to my calendar"
+TODAY: 3 ways, in no order
+AFTER: tidiest way first, recommended, you choose</div>
+      <p>Plus /cross-verification sending batches to helpers, and the Link Checker.</p><p><i>Interactive prototype</i></p></div>
+    <div class="opt"><div class="lbl">C. A clickable map of every pointer</div>
+      <p>Each skill and step, which rule it points to, and whether this plan or a later one adds it. The table above, as something you can click through.</p><p><i>Interactive prototype</i></p></div>
+  </div>
+</div>
+
+</body>
+</html>
