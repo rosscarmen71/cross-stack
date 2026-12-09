@@ -7,6 +7,7 @@ import re
 import unittest
 
 from test.helpers.base import Check, baseline, missing_in_order, section, run_scoped
+from test.plan_26 import changed_lines
 
 FILE = "skills/grill-what/SKILL.md"
 
@@ -55,13 +56,19 @@ class GrillWhat(Check):
         self.assertTrue(done, "the read-back does not show the Done when list with 🟡 items marked")
 
     def test_explain_elaborate_options_get_a_visual_and_a_research_offer(self):
+        """Altered for plan 26 (plan/plan-26/task-1.md Other Specs): the visual is followed by the same question
+        again, and research is offered only as principle-clarify-first says, not with every explanation."""
         text = self.require(FILE)
         self.assertContainsAll(text, [r"explain", r"elaborate", r"options", r"get in the weeds", r"direct question",
-                                      r"I don[’']t understand", r"visual", r"research", r"\byes\b"], FILE)
+                                      r"I don[’']t understand", r"visual", r"research"], FILE)
         rule = [l for l in text.splitlines() if re.search(r"(explain|elaborate)", l, re.I) and re.search(r"visual", l, re.I)
-                and re.search(r"research", l, re.I) and re.search(r"(\byes\b|principle-clarify-first)", l, re.I)]
+                and re.search(r"ask the same question again", l, re.I)
+                and re.search(r"research only as `principle-clarify-first` says", l)]
         self.note("lines stating the rule together: %r" % rule)
-        self.assertTrue(rule, "no rule ties explain/elaborate to a visual and a research offer that waits for a yes")
+        self.assertTrue(rule, "no rule ties explain/elaborate to a visual, the same question again, and research only as clarify-first says")
+        every_time = [l for l in text.splitlines() if re.search(r"Want me to research", l)]
+        self.note("lines offering research with every explanation: %r" % every_time)
+        self.assertEqual(every_time, [], "grill-what still offers research with every explanation")
 
     def test_return_lists_accepted_as_given(self):
         text = self.require(FILE)
@@ -72,13 +79,15 @@ class GrillWhat(Check):
 
     @run_scoped
     def test_guard_round_format_frontier_and_return_unchanged(self):
-        """Guard: the round format, design-tree/frontier text and Return list are kept line for line."""
+        """Guard: the round format, design-tree/frontier text and Return list are kept line for line. Altered for
+        plan 26: the facts paragraph it replaces is held by test/plan_26 instead."""
         old = baseline("2", FILE).splitlines()
         new = self.require(FILE).splitlines()
         start = old.index("Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.")
         end = next(i for i, l in enumerate(old) if l.startswith("The session is done when the frontier is empty"))
         protected = old[start:end + 1] + old[old.index("## Return"):]
-        missing = missing_in_order([l for l in protected if l.strip()], new)
+        replaced_by_plan_26 = changed_lines(FILE)[0]
+        missing = missing_in_order([l for l in protected if l.strip() and l not in replaced_by_plan_26], new)
         self.note("protected lines: %d, missing or reordered: %r" % (len([l for l in protected if l.strip()]), missing))
         self.assertEqual(missing, [], "lines of the round format, frontier or Return were removed or changed")
 
