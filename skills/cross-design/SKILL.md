@@ -67,7 +67,11 @@ A session with the user shows its pictures on one page in the browser. Copy `tem
 
 ## How Every Session With The User Ends
 
+When a design was talked through:
+
 1. **Picture and story.** Show the agreed design as a picture plus a short story of using it: one concrete change and what it touches. Put both on the page, under "What we agreed", and in the chat. Fold the code-level sketch (the pieces, their names, what passes between them) under them, "For the plan".
 2. **Only then ask "Agree?"** On a no, ask what is wrong and go back to drawing.
 3. **Offer `/cross-plan`** in the same chat when there is something to build, with this design and its sketch as the plan's starting point. Make the offer the way `rules/cross-doors.md` says.
 4. **Say nothing is saved.** The design lives only in this chat and the temp page.
+
+When nothing was, as after "Nothing is wrong", only say nothing is saved.

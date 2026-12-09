@@ -17,8 +17,8 @@ If the idea is vague, ask before drawing anything, the way `grill-what` asks: on
 Read `../../architect/SKILL.md` and follow only Phase A (ground) and Phase B (sketch), with these changes:
 
 * Give each designer its own folder inside the session folder, `<session folder>/designer-<n>/`. Never a git worktree, because that adds files to the project.
-* Use several designers on different models, as `architect` does, unless the question is really small. Then design it twice yourself [principle-use-helpers-on-purpose].
-* Screen every candidate against `../../architect/references/design-red-flags.md`, then stop before the synthesis picks one: keep the 2 or 3 strongest that are really different, so the user picks. Really different means switching later would mean reorganizing, not changing a setting. When only one is good, keep 1 and say why.
+* Use several designers on different models, as `architect` does, unless the question is really small: one file, easy to undo, with nothing else depending on its shape. Then design it twice yourself [principle-use-helpers-on-purpose].
+* Screen every candidate against `../../architect/references/design-red-flags.md`, then stop before `arena` judges, picks a base or grafts: keep the 2 or 3 strongest that are really different, so the user picks. Really different means switching later would mean reorganizing, not changing a setting. When only one is good, keep 1 and say why.
 * Rank them by the principles in `SKILL.md`, in order. Put the better-organized one first only if it is not harder to use [principle-shaping-or-settled-work].
 * Stop there. Never Phase C's going straight on, Phase D or Phase E.
 
