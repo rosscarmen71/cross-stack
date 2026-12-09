@@ -18,6 +18,7 @@ from test.plan_33 import CHECK_MOVE, MOVES, Plan33Check, git, snapshot
 CLEAN = ("✓ 12 old Checks: 6 moved, 2 sorted in, 1 moved not run, 1 repaired, 1 last result, 1 removed, "
          "0 real bugs, 0 unclear, 0 missing · every Check that passed still passes")
 DROPPED = '✗ "test.plan_1.test_task_1.T.test_a" has no new place and no removed row.'
+RENAMED = "✗ test/booking/test_plan_1_task_2.py: line 8 changed, and it is not a repair."
 EDITED = "✗ test/booking/test_plan_1_task_1.py: line 14 changed, and it is not a repair."
 WEAKENED = r'✗ "[^"]*test_b" passed before the move and does not pass now\.'
 NOW_FAILING = r'✗ "[^"]*test_c" passed before the move and does not pass now\.'
@@ -65,11 +66,13 @@ class CheckMove(Plan33Check):
         self.assertEqual(self.one_problem(out, code), DROPPED)
 
     def test_renamed_check_is_caught(self):
-        """Must-have 1 (one renamed): a moved Check keeps its test name. The rename is its one problem, named by the old
-        test or by the changed line of its new file."""
+        """Must-have 1 (one renamed): a moved Check keeps its test name. Renaming `test_d` changes line 8 of its new file
+        (Behavior 5); any other line check-move gives (Rule 2: one per problem) is about `test_d` too."""
         code, out = self.move_sample("renamed")
-        line = self.one_problem(out, code)
-        self.assertTrue("test_d" in line or "test/booking/test_plan_1_task_2.py" in line, line)
+        self.assertEqual(code, 1, out)
+        problems = self.problems(out)
+        self.assertIn(RENAMED, problems, out)
+        self.assertEqual([p for p in problems if p != RENAMED and "test_d" not in p], [], "problems not about test_d")
 
     def test_removed_row_with_no_reason_names_the_check(self):
         """Spec Behavior 6; Must-have 1 (one removed with no reason)."""
@@ -161,6 +164,23 @@ class Samples(Plan33Check):
         self.assertEqual(len(named), 10, named)
         for name in named:
             self.assertTrue(os.path.isfile(os.path.join(MOVES, name, "README.md")), name)
+
+    def test_every_sample_imports_cleanly_before_and_after(self):
+        """Guard on the fixtures: at `--before` and after the move, every sample's Checks load (no import error), so
+        each sample breaks only what its README says."""
+        for name in sorted(os.listdir(MOVES)):
+            if not os.path.isdir(os.path.join(MOVES, name)) or name in ("before", "after"):
+                continue
+            with self.subTest(sample=name):
+                root, before = self.sample(name)
+                for ref in (before, "move"):
+                    git(root, "checkout", "-q", ref)
+                    proc = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "test", "-t", ".", "-v"],
+                                          cwd=root, capture_output=True, text=True,
+                                          env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+                    self.note("%s at %s:\n%s" % (name, ref, proc.stderr[-1500:]))
+                    self.assertNotIn("_FailedTest", proc.stderr, "%s at %s" % (name, ref))
+                    self.assertNotIn("ImportError", proc.stderr, "%s at %s" % (name, ref))
 
     def test_clean_sample_passes_check_coverage_maps(self):
         """Guard on the fixture: the clean move is a one set that plan 32's checker accepts."""

@@ -14,6 +14,7 @@ from test.plan_33 import EVIDENCE_33, MOVE, SKILL, Plan33Check
 
 README = "README.md"
 VERIFY_SKILL = ".claude/skills/verify-cross-skills/SKILL.md"
+FEATURES = ".claude/skills/verify-cross-skills/features/"
 BASELINE = os.path.join(FIXTURES, "plan-33", "baseline")
 SECTIONS = ("The whole project", "One late plan", "While the PR waits", "If the PR is closed without merging")
 
@@ -236,9 +237,14 @@ class UntouchedLines(Plan33Check):
         README: lambda line, step3: "from scratch, or from existing tests" in line,
         SKILL: lambda line, step3: line in step3 or line.startswith("5. **Tell the layout**"),
         VERIFY_SKILL: lambda line, step3: re.search(r"test/plan_\d|test\.plan_\d|plan-\d+-coverage\.md", line),
+        FEATURES + "README.md": lambda line, step3: re.search(r"test/plan_\d|test\.plan_\d|plan-\d+-coverage\.md", line),
+        FEATURES + "research-reports.md": lambda line, step3: re.search(r"test/plan_\d|test\.plan_\d|plan-\d+-coverage\.md",
+                                                                       line),
     }
     BASE = {README: "README.md", SKILL: "skills/cross-verification/SKILL.md",
-            VERIFY_SKILL: "dot-claude/skills/verify-cross-skills/SKILL.md"}
+            VERIFY_SKILL: "dot-claude/skills/verify-cross-skills/SKILL.md",
+            FEATURES + "README.md": "dot-claude/skills/verify-cross-skills/features/README.md",
+            FEATURES + "research-reports.md": "dot-claude/skills/verify-cross-skills/features/research-reports.md"}
 
     @run_scoped
     def test_must_have_6_lines_no_rule_touches_stay_word_for_word(self):

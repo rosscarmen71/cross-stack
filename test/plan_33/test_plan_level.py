@@ -19,6 +19,25 @@ NUMBER_LEAVES = ("moved", "sorted in", "moved, not run", "repaired", "last resul
 OLD_PATH = re.compile(r"test/plan_\d+/|test\.plan_\d+\.|plan-\d+-coverage\.md")
 
 
+def stale_plans():
+    """Plans not yet built (approved, in progress or paused, other than 33) whose files name a `test/plan_<n>/` path or
+    a `plan-<n>-coverage.md`."""
+    folder = os.path.join(ROOT, "plan")
+    stale = []
+    for name in sorted(os.listdir(folder)):
+        hit = re.fullmatch(r"plan-(\d+)\.md", name)
+        if not hit or hit.group(1) == "33" or not re.search(r"\*\*Status:\*\*\s*(approved|in progress|paused)",
+                                                           read("plan/" + name) or ""):
+            continue
+        texts = [read("plan/" + name) or ""]
+        for top, _, files in os.walk(os.path.join(folder, "plan-%s" % hit.group(1))):
+            texts += [open(os.path.join(top, f), encoding="utf-8", errors="replace").read()
+                      for f in files if f.endswith(".md")]
+        if any(re.search(r"test/plan_(\d+|<n>)/|plan-(\d+|<n>)-coverage\.md", t) for t in texts):
+            stale.append(hit.group(1))
+    return stale
+
+
 def main_ref():
     for ref in ("main", "origin/main"):
         if subprocess.run(["git", "rev-parse", "--verify", "--quiet", ref], cwd=ROOT, capture_output=True).returncode == 0:
@@ -65,6 +84,11 @@ class PlanLevel(Plan33Check):
                               ("Kept, but unclear", ("unclear",)), ("Moved, not run", ("moved, not run",))):
             if not [r for r in rows if r["Leaf"] in leaves]:
                 self.assertRegex(parts[title], r"(?i)\bnone\b", "%s is empty and must say none" % title)
+        if not [r for r in rows if r["Leaf"] == "repaired"]:
+            self.assertRegex(parts["Fresh check"], r"(?i)\bnone\b", "Fresh check is empty and must say none")
+        if not stale_plans():
+            self.assertRegex(parts["Plans to correct before they are built"], r"(?i)\bnone\b",
+                             "Plans to correct is empty and must say none")
         self.assertIn("ask for any one back in this PR", body)
 
     @run_scoped
@@ -97,23 +121,12 @@ class PlanLevel(Plan33Check):
 
     @run_scoped
     def test_pr_lists_approved_unbuilt_plans_that_name_old_paths(self):
-        """The plan's Final Verification and demo 02's Behavior 9: every approved plan whose files name a
-        `test/plan_<n>/` path or a `plan-<n>-coverage.md` is listed under Plans to correct."""
+        """The plan's Final Verification, What Changes From Before and demo 02's Behavior 9: every plan not yet built
+        (approved, or being built and not in main) whose files name a `test/plan_<n>/` path or a `plan-<n>-coverage.md`
+        is listed under Plans to correct."""
         listing = self.parts(self.pr()["body"] or "")["Plans to correct before they are built"]
-        folder = os.path.join(ROOT, "plan")
-        stale = []
-        for name in sorted(os.listdir(folder)):
-            hit = re.fullmatch(r"plan-(\d+)\.md", name)
-            if not hit or not re.search(r"\*\*Status:\*\*\s*approved", read("plan/" + name) or ""):
-                continue
-            texts = [read("plan/" + name) or ""]
-            sub = os.path.join(folder, "plan-%s" % hit.group(1))
-            for top, _, files in os.walk(sub):
-                texts += [open(os.path.join(top, f), encoding="utf-8", errors="replace").read()
-                          for f in files if f.endswith(".md")]
-            if any(re.search(r"test/plan_(\d+|<n>)/|plan-(\d+|<n>)-coverage\.md", t) for t in texts):
-                stale.append(hit.group(1))
-        self.note("approved plans naming old paths: %r" % stale)
+        stale = stale_plans()
+        self.note("unbuilt plans naming old paths: %r" % stale)
         missing = [n for n in stale if not re.search(r"\bplan[- ]%s\b" % n, listing)]
         self.assertEqual(missing, [], "approved plans naming old paths that the PR does not list")
 

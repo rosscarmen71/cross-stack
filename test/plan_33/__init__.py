@@ -79,6 +79,10 @@ def make_sample(name, overlays=()):
     base = open(base_file).read().strip() if os.path.isfile(base_file) else "before"
     checker = path(CHECKER)
     earlier = {"@THIS_BEFORE@": "e5f6a7b", "@BEFORE@": "e5f6a7b", "@CHECKER@": checker}
+    if base == "after":
+        # A moved project: the product and plans of `before/`, with the one set of `after/` in place of its test/.
+        _lay(os.path.join(MOVES, "before"), root, earlier)
+        shutil.rmtree(os.path.join(root, "test"))
     _lay(os.path.join(MOVES, base), root, earlier)
     if os.path.isdir(os.path.join(sample, "before")):
         _lay(os.path.join(sample, "before"), root, earlier)

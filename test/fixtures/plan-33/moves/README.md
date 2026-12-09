@@ -3,7 +3,8 @@
 A small booking project, filed by plan, and its move into one set. A Check builds each sample as a scratch git
 repo with `make_sample` in `test/plan_33/__init__.py`, so nothing binary is committed:
 
-1. `before/` (or, for a sample with a `BASE` file saying `after`, the moved project `after/`), plus the sample's own
+1. `before/` (or, for a sample with a `BASE` file saying `after`, the moved project: `before/` with its
+   `test/` replaced by `after/`), plus the sample's own
    `before/` overlay if it has one, is committed on `main`. That commit is `--before`.
 2. Branch `move`: `test/` is replaced by `after/test/`, the rest of `after/` is laid over the project, then the
    sample's `after/` overlay, then every path in the sample's `DELETE` file is removed. That is committed.

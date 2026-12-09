@@ -102,6 +102,12 @@ class SortingTable(SortingCheck):
         self.note("\n".join(bad))
         self.assertEqual(bad, [])
 
+    def test_a_broken_check_is_never_simply_moved(self):
+        """Demo 01 and the plan's Final Verification: a Check that failed, or passed one run and failed the other, is
+        repaired, removed, kept as a real bug or kept as unclear, never just `moved`."""
+        self.assertEqual([r["Old Check"] for r in self.rows if r["Before"] in ("fail", "flaky") and r["Leaf"] == "moved"],
+                         [])
+
     def test_gone_and_unclear_rows_say_what_the_check_was_about(self):
         """Spec Behavior 2 and demo 01's Rules: a `removed`, `last result` or `unclear` row says in plain words what the
         Check was about and why it is gone or unclear."""
@@ -123,7 +129,10 @@ class SortingTable(SortingCheck):
             if row["Leaf"] in ("removed", "last result"):
                 continue
             want = expected_label(row["Old Check"], ids.get(row["Old Check"]), commit)
-            if row["Label"] != want:
+            plan = re.match(r"plan (\d+)", want)
+            # A run-scoped guard of a plan still being built is labelled run-only (SKILL.md, Red first).
+            run_only = plan and row["Label"] == "run-only · plan %s" % plan.group(1)
+            if row["Label"] != want and not run_only:
                 wrong.append("%s: %r, the rule gives %r" % (row["Old Check"], row["Label"], want))
         self.note("\n".join(wrong))
         self.assertEqual(wrong, [])
@@ -256,7 +265,8 @@ class Repairs(SortingCheck):
 
     def test_fresh_agent_broke_what_each_repaired_check_protects(self):
         """The Sub-plan's Final Verification and the How: for every repaired Check, the fresh agent's Evidence in
-        plan/plan-33/evidence/fresh-check/ shows the break (a diff) and the Check failing on it."""
+        plan/plan-33/evidence/fresh-check/ shows the break (a diff) and the Check failing on it, in a folder that names
+        the Check as `<Class>.<test>`."""
         folder = os.path.join(ROOT, FRESH)
         texts = {}
         for top, _, files in os.walk(folder):
@@ -267,7 +277,8 @@ class Repairs(SortingCheck):
                   if re.search(r"(?m)^(diff --git|--- )", "\n".join(parts))
                   and re.search(r"(?m)^(FAIL|ERROR): |FAILED \(", "\n".join(parts))}
         unproven = [r["Old Check"] for r in self.rows if r["Leaf"] == "repaired"
-                    and not any(r["Old Check"].split(".")[-1] in text for text in proven.values())]
+                    and not any(re.search(r"\b%s\b" % re.escape(".".join(r["Old Check"].split(".")[-2:])), text)
+                                for text in proven.values())]
         self.note("folders with a break and a failure: %r\nrepaired Checks with no such Evidence: %r"
                   % (sorted(proven), unproven))
         self.assertTrue(os.path.isdir(folder), "%s does not exist" % FRESH)

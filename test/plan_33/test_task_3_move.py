@@ -137,7 +137,11 @@ class TheMove(MoveCheck):
                 continue
             old = row["Old Check"]
             kept.add((row["New file"], "" if old.endswith(".py") or "/" in old else old.split(".")[-1]))
-        own = {key(r["Check"]) for checks, _ in maps().values() for r in checks if re.search(r"plan 33\b", r["Labels"])}
+        # This plan's own Checks of 33.2 and 33.3 were written after the commit the table counts, so the table cannot
+        # hold them; they are the only other Checks allowed, in files named test_plan_33_*.
+        own = {key(r["Check"]) for checks, _ in maps().values() for r in checks
+               if re.search(r"plan 33\b", r["Labels"]) and os.path.basename(r["Check"].split("::")[0]).startswith(
+                   "test_plan_33_")}
         got = {key(e) for e in listed}
         missing = sorted(kept - got)
         other = sorted(got - kept - own)
@@ -314,7 +318,9 @@ class Leaves(MoveCheck):
             hits = self.find(what, row)
             if not hits or not all(len(h["Why"].split()) >= 4 for _, h in hits):
                 bad.append("%s: no %s row with a reason" % (row["Old Check"], what))
-            if any(c.get("Check", "").startswith(module_path(row["Old Check"])) and self.names(row, c.get("Check", ""))
+            siblings = {r["New file"] for r in self.rows() if r["New file"]
+                        and module_path(r["Old Check"]) == module_path(row["Old Check"])} | {module_path(row["Old Check"])}
+            if any(any(c.get("Check", "").startswith(s) for s in siblings) and self.names(row, c.get("Check", ""))
                    for _, c in self.checks()):
                 bad.append("%s: still in a Checks table" % row["Old Check"])
         self.note("\n".join(bad))
@@ -333,9 +339,9 @@ class Leaves(MoveCheck):
         self.assertEqual(bad, [])
 
     @run_scoped
-    def test_real_bugs_and_unclear_ones_move_unchanged_and_stay_red(self):
-        """Demo 01 leaves 5 and 8: moved unchanged (only allowed lines differ, which check-move proves) and still
-        failing, since the bug is not fixed in the move."""
+    def test_real_bugs_move_unchanged_and_stay_red(self):
+        """Demo 01 leaf 5: a real bug moves unchanged (only allowed lines differ, which check-move proves) and still
+        fails, since the bug is not fixed in the move. (An unclear one moves unchanged too; check-move proves that.)"""
         ids = []
         for row in self.rows_of("real bug"):
             ids.append(row["New file"][:-3].replace("/", ".") + "." + ".".join(row["Old Check"].split(".")[-2:]))
@@ -349,14 +355,33 @@ class Leaves(MoveCheck):
 class FreshCheck(MoveCheck):
 
     @run_scoped
-    def test_fresh_agent_report_has_no_open_point_and_covers_beyond_import_diffs(self):
+    def test_fresh_agent_report_has_no_open_point_and_broke_every_file_changed_beyond_imports(self):
         """Task 33.3 Final Verification and the plan's How: the fresh agent's report has no open point, and every moved
-        file whose diff goes beyond imports was broken on purpose (Evidence in plan/plan-33/evidence/fresh-check/)."""
+        file whose diff goes beyond `import` lines (each such file has a `repaired` row, which check-move enforces) is
+        named in the fresh agent's Evidence in plan/plan-33/evidence/fresh-check/ next to a break and a failure."""
         report = self.require(FRESH + "/report.md")
         self.assertRegex(report, r"(?im)^\W*open points?:\s*(none|0)\b")
-        saved = "\n".join(open(os.path.join(top, f), encoding="utf-8", errors="replace").read()
-                           for top, _, files in os.walk(os.path.join(ROOT, FRESH)) for f in files)
-        self.assertRegex(saved, r"(?m)^(diff --git|--- )", "no break on purpose was saved")
+        before = self.before()
+        texts = {}
+        for top, _, files in os.walk(os.path.join(ROOT, FRESH)):
+            for f in files:
+                texts.setdefault(top, []).append(open(os.path.join(top, f), encoding="utf-8", errors="replace").read())
+        proven = ["\n".join(v) for v in texts.values() if re.search(r"(?m)^(diff --git|--- )", "\n".join(v))
+                  and re.search(r"(?m)^(FAIL|ERROR): |FAILED \(", "\n".join(v))]
+        unproven = []
+        for row in self.rows():
+            if not row["New file"] or row["Leaf"] == "sorted in":
+                continue
+            old = module_path(row["Old Check"])
+            old_text = subprocess.run(["git", "show", "%s:%s" % (before, old)], cwd=ROOT, capture_output=True,
+                                      text=True).stdout.splitlines()
+            new_text = (read(row["New file"]) or "").splitlines()
+            beyond = [l for l in set(old_text) ^ set(new_text) if l.strip() and not re.match(r"\s*(import|from)\s", l)]
+            if beyond and not any(row["New file"] in text or os.path.basename(old) in text for text in proven):
+                unproven.append(row["New file"])
+        unproven = sorted(set(unproven))
+        self.note("moved files changed beyond imports with no break Evidence: %r" % unproven)
+        self.assertEqual(unproven, [])
 
 
 if __name__ == "__main__":
