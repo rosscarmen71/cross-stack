@@ -168,7 +168,7 @@ STEPS:
 
 ## 3. Scope The `How`
 
-Principles: `principle-clarify-first`, `principle-get-specific`, `principle-get-measurable`, `principle-exhaust-the-design-space`, `principle-experience-first`.
+Principles: `principle-clarify-first`, `principle-get-specific`, `principle-get-measurable`, `principle-exhaust-the-design-space`, `principle-experience-first`, `principle-shaping-or-settled-work`.
 
 GOALS:
 * Fill in the `how` field and the "why this approach" part of the `why` field of the plan created in step 0.
@@ -181,7 +181,7 @@ STEPS:
 
 ### 3.1. Grill The `How`
 
-Principles: `principle-clarify-first`, `principle-exhaust-the-design-space`, `principle-experience-first`, `principle-prefer-visual-explanation`.
+Principles: `principle-clarify-first`, `principle-exhaust-the-design-space`, `principle-experience-first`, `principle-prefer-visual-explanation`, `principle-shaping-or-settled-work`.
 
 GOALS:
 * Fill in the `how` field and the "why this approach" part of the `why` field of the plan created in step 0.
@@ -207,7 +207,7 @@ STEPS:
 
 ## 4. Create The Roadmap
 
-Principles: `principle-decompose-tasks`, `principle-demonstrate-understanding`, `principle-test-behavior-not-implementation`.
+Principles: `principle-decompose-tasks`, `principle-demonstrate-understanding`, `principle-test-behavior-not-implementation`, `principle-shaping-or-settled-work`.
 
 GOALS:
 * Break the plan down into modular `Tasks` that can each be worked on and tested separately.
@@ -222,7 +222,7 @@ STEPS:
 
 ### 4.1. Break Down Into Tasks
 
-Principles: `principle-decompose-tasks`.
+Principles: `principle-decompose-tasks`, `principle-shaping-or-settled-work`.
 
 GOALS:
 * Propose a list of `Tasks` that together close the full `current delta` and meet the full `final verification`.
@@ -261,7 +261,7 @@ STEPS:
 
 ### 4.4. Write The Sub-plans
 
-Principles: `principle-demonstrate-understanding`, `principle-get-specific`, `principle-get-measurable`, `principle-test-behavior-not-implementation`.
+Principles: `principle-demonstrate-understanding`, `principle-get-specific`, `principle-get-measurable`, `principle-test-behavior-not-implementation`, `principle-shaping-or-settled-work`.
 
 GOALS:
 * Every `Task` has a complete `Sub-plan` and demos that the user is satisfied with.
@@ -439,3 +439,4 @@ Read the leaf skill in full whenever you apply one. Each entry says when it appl
 * **`principle-prefer-visual-verification`**: step 1.4. Write `final verification` items that drive the real surface the user sees, so a Judge can capture it.
 * **`principle-test-behavior-not-implementation`**: steps 1.4, 4 and 4.4. Every `final verification` item, for the plan and for each `Task`, describes what the user can observe, not how the code does it.
 * **`principle-decompose-tasks`**: steps 4, 4.1, 4.2 and 4.5. Break the plan into modular `Tasks` that verify on their own, and mark which run in sequence and which in parallel.
+* **`principle-shaping-or-settled-work`**: steps 3, 3.1, 4, 4.1 and 4.4. Working out how to build it is Shaping Work: the better-organized way first and recommended, and the user chooses. Making the Tasks is Settled Work: tidying the user agreed to is a Task of its own, and goes first.
