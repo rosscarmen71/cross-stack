@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task 43.1 · /maintain-verification-skill ends in your folder, not in a PR</title>
+<style>
+  body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:#f6f8fa;color:#1f2328}
+  header{padding:16px 24px;background:#fff;border-bottom:1px solid #d1d9e0}
+  h1{font-size:19px;margin:0 0 4px}.sub{color:#59636e}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px 24px;max-width:1100px}
+  .col h2{font-size:15px;margin:0 0 8px}
+  .chat{background:#fff;border:1px solid #d1d9e0;border-radius:10px;padding:14px 16px}
+  .you{background:#ddf4ff;border-radius:10px;padding:6px 10px;margin:0 0 10px auto;width:fit-content}
+  .bot p{margin:0 0 8px}
+  pre{background:#f6f8fa;border:1px solid #d1d9e0;border-radius:6px;padding:8px 10px;font-size:12px;white-space:pre-wrap;margin:0 0 8px}
+  .bad{border-left:4px solid #d1242f}.good{border-left:4px solid #1f883d}
+  code{background:#eff1f3;border-radius:4px;padding:0 4px;font-size:12px}
+  .tag{display:inline-block;font-size:12px;border-radius:2em;padding:0 8px;color:#fff}
+  .r{background:#d1242f}.g{background:#1f883d}
+  ul{margin:0 0 8px;padding-left:20px}
+  .foot{padding:0 24px 24px;color:#59636e;font-size:12px;max-width:1100px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Task 43.1 · /maintain-verification-skill: your fixes stay in your folder</h1>
+  <div class="sub">The end of one run in a made-up project, <i>recipe-box</i>, whose verify skill says "Save" where the app now says "Save recipe". Only the end changes.</div>
+</header>
+<div class="grid">
+  <div class="col">
+    <h2><span class="tag r">Before</span> today</h2>
+    <div class="chat bad">
+      <div class="you">/maintain-verification-skill</div>
+      <div class="bot">
+        <p><b>Outcome: changed.</b> 7 features covered from source and live.</p>
+        <p>I opened one PR of proven corrections:</p>
+        <pre>https://github.com/you/recipe-box/pull/14
+fix(verify): button label and photo limit</pre>
+        <p>Branch <code>maintain-verify-2026-12-09</code> pushed to GitHub.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <h2><span class="tag g">After</span> this plan</h2>
+    <div class="chat good">
+      <div class="you">/maintain-verification-skill</div>
+      <div class="bot">
+        <p><b>Outcome: changed.</b> 7 features covered from source and live.</p>
+        <p>2 proven corrections, left in your folder. Nothing was committed, pushed or opened as a PR.</p>
+        <p><code>.claude/skills/verify-recipe-box/features/recipes.md</code></p>
+        <pre>Before: Click "Save".
+After:  Click "Save recipe".</pre>
+        <p><code>.claude/skills/verify-recipe-box/features/photos.md</code></p>
+        <pre>Before: Photos up to 2 MB are accepted.
+After:  Photos up to 5 MB are accepted.</pre>
+        <p>Not changed, for you to look at: sharing a private recipe shows an error page instead of "not shared". That looks like a bug in the app, not in the skill.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="foot">Made with the interactive-prototype playbook (two static chat panels, nothing to click). The words of the real report follow the skill's own run; the spec, <code>01-fixes-stay-in-your-folder.spec.md</code>, holds the rules.</div>
+</body>
+</html>
