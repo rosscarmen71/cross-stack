@@ -1,7 +1,7 @@
 # Conjure Principles
 
 ## When To Use
-The brief gives a part the Output Type `principles`: given by the caller, inferred, or as the closest fit. It is inferred from "get into the weeds" or "dig into", where it runs first, before `best-practices` and `standards`.
+The brief gives a part the Output Type `principles`: given by the caller, inferred, or as the closest fit. It is inferred from "get into the weeds" or "dig into", where it runs first, before `best-practice`.
 
 A `principles` section gives the underlying ideas that guide decisions in the part's topic.
 

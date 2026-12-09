@@ -1,7 +1,7 @@
 # Conjure Examples
 
 ## When To Use
-The brief gives a part the Output Type `examples`: given by the caller, inferred, or as the closest fit. It is inferred from "come up with examples", "different ways" or "what do others do". It is also inferred from "not sold on this", "is this how it's done" or "would I need …", where it runs after `standards`.
+The brief gives a part the Output Type `examples`: given by the caller, inferred, or as the closest fit. It is inferred from "come up with examples", "different ways" or "what do others do". It is also inferred from "not sold on this", "is this how it's done" or "would I need …", where it runs after `best-practice`.
 
 An `examples` section gives real cases, with references.
 
