@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="2">
+<title>{{title}} · /cross-design</title>
+<style>
+  :root { --ink:#1f2328; --soft:#59636e; --line:#d0d7de; --bg:#f6f8fa; --accent:#0969da; --mark:#bc4c00; --good:#1a7f37; --bad:#cf222e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  .temp { background:#fff8c5; border-bottom:1px solid #d4a72c; padding:6px 24px; font-size:13px; color:var(--soft); }
+  main { max-width:1100px; margin:0 auto; padding:24px; }
+  h1 { margin:0 0 4px; font-size:24px; }
+  h2 { margin:32px 0 12px; font-size:18px; }
+  .asked { color:var(--soft); margin:0; }
+  section { margin-bottom:8px; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; align-items:stretch; }
+  .card { flex:1 1 300px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
+  .card.recommended { border:2px solid var(--accent); }
+  .badge { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:10px; background:var(--accent); color:#fff; margin-left:6px; }
+  .num { display:inline-block; width:24px; height:24px; border-radius:12px; background:var(--ink); color:#fff; text-align:center; font-weight:600; margin-right:6px; }
+  .picture { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px; margin:8px 0; background:var(--bg); border-radius:6px; }
+  .box { border:1.5px solid var(--ink); border-radius:4px; padding:4px 10px; background:#fff; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; }
+  .box.marked { border-color:var(--mark); color:var(--mark); font-weight:600; }
+  .arrow { color:var(--soft); }
+  .now-after { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .now-after > div > b { font-size:12px; letter-spacing:.05em; color:var(--soft); }
+  .good::before { content:"+ "; color:var(--good); font-weight:700; }
+  .bad::before { content:"− "; color:var(--bad); font-weight:700; }
+  ul.pros { list-style:none; padding:0; margin:8px 0; }
+  .guide { font-size:13px; color:var(--soft); }
+  .story { background:#ddf4ff; border-radius:6px; padding:10px 12px; margin:8px 0; }
+  .files { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; color:var(--soft); }
+  .looked td { padding:2px 16px 2px 0; }
+  .nothing { font-size:18px; }
+  details { margin-top:12px; background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px 12px; }
+  summary { cursor:pointer; font-weight:600; }
+  pre { white-space:pre-wrap; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="temp">Temporary page, not in your project: {{page path}} · updates by itself · nothing here is saved</div>
+<main>
+  <h1>{{title}}</h1>
+  <p class="asked">You asked: "{{request}}" · {{what I looked at}}</p>
+
+  <section id="looked">
+    <h2>Where I looked</h2>
+    <table class="looked">
+      <tr><td class="files">{{folder}}</td><td>{{changes in the last 30 days, most weight first}}</td></tr>
+    </table>
+  </section>
+
+  <section id="big-picture">
+    <h2>The big picture</h2>
+    <div class="picture">
+      <span class="box">{{part}}</span><span class="arrow">→ uses →</span><span class="box marked">{{part with an improvement}}</span>
+    </div>
+  </section>
+
+  <section id="choices">
+    <h2>{{n designs, recommended first | n choices, recommended first | n improvements, most important first}}</h2>
+    <div class="row">
+      <article class="card recommended">
+        <h3>{{A. name}}<span class="badge">recommended</span></h3>
+        <div class="picture"><span class="box">{{piece}}</span><span class="arrow">→</span><span class="box">{{piece}}</span></div>
+        <ul class="pros"><li class="good">{{what is good}}</li><li class="bad">{{what is bad}}</li></ul>
+        <p class="guide">Follows: <a href="{{link}}">{{maker's guide}}</a></p>
+      </article>
+    </div>
+    <article class="card">
+      <h3><span class="num">1</span>{{one-line title}}</h3>
+      <p>{{the trouble it causes today}}</p>
+      <div class="now-after">
+        <div><b>NOW</b><div class="picture"><span class="box">{{piece}}</span></div></div>
+        <div><b>AFTER</b><div class="picture"><span class="box">{{piece}}</span></div></div>
+      </div>
+      <p class="story"><b>Say you {{one concrete change}}:</b> {{what it touches today, and after}}</p>
+      <p class="files">{{real files and folders}}</p>
+    </article>
+  </section>
+
+  <section id="nothing">
+    <h2>What I found</h2>
+    <p class="nothing"><b>Nothing is wrong.</b> {{why, in one or two lines}}</p>
+  </section>
+
+  <section id="agreed">
+    <h2>What we agreed</h2>
+    <div class="picture"><span class="box">{{piece}}</span><span class="arrow">→</span><span class="box">{{piece}}</span></div>
+    <p class="story"><b>Say you {{one concrete change}}:</b> {{what it touches}}</p>
+    <details id="for-the-plan">
+      <summary>For the plan: the code-level sketch</summary>
+      <pre>{{the pieces, their names, and what passes between them}}</pre>
+    </details>
+  </section>
+</main>
+<script>
+  const KEY = 'cross-design:' + location.pathname;
+  const saved = JSON.parse(sessionStorage.getItem(KEY) || '{}');
+  if (saved.y) window.scrollTo(0, saved.y);
+  for (const id of saved.open || []) { const d = document.getElementById(id); if (d) d.open = true; }
+  addEventListener('beforeunload', () => sessionStorage.setItem(KEY, JSON.stringify({
+    y: window.scrollY,
+    open: [...document.querySelectorAll('details[open]')].map(d => d.id).filter(Boolean),
+  })));
+</script>
+</body>
+</html>

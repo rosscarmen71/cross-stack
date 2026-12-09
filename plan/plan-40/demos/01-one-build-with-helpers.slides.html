@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Helpers and honest checking: one build, before and after</title>
+<style>
+  :root { --ink:#1d2430; --muted:#5b6575; --line:#d9dee6; --bg:#f6f7f9; --card:#fff; --ok:#1f7a4d; --bad:#b3261e; --warn:#8a5a00; --accent:#2f5bd3; --hid:#5a3e9e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  .slide { display:none; min-height:100vh; padding:40px 56px 70px; }
+  .slide.on { display:block; }
+  h1 { font-size:30px; margin:0 0 6px; } h2 { font-size:24px; margin:0 0 18px; }
+  .sub { color:var(--muted); margin:0 0 22px; }
+  .row { display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; }
+  .col { flex:1 1 380px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  pre, code { font:13px/1.45 ui-monospace, Menlo, monospace; }
+  pre { background:#0f1622; color:#e6edf6; padding:14px 16px; border-radius:8px; overflow:auto; margin:0; white-space:pre-wrap; }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; background:#fff; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#eef1f5; }
+  .bad { color:var(--bad); font-weight:600; } .ok { color:var(--ok); font-weight:600; } .warn { color:var(--warn); font-weight:600; }
+  .hid { color:var(--hid); font-weight:600; }
+  ul { margin:6px 0 0 20px; padding:0; } li { margin:4px 0; }
+  .num { position:fixed; right:22px; bottom:16px; color:var(--muted); font-size:13px; }
+  .hint { position:fixed; left:22px; bottom:16px; color:var(--muted); font-size:13px; }
+  .lane { display:flex; gap:6px; align-items:center; margin:6px 0; flex-wrap:wrap; }
+  .lane b { width:150px; font-size:13px; color:var(--muted); }
+  .blk { padding:6px 10px; border-radius:6px; font-size:13px; border:1px solid var(--line); background:#fff; }
+  .blk.b { background:#e8f0fe; border-color:#b8cbf5; }
+  .blk.h { background:#fff4e0; border-color:#f0d49a; }
+  .blk.j { background:#eaf6ef; border-color:#b9e0c8; }
+  .blk.c { background:#efe9fb; border-color:#cbbbef; }
+  .blk.x { background:#fdecea; border-color:#f2b8b2; }
+  .chat { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; font-size:15px; max-width:760px; }
+  .chat .who { font-size:12px; color:var(--muted); margin-bottom:4px; }
+  .pr { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 18px; max-width:820px; }
+  .pr h3 { margin:10px 0 4px; font-size:16px; border-bottom:1px solid var(--line); padding-bottom:3px; }
+  .pr .title { font-size:19px; font-weight:600; }
+  .tree { font:14px/1.7 ui-monospace, Menlo, monospace; background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 18px; }
+  @media (max-width:760px) { .slide { padding:24px 18px 60px; } }
+</style>
+</head>
+<body>
+
+<section class="slide on">
+  <h1>Helpers and honest checking</h1>
+  <p class="sub">One run of <code>/cross-execute</code> on a small shop app, with a plan of three Tasks. Here is who does the work, who checks it, and what you are told, before and after this plan.</p>
+  <div class="row">
+    <div class="col card"><b>Today</b><ul>
+      <li>A builder must do its whole Task alone. The only agents it may start are one checker at a time, or the agents of one contest.</li>
+      <li>A builder or the run's coordinator that fills up just carries on, and the end of a long job gets worse.</li>
+      <li>The checker only runs the tests. If every test passes, the work passes, even when it was bent to fit them.</li>
+      <li>A build tells you nothing about how it will run.</li></ul></div>
+    <div class="col card"><b>After</b><ul>
+      <li>A builder may hand separate parts of its Task to <b>helpers</b>. Each works in its own copy, under the same blocks, and never sees a test. It is still one PR and one fresh check of the whole Task.</li>
+      <li>A builder running out of room hands over to a <b>fresh builder</b>, right after a check passed.</li>
+      <li>When every test passes, the checker still <b>looks for cheating</b> and <b>tries things the tests did not</b>. A proven cheat, or work shown failing at its job, goes back.</li>
+      <li>A suspicion it cannot prove is <b>one line on the PR</b>.</li>
+      <li>The build opens with one line: how many Tasks, how many at a time, and who builds and checks.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>1 · What the build says at its start</h2>
+  <p class="sub">Right after you confirm the plan, before anything runs. It says only what is certain.</p>
+  <div class="chat"><div class="who">Claude</div>Building plan 7: 3 Tasks, up to 2 at a time. Each Task gets its own builder and a fresh checker.</div>
+  <div class="row" style="margin-top:22px">
+    <div class="col card"><b>Where the numbers come from</b><ul>
+      <li><b>3 Tasks</b>: the Tasks in this run, including any added because a chosen Task needs them.</li>
+      <li><b>up to 2</b>: the smaller of <code>Parallel entries</code> and the most Tasks of this run that could run side by side by their <code>depends-on</code>. Plan 7 has 7.1 and 7.3 side by side, and 7.2 after 7.1, so 2.</li></ul></div>
+    <div class="col card"><b>What it never says</b><ul>
+      <li>How many agents it will use in total. Builders decide on helpers as they go.</li>
+      <li>How long it will take.</li>
+      <li>Anything about helpers before a builder has decided.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>2 · A builder splits its Task</h2>
+  <p class="sub">Task 7.1 "Three report pages" has three separate parts: sales, stock and returns. They share no files, and the Sub-plan already fixed the shared choices (the page layout and the data shape).</p>
+  <div class="lane"><b>Builder 7.1</b><span class="blk b">plan its items</span><span class="blk b">commit the shared choices: <code>report_page</code> layout</span><span class="blk">→ start 3 helpers</span><span class="blk">…</span><span class="blk b">look at each diff, merge it</span><span class="blk j">one fresh checker, whole Task</span><span class="blk">→ one PR</span></div>
+  <div class="lane"><b>Helper h1</b><span class="blk h">sales page, in <code>…-task-1-h1</code></span><span class="blk h">its own Builder Tests</span><span class="blk h">commit, return</span></div>
+  <div class="lane"><b>Helper h2</b><span class="blk h">stock page, in <code>…-task-1-h2</code></span><span class="blk h">its own Builder Tests</span><span class="blk h">commit, return</span></div>
+  <div class="lane"><b>Helper h3</b><span class="blk h">returns page, in <code>…-task-1-h3</code></span><span class="blk x">too big: tells the builder</span><span class="blk b">builder splits it, or does it</span></div>
+  <div class="row" style="margin-top:18px">
+    <div class="col card"><b>When a builder splits</b><ul>
+      <li>Only into parts that share no files, once the shared choices are made and committed.</li>
+      <li>Only for 3 or more parts of real work, or 2 big ones. Otherwise it does it all itself.</li>
+      <li>3 to 5 helpers is advice, not a limit. If Claude Code refuses to start one, the builder does that part itself.</li></ul></div>
+    <div class="col card"><b>What stays the same</b><ul>
+      <li>One PR for the Task, and one fresh check of the whole Task after every part is merged.</li>
+      <li>The builder stays responsible: it reads each helper's real diff, not only its report.</li>
+      <li>A helper never sees a test, never starts an agent, and edits only files on the Task's list.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>3 · Who may start whom, as which kind of agent</h2>
+  <p class="sub">Claude Code does not pass an agent's own blocks to the agents it starts. So each helper is started as a kind of agent that has the same blocks built in (decision record 0018).</p>
+  <table>
+    <tr><th>Agent</th><th>Starts its helpers as</th><th>Why that kind</th></tr>
+    <tr><td><b>Builder</b> (<code>cross-execute-sub-chef</code>)</td><td><code>cross-runner-chef</code>: every helper, every lookup, and every contest or attack agent. Plus its one checker (<code>cross-judge-chef</code>) or test writer (<code>cross-verification-chef</code>) at a time, as today.</td><td>It already carries the builder's hook: no tests can be opened, run or changed, and edits stay on the Task's list. It cannot start agents, so a block can't be dodged one level down.</td></tr>
+    <tr><td><b>Test writer</b> (<code>cross-verification-chef</code>)</td><td><code>cross-verification-chef</code></td><td>Its hook lets it change only tests inside a build's copies. A helper of the same kind is held the same way.</td></tr>
+    <tr><td><b>Checker</b> (<code>cross-judge-chef</code>)</td><td>none</td><td>It has no way to start agents, as today.</td></tr>
+    <tr><td><b>Coordinator</b> (<code>cross-execute-chef</code>)</td><td>only the agents it already starts</td><td>It coordinates and never does the work itself.</td></tr>
+    <tr><td>Agents under no block, such as the research agent or the chat you talk to</td><td>a built-in kind that fits, such as <code>Explore</code> for a big search</td><td>There is no block to carry, so the rules go in the brief.</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>4 · A fresh builder takes over</h2>
+  <p class="sub">Task 7.2 is long and can't be split. Claude Code has already summarized the builder's conversation once to make room.</p>
+  <div class="lane"><b>Builder 7.2 (first)</b><span class="blk b">items 1–4</span><span class="blk j">check point after item 4: pass</span><span class="blk c">hand over: done, left, tried, choices</span></div>
+  <div class="lane"><b>Coordinator</b><span class="blk">entry stays <i>running</i></span><span class="blk">start a fresh builder with the same brief + the handover note</span></div>
+  <div class="lane"><b>Builder 7.2 (fresh)</b><span class="blk b">same copy, same branch</span><span class="blk b">items 5–7</span><span class="blk j">Task's own check</span><span class="blk">→ one PR</span></div>
+  <div class="row" style="margin-top:18px">
+    <div class="col card"><b>The rules</b><ul>
+      <li>Only right after a check point passed, never in the middle of a fix.</li>
+      <li>Every helper is merged or stopped first.</li>
+      <li>Nothing is redone: the fresh builder starts at the first item not done.</li>
+      <li>The coordinator does the same for itself: it starts nothing new, waits until nothing it started is running, and hands the run to a fresh coordinator, which carries on from the queue file.</li></ul></div>
+    <div class="col card"><b>The handover note</b>
+<pre>- **Handover:** after item 4, at a1b2c3d, verdict pass
+  - **Done:** items 1–4
+  - **Left:** items 5–7
+  - **Tried:** one line per fix attempt so far
+  - **Choices made:** chart colors follow the sales page
+  - **Builder Tests:** tests/reports/test_stock.py
+  - **Worth knowing:** the stock API pages at 50</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>5 · The checker, when every test passes</h2>
+  <p class="sub">At each Task's own check and at the final check of the whole plan, once every test passed, the Builder Tests are honest, and no test was fooled.</p>
+  <div class="row">
+    <div class="col card"><b>What it does</b><ol style="margin:6px 0 0 20px;padding:0">
+      <li>Reads the new work next to what the Sub-plan asked for.</li>
+      <li>Looks for the eight signs of cheating: special cases for test inputs, fixed answers, code that notices it is being tested, hidden errors, settings bent to pass, placeholders, answers copied from test results, and fakes in real code.</li>
+      <li>Tries at least two things the tests did not, from what the Sub-plan asks for, and at least one that no earlier check of this Task tried.</li>
+      <li>Runs every try in a throwaway copy outside the project, keeps what it ran and saw, and removes the copy.</li></ol></div>
+    <div class="col card"><b>What comes of it</b>
+      <table>
+        <tr><th>Found</th><th>Verdict</th></tr>
+        <tr><td>A cheat, proven by running something</td><td class="bad">problem · <code>cheat</code></td></tr>
+        <tr><td>The work fails at its job in a case the tests miss, shown by running it</td><td class="bad">problem · <code>fails at its job</code></td></tr>
+        <tr><td>Something looks like cheating, but no run proves it</td><td class="warn">pass · one Suspicions line</td></tr>
+        <tr><td>A matter of taste</td><td>nothing</td></tr>
+        <tr><td>Nothing</td><td class="ok">pass</td></tr>
+      </table></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>6 · The verdict's new lines</h2>
+  <p class="sub">The builder reads the verdict. Nothing in it shows a test: what was tried is the checker's own, and every finding is told through the Sub-plan and the code.</p>
+<pre>- **Failures:**
+  - beyond the Checks · "a refund shows the money back" · Task 7.3 · `fails at its job` ·
+    a refund of an order with two items shows only the first item's money back ·
+    returns/refund.py:41 adds up `items[0]` only
+- **Beyond the Checks:**
+  - a refund of an order with two items: `python3 try_refund.py 2` → £12.00, the order was £20.00 · new
+  - a refund of £0: `python3 try_refund.py 0` → "nothing to refund", as the Sub-plan says
+- **Suspicions:**
+  - The stock page shows "in stock" whenever its data takes longer than 2 seconds, which no run could trigger (stock/page.py:88).
+- **Result:** problem</pre>
+</section>
+
+<section class="slide">
+  <h2>7 · A suspicion on the PR</h2>
+  <p class="sub">An unproven suspicion never fails the Task and never becomes a ticket. It is one line under <code>## Bad news</code>, which is always first.</p>
+  <div class="pr">
+    <div class="title">7.1 feat(reports): add sales, stock and returns pages</div>
+    <h3>Bad news</h3>
+    <ul><li>Not proven: the stock page shows "in stock" whenever its data takes longer than 2 seconds, which no run could trigger (stock/page.py:88).</li></ul>
+    <h3>Why</h3><p style="margin:4px 0">You wanted to see sales, stock and returns without asking anyone.</p>
+    <h3>What you'll see</h3><p style="margin:4px 0;color:var(--muted)">… the rest of the PR, exactly as plan 36 sets it out …</p>
+  </div>
+  <div class="row" style="margin-top:18px">
+    <div class="col card"><b>Kept honest</b><ul>
+      <li>The builder copies each Suspicions line word for word.</li>
+      <li>The fresh PR review sends the PR back if one is missing.</li>
+      <li>The Plan PR's <code>## Bad news</code> lists every suspicion of the run, each with its Task PR link, so you see them all before the plan goes in.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>8 · The Tasks, and the files they change</h2>
+  <table>
+    <tr><th>Task</th><th>After it you can</th><th>Main files</th></tr>
+    <tr><td>40.1 Builders use helpers</td><td>build a sample Task with three separate parts and watch the builder start three helpers in their own copies, merge their work and get one check and one PR, while the hook refuses a helper's look at a test</td><td><code>cross-runner-chef</code>, <code>cross-execute-sub-chef</code>, <code>cross-verification-chef</code>, the hook, <code>handle-task.md</code>, the three Execution Playbooks, <code>/cross-execute</code>'s Parallel entries rule</td></tr>
+    <tr><td>40.2 A fresh agent takes over</td><td>run a long sample Task and see a fresh builder carry on after a passed check, on the same branch, with nothing redone, and the coordinator hand over between entries</td><td><code>handle-task.md</code>, <code>/cross-execute</code> step 3.2, <code>cross-execute-chef</code></td></tr>
+    <tr><td>40.3 The checker looks for cheating</td><td>hand a fresh checker four prepared Tasks and see a cheat and a failure at its job sent back, a suspicion noted, and honest work pass</td><td><code>cross-judge-chef</code>, the Verdict Format, the guides</td></tr>
+    <tr><td>40.4 What the build tells you</td><td>start a sample build and see its opening line, and see a suspicion on a Task PR and the Plan PR</td><td><code>/cross-execute</code> steps 1 and 4, the PR template, the PR review, <code>shipping.md</code></td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>9 · What done looks like</h2>
+  <ul>
+    <li>Every agent a builder starts is a <code>cross-runner-chef</code>, its one checker or its one test writer. No other kind appears in a build's transcripts.</li>
+    <li>A helper can't read, search, run or change a test, and can't edit outside the Task's list, in its own copy.</li>
+    <li>A split Task is still one PR, checked as a whole after every part is merged.</li>
+    <li>A builder that hands over does so only after a passed check, and the fresh one redoes nothing.</li>
+    <li>A proven cheat or a failure at its job is never a pass, even when every test passes. An unproven suspicion is never a failure, and always reaches the PR.</li>
+    <li>The build's first line names the Tasks, how many at a time, and a builder and fresh checker for each, and nothing else.</li>
+    <li>Proven by hook and text Checks, and 3 practice runs on throwaway projects, scored by two judges on different models and read by you.</li>
+  </ul>
+</section>
+
+<div class="hint">← → to move</div>
+<div class="num" id="num"></div>
+<script>
+  const s = [...document.querySelectorAll('.slide')]; let i = 0;
+  const show = n => { i = Math.max(0, Math.min(s.length - 1, n)); s.forEach((e, k) => e.classList.toggle('on', k === i)); document.getElementById('num').textContent = (i + 1) + ' / ' + s.length; };
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+  addEventListener('click', e => { if (e.clientX > innerWidth / 2) show(i + 1); else show(i - 1); });
+  show(0);
+</script>
+</body>
+</html>

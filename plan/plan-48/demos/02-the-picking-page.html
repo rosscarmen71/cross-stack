@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 02 · The picking page and the catalogue's kinds</title>
+<style>
+  :root { --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#fff; --soft:#f6f8fa; --door:#0969da; --part:#1a7f37; --ref:#8250df; }
+  body { font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--fg); background:#eef1f4; margin:0; }
+  .tabs { display:flex; gap:4px; padding:12px 24px 0; max-width:980px; margin:auto; }
+  .tabs button { border:1px solid var(--line); border-bottom:none; background:var(--soft); padding:8px 14px; border-radius:6px 6px 0 0; cursor:pointer; font:inherit; }
+  .tabs button.on { background:var(--bg); font-weight:600; }
+  article { max-width:980px; margin:0 auto 40px; background:var(--bg); border:1px solid var(--line); border-radius:0 6px 6px 6px; padding:24px 40px; }
+  .path { color:var(--muted); font-size:13px; margin-bottom:8px; font-family: ui-monospace, Menlo, monospace; }
+  h1 { border-bottom:1px solid var(--line); padding-bottom:.3em; font-size:2em; margin:.2em 0 .6em; }
+  h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; font-size:1.5em; margin-top:1.4em; }
+  code { background:rgba(175,184,193,.2); padding:.15em .35em; border-radius:6px; font-size:85%; font-family: ui-monospace, Menlo, monospace; }
+  table { border-collapse:collapse; width:100%; margin:12px 0; }
+  th, td { border:1px solid var(--line); padding:6px 12px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); }
+  tr.hl td { background:#fff8c5; }
+  .ways { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:12px 0 4px; }
+  .way { border:1px solid var(--line); border-radius:8px; padding:12px 14px; cursor:pointer; }
+  .way:hover, .way.on { border-color:var(--door); box-shadow:0 0 0 2px rgba(9,105,218,.15); }
+  .way b { display:block; font-size:16px; }
+  .way .when { color:var(--muted); font-size:13px; }
+  .kind { display:inline-block; font-size:12px; padding:0 8px; border-radius:10px; color:#fff; white-space:nowrap; }
+  .k-door { background:var(--door); } .k-part { background:var(--part); } .k-ref { background:var(--ref); }
+  .filters button { font:inherit; font-size:13px; padding:3px 10px; margin-right:6px; border:1px solid var(--line); background:var(--soft); border-radius:14px; cursor:pointer; }
+  .filters button.on { background:var(--fg); color:#fff; }
+  .note { color:var(--muted); font-size:13px; }
+  .diagram { border:1px dashed var(--line); border-radius:8px; padding:10px; background:var(--soft); text-align:center; color:var(--muted); font-size:13px; }
+  .empty { color:var(--muted); font-style:italic; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <button class="on" data-tab="pick">docs/picking-a-skill.md</button>
+  <button data-tab="cat">docs/skill-catalogue.md</button>
+</div>
+
+<article id="pick">
+  <div class="path">docs/picking-a-skill.md</div>
+  <h1>Picking a skill</h1>
+  <p>There are three ways in. Click one to see where it leads.</p>
+  <div class="ways">
+    <div class="way" data-rows="cross-mode"><b><code>/cross-mode</code></b><span class="when">Almost any job or question, big or small. It does the job itself and ends in a PR you merge.</span></div>
+    <div class="way" data-rows="cross-plan cross-execute"><b><code>/cross-plan</code>, then <code>/cross-execute</code></b><span class="when">A change you want planned, approved and then built by agents that can't grade their own work.</span></div>
+    <div class="way" data-rows="cross-map"><b><code>/cross-map</code></b><span class="when">An idea with too much undecided for one chat. It ends in plans for <code>/cross-execute</code>.</span></div>
+  </div>
+  <p>The other doors do one job each. Type one when you already know you want that job.</p>
+
+  <h2>Which one do I type?</h2>
+  <div class="diagram">pick-a-skill.svg, redrawn: the questions and the 12 outcomes of demo 01, every door in a box</div>
+
+  <h2>The doors</h2>
+  <table id="doors">
+    <thead><tr><th>Door</th><th>Use it when</th><th>It gives you</th></tr></thead>
+    <tbody>
+      <tr data-id="cross-mode"><td><code>/cross-mode</code></td><td>You want almost any job done, or a question answered, in your in-depth way</td><td>An answer, or the job done and proven as one PR you merge</td></tr>
+      <tr data-id="cross-map"><td><code>/cross-map</code></td><td>You have an idea with too much undecided for one chat</td><td>A map of decision tickets, settled one per chat, usually ending in approved plans</td></tr>
+      <tr data-id="cross-plan"><td><code>/cross-plan</code></td><td>You want a change planned so that agents can build and verify it</td><td>An approved plan, one Sub-plan per Task, and demos</td></tr>
+      <tr data-id="cross-execute"><td><code>/cross-execute</code></td><td>You have an approved plan</td><td>The work, verified, as Task PRs and one Plan PR that only you merge</td></tr>
+      <tr data-id="cross-verification"><td><code>/cross-verification</code></td><td>You want first tests for a project, or better ones, as a PR</td><td>The Checks and a Coverage Map. <code>/cross-execute</code> runs it for you during a plan</td></tr>
+      <tr data-id="cross-research"><td><code>/cross-research</code></td><td>You want something found out with sources, and aren't sure which kind of research</td><td>One report</td></tr>
+      <tr data-id="find-best-practice"><td><code>/find-best-practice</code></td><td>You want to know how a thing is usually done, and which way to follow</td><td>A report with the camps and a pick</td></tr>
+      <tr data-id="research-options"><td><code>/research-options</code></td><td>You are choosing between ways to do one thing</td><td>The strongest ways and one pick</td></tr>
+      <tr data-id="cross-prototype"><td><code>/cross-prototype</code></td><td>It's easier to choose by trying it than by talking about it</td><td>Small versions that really run, then your pick and a note</td></tr>
+      <tr data-id="cross-design"><td><code>/cross-design</code></td><td>You have a system or architecture question that other parts depend on</td><td>A design you agree on, as a picture plus a story</td></tr>
+      <tr data-id="cross-critique"><td><code>/cross-critique</code></td><td>You want everything wrong with some code or a skill found</td><td>One parent ticket, and one ticket for each proven problem</td></tr>
+      <tr data-id="grill"><td><code>grilling</code>, <code>/grill-what</code>, <code>/grill-how</code>, <code>/grill-non-negotiables</code></td><td>You want to be interviewed until an idea is pinned down; the last three ask about one side of it</td><td>A list of decisions, directions or must-haves</td></tr>
+    </tbody>
+  </table>
+  <p>A door opens when you type it, name it in words, or say yes to Claude's offer, or as a step of a door you already opened. Claude offers one only when its one job clearly fits.</p>
+  <p class="note">The lines on Typed Skills (<code>/why</code>, <code>/correct</code> …) and on parts that start only at a step stay below the table, as they are today.</p>
+</article>
+
+<article id="cat" class="hidden">
+  <div class="path">docs/skill-catalogue.md</div>
+  <h1>Skill catalogue</h1>
+  <p>Every skill, once. <b>Door</b>: opens only when you type it, name it or say yes. <b>Part</b>: agents use it while they work. <b>Reference only</b>: kept for you to read; nothing uses it.</p>
+  <div class="filters">Show:
+    <button class="on" data-k="all">all</button><button data-k="door">door</button><button data-k="part">part</button><button data-k="reference only">reference only</button>
+  </div>
+  <table id="cat-table">
+    <thead><tr><th>Skill</th><th>Kind</th><th>What it does</th><th>From</th></tr></thead>
+    <tbody>
+      <tr data-k="door"><td><code>cross-mode</code></td><td><span class="kind k-door">door</span></td><td>Does almost any job in your in-depth way, each as one PR you merge (row from plan 46)</td><td>adapted from pstack</td></tr>
+      <tr data-k="door"><td><code>cross-critique</code></td><td><span class="kind k-door">door</span></td><td>Finds what is broken, badly designed or could be better in code or a skill, and makes a ticket for each. Changes no code.</td><td>mine</td></tr>
+      <tr data-k="door"><td><code>grilling</code></td><td><span class="kind k-door">door</span></td><td>The base interview skill.</td><td>Matt Pocock</td></tr>
+      <tr data-k="part"><td><code>job-pr</code></td><td><span class="kind k-part">part</span></td><td>The rules for a PR made without a plan (row from plan 43)</td><td>mine</td></tr>
+      <tr data-k="part"><td><code>show-tests</code></td><td><span class="kind k-part">part</span></td><td>Opens the picture of your tests, the Layer View</td><td>mine</td></tr>
+      <tr data-k="part"><td><code>principle-get-specific</code></td><td><span class="kind k-part">part</span></td><td>Push for the number, example or named thing behind a vague word. Full entry in Principles.</td><td>mine</td></tr>
+      <tr data-k="part"><td><code>interrogate</code></td><td><span class="kind k-part">part</span></td><td>Attacks code with adversaries (unchanged row)</td><td>pstack</td></tr>
+      <tr data-k="reference only"><td><code>improve-codebase-architecture</code></td><td><span class="kind k-ref">reference only</span></td><td>Kept for you to look at when a design decision is hard. No skill or agent uses it.</td><td>Matt Pocock</td></tr>
+    </tbody>
+  </table>
+  <p class="empty hidden" id="none">No skill of this kind.</p>
+  <p class="note">A sample of rows. The real table has every skill folder, and the guide Check fails if one is missing or its kind differs from <code>rules/cross-doors.md</code>.</p>
+  <p class="note">Used only to test this repo: <code>verify-cross-skills</code>, in <code>.claude/skills/</code>.</p>
+</article>
+
+<script>
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('pick').classList.toggle('hidden', b.dataset.tab !== 'pick');
+    document.getElementById('cat').classList.toggle('hidden', b.dataset.tab !== 'cat');
+  });
+  document.querySelectorAll('.way').forEach(w => w.onclick = () => {
+    const ids = w.dataset.rows.split(' ');
+    const on = !w.classList.contains('on');
+    document.querySelectorAll('.way').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('#doors tr').forEach(r => r.classList.remove('hl'));
+    if (!on) return;
+    w.classList.add('on');
+    ids.forEach(id => document.querySelector(`#doors tr[data-id="${id}"]`).classList.add('hl'));
+    document.querySelector(`#doors tr[data-id="${ids[0]}"]`).scrollIntoView({behavior:'smooth', block:'center'});
+  });
+  document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b));
+    let shown = 0;
+    document.querySelectorAll('#cat-table tbody tr').forEach(r => {
+      const show = b.dataset.k === 'all' || r.dataset.k === b.dataset.k;
+      r.classList.toggle('hidden', !show); if (show) shown++;
+    });
+    document.getElementById('none').classList.toggle('hidden', shown > 0);
+  });
+</script>
+</body>
+</html>

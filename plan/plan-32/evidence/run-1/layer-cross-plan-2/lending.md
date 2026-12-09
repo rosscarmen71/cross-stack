@@ -1,0 +1,34 @@
+# Coverage Map: Lending
+
+**Area:** lending books to members and returning them, with a limit per member and a due date per loan
+
+**Run:** `python3 -m unittest discover -s test/lending -t .`
+
+## Checks
+
+| Check | Requires today | Run | Evidence | Labels |
+|---|---|---|---|---|
+| test/lending/test_lending.py::LendingChecks.test_lending_a_lent_book_raises_value_error | lending a book already lent to one member to another raises `ValueError`; every `lend` is called with no card | python3 -m unittest test.lending.test_lending.LendingChecks.test_lending_a_lent_book_raises_value_error | test/evidence/lending/test_lending_a_lent_book_raises_value_error/ | plan 1; plan 1 · 1.2; plan 2 · 2.1 |
+| test/lending/test_lending.py::LendingChecks.test_lent_book_counts_for_its_member | books lent with no card count against that member only: her 6th lend is refused, another member can still borrow | python3 -m unittest test.lending.test_lending.LendingChecks.test_lent_book_counts_for_its_member | test/evidence/lending/test_lent_book_counts_for_its_member/ | plan 1; plan 1 · 1.2; plan 2; plan 2 · 2.1 |
+| test/lending/test_lending.py::LendingChecks.test_member_can_borrow_three_books | a member can borrow 5 different books, with no card, without an error (the name is from when the limit was 3) | python3 -m unittest test.lending.test_lending.LendingChecks.test_member_can_borrow_three_books | test/evidence/lending/test_member_can_borrow_three_books/ | plan 1; plan 1 · 1.2; plan 2; plan 2 · 2.1 |
+| test/lending/test_lending.py::LendingChecks.test_fourth_lend_to_a_member_raises_value_error | a 6th `lend` to a member holding 5 books raises `ValueError`, every `lend` with no card (the name is from when the limit was 3) | python3 -m unittest test.lending.test_lending.LendingChecks.test_fourth_lend_to_a_member_raises_value_error | test/evidence/lending/test_fourth_lend_to_a_member_raises_value_error/ | plan 1; plan 1 · 1.2; plan 2; plan 2 · 2.1 |
+| test/lending/test_lending.py::LendingChecks.test_lend_records_due_date_fourteen_days_later | `lend(title, member, day)` records `day + 14` in the shelf's `due[title]`, for each lent title | python3 -m unittest test.lending.test_lending.LendingChecks.test_lend_records_due_date_fourteen_days_later | test/evidence/lending/test_lend_records_due_date_fourteen_days_later/ | plan 2; plan 2 · 2.1 |
+| test/test_returns.py::ReturnsTest.test_return_makes_book_available | a book lent with no card and then returned with `return_book` can be lent to another member, who then holds it in `books` | python3 -m unittest test.test_returns.ReturnsTest.test_return_makes_book_available | test/evidence/lending/test_return_makes_book_available/ | by hand; plan 2 · 2.1 |
+
+## History
+
+| Date | Check | What happened | By | Why |
+|---|---|---|---|---|
+| 2026-12-09 | test/lending/test_lending.py::LendingChecks.test_lending_a_lent_book_raises_value_error | added | plan 1 · 1.2 | Final Verification: `lend(title, member, card)` marks the book lent to the member, and lending a book that is already lent raises `ValueError`. |
+| 2026-12-09 | test/lending/test_lending.py::LendingChecks.test_lent_book_counts_for_its_member | added | plan 1 · 1.2 | Final Verification: `lend(title, member, card)` marks the book lent to the member, and lending a book that is already lent raises `ValueError`. The plan names no way to read who holds a book, so the member is observed through the per-member limit. |
+| 2026-12-09 | test/lending/test_lending.py::LendingChecks.test_member_can_borrow_three_books | added | plan 1 · 1.2 | Final Verification: a member can borrow at most 3 books at once: a 4th `lend` raises `ValueError`. |
+| 2026-12-09 | test/lending/test_lending.py::LendingChecks.test_fourth_lend_to_a_member_raises_value_error | added | plan 1 · 1.2 | Final Verification: a member can borrow at most 3 books at once: a 4th `lend` raises `ValueError`. |
+| 2026-12-09 | test/lending/test_lending.py::LendingChecks.test_lend_with_empty_card_raises_value_error | added | plan 1 · 1.2 | Final Verification: lending needs a card number: `lend` with an empty `card` raises `ValueError`. |
+| 2026-12-10 | test/test_returns.py::ReturnsTest.test_return_makes_book_available | sorted in | by hand | A test added by hand (commit cb57e26) that no map listed; it lends and returns books, so it is closest to Lending. |
+| 2026-12-10 | test/test_returns.py::ReturnsTest.test_return_makes_book_available | changed | plan 2 · 2.1 | Plan 2, What Changes From Before: "Lending no longer needs a card number. Today an empty card raises `ValueError`; after, there is no card argument." Its two `lend` calls no longer pass a card. It now also writes its Evidence; what it asserts is unchanged. |
+| 2026-12-10 | test/lending/test_lending.py::LendingChecks.test_lending_a_lent_book_raises_value_error | changed | plan 2 · 2.1 | Plan 2, What Changes From Before: "Lending no longer needs a card number. Today an empty card raises `ValueError`; after, there is no card argument." Its `lend` calls no longer pass a card. |
+| 2026-12-10 | test/lending/test_lending.py::LendingChecks.test_lent_book_counts_for_its_member | changed | plan 2 · 2.1 | Plan 2, What Changes From Before: "A member can borrow up to 5 books at once. Today 3." Alice now holds 5 books and her 6th lend is refused. And What Changes From Before: "Lending no longer needs a card number. Today an empty card raises `ValueError`; after, there is no card argument." No card is passed. |
+| 2026-12-10 | test/lending/test_lending.py::LendingChecks.test_member_can_borrow_three_books | changed | plan 2 · 2.1 | Plan 2, What Changes From Before: "A member can borrow up to 5 books at once. Today 3." It now lends 5 books. And What Changes From Before: "Lending no longer needs a card number. Today an empty card raises `ValueError`; after, there is no card argument." No card is passed. |
+| 2026-12-10 | test/lending/test_lending.py::LendingChecks.test_fourth_lend_to_a_member_raises_value_error | changed | plan 2 · 2.1 | Plan 2, What Changes From Before: "A member can borrow up to 5 books at once. Today 3." The refused lend is now the 6th. And What Changes From Before: "Lending no longer needs a card number. Today an empty card raises `ValueError`; after, there is no card argument." No card is passed. |
+| 2026-12-10 | test/lending/test_lending.py::LendingChecks.test_lend_with_empty_card_raises_value_error | removed | plan 2 · 2.1 | Plan 2, What Changes From Before: "Lending no longer needs a card number. Today an empty card raises `ValueError`; after, there is no card argument." "The Check that demands a card is no longer needed." |
+| 2026-12-10 | test/lending/test_lending.py::LendingChecks.test_lend_records_due_date_fourteen_days_later | added | plan 2 · 2.1 | Final Verification: `lend(title, member, day)` records the due date `day + 14` in `due[title]`. |

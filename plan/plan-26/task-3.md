@@ -1,6 +1,6 @@
 # Sub-plan: Remove the old interviews
 
-**plan-id:** 26  ·  **task-id:** 26.3  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 26  ·  **task-id:** 26.3  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 26.1
 

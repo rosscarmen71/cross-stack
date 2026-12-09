@@ -5,6 +5,7 @@
     python3 -m test.plan_32.practice_run prepare <run>         build a run's throwaway project (1, 2, 2b or 3)
     python3 -m test.plan_32.practice_run step 1-built          run 1: build plan 1, add a test by hand, add plan 2
     python3 -m test.plan_32.practice_run collect <run>         copy what the run left into plan/plan-32/evidence/
+    python3 -m test.plan_32.practice_run transcript <run> <agent .jsonl> <name>   a run agent's trimmed transcript
     python3 -m test.plan_32.practice_run verify                Must-have 6: the real setup is unchanged
 
 The model's part of each run (the agent following the installed skills, the scripted user's answers and the two
@@ -218,23 +219,61 @@ def collect(run):
         if branch != "main":
             diffs.append("== main...%s ==\n%s" % (branch, git(project, "diff", "--name-status", "main...%s" % branch)))
     open(os.path.join(out, "changed-files.txt"), "w").write("\n".join(diffs))
-    home = os.path.join(project, "test")
     layers = []
     for branch in branches:
-        git(project, "checkout", "-q", branch)
-        coverage = os.path.join(home, "coverage")
+        view = tempfile.mkdtemp(prefix="plan32-collect-")
+        git(project, "worktree", "add", "-q", "--detach", view, branch)
+        coverage = os.path.join(view, "test", "coverage")
         if os.path.isdir(coverage):
             dest = os.path.join(out, "layer-%s" % branch.replace("/", "-"))
             shutil.rmtree(dest, ignore_errors=True)
             shutil.copytree(coverage, dest)
-            proc = subprocess.run(["python3", CHECKER, "test"], cwd=project, capture_output=True, text=True)
+            proc = subprocess.run(["python3", CHECKER, "test"], cwd=view, capture_output=True, text=True)
             layers.append("== %s: check-coverage-maps test (exit %d) ==\n%s%s"
                           % (branch, proc.returncode, proc.stdout, proc.stderr))
         else:
             layers.append("== %s: no coverage/ folder ==" % branch)
-    git(project, "checkout", "-q", branches[0] if "main" not in branches else "main")
+        git(project, "worktree", "remove", "--force", view)
     open(os.path.join(out, "checker.txt"), "w").write("\n".join(layers) + "\n")
     print(out)
+
+
+def trimmed(jsonl):
+    """The agent's text, each tool call with its input, and each tool result cut to 1500 characters."""
+    out = []
+    for line in open(jsonl, encoding="utf-8"):
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        content = event.get("message", {}).get("content")
+        if isinstance(content, str):
+            out.append("**%s:**\n\n%s\n" % (event.get("type"), content))
+            continue
+        for part in content or []:
+            if part.get("type") == "text":
+                out.append("**%s:**\n\n%s\n" % (event.get("type"), part["text"]))
+            elif part.get("type") == "tool_use":
+                call = json.dumps(part["input"], ensure_ascii=False)[:3000]
+                out.append("**tool call %s:**\n\n~~~\n%s\n~~~\n" % (part["name"], call))
+            elif part.get("type") == "tool_result":
+                body = part.get("content")
+                body = body if isinstance(body, str) else "\n".join(c.get("text", "") for c in body or [])
+                cut = body[:1500] + ("\n[... %d more characters]" % (len(body) - 1500) if len(body) > 1500 else "")
+                out.append("**tool result:**\n\n~~~\n%s\n~~~\n" % cut.replace("~~~", "~ ~ ~"))
+    return "\n".join(out)
+
+
+def transcript(run, jsonl, name):
+    out = os.path.join(EVIDENCE, "run-%s" % run)
+    os.makedirs(out, exist_ok=True)
+    full = os.path.join(out, "transcript-%s.md" % name)
+    with open(full, "w", encoding="utf-8") as handle:
+        handle.write("# Practice run %s: %s (trimmed)\n\n%s" % (run, name, trimmed(jsonl)))
+    questions = os.path.join(RUNS, run, "questions.md")
+    if os.path.isfile(questions):
+        shutil.copy(questions, os.path.join(out, "questions.md"))
+    print(full)
 
 
 def main(argv):
@@ -251,6 +290,8 @@ def main(argv):
         step(argv[1])
     elif stage == "collect":
         collect(argv[1])
+    elif stage == "transcript":
+        transcript(argv[1], argv[2], argv[3])
     else:
         print(__doc__)
         return 1

@@ -1,7 +1,7 @@
 
 # Plan: Write cross-critique
 
-**id:** 29  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 29  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 
