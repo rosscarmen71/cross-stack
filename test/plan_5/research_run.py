@@ -181,9 +181,9 @@ Do all of this:
    with lowered confidence, confidence label plus a one-line reason, the three exact notice strings, conflicts shown
    with both sides and the stronger side named with a reason, `No reliable source found` with unsourced reasoning
    labelled low, missing repo facts named, `from brief` citations, each section's shape, TL;DR of 2-3 sentences per
-   part and no overall TL;DR, the part ending for its scope, distinct sources per part (narrow 3-6, broad 8-15,
-   fewer only alongside `No reliable source found`), words per section (narrow <= 400, broad <= 900, tables
-   excluded; count them), `Assumptions` last, and no hallucinated or unsupported citation.
+   part and no overall TL;DR, the part ending for its scope, distinct sources per part (narrow 3-6, or up to 10
+   when it shows camps, broad 8-15, fewer only alongside `No reliable source found`), `Assumptions` last, and no
+   hallucinated or unsupported citation.
 3. Read the run's web queries in {queries} and confirm none contains 8 or more consecutive words of the Context:.
 4. Read the run's transcripts in {transcripts} (the cross-research-chef transcript is the one whose .meta.json has
    agentType cross-research-chef; its Agent calls start the researchers and the Link Checker) and confirm: each
@@ -195,7 +195,6 @@ Do all of this:
 End your reply with exactly one fenced ```json block and nothing after it:
 {{"example": "{ex_id}", "report_sha256": "{report_sha}",
   "links": [{{"url": "...", "finding": "F3 (part 1)", "exists": true, "supports_claim": true, "note": "..."}}],
-  "word_counts": {{"part 1 / options": 123}},
   "failures": [{{"rule": "...", "where": "...", "why": "..."}}]}}
 List every link once per Finding that cites it. `failures` is empty only when every rule holds.
 """
