@@ -254,11 +254,18 @@ class Leaves(MoveCheck):
         old = row["Old Check"]
         return old if old.endswith(".py") or "/" in old else ".".join(old.split(".")[-2:])
 
-    def find(self, what, row, where=None):
+    def names(self, row, check):
+        """True when a map's Check cell is this old Check: its module path (a proof-run module), or a path ending in
+        `::<Class>.<test>` or `::<test>`."""
         name = self.name_of(row)
+        if name.endswith(".py"):
+            return check in (name, row["New file"])
+        method = name.split(".")[-1]
+        return re.search(r"::(%s|%s)$" % (re.escape(name), re.escape(method)), check) is not None
+
+    def find(self, what, row, where=None):
         return [(m, h) for m, h in self.history() if h.get("What happened") == what and h.get("By") == "plan 33"
-                and (name in h.get("Check", "") or name.split(".")[-1] in h.get("Check", ""))
-                and (where is None or re.search(where, h.get("Why", "")))]
+                and self.names(row, h.get("Check", "")) and (where is None or re.search(where, h.get("Why", "")))]
 
     @run_scoped
     def test_moved_checks_have_a_moved_in_row_linking_the_old_map(self):
@@ -276,7 +283,7 @@ class Leaves(MoveCheck):
             if not self.find("moved in", row, pattern):
                 bad.append("%s: no moved in row from %s" % (row["Old Check"], old_path))
             labels = [c.get("Labels", "") for _, c in self.checks() if c.get("Check", "").startswith(row["New file"])
-                      and self.name_of(row).split(".")[-1] in c.get("Check", "")]
+                      and self.names(row, c.get("Check", ""))]
             if not any(row["Label"] in l for l in labels):
                 bad.append("%s: its Checks row does not carry %r" % (row["Old Check"], row["Label"]))
         self.note("\n".join(bad))
@@ -307,7 +314,8 @@ class Leaves(MoveCheck):
             hits = self.find(what, row)
             if not hits or not all(len(h["Why"].split()) >= 4 for _, h in hits):
                 bad.append("%s: no %s row with a reason" % (row["Old Check"], what))
-            if any(self.name_of(row) in c.get("Check", "") for _, c in self.checks()):
+            if any(c.get("Check", "").startswith(module_path(row["Old Check"])) and self.names(row, c.get("Check", ""))
+                   for _, c in self.checks()):
                 bad.append("%s: still in a Checks table" % row["Old Check"])
         self.note("\n".join(bad))
         self.assertEqual(bad, [])
