@@ -5,5 +5,5 @@
 **List all:** `<command that prints every Check id, one per line, in the form of the Check column>`
 **Verify skill:** <path to the project's verify skill, or none>
 **Evidence:** <evidence folder>/
-**Builder tests:** <the Builder Tests place: a folder or glob>
-**Run builder tests:** `<command that runs only the Builder Tests>`
+**Builder tests:** <folder or glob>
+**Run builder tests:** <command>
