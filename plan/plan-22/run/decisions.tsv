@@ -1,0 +1,9 @@
+ts	phase	decision	why	evidence	result
+2026-12-09T05:39:05Z	frame	ran plan 22 under poteto-mode figure-it-out in worktree plan-22	user asked for poteto-mode, not /cross-execute; plan is a large multi-part change	plan/plan-22.md	open
+2026-12-09T05:39:05Z	harness	captured baselines before any change: pstack plugin hash, settings line, check script on today's tree	so every check reads old value against new value	pstack hash 8fbca668; check-before 74 failures; plan/plan-22/run/pstack.py	baseline saved
+2026-12-09T05:39:05Z	harness	exempted the adapter sentence from the Cursor-name check	existing copies keep that sentence with a repointed path, the plan's own precedent	skills/arena/SKILL.md:9	check flags only real items
+2026-12-09T05:39:05Z	frame	treat a glossary avoid-word as a hit only where a pstack line uses it for that glossary concept	swarm's worker and lane are pstack's own terms; renaming them would be a rewrite ADR 0021 rules out	GLOSSARY.md:118,146	decided
+2026-12-09T05:41:05Z	task-1	wrote claude-code.md Subagents section and ADAPTED.md myself before any delegate	every delegate depends on them; one writer for shared files	skills/third-party/pstack/claude-code.md, plan/plan-22/run/write_adapted.py	44 rows
+2026-12-09T05:41:05Z	harness	proved the check on pristine copies of the 15 new skills and the agent	a check that only ever sees adapted text could miss what it never fired on	check-pristine: 115 failures	caught every Current Delta item plus ketchup->bro and no-comments:22->why
+2026-12-09T05:41:05Z	harness	exempted ketchup borrowing bro's voice from the typed-only check	it reads bro for style and never starts it	skills/ketchup/SKILL.md:11	decided
+2026-12-09T05:41:05Z	task-5	no-comments:22 reads commits and PRs itself in place of /why	plan missed this caller; keeping the behavior matches how it treats every other why caller (NN1 over a silent removal)	skills/no-comments/SKILL.md:22	decided
