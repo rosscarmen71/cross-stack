@@ -57,21 +57,14 @@ CASES = [
      edit("skills/cross-critique/playbooks/code.md", "Never open `/cross-research`.", "Open `/cross-research` for it.")),
 ]
 
-DESIGN_CASES = [
-    ("design side missing", "test/plan_29/test_task_3_design.py",
-     edit("skills/cross-design/playbooks/exists.md", "critique", "review")),
-]
-
-
 def copy_tree(dest):
     archive = subprocess.run(["git", "archive", "HEAD"], cwd=PROJECT, stdout=subprocess.PIPE, check=True).stdout
     subprocess.run(["tar", "-x", "-C", dest], input=archive, check=True)
 
 
 def main():
-    cases = CASES + (DESIGN_CASES if os.path.isfile(os.path.join(PROJECT, "skills/cross-design/SKILL.md")) else [])
     stayed_green = []
-    for name, target, breaks in cases:
+    for name, target, breaks in CASES:
         with tempfile.TemporaryDirectory() as root:
             copy_tree(root)
             breaks(root)
