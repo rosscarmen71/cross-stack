@@ -7,7 +7,7 @@ import re
 import unittest
 
 from test.helpers.base import Check, added_lines, baseline, missing_in_order, path, section, run_scoped
-from test.plan_28 import REPLACED as PLAN_28_REPLACED
+from test.plan_28 import REPLACED as PLAN_28_REPLACED, other_specs as plan_28_specs
 
 FILE = "skills/cross-plan/SKILL.md"
 PRINCIPLES_LINE = re.compile(r"^\s*(\*\*Principles:\*\*|\*\*Principles\*\*:|Principles:)\s*(.*)$")
@@ -225,11 +225,13 @@ class CrossPlan(Check):
 
     @run_scoped
     def test_guard_section_4_gains_only_principles_lines(self):
-        """Guard: section 4's breakdown logic is unchanged; only Principles: lines are added."""
+        """Guard: section 4's breakdown logic is unchanged; only Principles: lines are added. Altered for plan 28
+        (plan/plan-28.md What Changes From Before): the lines its Sub-plans' Other Specs add or replace are allowed."""
         old = (section(baseline("2", FILE), r"^4\. Create The Roadmap", level=2) or "").splitlines()
         new = (section(self.require(FILE), r"^4\. Create The Roadmap", level=2) or "").splitlines()
-        missing = missing_in_order(old, new)
-        extra = [l for l in added_lines(old, new) if l.strip() and not PRINCIPLES_LINE.match(l)]
+        plan_28 = {l for task in (3, 4) for p in plan_28_specs(task) for l in p.text.splitlines()}
+        missing = [l for l in missing_in_order(old, new) if not any(l.startswith(r) for r in PLAN_28_REPLACED[FILE])]
+        extra = [l for l in added_lines(old, new) if l.strip() and not PRINCIPLES_LINE.match(l) and l not in plan_28]
         self.note("section 4: missing %r, added non-Principles lines %r" % (missing, extra))
         self.assertEqual(missing, [], "section 4 lost or changed lines")
         self.assertEqual(extra, [], "section 4 gained lines other than Principles: lines")

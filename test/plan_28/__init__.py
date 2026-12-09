@@ -65,7 +65,6 @@ REPLACED = {
         "* **`principle-shaping-or-settled-work`**:",
         "Principles: `principle-prefer-visual-explanation`.",
         "1. Show the user the `Task` list:",
-        "Principles: `principle-demonstrate-understanding`, `principle-get-specific`, `principle-get-measurable`, `principle-test-behavior-not-implementation`, `principle-shaping-or-settled-work`.",
         "For each `Task`, in id order:",
         "2. In the `road map` field of the plan created in step 0, add one row",
     ],

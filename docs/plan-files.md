@@ -66,7 +66,7 @@ If a requirement has no Check, the Coverage Map says so with a reason, and the r
 | What Changes From Before | Every way the project will work differently from today, surprises first | Step 2 |
 | How | The directions you gave for building it | Step 3 |
 | Context | One-line, tagged facts you gave that fit no other section but could affect decisions | Steps 0 to 3 |
-| Road Map | One row per Task: its Sub-plan, the files it may touch, what it waits for | Step 4 |
+| Road Map | One row per Task: what you can do after it, its Sub-plan, the files it may touch, what it waits for | Step 4 |
 | Road map evolution | A dated log of what a run did and changed | During execution |
 
 A Sub-plan has the same sections for one Task, except the Road Map. A Task's file scope is written only in the plan's Road Map.

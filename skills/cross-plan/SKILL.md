@@ -251,6 +251,8 @@ STEPS:
    * **Own demo.** The `Task` has at least one demo. If a visual demo is impractical, a spec file counts as the demo.
    * **File scope.** The `Task` lists the exact files it is allowed to create, change or delete. A `Task` that changes something other code uses (renaming, moving or changing a function, a file or a setting) also updates every place that uses it, and those places are part of its file scope.
    * **Task scope.** The `Task` states what is and is not included in it, and what it means for it to be done.
+   * **Usable.** The `Task` is narrow but complete: it ends with something the user can use or see, written as one line, "After this you can …". One agent can finish it in one chat. The first `Task` is the smallest version that works, and bigger tidying the user agreed to is its own `Task`, first (`principle-shaping-or-settled-work`).
+   * **Worth attacking.** When a `Task` had serious alternatives and its result is hard to change later, add one line saying so, as a hint for the build. Otherwise add none.
 2. Give each `Task` an id of the form `<plan-id>.<n>` (for example `7.1`, `7.2`), numbered in the order the `Tasks` were created.
 
 ### 4.2. Identify Dependencies
@@ -267,13 +269,13 @@ STEPS:
 
 ### 4.3. Approve The Breakdown
 
-Principles: `principle-prefer-visual-explanation`.
+Principles: `principle-prefer-visual-explanation`, `principle-ask-only-real-choices`.
 
 GOALS:
 * The user approves the list of `Tasks` before any `Sub-plan` is written.
 
 STEPS:
-1. Show the user the `Task` list: id, title, goal, file scope, task scope and `depends-on` for each one.
+1. Show the user the `Task` list: for each one, its id, title, what they can do after it, what it waits for, and any Worth attacking line. Say that this is also the list of PRs to expect, plus one last PR for the whole plan. File scopes stay in the road map, for the agents.
 2. **Explicitly ask the user if they approve the breakdown.** If not, ask what should change, update the `Task` list (repeating 4.1 and 4.2 as needed), and show it again. Repeat until the user approves.
 
 ### 4.4. Write The Sub-plans
@@ -287,7 +289,7 @@ GOALS:
 STEPS:
 >**Note: a big design choice that first turns up while writing a `Sub-plan` gets step 3.0 for that choice before the `Sub-plan` goes on.**
 
-For each `Task`, in id order:
+For each `Task`, in id order, write the `Sub-plan` yourself, with no helpers drafting it (`principle-use-helpers-on-purpose`):
 1. Create the `Sub-plan` file following the template at `./templates/sub-plan.md` at `project_root_folder/plan/plan-<id>/task-<n>.md`. Set its `status` to `writing in progress`.
 2. Fill in the `Sub-plan` fields from what is already known in the plan created in step 0:
    * `goal`, `out of scope`, `final state` and `final verification`: specific to this `Task`.
@@ -310,7 +312,7 @@ GOALS:
 
 STEPS:
 1. **Check coverage.** Confirm that every item in the plan's `current delta` and `final verification` is covered by at least one `Task`. Show the user anything uncovered, and add or update `Tasks` (back to 4.1) until everything is covered.
-2. In the `road map` field of the plan created in step 0, add one row to the table for every `Task`: its id, title, `Sub-plan` path, file scope, `depends-on` and whether it can run in parallel.
+2. In the `road map` field of the plan created in step 0, add one row to the table for every `Task`: its id, title, what the user can do after it, `Sub-plan` path, file scope, `depends-on` and whether it can run in parallel.
 3. Leave `road map evolution` empty. It is a log that the Execution Agent adds to if the road map changes during execution.
 
 ## 5. Define The Permissions

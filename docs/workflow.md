@@ -40,7 +40,7 @@ From step 0, `/cross-plan` opens the plan in the **Plan View**, one page in your
 | 1. What | An interview, then one or more demos of the finished result | Answer, then say what is wrong with the demos until nothing is |
 | 2. Delta | Claude reads the code and writes down the gap between today and the demos | Nothing |
 | 3. How | An interview about how it should be built, then about what must hold no matter what. If a big design choice is open, you're offered a `/cross-design` session first. | Answer. Each non-negotiable gets a way to verify it |
-| 4. Tasks | The work is split into Tasks, each with the files it may touch, the Tasks it waits for, a Sub-plan and its own demos | Approve the breakdown, then each Task's demos |
+| 4. Tasks | The work is split into Tasks, each ending with something you can use or see, with the Tasks it waits for, a Sub-plan and its own demos | Approve the breakdown, then each Task's demos |
 | 5. Permissions | Questions about risky work only, such as deleting data | Answer. Often there are none |
 | 6. Finalize | Loose ends are swept up, then everything is shown to you once more | Approve each Task, then the whole plan |
 
@@ -49,7 +49,7 @@ From step 0, `/cross-plan` opens the plan in the **Plan View**, one page in your
 | When | What you see | What your yes means |
 |---|---|---|
 | Step 1 | Each demo of the finished result | "This is the result I want." Every later Check is written from these demos. |
-| Step 4 | The list of Tasks with their file scopes and dependencies | "This is how the work may be split." |
+| Step 4 | The list of Tasks: what you can do after each, and what it waits for | "This is how the work may be split." |
 | Step 4 | Each Task's own demos | "This is what this one Task must show." |
 | Step 6 | Each Task's Sub-plan | "This Task may be built as written." |
 | Step 6 | The whole plan | "Execute this." The status becomes `approved`. |
