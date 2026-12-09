@@ -1,7 +1,7 @@
 # Conjure Examples
 
 ## When To Use
-The brief gives a part the Output Type `examples`: given by the caller, inferred, or as the closest fit. It is inferred from "come up with examples", "different ways" or "what do others do". It is also inferred from "not sold on this", "is this how it's done" or "would I need …", where it runs after `standards`.
+The brief gives a part the Output Type `examples`: given by the caller, inferred, or as the closest fit. It is inferred from "come up with examples", "different ways" or "what do others do". It is also inferred from "not sold on this", "is this how it's done" or "would I need …", where it runs after `best-practice`.
 
 An `examples` section gives real cases, with references.
 
@@ -17,20 +17,7 @@ This file is read by the researcher sub-agent for one part's `examples` section.
 7. **Write the section** in the Output Shape below, then run the Checks.
 
 ## Output Shape
-```
-### examples
-
-<Finding F<n>: who did what, with the link that shows it>
-  Relation: <how this case relates to the request, in one line>
-<… one Finding per case>
-
-Pattern: <what the cases share, and where they differ, by Finding id>
-```
-
-* **Count:** 3–6 real cases in a `broad` part. In a `narrow` part, at least 1 case and at most 6.
-* **Each case:** what they did, its link, and how it relates to the request.
-* **Ends with:** the pattern across the cases.
-* **Closest fit:** when the brief marks `examples` as the closest fit, the heading reads `### examples (closest fit)`.
+Lay out the section as `templates/examples.md` gives. When the sources show camps, show each with the camp block in `source-rules.md`.
 
 ## Checks
 Before handing the section back, check each line. Fix any that fails.

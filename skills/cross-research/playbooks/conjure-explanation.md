@@ -16,24 +16,7 @@ This file is read by the researcher sub-agent for one part's `explanation` secti
 6. **Write the section** in the Output Shape below, then run the Checks.
 
 ## Output Shape
-```
-### explanation
-
-Finding: <the finding being explained, in one line>
-
-<the Findings behind the chain>
-
-1. <first step of the causal chain> (F<n>)
-2. <next step, following from step 1> (F<n>)
-<… one line per step, each naming its Finding>
-
-So what: <one line on what this means for the request>
-```
-
-* **Count:** one finding, then a causal chain with every step sourced, of at least 1 step, in any part.
-* **Each step:** one line that follows from the step before, naming the Finding it rests on.
-* **Ends with:** a one-line "so what".
-* **Closest fit:** when the brief marks `explanation` as the closest fit, the heading reads `### explanation (closest fit)`.
+Lay out the section as `templates/explanation.md` gives. When the sources show camps, show each with the camp block in `source-rules.md`.
 
 ## Checks
 Before handing the section back, check each line. Fix any that fails.

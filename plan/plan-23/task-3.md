@@ -1,6 +1,6 @@
 # Sub-plan: The line in every agent
 
-**plan-id:** 23  ·  **task-id:** 23.3  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 23  ·  **task-id:** 23.3  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 
 **depends-on:** 23.1

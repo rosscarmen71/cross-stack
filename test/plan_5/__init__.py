@@ -13,7 +13,8 @@ FOLDER = "skills/cross-research/playbooks"
 SKILL = "skills/cross-research/SKILL.md"
 AGENT = "agents/cross-research-chef/AGENT.md"
 SCOPES = ["narrow", "broad"]
-TYPES = ["principles", "best-practices", "standards", "examples", "options", "explanation", "answer"]
+# The Output Types that keep a conjure playbook (Task 27.4 replaced best-practices, standards and options).
+TYPES = ["principles", "examples", "explanation", "answer"]
 SCOPE_FILES = ["%s/scope-%s.md" % (FOLDER, s) for s in SCOPES]
 CONJURE_FILES = ["%s/conjure-%s.md" % (FOLDER, t) for t in TYPES]
 NINE = SCOPE_FILES + CONJURE_FILES
