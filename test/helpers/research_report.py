@@ -40,14 +40,6 @@ HANDOFF = re.compile(r"Part (\d+)·F(\d+)")
 LOCAL_ID = re.compile(r"(?<![\w·])F(\d+)\b(?![ -]?(?:score|measure))")
 
 
-def words(text):
-    """Words of Markdown text as a reader counts them: link targets and table rows are not counted."""
-    kept = [l for l in text.splitlines() if not re.match(r"^\s*\|", l)]
-    plain = re.sub(r"\]\([^)]*\)", "]", "\n".join(kept))
-    plain = re.sub(r"[#*_`>|\[\]]", " ", plain)
-    return [w for w in plain.split() if re.search(r"\w", w)]
-
-
 def sentences(text):
     """Sentences of a short paragraph (split after . ! ? followed by space and a capital, digit or quote)."""
     t = re.sub(r"\s+", " ", re.sub(r"[*_`]", "", text)).strip()
