@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 A Verification Layer is for use while building, not only at the end. Design Checks so that any subset runs on its own: one Task's Checks, one feature's Checks, one Check. An executor who has finished Task 3 of 7 must be able to run Task 3's Checks and learn whether that piece is right before touching Task 4.
 
-That requires modularity. A Check depends only on the behavior it asserts and the fixtures it sets up, never on another Check having run first or on the whole plan being complete. Group Checks by the Task and the `final verification` item they prove, name them so that group is selectable from the runner, and record the per-group run command in the Coverage Map.
+That requires modularity. A Check depends only on the behavior it asserts and the fixtures it sets up, never on another Check having run first or on the whole plan being complete. Group Checks by the Task and the `final verification` item they prove, name them so that group is selectable from the runner, and record the per-group run command in the Coverage Map. In a one-set project, label each Check with its Task instead, so `check-coverage-maps --task` prints that group's run commands.
 
 Then run them that way. Place a verification point wherever a meaningful piece of work is complete, wherever separately built pieces first meet, and once at the end. Where the points go inside a piece of work is decided when that work is broken down, not fixed in advance.
 

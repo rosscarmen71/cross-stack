@@ -21,7 +21,8 @@ Plan files are everything under plan/plan-*. Any other folder named plan is prod
 
 The Verification Layer's paths come from every plan/plan-*/verification-layer-paths.txt
 in the project root, written by the Execution Agent after step 2: one path per line,
-relative to the project root, and `command: <command>` lines for commands that run Checks.
+relative to the project root, and `command: <command>` lines for commands that run Checks. In a one-set
+project the paths include coverage/, every Area folder and every Check file outside them.
 
 An entry's file list is plan/plan-*/file-scopes/<worktree folder>.txt, written by the
 Execution Agent when it starts the entry: one path, folder or glob per line, relative to the
@@ -260,7 +261,7 @@ def main():
     if tool == "Read":
         target = tool_input.get("file_path", "")
         if target and in_layer(absolute(target, cwd), layer):
-            deny(refused + "the Verification Layer, the Coverage Map and the Evidence are never opened by the agent doing the work.")
+            deny(refused + "the Verification Layer, its Coverage Maps and the Evidence are never opened by the agent doing the work.")
         return
 
     if tool in SEARCH_TOOLS:

@@ -1,0 +1,53 @@
+* 0ddaedc test(plan-2): build the Verification Layer (HEAD -> cross/plan-2)
+| 
+|  test/coverage/books.md           |  3 ++-
+|  test/coverage/lending.md         | 21 ++++++++++-----
+|  test/coverage/whole-app.md       |  2 ++
+|  test/lending/test_lending.py     | 54 ++++++++++++++++++++------------------
+|  test/support.py                  | 37 ++++++++++++++++++++------
+|  test/test_returns.py             |  9 ++++---
+|  test/whole-app/test_whole_app.py | 40 ++++++++++++++++++++++++++++
+|  7 files changed, 123 insertions(+), 43 deletions(-)
+* cba3af4 Plan 2, approved (main)
+| 
+|  plan/plan-2.md        | 43 +++++++++++++++++++++++++++++++++++++++++++
+|  plan/plan-2/task-1.md | 12 ++++++++++++
+|  2 files changed, 55 insertions(+)
+* cb57e26 A test added by hand ()
+| 
+|  test/test_returns.py | 17 +++++++++++++++++
+|  1 file changed, 17 insertions(+)
+*   7e6b97f Merge plan 1 ()
+|\  
+| * 9545b4e Build plan 1 (cross/plan-1)
+| | 
+| |  shelf.py | 25 +++++++++++++++++++++++++
+| |  1 file changed, 25 insertions(+)
+| * 2561bbe test(plan-1): build the Verification Layer ()
+|/  
+|   
+|    test/__init__.py             |  0
+|    test/books/__init__.py       |  0
+|    test/books/test_books.py     | 20 ++++++++++++
+|    test/coverage/books.md       | 19 +++++++++++
+|    test/coverage/layer.md       |  7 ++++
+|    test/coverage/lending.md     | 25 +++++++++++++++
+|    test/coverage/whole-app.md   | 15 +++++++++
+|    test/evidence/.gitignore     |  1 +
+|    test/lending/__init__.py     |  0
+|    test/lending/test_lending.py | 49 ++++++++++++++++++++++++++++
+|    test/list_checks.py          | 37 +++++++++++++++++++++
+|    test/support.py              | 69 ++++++++++++++++++++++++++++++++++++++++
+|    test/whole-app/__init__.py   |  0
+|    13 files changed, 242 insertions(+)
+* 53fef8f Shelf, before plan 1 ()
+  
+   .gitignore            |  1 +
+   README.md             |  5 +++++
+   plan/plan-1.md        | 43 +++++++++++++++++++++++++++++++++++++++++++
+   plan/plan-1/task-1.md | 10 ++++++++++
+   plan/plan-1/task-2.md | 14 ++++++++++++++
+   shelf.py              |  1 +
+   6 files changed, 74 insertions(+)
+
+== git status ==

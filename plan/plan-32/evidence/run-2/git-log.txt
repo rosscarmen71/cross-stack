@@ -1,0 +1,23 @@
+* 2ec242d test(plan-2): build the Verification Layer (HEAD -> cross/plan-2)
+| 
+|  test/plan-2-coverage.md                 | 22 ++++++++++++++++
+|  test/plan_2/__init__.py                 |  0
+|  test/plan_2/evidence.py                 | 16 ++++++++++++
+|  test/plan_2/test_task_1_balance_text.py | 43 +++++++++++++++++++++++++++++++
+|  4 files changed, 81 insertions(+)
+* 8228019 Ledger, filed by plan (main)
+  
+   .gitignore                         |  1 +
+   README.md                          |  5 +++++
+   ledger.py                          | 12 +++++++++++
+   plan/plan-1.md                     | 21 +++++++++++++++++++
+   plan/plan-1/task-1.md              |  7 +++++++
+   plan/plan-2.md                     | 40 ++++++++++++++++++++++++++++++++++++
+   plan/plan-2/task-1.md              | 11 ++++++++++
+   test/__init__.py                   |  0
+   test/plan-1-coverage.md            | 14 +++++++++++++
+   test/plan_1/__init__.py            |  0
+   test/plan_1/test_task_1_entries.py | 15 ++++++++++++++
+   11 files changed, 126 insertions(+)
+
+== git status ==

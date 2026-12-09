@@ -1,6 +1,6 @@
 # Sub-plan: Builds and judges read the one set
 
-**plan-id:** 32  ·  **task-id:** 32.3  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 32  ·  **task-id:** 32.3  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 **depends-on:** 32.2
 

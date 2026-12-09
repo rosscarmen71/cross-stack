@@ -19,7 +19,7 @@ Update the project's Verification Layer so that it passes if and only if the pro
 * **Only the Verification Layer.** Never edit product code, plans, Sub-plans or demos. The scope is Checks, their fixtures and helpers, the Coverage Map, and the verify skill.
 * **Never weaken a Check.** Follow `principle-never-weaken-a-check` on every edit to an existing Check.
 * **Every item is covered.** Every `final verification` item of the plan and of every given Task is in the Coverage Map with at least one Check, or is reported as uncovered with a reason.
-* **Red first.** Every new or altered Check fails now for the right reason. Every untouched existing Check still passes. The one exception is a **guard Check**: a Check for an item that is already true and must stay true (for example "no other file is changed" or "the license file stays unchanged"). A guard Check passes now and must fail if the item is broken. A guard that holds only while its plan runs (it compares files with a snapshot taken before that plan) is marked run-scoped, so it goes quiet once its plan is `done`. Never make a Check fail artificially.
+* **Red first.** Every new or altered Check fails now for the right reason. Every untouched existing Check still passes. The one exception is a **guard Check**: a Check for an item that is already true and must stay true (for example "no other file is changed" or "the license file stays unchanged"). A guard Check passes now and must fail if the item is broken. A guard that holds only while its plan runs (it compares files with a snapshot taken before that plan) is labelled `run-only · plan <id>` in a one-set project and deleted when its plan finishes (`./playbooks/one-set.md`, When A Plan Finishes). In a project filed by plan it is marked run-scoped, so it goes quiet once its plan is `done`. Never make a Check fail artificially.
 * **Reviewable.** Every Check writes Evidence to a named location.
 * **Impartial judge.** Coverage is confirmed by a fresh judge that sees only files, never this agent's reasoning or history.
 
@@ -34,6 +34,20 @@ Update the project's Verification Layer so that it passes if and only if the pro
 If none are given, the judge runs on the parent model with no extra requirements, and a dispute is fixed and judged again up to 3 times.
 
 ## Output
+
+In a project that uses the one set (step 1.5):
+
+```
+<verification home>/                      ← where the project keeps tests, else project_root/test/
+├── coverage/
+│   ├── layer.md                          ← the Layer File, in the shape of ./templates/layer.md
+│   └── <area>.md                         ← one Coverage Map per Area, in the shape of ./templates/coverage-map.md
+├── <area>/                               ← the Checks this skill writes, in the project's own framework and naming
+└── <evidence folder>/                    ← the project's results folder, else test/evidence/ (never committed)
+    └── <area>/<check>/                   ← Evidence of the latest run of each Check
+```
+
+In a project filed by plan:
 
 ```
 <verification home>/                      ← where the project keeps tests, else project_root/test/
@@ -65,6 +79,7 @@ STEPS:
 2. Record whether a pre-existing location for verification was found. Step 3 depends on this answer as it was **at the start of this step**.
 3. If no location exists, create `project_root/test/` as the verification home.
 4. Pick the Evidence folder: the project's existing results folder if it has one, else `<verification home>/evidence/`. If it is not already ignored by git, put a `.gitignore` containing `*` inside the Evidence folder itself. Never edit the project's own `.gitignore`, since it is outside the Verification Layer and may be part of what the plan changes.
+5. **Tell the layout**, in the verification home: `coverage/layer.md` means the project uses the **one set**. `plan-<id>-coverage.md` files and no Layer File mean it is **filed by plan**. Both mean it is **half moved**: stop before writing anything, name the Layer File and every `plan-<id>-coverage.md`, and tell the user the project is half moved. Neither means it gets the one set from scratch.
 
 ## 2. Read The Plan And Tasks
 
@@ -83,11 +98,10 @@ GOALS:
 * A complete list of Checks to add, alter and remove, each tied to a `final verification` item.
 
 STEPS:
-1. Choose the playbook:
-   * No pre-existing location in step 1 → `./playbooks/from-scratch.md`.
-   * A pre-existing location, and the plan or Tasks do **not** say to start from scratch → `./playbooks/from-existing.md`.
-   * A pre-existing location, and the plan or Tasks **do** say to start from scratch → `./playbooks/from-scratch.md`.
-   * None of the above fits → `./playbooks/from-existing.md`.
+1. Choose the playbook by the layout from step 1.5:
+   * One set → `./playbooks/one-set.md`.
+   * Filed by plan → `./playbooks/from-existing.md`, exactly as before, even when the plan or Tasks say to start from scratch, so the project is never half moved.
+   * Neither → `./playbooks/from-scratch.md`, which builds the one set and sorts in any tests the project already has.
 2. Copy the playbook's steps into the to-do list and run them.
 3. Keep the returned **Check list**: every Check to add, alter or remove, with its `final verification` item, Task, kind (automated or visual) and Evidence location.
 
@@ -98,7 +112,7 @@ GOALS:
 * Every batch is in the to-do list.
 
 STEPS:
-1. Apply `principle-decompose-tasks`: group the Check list into batches, normally one per Task of the plan plus one for plan-level items, split further where a Task has many Checks.
+1. Apply `principle-decompose-tasks`: group the Check list into batches. In a one-set project, normally one per Area, with every Check labelled with its Task so that `check-coverage-maps --task` still runs each Task's Checks on their own. In a project filed by plan, normally one per Task of the plan plus one for plan-level items. Split further where a batch has many Checks.
 2. For each batch, list the files it creates or changes. Mark two batches **sequential** if they touch the same file or one needs a fixture or helper the other creates. Mark every other pair **parallel-safe**. Shared helpers are their own batch, done first. The Coverage Map already exists from the playbook.
 3. Add every batch to the to-do list in an order that respects the sequential marks. Whether parallel-safe batches are fanned out to sub-agents is decided by the executing agent, following `principle-use-helpers-on-purpose`, not by this skill.
 
@@ -112,10 +126,10 @@ For each Check, in to-do order:
 1. Take its `final verification` item and re-read the spec row or demo it comes from.
 2. Write or change the Check in the project's existing framework, folder layout and naming. Assert what a user can observe (`principle-test-behavior-not-implementation`), and reach the code through stable entry points, such as running the app, calling its CLI or HTTP endpoints, or importing from the package's public entry, never through an internal file path unless there is no other way, so that moving or renaming files rarely breaks a Check. For a visual Check, drive the real app through the demo's flow with the project's verify skill and capture at the demo's points (`principle-prefer-visual-verification`).
    Use the pieces the plan names, and report code that is hard to reach instead of asking for it to be reshaped (`principle-shaping-or-settled-work`).
-3. Make the Check write its Evidence to `<evidence folder>/plan-<id>/<task-n or plan>/<check>/`.
+3. Make the Check write its Evidence to `<evidence folder>/<area>/<check>/` in a one-set project, or `<evidence folder>/plan-<id>/<task-n or plan>/<check>/` in a project filed by plan.
 4. Run that Check on its own (`principle-incremental-verification`). Confirm it fails, and that the failure message names the missing behavior. For a guard Check, confirm it passes now, then confirm it would fail by breaking the item in a scratch copy, never in the project. If it errors or fails for another reason, fix the Check, never by weakening it.
-5. Record it in the Coverage Map: item, Check, run command, Evidence location, status (`new`, `guard`, `existing-cited`, `altered` or `removed`).
-6. For a removal, delete the Check and mark it `removed` in the map with the `final verification` item that made it obsolete.
+5. Record it. In a one-set project, its row in its Area's Coverage Map (Check, what it requires today, run command, Evidence location, labels) and one history row at the bottom of that map for each change, as `./playbooks/one-set.md` says: `added`, `reused`, `changed` or `repaired`. Never edit an old history row. In a project filed by plan, record it in the Coverage Map: item, Check, run command, Evidence location, status (`new`, `guard`, `existing-cited`, `altered` or `removed`).
+6. For a removal, delete the Check. In a one-set project, also delete its row and add a `removed` history row with the plan and its What Changes From Before line, keeping every old history row. In a project filed by plan, mark it `removed` in the map with the `final verification` item that made it obsolete.
 
 ## 6. Prove Red And Judge
 
@@ -125,7 +139,7 @@ GOALS:
 
 STEPS:
 1. **Run the whole layer.** Every Check that was not added or altered still passes. Every guard Check passes. Every other new or altered Check fails for the right reason. Fix anything else under step 5's rules and re-run.
-2. **Run each Task's Checks on their own**, using the per-Task commands in the Coverage Map, and confirm each group runs without the others.
+2. **Run each Task's Checks on their own**, using the per-Task commands in the Coverage Map, and confirm each group runs without the others. In a one-set project, step 6.1 runs the Layer File's `Run all`, which ends with `check-coverage-maps`, so a failing checker is a failing layer; a Task's commands are what `check-coverage-maps <verification home> --task <task id>` prints.
 3. **Spawn the judge** as a fresh sub-agent on the `judge model` from step 0. Give it only paths: the plan and Sub-plans, every demo and spec, the Coverage Map, the Verification Layer's files, and the Evidence of the run from step 6.1. Add the `judge requirements`. Give it no summary, reasoning or history of your own. Ask it to return:
    * for each `final verification` item: `covered`, `partial` or `uncovered`, with a reason;
    * for each new or altered Check: `red for the right reason`, `red for the wrong reason` or `green`, with a reason, and for each guard Check whether it really is already true and would catch a break;
@@ -140,10 +154,11 @@ GOALS:
 STEPS:
 Return a summary with exactly these parts and nothing else:
 1. The command that runs the whole layer, and the command for each Task's Checks.
-2. The path to the Coverage Map.
+2. The path to the Coverage Map. In a one-set project, the path to every Coverage Map it changed, and to the Layer File.
 3. The Checks added, altered and removed, each with its `final verification` item.
 4. The red-first result, one line per Check: name · `existing`, `guard` or `new` · `pass` or `fail`.
 5. Any judge dispute still open, with the judge's reason.
+6. In a one-set project, every Missed Impact: an old Check the plan would change or make wrong with no line of What Changes From Before, left as it is, for the user to decide. The plan is not finished until the user answers.
 
 ## Principles
 

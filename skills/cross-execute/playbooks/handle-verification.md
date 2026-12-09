@@ -17,7 +17,7 @@ Apply `principle-incremental-verification`.
 3. **Brief it with facts and paths only**, never an explanation, reasoning or opinion of your own:
    * the goal of the plan;
    * the project root, the folder to run in, and the branch and commit to verify;
-   * the paths to the plan, the Sub-plans involved, the Coverage Map and `plan/plan-<id>/verdicts/`;
+   * the paths to the plan, the Sub-plans involved, the Coverage Map (in a one-set project, `coverage/`, which holds the Layer File and every Area's Coverage Map) and `plan/plan-<id>/verdicts/`;
    * the `final verification` items expected to be met by now, or the Tasks named in the entry;
    * inside a Task, the list of Actionable Items, each marked executed or not yet executed;
    * whether this is a Task's own verification or the final verification, where nothing is excused;

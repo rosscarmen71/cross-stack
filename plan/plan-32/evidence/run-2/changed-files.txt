@@ -1,0 +1,5 @@
+== main...cross/plan-2 ==
+A	test/plan-2-coverage.md
+A	test/plan_2/__init__.py
+A	test/plan_2/evidence.py
+A	test/plan_2/test_task_1_balance_text.py
