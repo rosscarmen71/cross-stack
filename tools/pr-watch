@@ -151,6 +151,15 @@ def plan_of(head):
     return int(match.group(1))
 
 
+def move_pr_number(project, plan_id):
+    """The number of the plan's Move PR, as the run recorded it in plan/plan-<id>/prs/move.md, else None."""
+    path = project / "plan" / ("plan-%d" % plan_id) / "prs" / "move.md"
+    if not path.is_file():
+        return None
+    match = re.search(r"/pull/(\d+)|#(\d+)", path.read_text(encoding="utf-8"))
+    return int(match.group(1) or match.group(2)) if match else None
+
+
 def handled(project, plan_id):
     path = project / "plan" / ("plan-%d" % plan_id) / "pr-events.md"
     if not path.is_file():
@@ -192,13 +201,15 @@ class Watcher:
         events, watching = [], False
         for plan_id in self.plan_ids:
             log = handled(self.project, plan_id)
-            mine = sorted((p for p in prs if plan_of(p.get("headRefName")) == plan_id), key=lambda p: p["number"])
+            move = move_pr_number(self.project, plan_id)
+            mine = sorted((p for p in prs if plan_of(p.get("headRefName")) == plan_id or p["number"] == move),
+                          key=lambda p: p["number"])
             finished = any(p["headRefName"] == "cross/plan-%d" % plan_id and p["state"] == "MERGED"
                            and "merged:%d" % p["number"] in log for p in mine)
             watching = watching or not mine or any(p["state"] == "OPEN" for p in mine)
             for pr in mine:
                 found = pr_events(pr, log, () if finished else self.details(pr))
-                if pr["state"] == "OPEN" and pr["headRefName"] == "cross/plan-%d" % plan_id:
+                if pr["state"] == "OPEN" and (pr["headRefName"] == "cross/plan-%d" % plan_id or pr["number"] == move):
                     found += main_moved(self.project, pr, log)
                 events += sorted(found, key=lambda e: ORDER.index(e.id.split(":")[0]))
         return events, watching

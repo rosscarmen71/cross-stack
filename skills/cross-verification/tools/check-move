@@ -18,6 +18,13 @@ Lines deleted with a Check sorted `removed` or `last result` (its method, its de
 are part of deleting that Check, not an edit of the file.
 It prints the numbers and one ✗ line per problem, and exits 1 on any. It writes nothing in the project, and runs
 Python with -B so that no bytecode is written either. Python 3 standard library only.
+
+Any other project, and any framework: when the sorting table has the header lines `Old run: <the old whole-layer
+command>` and `Runner: <runner file>`, the results are read only from Run Records (cross-verification's
+templates/run-record.md). The runner file is copied into the throwaway worktree, the old command runs there twice with
+it, the Layer File's `Run all` runs once now, and the three records are compared. A table without those lines is read
+the way plan 33's unittest moves are. A Check sorted `expected red` belongs to a plan not built yet, is counted apart
+and never has to pass; exit 2 means the Layer File's `Run all` writes no Run Record.
 """
 
 import argparse
@@ -28,6 +35,7 @@ import importlib.util
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -45,7 +53,11 @@ NUMBERS = (("moved", "moved"), ("sorted in", "sorted in"), ("moved, not run", "m
            ("repaired", "repaired"), ("last result", "last result"), ("removed", "removed"),
            ("real bug", "real bugs"), ("unclear", "unclear"))
 
-IMPORT_LINE = re.compile(r"\s*(import\s+\S|from\s+\S+\s+import\b)")
+IMPORT_LINE = re.compile(r"\s*(import\s+\S|from\s+\S+\s+import\b|\}\s*from\s+['\"])")
+REQUIRE_LINE = re.compile(r"\brequire\(")
+HEADER_LINE = re.compile(r"^[\s>*\-]*\**(Old run|Runner)\**:\**\s*(.+?)\s*$")
+LEAVES_RECORD = LEAVES + ("expected red",)
+NUMBERS_RECORD = NUMBERS + (("expected red", "expected red"),)
 PATH_TOKEN = re.compile(r"[\w.\-<>{}%*]+(?:[/.][\w.\-<>{}%*]+)+/?")
 MOVED_TEXT = re.compile(r"plan[_-]\d+|evidence")
 
@@ -97,6 +109,16 @@ def load_coverage_maps_tool():
     sys.modules[loader.name] = module
     loader.exec_module(module)
     return module
+
+
+def read_header(path):
+    """The `Old run:` and `Runner:` lines of the sorting table, by name."""
+    found = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        hit = HEADER_LINE.match(line)
+        if hit and hit.group(1) not in found:
+            found[hit.group(1)] = hit.group(2).strip().strip("`").strip()
+    return found
 
 
 def strip(cell):
@@ -251,6 +273,9 @@ class Move:
     problems: list = field(default_factory=list)
     known: set = field(default_factory=set)
     missing: set = field(default_factory=set)
+    record: bool = False
+    now: tuple = None
+    swaps: list = field(default_factory=list)
 
     def problem(self, text):
         self.problems.append("✗ " + text)
@@ -272,6 +297,84 @@ def history_rows(move, row, check):
         hits += [(cmap, h) for h in cmap.history if h.get("Check") in names and h.get("What happened") == want]
     in_area = [h for h in hits if row.area in (h[0].area, h[0].path.stem)]
     return in_area or hits, names
+
+
+def layer_run_all(home):
+    """The command of the Layer File's `Run all` line, or None."""
+    layer = home / "coverage" / "layer.md"
+    if not layer.is_file():
+        return None
+    for line in layer.read_text(encoding="utf-8").splitlines():
+        hit = re.match(r"\*\*Run all:\*\*\s*`(.+)`\s*$", line.strip())
+        if hit:
+            return hit.group(1)
+    return None
+
+
+def attach(command, runner):
+    """(the old command with the runner attached, extra environment) by the kind of runner file."""
+    if runner.suffix == ".mjs":
+        reporter = "--test-reporter=%s" % shlex.quote(str(runner))
+        if re.search(r"--test\b", command):
+            return re.sub(r"--test\b", lambda _: "--test " + reporter, command, count=1), {}
+        return command + " " + reporter, {}
+    if "pytest" in runner.read_text(encoding="utf-8")[:1500]:
+        folder = str(runner.parent)
+        env = {"PYTHONPATH": folder + os.pathsep + os.environ.get("PYTHONPATH", "")}
+        return re.sub(r"\bpytest\b", lambda _: "pytest -p %s" % runner.stem, command, count=1), env
+    return "%s %s" % (shlex.quote(sys.executable), shlex.quote(str(runner))), {}
+
+
+def run_for_record(folder, command, scratch, tag, reverse=False, extra=None):
+    """Run a command in folder with its runner and return the Run Record's Checks."""
+    out = os.path.join(scratch, tag + ".json")
+    env = dict(os.environ, RUN_RECORD_PATH=out, PYTHONDONTWRITEBYTECODE="1", **(extra or {}))
+    if reverse:
+        env["RUN_RECORD_REVERSE"] = "1"
+    proc = subprocess.run(command, shell=True, cwd=str(folder), capture_output=True, text=True, env=env)
+    if not os.path.exists(out):
+        raise RuntimeError("the run in %s wrote no Run Record: %s"
+                           % (folder, (proc.stderr or proc.stdout).strip()[-400:]))
+    with open(out, encoding="utf-8") as handle:
+        return json.load(handle)["checks"]
+
+
+def result_of(entry, second=False):
+    """`pass` or the entry's own result, with untrusted counted as passed once."""
+    if entry["result"] == "untrusted":
+        return "fail" if second else "pass"
+    return entry["result"]
+
+
+def collect_old_records(move, old_root, plan, git, command, extra, scratch):
+    """The old Checks and their two before results, read from two Run Records of the old command."""
+    files = set((git.run("ls-tree", "-r", "--name-only", move.before) or "").splitlines())
+    first = run_for_record(old_root, command, scratch, "before-1", extra=extra)
+    second = run_for_record(old_root, command, scratch, "before-2", reverse=True, extra=extra)
+    again = {e["id"]: e for e in second}
+    checks = {}
+    for entry in first:
+        path, _, name = entry["id"].partition("::")
+        check = OldCheck(entry["id"], path, name)
+        check.before = [result_of(entry), result_of(again[entry["id"]], True) if entry["id"] in again else "fail"]
+        check.record = entry
+        checks[entry["id"]] = check
+    collected_files = {c.file for c in checks.values()}
+    for row in move.rows:
+        if row.old in checks:
+            continue
+        path, _, name = row.old.partition("::")
+        if path in files and path not in collected_files:
+            checks[row.old] = OldCheck(row.old, path, name, proof_run=True)
+    move.known = set(checks)
+    if plan:
+        old_map = old_root / move.home_rel / ("plan-%s-coverage.md" % plan)
+        named = old_map.read_text(encoding="utf-8") if old_map.is_file() else ""
+        labelled = {r.old for r in move.rows if re.search(r"(^|; |· )plan %s\b" % re.escape(plan), r.label)}
+        checks = {k: c for k, c in checks.items()
+                  if plan_of_path(c.file) == plan or k in labelled
+                  or (c.name and c.name in named and c.file in named)}
+    return checks
 
 
 def collect_old(move, old_root, plan, git):
@@ -317,6 +420,8 @@ def run_before(move, old_root, checks):
 
 
 def new_id(row, check):
+    if "::" in check.id:
+        return "%s::%s" % (row.new_file, check.name) if check.name else row.new_file
     return "%s.%s" % (path_module(row.new_file), check.name) if check.name else path_module(row.new_file)
 
 
@@ -338,9 +443,12 @@ def check_rows(move, checks):
             move.problem('"%s" has no new place and no removed row.' % old_id)
             move.missing.add(old_id)
             continue
-        if row.leaf not in LEAVES:
-            move.problem('"%s" is sorted "%s", which is not one of: %s.' % (old_id, row.leaf, ", ".join(LEAVES)))
+        leaves = LEAVES_RECORD if move.record else LEAVES
+        if row.leaf not in leaves:
+            move.problem('"%s" is sorted "%s", which is not one of: %s.' % (old_id, row.leaf, ", ".join(leaves)))
             continue
+        if row.leaf == "expected red" and not_new_in_baseline(move, row, old_id):
+            move.problem('"%s" is called Expected Red, but its plan\'s baseline says it is not new.' % old_id)
         hits, _ = history_rows(move, row, check)
         if not hits or (row.leaf not in GONE and not row.new_file):
             move.problem('"%s" has no new place and no removed row.' % old_id)
@@ -352,6 +460,20 @@ def check_rows(move, checks):
     return found
 
 
+def not_new_in_baseline(move, row, old_id):
+    """True when the baseline of the Check's plan lists it as existing or guard."""
+    hit = re.search(r"plan (\d+)", row.label)
+    plan = hit.group(1) if hit else plan_of_path(row.old)
+    baseline = move.root / "plan" / ("plan-%s" % plan) / "verdicts" / "baseline.md" if plan else None
+    if not baseline or not baseline.is_file():
+        return False
+    for line in baseline.read_text(encoding="utf-8").splitlines():
+        cells = [strip(c) for c in line.strip().strip("|").split("|")]
+        if line.startswith("|") and len(cells) >= 2 and cells[0] in (old_id, row.new_file + "::" + old_id.partition("::")[2]):
+            return cells[1] in ("existing", "guard")
+    return False
+
+
 def repaired(move, row, check):
     if row.leaf == "repaired":
         return True
@@ -360,7 +482,7 @@ def repaired(move, row, check):
 
 
 def check_now(move, checks, found):
-    present = run_python(move.root, move.home_rel, "list")["ids"]
+    present = move.now[0] if move.record else run_python(move.root, move.home_rel, "list")["ids"]
     run_now = {}
     for old_id, row in found.items():
         check = checks[old_id]
@@ -377,13 +499,18 @@ def check_now(move, checks, found):
             continue
         if check.passed_twice or row.leaf == "repaired":
             run_now[old_id] = new_id(row, check)
-    results = run_python(move.root, move.home_rel, "run", set(run_now.values()))["results"] if run_now else {}
+    if move.record:
+        results = move.now[1]
+    else:
+        results = run_python(move.root, move.home_rel, "run", set(run_now.values()))["results"] if run_now else {}
     for old_id, check in checks.items():
         row = found.get(old_id)
         if row is None or old_id in move.missing:
             continue
         now = results.get(run_now.get(old_id), "fail")
-        if check.flaky and not repaired(move, row, check):
+        if move.record and row.leaf == "moved, not run" and not check.proof_run and "pass" in check.before:
+            move.problem('"%s" ran before the move and is listed as moved, not run.' % old_id)
+        elif check.flaky and not repaired(move, row, check):
             move.problem('"%s" passed once and failed once before the move, and was not repaired.' % old_id)
         elif check.passed_twice and row.leaf == "removed":
             move.problem('"%s" passed before the move and does not pass now.' % old_id)
@@ -406,10 +533,20 @@ def allowed_alone(line):
     return not line.strip() or IMPORT_LINE.match(line)
 
 
-def allowed_pair(old, new):
+def swapped(old, new, swaps):
+    """True when every moved path of the old line, swapped for its new path, gives the new line exactly."""
+    line = old
+    for old_path, new_path in swaps:
+        line = line.replace(old_path, new_path)
+    return line == new
+
+
+def allowed_pair(old, new, swaps=()):
     if IMPORT_LINE.match(old) and IMPORT_LINE.match(new):
         return True
-    return same_but_moved_paths(old, new)
+    if REQUIRE_LINE.search(old) and REQUIRE_LINE.search(new) and same_but_moved_paths(old, new):
+        return True
+    return same_but_moved_paths(old, new) or swapped(old, new, swaps)
 
 
 def renamed_def(old, missing_names):
@@ -522,6 +659,11 @@ def check_diffs(move, checks, found, git):
         check, row = checks.get(old_id), found.get(old_id)
         if check and row and (check.file, row.new_file) in pairs:
             pairs[(check.file, row.new_file)]["missing"].update(check.name.split("."))
+    swaps = {}
+    for old_file, new_file in pairs:
+        swaps[old_file] = new_file
+        swaps.setdefault(os.path.dirname(old_file), os.path.dirname(new_file))
+    move.swaps = sorted(((o, n) for o, n in swaps.items() if o and o != n), key=lambda x: -len(x[0]))
     for (old_file, new_file), pair in sorted(pairs.items()):
         if pair["repaired"] or not (move.root / new_file).is_file():
             continue
@@ -541,7 +683,7 @@ def check_diffs(move, checks, found, git):
                 old = olds[k] if k < len(olds) else None
                 new = news[k] if k < len(news) else None
                 if old is not None and new is not None:
-                    ok = allowed_pair(old, new) or renamed_def(old, pair["missing"])
+                    ok = allowed_pair(old, new, move.swaps) or renamed_def(old, pair["missing"])
                 else:
                     ok = allowed_alone(old if new is None else new)
                 if not ok:
@@ -551,11 +693,11 @@ def check_diffs(move, checks, found, git):
 
 
 def numbers(move, checks, found):
-    counts = {leaf: 0 for leaf in LEAVES}
+    counts = {leaf: 0 for leaf in LEAVES_RECORD}
     for old_id in checks:
         if old_id in found and old_id not in move.missing:
             counts[found[old_id].leaf] += 1
-    parts = ["%d %s" % (counts[leaf], words) for leaf, words in NUMBERS]
+    parts = ["%d %s" % (counts[leaf], words) for leaf, words in (NUMBERS_RECORD if move.record else NUMBERS)]
     return "%d old Checks: %s, %d missing" % (len(checks), ", ".join(parts), len(move.missing))
 
 
@@ -596,14 +738,38 @@ def main():
         move.problem("%s has no coverage/layer.md, so it has not moved into the one set." % args.home)
     plan = re.sub(r"^plan\s*", "", args.plan) if args.plan else None
 
+    header = read_header(table)
+    record = "Runner" in header
+    if record and "Old run" not in header:
+        print("check-move: %s has a `Runner:` line and no `Old run:` line." % args.table)
+        return 1
+    move.record = record
+    runner_rel = header.get("Runner", "")
+    if record:
+        run_all = layer_run_all(home)
+        stem = Path(runner_rel).stem
+        if not run_all or not (stem in run_all or "record_run" in run_all or Path(runner_rel).name in run_all):
+            print("✗ The Layer File's Run all writes no Run Record.")
+            return 2
+        if not (root / runner_rel).is_file():
+            print("check-move: the runner %s is not in the project." % runner_rel)
+            return 1
+
     scratch = Path(tempfile.mkdtemp(prefix="check-move-before-"))
     old_root = scratch / "before"
     try:
         if git.run("worktree", "add", "--detach", str(old_root), before) is None:
             print("check-move: could not make a throwaway worktree at %s." % args.before)
             return 1
-        checks = collect_old(move, old_root, plan, git)
-        run_before(move, old_root, checks)
+        if record:
+            target = old_root / runner_rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(str(root / runner_rel), str(target))
+            command, extra = attach(header["Old run"], target)
+            checks = collect_old_records(move, old_root, plan, git, command, extra, str(scratch))
+        else:
+            checks = collect_old(move, old_root, plan, git)
+            run_before(move, old_root, checks)
     except RuntimeError as error:
         print("check-move: %s" % error)
         return 1
@@ -614,6 +780,13 @@ def main():
 
     found = check_rows(move, checks)
     try:
+        if record:
+            now_dir = tempfile.mkdtemp(prefix="check-move-now-")
+            try:
+                entries = run_for_record(root, run_all, now_dir, "now")
+            finally:
+                shutil.rmtree(now_dir, ignore_errors=True)
+            move.now = ([e["id"] for e in entries], {e["id"]: result_of(e) for e in entries})
         check_now(move, checks, found)
     except RuntimeError as error:
         print("check-move: %s" % error)

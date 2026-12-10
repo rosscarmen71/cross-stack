@@ -68,6 +68,12 @@ The build keeps going while a pull request waits for you. A Task that needs the 
 
 Comment on a pull request, or submit a review, and the build acts on it by itself: you never tell it in the chat. The fix goes into the same pull request, with a reply below each comment showing before and after. While it changes, the pull requests on top become drafts that say "Waiting: 7.2 is being changed". If a comment is unclear, or its change would break something, the build replies with a question and changes nothing until you answer. An approval with no comment asks for nothing.
 
+### When you close the Move PR, or merge it
+
+In a project whose tests were filed by plan, the first build opens a Move PR that moves them into one set while the plan is built on top of it. Merge it with any button. Comment on it, such as asking a removed test back, and the build changes it and shows you before and after, while the plan's pull requests wait as drafts.
+
+If you close it without merging, nothing is deleted and you are asked: "You closed the Move PR. Change the move, keep the old way for this project, or pause plan 5?" If you do not answer, you are asked again at the next `/cross-execute`. After you merge it, you may be asked once whether to update files in your folder that git ignores and that name the old test paths.
+
 ### What the pull requests show you
 
 - **One per Task, in every mode.** Each has the same plain-words parts, with a before and after picture, and the test code folded shut. A Task that turns out to be two things gets two, and a stuck Task gets none: you get a message with a picture of where it is stuck.

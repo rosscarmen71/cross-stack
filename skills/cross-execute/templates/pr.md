@@ -58,6 +58,7 @@ One per Task, from `cross/plan-<id>-task-<n>` into the Plan Branch. These `##` p
 
 **First lines.** Above `## Bad news`, a Task PR or the Plan PR starts with one of these lines, only while it is true, and loses it once it is not:
 
+* `Merge the move first: #<n>` Every PR of a plan built on top of an open Move PR, such as `Merge the move first: #12`. It is the very first line, before every line below, and goes once the Move PR is merged.
 * `> **Merge <task id> first.** This PR is built on the PR for <task id>.` A Task PR that goes into the branch of a Task PR still waiting, such as `> **Merge 7.2 first.** This PR is built on the PR for 7.2.`
 * `> **Waiting:** <task id> is being changed.` A PR on top while the PR below gets a change, such as `> **Waiting:** 7.2 is being changed.` The PR is a draft meanwhile.
 * `> **Being updated** with the latest main. Wait for this line to go before you merge.` The Plan PR while it takes in main. The PR is a draft meanwhile.
