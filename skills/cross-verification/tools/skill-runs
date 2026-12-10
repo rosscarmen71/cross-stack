@@ -1,0 +1,857 @@
+#!/usr/bin/env python3
+"""Run a skill on one request in a sealed test home, and keep what happened as a Saved Result.
+
+    skill-runs run <skill folder> --kind <normal|hard|hold-back> [--break <name>] [--fresh]
+
+A Saved Result is reused until its fingerprint changes. A run that cannot really happen fails with its
+reason and exit 1, never a skip. Python 3.9 standard library only.
+"""
+
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+VERSION = "1"
+KINDS = ("normal", "hard", "hold-back")
+RESEARCH_SKILLS = ("cross-research", "find-best-practice", "research-options")
+RESEARCH_AGENT = "cross-research-chef"
+LOGIN_FIX = ("not logged in: run `claude setup-token` once and export `CLAUDE_CODE_OAUTH_TOKEN` "
+             "in the shell that starts the build")
+NO_SANDBOX = ("no command sandbox: Claude Code's sandbox needs sandbox-exec (macOS) or bubblewrap (Linux); "
+              "refusing to run without it")
+OPENED_RESEARCH = "opened /cross-research while research is switched off"
+TOKEN_NAMES = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")
+SKIPPED_NAMES = ("__pycache__", ".DS_Store", ".git")
+TOOL = Path(__file__).resolve()
+TEMPLATES = TOOL.parent.parent / "templates"
+SAVED_FILES = ("conversation.md", "changed-files.diff", "run.json", "transcript.jsonl")
+
+
+class Fail(Exception):
+    pass
+
+
+@dataclass
+class Case:
+    kind: str
+    path: Path
+    request: str
+    standin: str
+    sample: str
+    this_project: bool
+    turns: int = 25
+    minutes: float = 60
+    model: str = "opus"
+    finished_when: str = ""
+    remote_bare: bool = False
+    gh_stub: bool = False
+    seed: str = ""
+
+
+@dataclass
+class Where:
+    folder: Path
+    skill: str
+    repo: Path
+    stack: Path
+    vhome: str
+    evidence: Path
+
+    def saved(self, kind: str, brk: Optional[str] = None) -> Path:
+        if brk:
+            return self.evidence / "breaks" / brk / self.skill / kind
+        return self.evidence / "skill-runs" / self.skill / kind
+
+
+@dataclass
+class SavedResult:
+    conversation: str
+    diff: str
+    run: dict
+    folder: Path
+
+
+@dataclass
+class Called:
+    code: Optional[int]
+    out: str
+    err: str
+    timed_out: bool
+
+
+# ---------- small helpers
+
+
+def git(cwd: Path, *args: str, env: Optional[dict] = None) -> str:
+    done = subprocess.run(["git", *args], cwd=str(cwd), env=env, capture_output=True, text=True)
+    if done.returncode != 0:
+        raise Fail(f"git {' '.join(args)} failed: {done.stderr.strip()}")
+    return done.stdout.strip()
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def file_hash(path: Path) -> str:
+    return sha(path.read_bytes()) if path.is_file() else "missing"
+
+
+def squash(text: str) -> str:
+    return " ".join(text.split())
+
+
+def now() -> str:
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def took(seconds: float) -> str:
+    seconds = int(seconds)
+    if seconds < 60:
+        return f"{seconds}s"
+    if seconds < 3600:
+        return f"{seconds // 60}m {seconds % 60}s"
+    return f"{seconds // 3600}h {seconds % 3600 // 60}m"
+
+
+def load_json(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def token() -> Dict[str, str]:
+    for name in TOKEN_NAMES:
+        if os.environ.get(name):
+            return {name: os.environ[name]}
+    return {}
+
+
+def scrub(text: str) -> str:
+    for value in token().values():
+        text = text.replace(value, "[token]")
+    return text
+
+
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(scrub(text))
+
+
+def write_json(path: Path, data) -> None:
+    write(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+def files_in(root: Path) -> List[Path]:
+    if root.is_file():
+        return [root]
+    found = []
+    for folder, dirs, names in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d not in SKIPPED_NAMES)
+        found += [Path(folder) / n for n in sorted(names) if n not in SKIPPED_NAMES]
+    return found
+
+
+def inside(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+        return True
+    except ValueError:
+        return False
+
+
+def sealed_env(home: Path, tmpdir: Path, path: Optional[str] = None, with_token: bool = True) -> dict:
+    env = {
+        "PATH": path if path is not None else os.environ.get("PATH", ""),
+        "HOME": str(home),
+        "LANG": os.environ.get("LANG", "en_US.UTF-8"),
+        "TERM": os.environ.get("TERM", "dumb"),
+        "TMPDIR": str(tmpdir),
+    }
+    if with_token:
+        env.update(token())
+    return env
+
+
+def call(cmd: List[str], cwd: Path, env: dict, timeout: Optional[float] = None) -> Called:
+    proc = subprocess.Popen(cmd, cwd=str(cwd), env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True, errors="replace", start_new_session=True)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+        return Called(proc.returncode, out, err, False)
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        out, err = proc.communicate()
+        return Called(proc.returncode, out, err, True)
+
+
+def json_result(out: str) -> Optional[dict]:
+    """The one result object of `claude -p --output-format json`."""
+    for text in (out.strip(), (out.strip().splitlines() or [""])[-1]):
+        try:
+            data = json.loads(text)
+        except ValueError:
+            continue
+        if isinstance(data, list):
+            data = next((d for d in reversed(data) if isinstance(d, dict) and d.get("type") == "result"), None)
+        if isinstance(data, dict):
+            return data
+    return None
+
+
+# ---------- where things are
+
+
+def locate(folder_arg: str) -> Where:
+    folder = Path(folder_arg).resolve()
+    if not folder.is_dir():
+        raise Fail(f"{folder_arg} is not a folder")
+    repo = Path(git(folder, "rev-parse", "--show-toplevel")).resolve()
+    stack = Path(git(TOOL.parent, "rev-parse", "--show-toplevel")).resolve()
+    vhome = folder.relative_to(repo).parts[0]
+    return Where(folder, folder.name, repo, stack, vhome, evidence_of(folder, repo))
+
+
+def evidence_of(folder: Path, repo: Path) -> Path:
+    if os.environ.get("SKILL_RUNS_EVIDENCE"):
+        return Path(os.environ["SKILL_RUNS_EVIDENCE"]).resolve()
+    for place in [folder, *folder.parents]:
+        if (place / "evidence").is_dir():
+            main = Path(folder, git(folder, "rev-parse", "--git-common-dir")).resolve().parent
+            return main / place.relative_to(repo) / "evidence"
+        if place == repo:
+            break
+    raise Fail(f"no Evidence folder: no evidence/ folder above {folder}, and SKILL_RUNS_EVIDENCE is not set")
+
+
+def refuse_research(skill: str) -> None:
+    if skill in RESEARCH_SKILLS + (RESEARCH_AGENT,):
+        raise Fail(f"/{skill} cannot be tested until research is ready")
+
+
+def sections(text: str) -> Dict[str, str]:
+    found, name = {}, None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            name = line[3:].strip()
+            found[name] = ""
+        elif name:
+            found[name] += line + "\n"
+    return found
+
+
+def bullets(text: str) -> Dict[str, str]:
+    found = {}
+    for line in text.splitlines():
+        hit = re.match(r"\s*-\s*([^:]+):\s*(.*\S)", line)
+        if hit:
+            found[hit.group(1).strip().lower()] = hit.group(2).strip()
+    return found
+
+
+def number(text: Optional[str], default, kind=int):
+    try:
+        return kind(text) if text else default
+    except ValueError:
+        return default
+
+
+def read_case(where: Where, kind: str) -> Case:
+    path = where.folder / kind / "case.md"
+    if not path.is_file():
+        raise Fail(f"{kind}: no case at {path}")
+    part = sections(path.read_text())
+    request = part.get("Request", "").strip()
+    sample_text = part.get("Sample project", "").strip()
+    sample = re.search(r"`([^`]+)`", sample_text)
+    this_project = "this project at the commit being tested" in sample_text
+    if not request or not (sample or this_project):
+        raise Fail(f"{kind}: {path} needs a Request and a Sample project")
+    limits = bullets(part.get("Limits", ""))
+    sealed = bullets(part.get("Sealed build", ""))
+    return Case(
+        kind=kind, path=path, request=request, standin=part.get("Stand-in User", "").strip(),
+        sample="" if this_project else sample.group(1).strip().strip("/"), this_project=this_project,
+        turns=number(limits.get("stand-in turns"), 25), minutes=number(limits.get("minutes"), 60.0, float),
+        model=limits.get("model") or "opus", finished_when=limits.get("finished when", ""),
+        remote_bare=sealed.get("remote") == "bare", gh_stub=sealed.get("gh") == "stub", seed=sealed.get("seed", ""),
+    )
+
+
+def sample_of(where: Where, case: Case) -> Path:
+    return where.repo if case.this_project else where.repo / case.sample
+
+
+def skill_source(where: Where, case: Case) -> Optional[Path]:
+    name, stack, sample = where.skill, where.stack, sample_of(where, case)
+    places = [stack / "skills" / name, *sorted(stack.glob(f"skills/third-party/*/{name}")), stack / "agents" / name,
+              sample / ".claude" / "skills" / name, sample / ".claude" / "agents" / f"{name}.md"]
+    return next((p for p in places if p.exists()), None)
+
+
+def key_of(where: Where, path: Path) -> str:
+    return str(path.relative_to(where.repo if inside(path, where.repo) else where.stack))
+
+
+def disk_of(where: Where, case: Case, key: str) -> Path:
+    if case.sample and key.startswith(case.sample + "/"):
+        return where.repo / key
+    return where.stack / key if (where.stack / key).exists() else where.repo / key
+
+
+def tracked(root: Path, leave_out: Tuple[str, ...]) -> List[str]:
+    names = git(root, "ls-files", "-z").split("\0")
+    return [n for n in names if n and n.split("/", 1)[0] not in leave_out]
+
+
+# ---------- fingerprint
+
+
+def fingerprint_files(where: Where, case: Case, source: Path, read_files: List[str]) -> Dict[str, str]:
+    paths = [case.path, *files_in(source), *files_in(where.stack / "rules"),
+             *sorted(where.stack.glob("agents/*/AGENT.md")), *files_in(sample_of(where, case) / ".claude")]
+    files = {key_of(where, p): file_hash(p) for p in paths}
+    for key in read_files:
+        files[key] = file_hash(disk_of(where, case, key))
+    return files
+
+
+def fingerprint(files: Dict[str, str], model: str) -> str:
+    lines = sorted(f"{path}\t{digest}" for path, digest in files.items())
+    lines += [f"model\t{model}", f"skill-runs\t{VERSION}"]
+    return sha("\n".join(lines).encode())
+
+
+def what_changed(old: dict, files: Dict[str, str], model: str) -> List[str]:
+    before = old.get("files") or {}
+    changed = sorted(p for p in set(before) | set(files) if before.get(p) != files.get(p))
+    if old.get("requested_model", model) != model:
+        changed.append("the model")
+    if old.get("skill_runs_version", VERSION) != VERSION:
+        changed.append("skill-runs version")
+    return changed
+
+
+# ---------- the transcript
+
+
+def events_of(lines: List[str]) -> List[dict]:
+    found = []
+    for line in lines:
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict):
+            found.append(event)
+    return found
+
+
+def tool_uses(events: List[dict]) -> List[Tuple[str, dict]]:
+    uses = []
+    for event in events:
+        content = (event.get("message") or {}).get("content") if event.get("type") == "assistant" else None
+        for block in content if isinstance(content, list) else []:
+            if isinstance(block, dict) and block.get("type") == "tool_use":
+                uses.append((str(block.get("name", "")), block.get("input") or {}))
+    return uses
+
+
+def skill_name(given: dict) -> str:
+    name = str(given.get("skill") or given.get("command") or given.get("name") or "")
+    return name.lstrip("/").split(":")[-1].split()[0] if name.strip() else ""
+
+
+def opens_research(events: List[dict]) -> bool:
+    for name, given in tool_uses(events):
+        if name == "Skill" and skill_name(given) in RESEARCH_SKILLS + (RESEARCH_AGENT,):
+            return True
+        if name == "Read":
+            path = str(given.get("file_path") or given.get("path") or "")
+            if any(part in RESEARCH_SKILLS for part in Path(path).parts) or RESEARCH_AGENT in path:
+                return True
+        if name in ("Agent", "Task") and given.get("subagent_type") == RESEARCH_AGENT:
+            return True
+    return False
+
+
+def model_of(events: List[dict]) -> str:
+    return next((str(e["model"]) for e in events
+                 if e.get("type") == "system" and e.get("subtype") == "init" and e.get("model")), "")
+
+
+def usage_of(events: List[dict]) -> Dict[str, int]:
+    total = {"input_tokens": 0, "output_tokens": 0}
+    for event in events:
+        if event.get("type") == "result":
+            for name in total:
+                total[name] += int((event.get("usage") or {}).get(name) or 0)
+    return total
+
+
+def tool_line(name: str, given: dict) -> str:
+    for field in ("file_path", "path", "command", "pattern", "skill", "subagent_type", "url", "description"):
+        if given.get(field):
+            return f"→ {name} {squash(str(given[field]))[:200]}"
+    return f"→ {name} {squash(json.dumps(given, ensure_ascii=False))[:200]}"
+
+
+def turn_text(events: List[dict], result: str) -> str:
+    parts = []
+    for event in events:
+        content = (event.get("message") or {}).get("content") if event.get("type") == "assistant" else None
+        for block in content if isinstance(content, list) else []:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "text" and str(block.get("text", "")).strip():
+                parts.append(str(block["text"]).strip())
+            elif block.get("type") == "tool_use":
+                parts.append(tool_line(str(block.get("name", "")), block.get("input") or {}))
+    texts = [p for p in parts if not p.startswith("→ ")]
+    if result.strip() and (not texts or texts[-1] != result.strip()):
+        parts.append(result.strip())
+    return "\n".join(parts)
+
+
+def asks(text: str) -> bool:
+    paragraphs = [p for p in re.split(r"\n\s*\n", text) if p.strip()]
+    return bool(paragraphs) and "?" in paragraphs[-1]
+
+
+# ---------- the sealed test home
+
+
+class Sealed:
+    """One run: a stack copy and test home in one temporary folder, the sample project copy in another."""
+
+    def __init__(self, where: Where, case: Case, out: Path):
+        self.where, self.case, self.out = where, case, out
+        self.outer = Path(tempfile.mkdtemp(prefix="cs-")).resolve()
+        self.inner = Path(tempfile.mkdtemp(prefix="cs-")).resolve()
+        self.stack = self.outer / "stack"
+        self.home = self.outer / "home"
+        self.project = self.inner / "project"
+        self.tmp = self.inner / "tmp"
+        self.gh_log = self.tmp / "gh-calls.jsonl"
+        self.path = os.environ.get("PATH", "")
+        self.transcript: List[str] = []
+        self.events: List[dict] = []
+        self.started = now()
+        self.clock = time.monotonic()
+        self.deadline: Optional[float] = None
+        self.conversation: List[Tuple[str, str]] = []
+        for folder in (self.stack, self.home, self.project, self.tmp):
+            folder.mkdir(parents=True)
+
+    def remove(self) -> None:
+        shutil.rmtree(self.outer, ignore_errors=True)
+        shutil.rmtree(self.inner, ignore_errors=True)
+
+    def env(self) -> dict:
+        return sealed_env(self.home, self.tmp, self.path)
+
+    def git_env(self) -> dict:
+        return sealed_env(self.home, self.tmp, self.path, with_token=False)
+
+    def empty(self) -> Path:
+        return Path(tempfile.mkdtemp(dir=self.outer))
+
+    def fail(self, why: str) -> Fail:
+        return Fail(f"{self.case.kind}: {why}")
+
+    def left(self) -> float:
+        left = (self.deadline or 0) - time.monotonic()
+        if left <= 0:
+            raise self.fail(f"did not finish: {self.case.minutes:g} minutes reached")
+        return left
+
+    def copy(self, root: Path, names: List[str], to: Path) -> None:
+        for name in names:
+            source = root / name
+            if source.is_file():
+                (to / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, to / name)
+
+    def build_stack(self) -> None:
+        where = self.where
+        self.copy(where.stack, tracked(where.stack, ("plan", where.vhome)), self.stack)
+        readme = self.stack / "README.md"
+        install = re.split(r"(?m)^## Install[ \t]*$", readme.read_text() if readme.is_file() else "")
+        if len(install) < 2:
+            raise self.fail("install failed: README.md has no ## Install section")
+        env = sealed_env(self.home, self.tmp, self.path, with_token=False)
+        for block in re.findall(r"```sh\n(.*?)```", re.split(r"(?m)^## ", install[1])[0], re.S):
+            done = subprocess.run(["sh", "-e", "-c", block], cwd=str(self.stack), env=env,
+                                  capture_output=True, text=True)
+            if done.returncode != 0:
+                raise self.fail(f"install failed: {done.stderr.strip()[-300:]}")
+        claude = self.home / ".claude"
+        for gone in [claude / "skills" / n for n in RESEARCH_SKILLS] + [claude / "agents" / f"{RESEARCH_AGENT}.md"]:
+            if gone.is_symlink() or gone.is_file():
+                gone.unlink()
+            elif gone.is_dir():
+                shutil.rmtree(gone)
+        self.write_settings()
+        if self.case.gh_stub:
+            self.write_gh()
+
+    def write_settings(self) -> None:
+        path = self.home / ".claude" / "settings.json"
+        settings = load_json(path)
+        settings["sandbox"] = {"enabled": True, "allowUnsandboxedCommands": False}
+        deny = [f"Skill({n})" for n in RESEARCH_SKILLS] + [f"Agent({RESEARCH_AGENT})", f"Task({RESEARCH_AGENT})"]
+        deny += [f"Read(**/{n}/**)" for n in RESEARCH_SKILLS] + [f"Read(**/{RESEARCH_AGENT}*)"]
+        for real in self.real_places():
+            deny += [f"Edit(/{real}/**)", f"Write(/{real}/**)"]
+        settings.setdefault("permissions", {})["deny"] = deny
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(settings, indent=2) + "\n")
+
+    def real_places(self) -> List[str]:
+        places = [str(Path.home().resolve())]
+        for root in (self.where.repo, self.where.stack):
+            main = Path(root, git(root, "rev-parse", "--git-common-dir")).resolve().parent
+            places.append(str(main.parent))
+        return list(dict.fromkeys(places))
+
+    def write_gh(self) -> None:
+        gh = self.outer / "bin" / "gh"
+        gh.parent.mkdir()
+        gh.write_text(
+            "#!/usr/bin/env python3\nimport json, sys\n"
+            f"with open({str(self.gh_log)!r}, 'a') as log:\n"
+            "    log.write(json.dumps(sys.argv[1:]) + '\\n')\n"
+            "if sys.argv[1:3] == ['pr', 'create']:\n"
+            "    print('https://github.com/sample-owner/sample-project/pull/1')\n"
+            "elif sys.argv[1:3] == ['pr', 'view']:\n"
+            "    print(json.dumps({'state': 'MERGED'}))\n")
+        gh.chmod(0o755)
+        self.path = f"{gh.parent}:{self.path}"
+
+    def doctor(self) -> str:
+        version = call(["claude", "--version"], self.empty(), self.env(), timeout=60)
+        answer = call(["claude", "-p", "Reply with the one word: ready", "--output-format", "json",
+                       "--model", self.case.model], self.empty(), self.env(), timeout=300)
+        data = json_result(answer.out)
+        if answer.code != 0 or data is None or data.get("is_error") or not str(data.get("result") or "").strip():
+            raise self.fail(LOGIN_FIX)
+        return (version.out.strip().splitlines() or [""])[0]
+
+    def build_project(self) -> str:
+        where, case = self.where, self.case
+        if case.this_project:
+            self.copy(where.repo, tracked(where.repo, ("plan", where.vhome)), self.project)
+        else:
+            source = where.repo / case.sample
+            if not source.is_dir():
+                raise self.fail(f"no sample project at {case.sample}")
+            self.copy(source, [str(p.relative_to(source)) for p in files_in(source)], self.project)
+        env = self.git_env()
+        git(self.project, "init", "-q", env=env)
+        git(self.project, "config", "user.name", "Alex Morgan", env=env)
+        git(self.project, "config", "user.email", "alex.morgan@example.com", env=env)
+        self.commit("First commit")
+        if case.remote_bare:
+            origin = self.inner / "origin.git"
+            git(self.inner, "init", "-q", "--bare", str(origin), env=env)
+            git(self.project, "remote", "add", "origin", str(origin), env=env)
+            git(self.project, "push", "-q", "origin", "HEAD", env=env)
+        if case.seed:
+            self.plant_seed()
+        return git(self.project, "rev-parse", "HEAD", env=env)
+
+    def commit(self, message: str) -> None:
+        git(self.project, "add", "-A", env=self.git_env())
+        git(self.project, "commit", "-q", "--allow-empty", "-m", message, env=self.git_env())
+
+    def plant_seed(self) -> None:
+        seed = self.where.saved(self.case.seed)
+        diff = seed / "changed-files.diff"
+        if diff.is_file() and diff.read_text().strip():
+            git(self.project, "apply", "--whitespace=nowarn", str(diff), env=self.git_env())
+        nested = seed / "nested-evidence"
+        if nested.is_dir():
+            place = load_json(seed / "run.json").get("nested_evidence") or self.evidence_in_project() or "test/evidence"
+            shutil.copytree(nested, self.project / place, dirs_exist_ok=True)
+        self.commit("Earlier work")
+
+    def evidence_in_project(self) -> Optional[str]:
+        for folder, dirs, _ in os.walk(self.project):
+            dirs[:] = sorted(d for d in dirs if d != ".git")
+            if Path(folder).name == "evidence" and "skill-runs" in dirs:
+                return str(Path(folder).relative_to(self.project))
+        return None
+
+    def skill_turn(self, prompt: str, session: str, first: bool) -> str:
+        case = self.case
+        cmd = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose",
+               *(["--session-id", session] if first else ["--resume", session]),
+               "--permission-mode", "bypassPermissions",
+               "--settings", str(self.home / ".claude" / "settings.json"), "--model", case.model]
+        done = call(cmd, self.project, self.env(), timeout=self.left())
+        lines = [line for line in done.out.splitlines() if line.strip()]
+        events = events_of(lines)
+        self.transcript += lines
+        self.events += events
+        if opens_research(events):
+            raise self.fail(OPENED_RESEARCH)
+        if done.timed_out:
+            raise self.fail(f"did not finish: {case.minutes:g} minutes reached")
+        after = f"after {took(time.monotonic() - self.clock)} · transcript {self.out / 'last-failure' / 'transcript.jsonl'}"
+        if done.code != 0:
+            raise self.fail(f"claude exited with {done.code} {after}")
+        results = [e for e in events if e.get("type") == "result"]
+        if not results:
+            raise self.fail(f"claude gave no result {after}")
+        if results[-1].get("is_error"):
+            raise self.fail(f"claude reported an error {after}")
+        text = str(results[-1].get("result") or "")
+        self.conversation.append((f"/{self.where.skill}", turn_text(events, text)))
+        return text
+
+    def standin(self) -> str:
+        brief = (TEMPLATES / "stand-in-user.md").read_text().strip()
+        so_far = "\n\n".join(f"### {'The assistant' if who.startswith('/') else 'You'}\n\n{text}"
+                             for who, text in self.conversation)
+        prompt = f"{brief}\n\n## Your script\n\n{self.case.standin}\n\n## The conversation so far\n\n{so_far}\n"
+        done = call(["claude", "-p", prompt, "--model", "sonnet", "--tools", "", "--output-format", "json"],
+                    self.empty(), self.env(), timeout=self.left())
+        if done.timed_out:
+            raise self.fail(f"did not finish: {self.case.minutes:g} minutes reached")
+        data = json_result(done.out)
+        if done.code != 0 or data is None or data.get("is_error"):
+            raise self.fail(f"the Stand-in User did not answer: claude exited with {done.code}")
+        return str(data.get("result") or "").strip()
+
+    def talk(self) -> int:
+        case, session = self.case, str(uuid.uuid4())
+        self.conversation = [("Request", case.request)]
+        self.clock = time.monotonic()
+        self.deadline = self.clock + case.minutes * 60
+        text, standins = self.skill_turn(case.request, session, True), 0
+        while asks(text) or (case.finished_when and case.finished_when not in text):
+            if standins >= case.turns:
+                raise self.fail(f"did not finish: {case.turns} Stand-in turns reached")
+            answer = self.standin()
+            standins += 1
+            if answer == "[done]":
+                break
+            self.conversation.append(("Stand-in User", answer))
+            text = self.skill_turn(answer, session, False)
+        return standins
+
+    def read_files(self) -> List[str]:
+        keys = set()
+        stack, project = Path(os.path.realpath(self.stack)), Path(os.path.realpath(self.project))
+        for name, given in tool_uses(self.events):
+            if name == "Read" and (given.get("file_path") or given.get("path")):
+                path = Path(str(given.get("file_path") or given.get("path")))
+                real = Path(os.path.realpath(path if path.is_absolute() else self.project / path))
+                if inside(real, stack):
+                    keys.add(str(real.relative_to(stack)))
+                elif inside(real, project):
+                    keys.add(self.sample_key(str(real.relative_to(project))))
+            elif name == "Skill" and skill_name(given):
+                keys.add(self.loaded(skill_name(given), "skills/{0}/SKILL.md", ".claude/skills/{0}/SKILL.md"))
+            elif name in ("Agent", "Task") and given.get("subagent_type"):
+                keys.add(self.loaded(str(given["subagent_type"]), "agents/{0}/AGENT.md", ".claude/agents/{0}.md"))
+        return sorted(k for k in keys if k)
+
+    def sample_key(self, rel: str) -> str:
+        return f"{self.case.sample}/{rel}" if self.case.sample else rel
+
+    def loaded(self, name: str, in_stack: str, in_sample: str) -> str:
+        if (self.stack / in_stack.format(name)).is_file():
+            return in_stack.format(name)
+        third = sorted(self.stack.glob(f"skills/third-party/*/{name}/SKILL.md")) if in_stack.startswith("skills") else []
+        if third:
+            return str(third[0].relative_to(self.stack))
+        if (self.project / in_sample.format(name)).is_file():
+            return self.sample_key(in_sample.format(name))
+        return ""
+
+    def keep(self, base: str, staging: Path, standins: int, version: str) -> dict:
+        git(self.project, "add", "-A", env=self.git_env())
+        diff = subprocess.run(["git", "diff", "--cached", "--binary", base], cwd=str(self.project),
+                              env=self.git_env(), capture_output=True, text=True, errors="replace").stdout
+        conversation = [f"# /{self.where.skill} · {self.case.kind}"]
+        conversation += [f"## {who}\n\n{text}" for who, text in self.conversation]
+        write(staging / "conversation.md", "\n\n".join(conversation) + "\n")
+        write(staging / "changed-files.diff", diff)
+        write(staging / "transcript.jsonl", "".join(line + "\n" for line in self.transcript))
+        if self.gh_log.is_file():
+            write(staging / "gh-calls.jsonl", self.gh_log.read_text())
+        nested = self.evidence_in_project()
+        if nested:
+            shutil.copytree(self.project / nested, staging / "nested-evidence")
+        return {
+            "model": model_of(self.events) or self.case.model,
+            "claude_version": version,
+            "started": self.started,
+            "duration_s": round(time.monotonic() - self.clock, 1),
+            "usage": usage_of(self.events),
+            "turns": sum(1 for who, _ in self.conversation if who.startswith("/")),
+            "standin_turns": standins,
+            "read_files": self.read_files(),
+            "nested_evidence": nested,
+        }
+
+    def keep_failure(self, why: str) -> None:
+        failed = self.out / "last-failure"
+        shutil.rmtree(failed, ignore_errors=True)
+        write(failed / "transcript.jsonl", "".join(line + "\n" for line in self.transcript))
+        if self.gh_log.is_file():
+            write(failed / "gh-calls.jsonl", self.gh_log.read_text())
+        write_json(failed / "run.json", {
+            "skill": self.where.skill, "kind": self.case.kind, "status": "failed", "reason": why,
+            "model": model_of(self.events) or self.case.model, "started": self.started,
+            "duration_s": round(time.monotonic() - self.clock, 1), "usage": usage_of(self.events),
+            "stage": stage(), "skill_runs_version": VERSION,
+        })
+
+
+def stage() -> str:
+    return os.environ.get("SKILL_RUNS_STAGE") or "built"
+
+
+def sealed_run(where: Where, case: Case, out: Path, staging: Path) -> dict:
+    if not token():
+        raise Fail(f"{case.kind}: {LOGIN_FIX}")
+    path = os.environ.get("PATH", "")
+    if not (shutil.which("sandbox-exec", path=path) or shutil.which("bwrap", path=path)):
+        raise Fail(f"{case.kind}: {NO_SANDBOX}")
+    if case.seed and load_json(where.saved(case.seed) / "run.json").get("status") != "finished":
+        raise Fail(f"{case.kind}: no Saved Result of {case.seed} to seed from")
+    run = Sealed(where, case, out)
+    try:
+        run.build_stack()
+        version = run.doctor()
+        base = run.build_project()
+        standins = run.talk()
+        return run.keep(base, staging, standins, version)
+    except Fail as failed:
+        run.keep_failure(str(failed).split(": ", 1)[-1])
+        raise
+    finally:
+        run.remove()
+
+
+# ---------- run or reuse
+
+
+@contextmanager
+def lock(where: Where):
+    folder = where.evidence / "skill-runs" / where.skill
+    folder.mkdir(parents=True, exist_ok=True)
+    with open(folder / ".lock", "w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        yield
+
+
+def current(where: Where, case: Case, source: Path) -> Tuple[str, Dict[str, str], dict]:
+    saved = load_json(where.saved(case.kind) / "run.json")
+    files = fingerprint_files(where, case, source, saved.get("read_files") or [])
+    return fingerprint(files, case.model), files, saved
+
+
+def replace_saved(out: Path, staging: Path) -> None:
+    if (out / "run.json").is_file():
+        earlier = out / "earlier"
+        n = 1 + max([int(p.name) for p in earlier.glob("*") if p.name.isdigit()] or [0])
+        (earlier / str(n)).mkdir(parents=True)
+        for item in list(out.iterdir()):
+            if item.name not in ("earlier", "last-failure", "history.json", ".lock"):
+                shutil.move(str(item), str(earlier / str(n) / item.name))
+    out.mkdir(parents=True, exist_ok=True)
+    for item in list(staging.iterdir()):
+        shutil.move(str(item), str(out / item.name))
+    shutil.rmtree(staging, ignore_errors=True)
+
+
+def run_or_reuse(where: Where, case: Case, source: Path, brk: Optional[str] = None,
+                 fresh: bool = False) -> Tuple[str, bool]:
+    fp, files, saved = current(where, case, source)
+    out = where.saved(case.kind, brk)
+    complete = all((out / name).is_file() for name in SAVED_FILES)
+    if not brk and not fresh and complete and saved.get("status") == "finished" and saved.get("fingerprint") == fp:
+        return f"reused {case.kind} · fingerprint {fp[:12]} still matches (0 runs)", False
+    changed = what_changed(saved, files, case.model) if saved.get("fingerprint") else []
+    staging = out.parent / f".{out.name}.new"
+    shutil.rmtree(staging, ignore_errors=True)
+    try:
+        info = sealed_run(where, case, out, staging)
+        files = fingerprint_files(where, case, source, info["read_files"])
+        new_fp = fingerprint(files, case.model)
+        write_json(staging / "run.json", {
+            "skill": where.skill, "kind": case.kind, "fingerprint": new_fp, "files": files,
+            "model": info["model"], "requested_model": case.model, "claude_version": info["claude_version"],
+            "started": info["started"], "duration_s": info["duration_s"], "usage": info["usage"],
+            "turns": info["turns"], "standin_turns": info["standin_turns"], "read_files": info["read_files"],
+            "status": "finished", "stage": stage(), "skill_runs_version": VERSION,
+            "break": brk, "nested_evidence": info["nested_evidence"],
+        })
+        if brk:
+            shutil.rmtree(out, ignore_errors=True)
+        replace_saved(out, staging)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+    line = f"ran {case.kind} in {took(info['duration_s'])} · {info['turns']} turns · saved fingerprint {new_fp[:12]}"
+    if changed:
+        line += f" · {', '.join(changed)} changed since {saved['fingerprint'][:12]}"
+    return line, True
+
+
+def prepare(folder_arg: str, kind: str) -> Tuple[Where, Case, Path]:
+    refuse_research(Path(folder_arg).resolve().name)
+    where = locate(folder_arg)
+    case = read_case(where, kind)
+    source = skill_source(where, case)
+    if source is None:
+        raise Fail(f"/{where.skill} does not exist yet")
+    return where, case, source
+
+
+def cmd_run(args) -> int:
+    where, case, source = prepare(args.folder, args.kind)
+    with lock(where):
+        line, _ = run_or_reuse(where, case, source, args.brk, args.fresh)
+    print(line)
+    return 0
+
+
+def main(argv: List[str]) -> int:
+    sys.dont_write_bytecode = True
+    parser = argparse.ArgumentParser(prog="skill-runs", description=__doc__.split("\n")[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    run = commands.add_parser("run", help="run or reuse one request")
+    run.add_argument("folder")
+    run.add_argument("--kind", required=True, choices=KINDS)
+    run.add_argument("--break", dest="brk")
+    run.add_argument("--fresh", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        return {"run": cmd_run}[args.command](args)
+    except Fail as failed:
+        print(f"FAIL {failed}")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
