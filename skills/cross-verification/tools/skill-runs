@@ -139,7 +139,6 @@ class Called:
     timed_out: bool
 
 
-# ---------- small helpers
 
 
 def git(cwd: Path, *args: str, env: Optional[dict] = None) -> str:
@@ -269,7 +268,6 @@ def json_result(out: str) -> Optional[dict]:
     return None
 
 
-# ---------- where things are
 
 
 def locate(folder_arg: str) -> Where:
@@ -374,7 +372,6 @@ def tracked(root: Path, leave_out: Tuple[str, ...]) -> List[str]:
     return [n for n in names if n and n.split("/", 1)[0] not in leave_out]
 
 
-# ---------- fingerprint
 
 
 def fingerprint_files(where: Where, case: Case, source: Path, read_files: List[str]) -> Dict[str, str]:
@@ -402,7 +399,6 @@ def what_changed(old: dict, files: Dict[str, str], model: str) -> List[str]:
     return changed
 
 
-# ---------- the transcript
 
 
 def events_of(lines: List[str]) -> List[dict]:
@@ -488,7 +484,6 @@ def asks(text: str) -> bool:
     return bool(paragraphs) and "?" in paragraphs[-1]
 
 
-# ---------- the sealed test home
 
 
 class Sealed:
@@ -806,7 +801,6 @@ def sealed_run(where: Where, case: Case, out: Path, staging: Path) -> dict:
         run.remove()
 
 
-# ---------- run or reuse
 
 
 @contextmanager
@@ -889,7 +883,6 @@ def cmd_run(args) -> int:
     return 0
 
 
-# ---------- the Quality List and the judges
 
 
 def parse_quality(text: str) -> Tuple[str, List[QualityLine]]:
@@ -1095,7 +1088,6 @@ def cmd_judge(args) -> int:
     return 0
 
 
-# ---------- check: run or reuse, judge or reuse, decide, 3 in a row
 
 
 def fresh_runs_needed(history: List[dict], fp: str) -> int:
@@ -1182,7 +1174,6 @@ def cmd_check(args) -> int:
     return 1 if problems or broken else 3 if open_lines else 0
 
 
-# ---------- lint
 
 
 def cmd_lint(args) -> int:
@@ -1222,7 +1213,6 @@ def cmd_lint(args) -> int:
     return 1 if problems else 0
 
 
-# ---------- the Results Page
 
 
 STATUS_CLASS = {"pass": "pass", "fail": "fail", "needs-human": "eye", "n/a": "na"}
