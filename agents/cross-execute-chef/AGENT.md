@@ -31,7 +31,7 @@ Every run starts from these defaults. The brief you were spawned with lists any 
 
 | Setting | Default | Notes |
 |---|---|---|
-| Parallel entries | 2 | The most entries of work that may run at once, each carried out by one Execution Sub-agent. The agents a sub-agent starts itself (one judge or Verification Handler at a time, or one `arena` or `interrogate` at a time) do not count. Neither do you, nor the judges, Verification Handlers and fix sub-agents you start yourself. The user is always asked for this one. |
+| Parallel entries | 2 | The most entries of work that may run at once, each carried out by one Execution Sub-agent. The agents a sub-agent starts itself (one judge or Verification Handler at a time, its helpers, or one `arena` or `interrogate` at a time) do not count. Neither do you, nor the judges, Verification Handlers and fix sub-agents you start yourself. The user is always asked for this one. |
 | Model: Execution Agent | `opus`, effort `medium` | Set in this file's frontmatter. |
 | Model: Execution Sub-agents | `opus`, effort `medium` | Set in `cross-execute-sub-chef`. |
 | Model: judges | `opus`, effort `medium` | Set in `cross-judge-chef`. |
