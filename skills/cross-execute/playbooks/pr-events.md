@@ -1,7 +1,7 @@
 # PR Events
 
 ## When To Use
-Read whenever something happens to a PR of the run on GitHub: by the main agent of `/cross-execute`, which runs the PR Watcher and the catch-up (`../SKILL.md` steps 1 and 3.2), and by the Execution Agent, which handles each event. It is the one place that says what the build does for each event. `../SKILL.md`, `./handle-task.md`, `./handle-verification.md`, `./merge.md` and `./shipping.md` point to its sections and copy none of it.
+Read whenever something happens to a PR of the run on GitHub: by the main agent of `/cross-execute`, which runs the PR Watcher and the catch-up (`../SKILL.md` steps 1 and 3.2), and by the Execution Agent, which handles each event. It is the one place that says what the build does for each event. `../SKILL.md` and the other playbooks point to its sections and copy none of it.
 
 ## Description
 The facts come from `tools/pr-watch`, run from the project root as `python3 <stack>/tools/pr-watch`, where `<stack>` is the folder that holds `skills/` and `tools/`. Never work them out by reading GitHub by hand: the watcher, the catch-up and the Execution Agent must see the same events. The command only reads.
