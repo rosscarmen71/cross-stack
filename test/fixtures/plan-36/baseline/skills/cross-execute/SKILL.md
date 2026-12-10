@@ -1,0 +1,251 @@
+---
+name: cross-execute
+description: execute a plan or individual task in the format of the plans and tasks created by the `/cross-plan` skill using cross agents. 
+disable-model-invocation: true
+---
+
+# Cross Execute
+
+Before anything else, read `principle-work-like-a-professional` in full, print `📖 Applying principle-work-like-a-professional`, and tell every agent you start to read it too. It holds throughout.
+
+Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every prompt to an agent that you want to use this stack. The agent definitions live at `../../agents/<name>/AGENT.md` from this file's real location, and are installed in `~/.claude/agents/`.
+
+GOALS:
+* create an extensive verification layer for a cross style `plan` or individual `task` in the current project.
+* complete a `plan` for the current project successfuly
+* verify that the plan was completed successfully, through fresh unbiased judge agents during execution and the user's approval at the end.
+
+## Non-negotiables
+
+These hold in every step, for every agent of the run. The Principles section below says where each principle applies. In your reply, name each principle that shaped a decision and the specific choice it changed.
+
+1. **Restate the goal first.** Open your first message, every agent brief, the PR's `## Why` and the final report with the goal of the plan or Task.
+2. **A fresh judge runs every verification** (ADR 0003). The agent that did the work never runs Checks and never reads them or their output. It only receives a judge's verdict.
+3. **Only a Verification Handler changes the Verification Layer** (ADR 0005), and never by weakening a Check (`principle-never-weaken-a-check`). Agents that write product code never open the layer and never write Checks. They write Builder Tests in the Builder Tests place (ADR 0036).
+4. **Stay within the plan's `out of scope` and `Permissions`.** Work that needs a file outside its file scope, or that would break a line of `Permissions`, is `needs-human`, never a reason to widen the scope. Anything `Permissions` do not mention is an undecided choice, handled by the `Undecided choices` Run Setting.
+5. **One writer.** During steps 2 to 4 only the Execution Agent writes the queue file, the plan and Sub-plan files, `road map evolution`, the verdicts and the Verification Layer paths file. Every other agent reports to it.
+6. **Run Settings are written nowhere** (ADR 0004). Not in the plan, not in the queue file, not in any other file.
+7. **Never block on the user** (`principle-never-block-on-the-human`). Work that does not depend on an open question keeps running.
+8. **Never change what the plan asks for.** No agent of the run changes the `Goal`, `Why`, `Out of scope`, `Permissions`, `Final State`, `Final Verification` or `How` of the plan or a Sub-plan, or the Tasks in the Road Map, and none creates a plan or Sub-plan file. The only changes allowed are setting statuses, adding dated lines to `road map evolution`, updating `Current Delta` on major drift (step 3.1.3), and writing the run's own files inside `plan/plan-<id>/`.
+   Step 1 may also make the three changes `../cross-plan/plans-that-wait.md` asks for: writing a `Depends-on Plans` list, or a change to it, that the user confirmed; setting `queued`; and the dated line in another plan's `road map evolution` when it gives up its turn.
+
+
+STEPS:
+
+## 0. Specify Agents And Autonomy
+
+GOALS:
+* The user has seen the Execution Agent's default Run Settings and said which ones to change for this run.
+* The user has set `Parallel entries` explicitly.
+* The changes are ready to hand to the Execution Agent. Run Settings are written nowhere else (ADR 0004).
+
+STEPS:
+1. Read the default Run Settings from the `cross-execute-chef` agent definition (`../../agents/cross-execute-chef/AGENT.md`) and show them to the user as one table.
+2. Ask the user explicitly how many entries of work may run at once (`Parallel entries`), and tell them the default.
+3. Ask once whether they want to change any other setting.
+4. Keep only the changes. They are passed to the Execution Agent when it is spawned in step 1, and it holds them for the whole run. Do not write them into the plan, the Execution Queue or any other file.
+
+## 1. Identify The Plan or Task
+
+GOALS: 
+* Identify if the user wants to execute a full plan and all of it sub tasks, a singular task, or a selection of tasks from a plan.
+* Identify the specific plan, task, or plan and tasks by ID within the current project.
+* Update the states of the plans and tasks to `in progress`.
+
+STEPS:
+0. **Reminders first.** Before step 0's table, from the project root, run `python3 <skill-dir>/../../tools/plan-waits reminders`, where `<skill-dir>` is this skill's folder. Open your first message with its lines, and answer them as `../cross-plan/plans-that-wait.md` says ("The reminder" and "A needed plan was dropped").
+1. The input for this skill should include identification of the task or full plan that is to be executed. If it was not provided in the input or was unclear in any way, ask the user for the plan or plan and task ID. Additionally, if it was unclear of the user wanted to complete an entire plan or just a task of a plan ask the user explicitly.
+2. Identify and explicitly confirmed with the user the ID of the plan or task that is to be executed is correct. When individual tasks were selected, also tell the user which unfinished tasks will run as well because the selected ones depend on them, directly or through other tasks. This is a notice, not a question. Also tell them that the run works on a new branch in its own copy of the folder, `.cross-worktrees/cross-plan-<id>`, and the project folder stays on its branch (see `playbooks/new-branch.md`). Run `git status` once: if it shows uncommitted changes outside `plan/`, list them and ask the user whether to commit them, stash them or cancel, before going on. Ask nothing when there are none.
+   * **Check the other plans.** Once the id is confirmed, run `python3 <skill-dir>/../../tools/plan-waits check <id>`, with `--tasks` and every Task id when Tasks were picked, including the ones added because they depend on them. If it reports no list, work one out as `/cross-plan` step 2 does, show it with a reason for each plan, write it into the plan once the user confirms it, and check again. Then follow `../cross-plan/plans-that-wait.md` for everything it reports. Go on to step 3 only when the check exits 0, or for the needed plan the user chose to build first, which is checked and run instead.
+3. Update the state of the plan and or task/s to `in progress`.
+4. Hand over to the Execution Agent. Spawn `cross-execute-chef` as a background agent. Its brief holds the goal, the absolute path to this file, the project root, the confirmed ids, and the Run Settings changes from step 0. If the user changed the Execution Agent's model, pass it as the spawn's model. The Execution Agent runs steps 2 to 4.4. The main agent runs none of them: it only passes the Execution Agent's questions to the user, resumes it with the answers, and runs steps 4.5 and 4.6.
+
+## 2. Update The Verification Layer
+
+GOALS:
+* Create or expand an existing cross style verification layer for the current project corresponding to the plan and or task being executed.
+* The hook that keeps code-writing agents out of the layer knows where the layer is.
+
+STEPS: 
+0. get the **path/s from the root folder of the project to the `plan` and or `tasks`** of the plan and or task that is being executed.
+1. **Create the Plan Branch first.** Spawn a fresh Execution Sub-agent (`cross-execute-sub-chef`) with `./playbooks/new-branch.md`, "Steps, For The Plan Branch", briefed as ["Handle An Unlabeled Entry"](#handle-an-unlabeled-entry) says. The layer is then built and committed on the Plan Branch, in its worktree, and the branch the user was on stays untouched. Keep the Plan Branch, its worktree and the branch it started from, from its report.
+2. Spawn a fresh Verification Handler (`cross-verification-chef`) to run the `/cross-verification` skill, and keep only the summary it returns. **Input the list of path/s identifyed in step 0 of this section, and the judge model, judge requirements and fix attempts from the Run Settings.** Also input the Plan Branch's worktree as the folder to build the layer in and commit it from. It commits the layer on the Plan Branch, so every worktree of the run holds it.
+   Ask for `plan items only`: the plan's own `final verification` items that no Task covers, and the Builder Tests place. Each Task's Checks are written later, by its `checks` entry (step 3.1.5), so no Task's Checks exist on the Plan Branch before that entry.
+3. Write `plan/plan-<id>/verification-layer-paths.txt` from the paths the Verification Handler returned: one path per line, relative to the project root, for the verification home, the Evidence folder, the Coverage Map, the verify skill and any Check outside the verification home. Add one line `command: <command>` for every command in the Coverage Map that runs Checks. In a one-set project (its verification home has `coverage/layer.md`), list `coverage/`, every Area folder and every Check file that the Layer File's `List all` reports outside them, with the verification home's other paths, and add a `command:` line for the Layer File's `Run all` and `List all`, for `check-coverage-maps`, and for every command that `check-coverage-maps <verification home> --task <task id>` prints for each Task. Add one line `builder-tests: <command>` from the `builder-tests:` line of the Verification Handler's summary. The hook `agents/hooks/guard-verification-layer.py` reads this file.
+4. Save the red-first result as `plan/plan-<id>/verdicts/baseline.md`: a first line `Commit: <the Verification Handler's commit>`, then a table with one row per Check and the columns `Check`, `Kind` (`existing`, `guard` or `new`) and `Result` (`pass` or `fail`). It is the Baseline of the first verification of the run.
+
+## 3. Execute The Plan
+
+GOALS:
+* Carry out every Task in the run as its Sub-plan describes.
+* Have a fresh judge confirm that the Checks of every Task in the run pass and that nothing that passed before has stopped passing.
+* Stay within the plan's `out of scope` and `Permissions`.
+* Keep the Execution Queue and `road map evolution` true: what was done, what changed, and anything left unfinished with its reason.
+
+STEPS: 
+
+### 3.1. Create The Execution Queue
+
+GOALS:
+* The current state of the plan and every Task in scope is known: which are done, which are not, and whether the code has drifted from what the plan assumed.
+* `plan/plan-<id>/execution-queue.md` lists every Queue Entry of this run: what will be carried out, what each entry waits for, and who runs it.
+* Nothing has been executed and the Verification Layer is unchanged. This step only reads, plans, and writes the queue file and, on major drift, the plan.
+
+STEPS:
+1. **Read the state.** Open the plan, every Sub-plan in its Road Map, the Coverage Map (in the Plan Branch's worktree; in a one-set project, each Task's Checks are what `check-coverage-maps <verification home> --task <task id>` prints), and the red-first result returned by step 2. For each Task, note its `Status`, its `depends-on`, whether its Checks passed in step 2's run, and anything about it in `road map evolution`. When only Tasks were selected, still read the parent plan.
+2. **Fix the scope.** Start from the plan or Tasks identified in step 1. Add every Task they depend on, directly or through other Tasks, that is not done. A Task counts as done only if its status is `done` and its Checks passed in step 2's run. Leave done Tasks out of the queue. A done Task left out of the queue gets no `checks` entry: its Checks are already in. Name every Task added this way in the summary of step 9 and in the final report.
+3. **Check for drift.** Skim the commits since the plan's `Date` that touch the file scope of any Task in scope. Only if a remaining Task's `How` can no longer be followed as written, because files, modules or APIs it names were removed, moved or rewritten, update that plan's or Sub-plan's `Current Delta` and add a dated line to `road map evolution` saying what changed. Ignore any smaller drift.
+4. **Check the Road Map.** Treat each Task's `depends-on` and parallel marking as given. If the Road Map contradicts itself or the state from step 1 (a dependency cycle, a Task with no Sub-plan, a status its Checks contradict), stop and report `needs-human`. Never redesign the plan in this step.
+5. **List the entries.** Break the run down into everything it has to do, without labeling anything yet (`principle-decompose-tasks`, applied to the run, not to the Tasks).
+   * Fixed: every Task in scope is exactly one entry. It is broken into Actionable Items later, in step 3.2.
+   * Fixed: every Task ends with its own verification of the whole layer, run on its Task Branch after the branch takes in the latest Plan Branch (`playbooks/handle-task.md` step 5). It is the `verification` entry run `with` that Task.
+   * Fixed: every Task in scope has one `checks` entry just before it. In it a fresh Verification Handler writes that Task's Checks on the Task's own branch (`playbooks/handle-verification.md`, "Steps, For A Checks Entry").
+   * Fixed: the run ends with one verification of every Task in the run followed by one entry that ships the run. The Plan Branch already exists from step 2.
+   * Fixed, in a one-set project: between that verification and the entry that ships the run, one unlabeled entry run by a fresh Verification Handler (`cross-verification-chef`) in the Plan Branch's worktree, briefed with the plan paths and `/cross-verification`'s `playbooks/one-set.md`, **When A Plan Finishes**. Each `run-only · plan <id>` Check is deleted with a `last result` row in the plan's PR, so it never reaches main.
+   * One entry for each item of the plan's own `How` or `final verification` that no Task covers.
+   * Any other action the run needs, such as a code change that belongs to no Task but is required by the plan.
+   * If the plan's `New Words And Decisions` section is not empty, one entry that adds its glossary entries to `GLOSSARY.md` and its decision records to `docs/adr/`, each record with the next free number, on the Plan Branch. Its file list is those files.
+   * For every entry that edits code and is not a Task, work out which files it will edit. They are its file list. Like a Task, it is carried out on its own branch and ends with its own verification of the whole layer, run `with` it. An entry that edits no code, such as shipping, has neither.
+   * Never an entry that changes the Verification Layer, other than a `checks` entry. A change to the layer only happens inside a Task (`playbooks/handle-task.md`) or after the user decides a Check is wrong (step 3.2).
+6. **Label the entries.** Go through the finished list and give each entry the one label that fits, or none:
+   * `task`: one Task of the Road Map.
+   * `checks`: writes the Checks of one Task, on that Task's branch, just before it. Its `covers` is `Checks of Task <task id>`, and its `files` is empty.
+   * `verification`: runs Checks and edits nothing.
+   * `plan`: work at the scale of the whole plan that no Task covers.
+   * no label: anything else, such as shipping or a code change that belongs to no Task.
+7. **Set the order.** Give every entry a `waits-for` list of the entries that must be done before it may start. Build it from the Road Map's `depends-on`, then add any other ordering the plan, the Run Settings or the Execution Playbooks require. Two entries that edit the same file never run at the same time: make one wait for the other, directly or through others. A Task's file list is its file scope in the Road Map. The final verification waits, directly or through others, for every entry except the ship entry, and the ship entry waits for the final verification. Step 3.2 starts an entry as soon as everything it waits for is done and follows no other order, so every ordering rule must be written here.
+   A `checks` entry waits for what its Task would wait for, and the Task waits for its `checks` entry instead.
+8. **Write the queue file** to `plan/plan-<id>/execution-queue.md` as one table. An id is a letter for the label (`T` task, `C` checks, `V` verification, `P` plan, `E` no label) and a number. A `checks` entry takes the number of its Task, so `C2` writes the Checks of `T2`. `run by` is:
+   * `with <id>` for a `verification` entry that directly follows one `task`, `plan` or unlabeled code entry and waits for nothing else. The Execution Sub-agent of that entry runs it at the end of its work.
+   * `judge` for every other `verification` entry. The Execution Agent starts a fresh judge for it.
+   * `handler` for a `checks` entry. The Execution Agent starts a fresh Verification Handler for it.
+   * `sub-agent` for everything else. A fresh Execution Sub-agent runs it.
+
+   `files` is `Road Map` for a `task` entry, the file list from step 5 for any other entry that edits code, and empty otherwise. Every `status` starts as `pending`. Under the table, write the plan branch and the branch it started from, as reported in step 2. For example:
+
+   ```md
+   | id | label        | covers              | files    | waits-for | run by    | status  |
+   |----|--------------|-----------------------------------------|----------------|-----------|-----------|---------|
+   | C1 | checks       | Checks of Task 7.1  |          |           | handler   | pending |
+   | T1 | task         | Task 7.1            | Road Map | C1        | sub-agent | pending |
+   | V1 | verification | Checks of Task 7.1  |          | T1        | with T1   | pending |
+   | C3 | checks       | Checks of Task 7.3  |          |           | handler   | pending |
+   | T3 | task         | Task 7.3            | Road Map | C3        | sub-agent | pending |
+   | V3 | verification | Checks of Task 7.3  |          | T3        | with T3   | pending |
+   | C2 | checks       | Checks of Task 7.2  |          | V1        | handler   | pending |
+   | T2 | task         | Task 7.2            | Road Map | C2        | sub-agent | pending |
+   | V2 | verification | Checks of Task 7.2  |          | T2        | with T2   | pending |
+   | V4 | verification | every Task in run   |          | V2, V3    | judge     | pending |
+   | E1 |              | ship the run        |          | V4        | sub-agent | pending |
+
+   Plan branch: `cross/plan-7`, started from `main`.
+   ```
+
+9. **Report and continue.** Give the path to the queue file and a one-paragraph summary of it, then go on to step 3.2. Wait for the user first only if the Run Settings say to.
+
+### 3.2. Run The Execution Queue
+
+GOALS:
+* Every Queue Entry is `done`, or is reported with the reason it is not.
+* Every verification was run by a fresh judge. No agent that did the work read a Check or its output.
+* The queue file and the plan files show the true state of the run at every moment.
+
+RULES:
+* **One branch per entry of work.** Every `task`, `plan` and unlabeled code entry is carried out on its own branch, in its own worktree at `<project root>/.cross-worktrees/<branch name with every "/" replaced by "-">`. How branches are created, merged and shipped is decided by the git playbooks (`new-branch`, `merge`, `opening-a-pr`, `shipping`), never by this step.
+* **Verified before merged.** A Task Branch is merged into the Plan Branch only after the Task's own verification passed with the latest Plan Branch taken in, and only if the Plan Branch has not moved since. Otherwise it takes in the new work and is verified again (`playbooks/handle-task.md` step 5). The same holds for the branch of a `plan` or unlabeled code entry. With `Task merge approval` set to `hands-on`, the user merges the Task's PR instead (`playbooks/handle-task.md` step 5.3).
+* **File lists.** When you start an entry that edits code, write its file list to `plan/plan-<id>/file-scopes/<worktree folder>.txt`, one path, folder or glob per line, relative to the worktree: the Task's file scope from the Road Map, or the entry's `files` from the queue. The hook refuses the sub-agent's edits outside it. Add the Builder Tests place, from the `**Builder tests:**` line of the Layer File or the plan's Coverage Map, to every Task's file list, so its builder can write its Builder Tests.
+* **One writer.** See the Non-negotiables. Save every verdict you receive as `plan/plan-<id>/verdicts/<entry id>.md`, replacing an older one for the same entry. The verdict in an Execution Sub-agent's report is saved under the id of its `with` verification entry.
+* **Statuses.** An entry is `pending`, `running`, `needs-human`, `done`, `failed` or `skipped`. A `task` entry is `done` only once its branch is merged into the Plan Branch, so nothing that waits for it starts before its work is there. Tasks and the plan stay `in progress` throughout this step; `done` is set in step 4.
+* **Independent verification** (ADR 0003, ADR 0005). An agent that writes code never runs Checks and never opens the Verification Layer, the Coverage Map or the Evidence. It only receives a judge's verdict. The Execution Agent never writes code, never runs Checks and never edits the Verification Layer.
+* **Parallel entries.** Never have more entries of work running at once than `Parallel entries` in the Run Settings. Each running Execution Sub-agent is one entry of work. The agents it starts itself do not count: one judge or Verification Handler at a time, or one `arena` or `interrogate` at a time. You do not count, and neither do the judges, Verification Handlers and fix sub-agents you start yourself.
+* **A `checks` entry** counts toward `Parallel entries` together with its Task, as one entry of work. Two `checks` entries may run at the same time, because each works in its own Task's worktree.
+
+STEPS, for the Execution Agent:
+1. **Start what is ready.** An entry is ready when it is `pending` and every entry in its `waits-for` is `done`. Start ready entries in Road Map order, then queue order, as far as `Parallel entries` allows, and mark each `running`. Follow no order other than `waits-for`. A `with <id>` entry is marked `running` together with its entry.
+2. **Run each entry by its label and `run by`.**
+   * A `task` entry: run the Handler Playbook `./playbooks/handle-task.md`.
+   * A `checks` entry: run `./playbooks/handle-verification.md`, *Steps, For A Checks Entry*.
+   * A `plan` entry: run the Handler Playbook `./playbooks/handle-plan.md`.
+   * A `verification` entry run by `judge`: run the Handler Playbook `./playbooks/handle-verification.md`.
+   * An entry with no label: follow ["Handle An Unlabeled Entry"](#handle-an-unlabeled-entry) below.
+   * The **When A Plan Finishes** entry of a one-set project: spawn the fresh Verification Handler it names, with its brief.
+3. **Record every report.** When an agent reports, set the status of its entries in the queue file, save its last verdict, and add its notes and the choices it made to `road map evolution` as dated lines.
+4. **Handle a question for the user.** When a report is `needs-human`, mark the entry `needs-human` and write its record in a `## Needs human` section under the table (format below). Keep starting every entry that does not wait for it. Once nothing else can start and nothing is running, finish with one report to the main agent that lists every record. The main agent shows the records to the user and asks what they want to do, without offering fixed options. When it resumes you with the answers, act on each one:
+   * Guidance for the work: resume the same Execution Sub-agent with the answer, and mark the entry `running`. It gets a new set of fix attempts.
+   * A Task's PR, with `Task merge approval` set to `hands-on`: its record says "review the PR at <link>". Look at each such PR (`gh pr view <link> --json state`). If the user merged it, follow "After The User Merges Task PRs" in `./playbooks/handle-verification.md`. If the user left comments on it, or asked the run to merge it, spawn a fresh Execution Sub-agent with `./playbooks/handle-task.md` step 7, the PR link and the Task's paths, and mark the entry `running`.
+   * The user fixed it themselves: start a fresh judge for the entry (`handle-verification.md`).
+   * A Check is wrong: start a fresh Verification Handler (`cross-verification-chef`) with the user's answer, the Check named in the verdict and the plan paths. It changes only that Check. Have its change reviewed by a fresh `cross-judge-chef` before the judge runs, as `./playbooks/handle-verification.md` step 5 says (`principle-maker-never-has-the-last-word`). Then start a fresh judge for the entry.
+   * Drop the entry: mark it `skipped`, and every entry that waits for it, directly or through others, `skipped` as well.
+   * Stop the run: start nothing new, let running entries finish, mark everything still `pending` as `skipped`, set the plan to `paused`, and go on to step 4.
+   * Drop the plan: do as for stopping the run, but set the plan to `discarded`. The main agent then asks the questions of "A needed plan was dropped" in `../cross-plan/plans-that-wait.md` about every unfinished plan that lists it.
+5. **Handle a problem.** A problem is a verdict failure marked `problem`, or a report that says the work cannot go on.
+   * A problem never adds a Queue Entry. The entry that met it stays `running` while it is fixed, always with the same steps (`playbooks/bug-fix.md`).
+   * Inside a `task` or `plan` entry, the Execution Sub-agent handles it itself (see `handle-task.md`) and only reports the outcome.
+   * In a `verification` entry run by `judge`, follow the fix loop in `handle-verification.md`.
+   * When the fix attempts in the Run Settings run out, or a verdict says a Check contradicts the plan, the entry becomes `needs-human` (step 4).
+   * An agent that cannot run at all (it crashes, or its branch cannot be created) is retried once with a fresh agent. If that fails too, the entry is `failed`, and every entry that waits for it is `skipped`.
+6. **Repeat** steps 1 to 5 until no entry is `pending` or `running`, then go on to step 4.
+
+A `## Needs human` record has this form:
+
+```md
+### T2 · Task 7.2
+- **Actionable Item:** <the item that is stuck, or "none" for a verification entry>
+- **Failed requirement:** <the `final verification` item>
+- **What the judge observed:** <from the last verdict>
+- **What was tried:** <one line per attempt, with its result>
+- **What the sub-agent thinks is wrong:** <its diagnosis>
+- **What it needs from the user:** <the decision or information>
+```
+
+When a record is about a file outside the entry's file scope, look for that file in the Road Map file scopes and `file-scopes/` of every other plan being built, as `../cross-plan/plans-that-wait.md` defines it. If one holds the file, **What it needs from the user** names that plan and says the entry can go on only once that plan is done. Every entry that does not wait for it keeps building.
+
+## 4. Wrap Up
+
+GOALS:
+* The user knows exactly what the run did and did not do, and has approved it or not.
+* The status of the plan and every Task in the run is true.
+
+STEPS, for the Execution Agent:
+1. **Check the queue.** No entry is `pending` or `running`. Every entry that is not `done` has a reason in the queue file: a `needs-human` record, or a note in `road map evolution`.
+2. **Check that the run shipped.** If the ship entry is not `done`, nothing was shipped. Do not ship from here. Say so in the report, and leave the worktrees under `.cross-worktrees/` in place so the user can inspect them.
+3. **Write the closing line** in `road map evolution`: the date, the entries done, and the entries not done with their reason.
+4. **Report to the main agent** and end. The report opens with the goal, then lists:
+   * the Tasks completed, and the Tasks added to the run because others depended on them;
+   * every entry not `done`, with its reason, and every open `needs-human` record;
+   * the choices made under the Run Settings' rule for undecided choices;
+   * the last verdict of the final verification, and the path to its Evidence;
+   * the demos to compare the result against;
+   * the PR link, and whether it was merged, and with `Task merge approval` set to `hands-on`, the link of every Task's PR.
+
+STEPS, for the main agent:
+
+5. **Ask for approval.** Show the user the report, point them to the demos and the PR, and ask whether they approve the result. If the PR is still open, ask them to answer before they merge it, so the `done` statuses go into the PR with the work.
+6. **Set the statuses.**
+   * Approved: set every Task of the run that is fully done to `done`, and the plan to `done` if every one of its Tasks is now `done`. Otherwise the plan stays `in progress`.
+   * Not approved: leave everything `in progress` and add the user's reasons to `road map evolution` as a dated line.
+   * Discarded, in a one-set project, with Tasks of the plan in main: read `/cross-verification`'s `playbooks/one-set.md`, **When A Plan Is Dropped**, ask the user whether to keep the plan's work in main or take it out, recommending keep unless they said the work is unwanted, and pass the answer, the plan paths and the folder to work in to a fresh Verification Handler (`cross-verification-chef`). A paused plan changes nothing and asks nothing.
+   * Commit the plan and Sub-plan files and `plan/plan-<id>/verdicts/`, never the queue file or `file-scopes/`, and never switch the project root's branch. If the plan's PR is not merged (`gh pr view <link> --json state`), or no PR was opened, copy them from the project root into the Plan Branch's worktree, commit them there, and push them if the PR is open. Then restore those files in the project root (`git -C <project root> restore` for the plan and Sub-plan files, and delete its copy of `verdicts/`), so the user can pull the merged PR. If the PR is already merged, commit them in the project root, on the branch the run started from, as one commit. If the project root is no longer on that branch, ask the user where they go.
+
+
+## Handle An Unlabeled Entry
+
+Every unlabeled entry is carried out by a fresh Execution Sub-agent (`cross-execute-sub-chef`), on the model in the Run Settings. Its brief opens with the goal, then holds the absolute path to the playbook it must follow, the project root, the paths to the plan, the entry's id and `covers` text, and the facts that playbook asks for. An entry that edits no code gets no branch, no worktree and no verification.
+
+* **Creating the plan branch** (step 2, before the queue exists): the sub-agent runs `./playbooks/new-branch.md` for the plan branch.
+* **Shipping the run:** the sub-agent runs `./playbooks/shipping.md`. The brief also holds the plan branch, the branch it started from, the `Plan merge approval` from the Run Settings, and the path to the last verdict of the final verification.
+* **Any other git action:** the sub-agent runs the git playbook that fits it.
+* **Anything else**, such as a code change that belongs to no Task: run `./playbooks/handle-task.md` exactly as for a `task` entry, with the entry's `covers` text as the sub-agent's instructions in place of a Sub-plan, and its branch named `cross/plan-<id>-e<n>`.
+
+## Principles
+
+Read the leaf skill in full whenever you apply one. Each entry says when it applies.
+
+* **`principle-work-like-a-professional`**: every step, read once at the start. Keep asking what a top professional, doing this exact thing, would do and ask here.
+* **`principle-decompose-tasks`**: step 3.1, to break the run into Queue Entries with their `waits-for`. Step 3.2, when an Execution Sub-agent breaks its entry into Actionable Items (`playbooks/task-decompose.md`).
+* **`principle-incremental-verification`**: step 3.1, to place the `verification` entries. Step 3.2, at every verification point: Baseline, Target Checks, run, compare.
+* **`principle-sequence-verifiable-units`**: steps 3.1 and 3.2. Each entry of work ends in a state its verification can check before anything that waits for it starts.
+* **`principle-guard-the-context-window`**: step 3.2. The Execution Agent hands every long piece of work to a fresh agent and keeps only its report.
+* **`principle-separate-before-serializing-shared-state`**: step 3.2. One branch and one worktree per entry of work, and one writer for the shared files.
+* **`principle-never-weaken-a-check`**: steps 2 and 3.2. A failing Check is fixed in the code, never in the Check. Only a Verification Handler changes a Check: when the user decided it is wrong, or, without asking, to point it at code that moved (`moved code` in a verdict) or to make an unreliable Check reliable (`flaky Check`), changing nothing it asserts.
+* **`principle-never-block-on-the-human`**: step 3.2. An entry that needs the user never stops the entries that do not depend on it.

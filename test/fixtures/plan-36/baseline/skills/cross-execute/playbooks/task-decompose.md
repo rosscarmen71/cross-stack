@@ -1,0 +1,30 @@
+# Task Decompose
+
+## When To Use
+
+Step 3 of `./handle-task.md`, every time an entry of work is broken into Actionable Items. It is never matched like an Execution Playbook.
+
+## Steps
+
+1. **Read** the Sub-plan's `How`, `Current Delta` and `Final Verification`, and the code in its file scope (`principle-decompose-tasks`). If the `How` cannot be followed as written, or the work is far larger than the Sub-plan describes, stop and report `needs-human`: the run never changes the plan.
+2. **Break the Task into Actionable Items.** Each has one outcome and is, ideally, a modular piece of code that could be tested on its own. It is one small commit or a few, and something you can see working by running the app or a throwaway script. Give each:
+   * its outcome, in one sentence;
+   * the files it touches, all inside the Task's file scope;
+   * a mark if it changes the Verification Layer, such as a fixture the Sub-plan's `How` asks for. `./handle-task.md` step 4.1 hands such an item to a Verification Handler.
+3. **Order them.** An item comes after every item it builds on. When several items build on nothing in common, their order does not matter.
+4. **Place the verification points**, up front (`principle-incremental-verification`). A point goes after every item that should make one or more `final verification` items pass, and nowhere else: an item that is only groundwork gets none. Skip the point when only one item remains after it, since the Task's own verification follows that item anyway. For each point, list the `final verification` items expected to be met by then. No point is needed after the last item: the Task's own verification of the whole layer runs there anyway (`./handle-task.md` step 5.2).
+5. **Check the list against the Sub-plan**, in both directions, before any code is written. Fill in this table with every `final verification` item, `How` line and `Current Delta` line of the Sub-plan:
+
+   ```md
+   | the Sub-plan asks for | done by |
+   |---|---|
+   | <`final verification` item, `How` line or `Current Delta` line> | <item> |
+   ```
+
+   * A row with no item: add an item for it, then redo steps 3 and 4.
+   * An item that appears in no row: drop it. It is work the Sub-plan does not ask for.
+6. **Return** the ordered list of Actionable Items, each with its outcome, files, layer mark and verification point, if it has one, and the table from step 5.
+
+## Changing The List
+
+The list is a working tool. When the work shows it is wrong, you may split, add or reorder items, inside the Sub-plan and the Task's file scope. Never drop what a row of the table asks for. After every change, redo steps 3 to 5 for the items not yet executed, update the to-do list, and note the change and its reason in your report.
