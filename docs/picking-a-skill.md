@@ -23,6 +23,8 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 | `/find-best-practice` | You want to know how a thing is usually done, and which way to follow | A report with the camps and a pick |
 | `/research-options` | You are choosing between ways to do one thing | The strongest ways and one pick |
 
+`/cross-execute` writes the Checks Task by Task, each Task's just before it, and its builders write Builder Tests of their own.
+
 `/cross-map`, `/cross-plan` and `/create-verification-skill` can only be started by you typing them. Claude will not start them on its own. The one exception is a plan ticket on a map you started, which follows `/cross-plan` with you.
 `/why`, `/correct`, `/reflect`, `/recall`, `/bro`, `/ketchup` and `/teach` start only when you type them.
 `/how`, `/swarm`, `/arena`, `/interrogate`, `/architect`, `/no-comments`, `/blast-radius`, `/show-me-your-work` and `/figure-it-out` start when you type them or when a step of a skill names them, never on Claude's own.

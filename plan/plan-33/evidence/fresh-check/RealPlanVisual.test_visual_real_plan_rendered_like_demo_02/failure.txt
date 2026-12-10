@@ -1,0 +1,14 @@
+Check: test.plan_2.test_task_2_plan_view.RealPlanVisual.test_visual_real_plan_rendered_like_demo_02
+Break: Plan View skills/cross-plan/tools/plan-view.html renders every Markdown heading one level too deep (no h1)
+Run: cd <scratch>/fc-4 && PYTHONDONTWRITEBYTECODE=1 python3.10 -m unittest test.plan_2.test_task_2_plan_view.RealPlanVisual.test_visual_real_plan_rendered_like_demo_02
+
+ERROR: test_visual_real_plan_rendered_like_demo_02 (test.plan_2.test_task_2_plan_view.RealPlanVisual)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/570377581624/scratchpad/fresh-check/fc-4/test/plan_2/test_task_2_plan_view.py", line 401, in test_visual_real_plan_rendered_like_demo_02
+    self.assertEqual((probe["h1"] or "").strip(), "Plan: Improve cross-plan's what")
+KeyError: 'h1'
+
+-- run summary --
+Ran 1 test in 7.982s
+FAILED (errors=1)

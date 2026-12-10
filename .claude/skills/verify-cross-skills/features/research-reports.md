@@ -16,7 +16,7 @@ What `/cross-research` returns: the Research Agent's final message (Markdown in 
 ## Driving it
 
 ```
-python3 -m test.plan_5.research_run all ex3      # real headless run of example 3, then a fresh judge
+python3 -m test.cross_research.plan_5_research_run all ex3      # real headless run of example 3, then a fresh judge
 python3 - <<'PY'
 from test.helpers import research_report as rr
 r = rr.Report(open("test/evidence/plan-5/plan/research-run/ex3/report.md").read())
@@ -26,7 +26,7 @@ PY
 ```
 The requests are in `test/fixtures/plan-5/requests.json`. A run uses `claude -p` as an agent caller with no Write, Edit or Bash, and copies the session's sub-agent transcripts (`~/.claude/projects/*/<session>/subagents/`) into the run folder, so the web queries and sub-agent calls can be read afterwards.
 
-Report Page, from a hand-written report (no research run): `python3 -m pytest test/plan_30/test_task_2_page.py` makes the 7 samples in `test/fixtures/plan-30/samples/` into pages, reads them back in headless Chrome and stores screenshots beside demo 01's under `test/evidence/plan-30/task-2/`.
+Report Page, from a hand-written report (no research run): `python3 -m pytest test/cross_research/test_plan_30_task_2_page.py` makes the 7 samples in `test/fixtures/plan-30/samples/` into pages, reads them back in headless Chrome and stores screenshots beside demo 01's under `test/evidence/plan-30/task-2/`.
 
 ## Gotchas
 

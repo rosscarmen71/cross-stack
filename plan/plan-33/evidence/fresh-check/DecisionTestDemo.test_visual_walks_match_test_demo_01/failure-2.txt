@@ -1,0 +1,10 @@
+Check: test.plan_3.test_task_1_template.DecisionTestDemo.test_visual_walks_match_test_demo_01
+Break: template skills/cross-plan/templates/decision-tree-demo.html never draws its tree (final render() call removed)
+Run: cd <scratch>/fc-6 && PYTHONDONTWRITEBYTECODE=1 python3.10 -m unittest <every repaired Check covered by this break>
+
+FAIL: test_visual_walks_match_test_demo_01 (test.plan_3.test_task_1_template.DecisionTestDemo)
+Visual: the filled template and demo 01, side by side at the same points (start, each example walk).
+
+-- run summary --
+Ran 35 tests in 38.624s
+FAILED (failures=34)

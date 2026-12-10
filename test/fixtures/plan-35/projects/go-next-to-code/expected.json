@@ -1,0 +1,11 @@
+{
+ "place": "**/*_test.go",
+ "layout": "filed by plan",
+ "lines_in": "test/plan-1-coverage.md",
+ "builder_tests": [
+  "booking/booking_test.go"
+ ],
+ "checks": [
+  "test/booking/closed_test.go"
+ ]
+}

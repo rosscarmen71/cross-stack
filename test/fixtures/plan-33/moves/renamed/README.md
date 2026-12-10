@@ -1,0 +1,1 @@
+# renamed: the move renamed `test_d` to `test_d_now` in its new file (line 8), and the rows record the new name. Moved Checks keep their test name, so the changed line is not a repair, and the old name is not found where it moved.

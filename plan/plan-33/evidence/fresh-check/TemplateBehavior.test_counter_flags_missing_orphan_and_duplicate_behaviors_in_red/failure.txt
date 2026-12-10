@@ -1,0 +1,10 @@
+Check: test.plan_3.test_task_1_template.TemplateBehavior.test_counter_flags_missing_orphan_and_duplicate_behaviors_in_red
+Break: restored copy test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/01-test-decision-tree.html: its tree-data block made unreadable (opening brace removed)
+Run: cd <scratch>/fc-1 && PYTHONDONTWRITEBYTECODE=1 python3.10 -m unittest <every repaired Check covered by this break>
+
+ERROR: test_counter_flags_missing_orphan_and_duplicate_behaviors_in_red (test.plan_3.test_task_1_template.TemplateBehavior)
+Final verification: ✓ only when each path has exactly one behavior and each behavior matches a path;
+
+-- run summary --
+Ran 15 tests in 0.028s
+FAILED (errors=15)

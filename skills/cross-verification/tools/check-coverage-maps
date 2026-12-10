@@ -22,6 +22,7 @@ from pathlib import Path
 CHECKS_COLUMNS = ("Check", "Requires today", "Run", "Evidence", "Labels")
 HISTORY_COLUMNS = ("Date", "Check", "What happened", "By", "Why")
 LAYER_KEYS = ("Framework", "Run all", "List all", "Verify skill", "Evidence")
+BUILDER_TESTS_KEYS = ("Builder tests", "Run builder tests")  # optional, both or neither, as the last two lines
 
 ENTERS = ("added", "sorted in", "moved in")
 LEAVES = ("removed", "last result")
@@ -159,8 +160,9 @@ def parse_layer(text):
         keys.append(hit.group(1))
         command = re.match(r"`([^`]+)`", hit.group(2))
         values[hit.group(1)] = command.group(1) if command else hit.group(2)
-    if tuple(keys) != LAYER_KEYS:
-        problems.append("its lines must be exactly, in order: %s." % ", ".join("**%s:**" % k for k in LAYER_KEYS))
+    if tuple(keys) not in (LAYER_KEYS, LAYER_KEYS + BUILDER_TESTS_KEYS):
+        problems.append("its lines must be exactly, in order: %s, optionally followed by both %s." % (
+            ", ".join("**%s:**" % k for k in LAYER_KEYS), " and ".join("**%s:**" % k for k in BUILDER_TESTS_KEYS)))
     if not re.search(r"check-coverage-maps \S+$", values.get("Run all", "")):
         problems.append("Run all does not end with `check-coverage-maps <verification home>`.")
     return values, problems

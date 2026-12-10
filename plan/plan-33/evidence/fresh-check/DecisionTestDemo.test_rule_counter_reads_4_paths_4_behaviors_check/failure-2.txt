@@ -1,0 +1,15 @@
+Check: test.plan_3.test_task_1_template.DecisionTestDemo.test_rule_counter_reads_4_paths_4_behaviors_check
+Break: template skills/cross-plan/templates/decision-tree-demo.html never draws its tree (final render() call removed)
+Run: cd <scratch>/fc-6 && PYTHONDONTWRITEBYTECODE=1 python3.10 -m unittest <every repaired Check covered by this break>
+
+FAIL: test_rule_counter_reads_4_paths_4_behaviors_check (test.plan_3.test_task_1_template.DecisionTestDemo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/570377581624/scratchpad/fresh-check/fc-6/test/plan_3/test_task_1_template.py", line 149, in test_rule_counter_reads_4_paths_4_behaviors_check
+    self.assertEqual(probe["counter"], "4 root-to-leaf paths · 4 behaviors · 1 behavior per path ✓")
+AssertionError: '// ---------- Tree data: the ONLY part an[11097 chars]tle;' != '4 root-to-leaf paths · 4 behaviors · 1 be[13 chars]th ✓'
+Diff is 11041 characters long. Set self.maxDiff to None to see it.
+
+-- run summary --
+Ran 35 tests in 38.624s
+FAILED (failures=34)

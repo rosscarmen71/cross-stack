@@ -1,6 +1,6 @@
 # Sub-plan: Checks written just before each Task
 
-**plan-id:** 35  ·  **task-id:** 35.2  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 35  ·  **task-id:** 35.2  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 **depends-on:** 35.1
 

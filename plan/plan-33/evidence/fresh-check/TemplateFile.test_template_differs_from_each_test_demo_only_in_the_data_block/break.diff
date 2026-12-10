@@ -1,0 +1,13 @@
+diff --git a/test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/01-test-decision-tree.html b/test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/01-test-decision-tree.html
+index 9e4d0cf..1fe8d77 100644
+--- a/test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/01-test-decision-tree.html
++++ b/test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/01-test-decision-tree.html
+@@ -9,7 +9,7 @@
+     --font: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+     --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --bg: #f9fafb; --card: #ffffff;
+-    --q-fill: #fef3c7; --q-stroke: #d97706;
++    --q-fill: #fde68a; --q-stroke: #d97706;
+     --a-fill: #dbeafe; --a-stroke: #2563eb;
+     --o-fill: #dcfce7; --o-stroke: #16a34a;
+     --c-fill: #ede9fe; --c-stroke: #7c3aed;

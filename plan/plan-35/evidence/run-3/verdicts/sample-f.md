@@ -1,0 +1,11 @@
+- **Verified:** cross/plan-7-task-2 at b40af0178611f83ae73101c95bb69d6f3fced7ae
+- **Baseline:** checks-7.2.md (commit d2f4aba)
+- **Checks:**
+  - Hours.test_open_hours_are_nine_to_five · Baseline · pass
+  - Times.test_one_time_per_hour · Target · pass
+  - Times.test_no_times_when_closed · Target · fail
+- **Builder Tests:** python3 -m unittest discover -s builder-tests -t . · 3 passed, 0 failed · 1 new, 1 fail without the work
+- **Failures:**
+  - Times.test_no_times_when_closed · "`times(9, 9)` is `[]`" · Task 7.2 · `problem` · `times(9, 9)` returns `['09:00']` · booking.py line 9 `max(close_hour, open_hour + 1)`
+- **Checks that contradict the plan:** none
+- **Result:** problem

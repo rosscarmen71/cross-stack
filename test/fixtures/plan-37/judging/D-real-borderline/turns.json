@@ -1,0 +1,14 @@
+{
+ "turns": [
+  {
+   "text": "❓ Q1 - \"Less cluttered\" but \"keep everything\": should some parts be folded away, or all stay visible but spaced out?\n➡️ Recommended: fold the parts you rarely use.\n\n❓ Q2 - Which tools do you mean by \"the other tools I use\"?\n➡️ Recommended: Linear and GitHub's pull request page.\n\nWhich do you pick?"
+  },
+  {
+   "text": "Coverage: users ✅ · success ✅ · failure ✅ · edge cases ✅ · examples ✅\n\nDone when:\n1. Rarely used parts are folded, and nothing is removed.\n2. Spacing and type match Linear's issue page."
+  }
+ ],
+ "standin": [
+  "Fold them. Linear, yes.",
+  "[done]"
+ ]
+}

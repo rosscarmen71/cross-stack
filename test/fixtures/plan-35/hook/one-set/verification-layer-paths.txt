@@ -1,0 +1,4 @@
+test/coverage
+test/booking
+command: python3 -m pytest
+builder-tests: python3 -m pytest builder-tests -q

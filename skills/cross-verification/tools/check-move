@@ -1,0 +1,634 @@
+#!/usr/bin/env python3
+"""Prove that a move of Checks into the one set lost no old Check and weakened none.
+
+    check-move <verification home> --before <commit> --table <sorting table>            the whole project
+    check-move <verification home> --before <commit> --table <sorting table> --plan 4   one late plan's Checks
+
+The old Checks are every test the old whole-layer run (`python3 -m unittest discover -s <home> -t <project root>`)
+collects at <commit>, plus every proof-run Check: each row of the sorting table whose module existed at <commit>
+but is not collected, and each module an old `plan-<n>-coverage.md` names that is not collected. They are read and
+run twice in a throwaway `git worktree add --detach` at <commit>, outside the project, which is removed afterwards,
+even when something fails. The Checks with a new place are then run once now.
+
+It checks that every old Check has exactly one row in the sorting table and a matching history row in a Coverage
+Map, that every Check that passed both runs before passes now, that a Check that passed only one run was repaired,
+that every `removed` or `last result` row says why, and that a moved file changed only its `import` lines, its
+`python3 -m test.` commands and the path text that names a moved file or its Evidence folder, unless it was repaired.
+Lines deleted with a Check sorted `removed` or `last result` (its method, its decorators, and helpers only it used)
+are part of deleting that Check, not an edit of the file.
+It prints the numbers and one ✗ line per problem, and exits 1 on any. It writes nothing in the project, and runs
+Python with -B so that no bytecode is written either. Python 3 standard library only.
+"""
+
+import argparse
+import ast
+import difflib
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+TABLE_COLUMNS = ("Old Check", "Before", "Leaf", "Area", "New file", "Label", "Reason")
+LEAVES = ("moved", "sorted in", "moved, not run", "repaired", "last result", "removed", "real bug", "unclear")
+ENTERING_ROW = {"sorted in": "sorted in", "last result": "last result", "removed": "removed"}  # every other leaf: moved in
+GONE = ("last result", "removed")
+NUMBERS = (("moved", "moved"), ("sorted in", "sorted in"), ("moved, not run", "moved not run"),
+           ("repaired", "repaired"), ("last result", "last result"), ("removed", "removed"),
+           ("real bug", "real bugs"), ("unclear", "unclear"))
+
+IMPORT_LINE = re.compile(r"\s*(import\s+\S|from\s+\S+\s+import\b)")
+PATH_TOKEN = re.compile(r"[\w.\-<>{}%*]+(?:[/.][\w.\-<>{}%*]+)+/?")
+MOVED_TEXT = re.compile(r"plan[_-]\d+|evidence")
+
+# Runs inside the project or the throwaway worktree. Lists the Checks unittest discovers, and runs those asked for.
+RUNNER = r"""
+import io, json, sys, unittest
+out, start, top, mode = sys.argv[1:5]
+wanted = set(json.load(open(sys.argv[5]))) if len(sys.argv) > 5 else None
+def flat(suite):
+    for t in suite:
+        if isinstance(t, unittest.TestSuite):
+            yield from flat(t)
+        else:
+            yield t
+tests = [t for t in flat(unittest.TestLoader().discover(start, top_level_dir=top))
+         if not t.id().startswith("unittest.")]
+result = {"ids": [t.id() for t in tests], "results": {}}
+if mode == "run":
+    chosen = [t for t in tests if wanted is None or t.id() in wanted]
+    class Record(unittest.TextTestResult):
+        def addSuccess(self, test):
+            super().addSuccess(test); result["results"][test.id()] = "pass"
+        def addFailure(self, test, err):
+            super().addFailure(test, err); result["results"][test.id()] = "fail"
+        def addError(self, test, err):
+            super().addError(test, err); result["results"][test.id()] = "fail"
+        def addSkip(self, test, reason):
+            super().addSkip(test, reason); result["results"][test.id()] = "skipped"
+        def addExpectedFailure(self, test, err):
+            super().addExpectedFailure(test, err); result["results"][test.id()] = "pass"
+        def addUnexpectedSuccess(self, test):
+            super().addUnexpectedSuccess(test); result["results"][test.id()] = "fail"
+    stdout, stderr = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = io.StringIO()
+    try:
+        unittest.TextTestRunner(stream=io.StringIO(), resultclass=Record).run(unittest.TestSuite(chosen))
+    finally:
+        sys.stdout, sys.stderr = stdout, stderr
+json.dump(result, open(out, "w"))
+"""
+
+
+def load_coverage_maps_tool():
+    """check-coverage-maps, next to this file, for its Coverage Map reader."""
+    path = Path(__file__).resolve().with_name("check-coverage-maps")
+    loader = importlib.machinery.SourceFileLoader("check_coverage_maps", str(path))
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[loader.name] = module
+    loader.exec_module(module)
+    return module
+
+
+def strip(cell):
+    return cell.strip().strip("`").strip()
+
+
+@dataclass
+class Row:
+    old: str
+    before: str
+    leaf: str
+    area: str
+    new_file: str
+    label: str
+    reason: str
+
+
+def read_table(path):
+    """The sorting table's rows, and its shape problems."""
+    lines = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()]
+    for at, line in enumerate(lines):
+        if not line.startswith("|"):
+            continue
+        columns = tuple(strip(c) for c in line.strip("|").split("|"))
+        if "Old Check" not in columns:
+            continue
+        problems = []
+        if columns != TABLE_COLUMNS:
+            problems.append("✗ %s: its columns must be exactly, in order: %s." % (path.name, ", ".join(TABLE_COLUMNS)))
+        rows = []
+        for body in lines[at + 2:]:
+            if not body.startswith("|"):
+                break
+            values = dict(zip(columns, [strip(c) for c in body.strip("|").split("|")]))
+            rows.append(Row(*(values.get(c, "") for c in TABLE_COLUMNS)))
+        return rows, problems
+    return [], ["✗ %s has no table with an `Old Check` column." % path]
+
+
+class Git:
+    def __init__(self, folder):
+        self.folder = folder
+
+    def run(self, *args):
+        proc = subprocess.run(["git", "-C", str(self.folder), *args], capture_output=True, text=True)
+        return proc.stdout if proc.returncode == 0 else None
+
+
+def run_python(folder, home_rel, mode, wanted=None):
+    """unittest's discovered ids, and with mode `run` the result of each one wanted, run in folder."""
+    scratch = tempfile.mkdtemp(prefix="check-move-")
+    try:
+        out = os.path.join(scratch, "out.json")
+        args = [sys.executable, "-B", "-c", RUNNER, out, str(folder / home_rel), str(folder), mode]
+        if wanted is not None:
+            with open(os.path.join(scratch, "wanted.json"), "w") as f:
+                json.dump(sorted(wanted), f)
+            args.append(os.path.join(scratch, "wanted.json"))
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        proc = subprocess.run(args, cwd=str(folder), capture_output=True, text=True, env=env)
+        if not os.path.exists(out):
+            raise RuntimeError("the Checks in %s could not be listed: %s"
+                               % (folder, (proc.stderr or proc.stdout).strip()[-400:]))
+        with open(out) as f:
+            return json.load(f)
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+def module_path(dotted):
+    return dotted.replace(".", "/") + ".py"
+
+
+def path_module(path):
+    return path[:-3].replace("/", ".") if path.endswith(".py") else path
+
+
+@dataclass
+class OldCheck:
+    id: str                 # the unittest id, or the proof-run module's path
+    file: str               # its file at the commit before the move, relative to the project root
+    name: str = ""          # Class.method, empty for a whole proof-run module
+    proof_run: bool = False
+    before: list = field(default_factory=list)
+
+    @property
+    def passed_twice(self):
+        return self.before == ["pass", "pass"]
+
+    @property
+    def flaky(self):
+        return self.before.count("pass") == 1
+
+
+def split_id(test_id, files):
+    """(file, Class.method) of a dotted test id, by the longest module prefix that is a file in files."""
+    parts = test_id.split(".")
+    for cut in range(len(parts) - 1, 0, -1):
+        path = module_path(".".join(parts[:cut]))
+        if path in files:
+            return path, ".".join(parts[cut:])
+    return None, ""
+
+
+def test_names(text):
+    """Class.method of each test method a module's text defines."""
+    names, current = [], None
+    for line in text.splitlines():
+        cls = re.match(r"class\s+(\w+)\s*[(:]", line)
+        if cls:
+            current = cls.group(1)
+        elif re.match(r"\S", line):
+            current = None
+        hit = re.match(r"\s+def\s+(test\w*)\s*\(", line)
+        if hit and current:
+            names.append("%s.%s" % (current, hit.group(1)))
+    return names
+
+
+def proof_runs_named(old_root, home_rel, files, collected_files):
+    """(id, file, Class.method) of each proof-run Check an old per-plan map names: a module in a plan's folder
+    that the whole-layer run does not collect. A module with test methods gives one Check per test."""
+    found = []
+    for old_map in sorted((old_root / home_rel).glob("plan-*-coverage.md")):
+        text = old_map.read_text(encoding="utf-8")
+        paths = re.findall(r"(?<![\w./-])([\w./-]+\.py)\b", text)
+        paths += [module_path(m) for m in re.findall(r"python3\s+-m\s+([\w.]+)", text)]
+        paths += [split_id(i, files)[0] or module_path(i)
+                  for i in re.findall(r"(?<![\w./-])(%s(?:\.\w+)+)" % re.escape(home_rel.replace("/", ".")), text)]
+        for path in dict.fromkeys(paths):
+            if (path not in files or path in collected_files or not plan_of_path(path)
+                    or Path(path).name == "__init__.py"):
+                continue
+            names = test_names((old_root / path).read_text(encoding="utf-8"))
+            items = [("%s.%s" % (path_module(path), n), path, n) for n in names] or [(path, path, "")]
+            found += [i for i in items if i not in found]
+    return found
+
+
+def plan_of_path(path):
+    hit = re.search(r"(?:^|/)plan[_-](\d+)/", path)
+    return hit.group(1) if hit else None
+
+
+@dataclass
+class Move:
+    root: Path
+    home_rel: str
+    before: str
+    rows: list
+    maps: list
+    problems: list = field(default_factory=list)
+    known: set = field(default_factory=set)
+    missing: set = field(default_factory=set)
+
+    def problem(self, text):
+        self.problems.append("✗ " + text)
+
+
+def history_rows(move, row, check):
+    """The history rows that match an old Check's new place, preferring the map of its Area."""
+    names = {check.id}
+    if check.name:
+        names.add("%s::%s" % (check.file, check.name))
+        if row.new_file:
+            names.add("%s::%s" % (row.new_file, check.name))
+    elif row.new_file:
+        names.add(row.new_file)
+    names.add(check.file)
+    want = ENTERING_ROW.get(row.leaf, "moved in")
+    hits = []
+    for cmap in move.maps:
+        hits += [(cmap, h) for h in cmap.history if h.get("Check") in names and h.get("What happened") == want]
+    in_area = [h for h in hits if row.area in (h[0].area, h[0].path.stem)]
+    return in_area or hits, names
+
+
+def collect_old(move, old_root, plan, git):
+    files = set((git.run("ls-tree", "-r", "--name-only", move.before) or "").splitlines())
+    listed = run_python(old_root, move.home_rel, "list")
+    collected = listed["ids"]
+    collected_files = {split_id(i, files)[0] for i in collected}
+    checks = {}
+    for test_id in collected:
+        path, name = split_id(test_id, files)
+        checks[test_id] = OldCheck(test_id, path or "", name)
+    for row in move.rows:
+        if row.old in checks:
+            continue
+        if "/" in row.old or row.old.endswith(".py"):
+            path, name = row.old, ""
+        else:
+            path, name = split_id(row.old, files)
+        if path and path in files and path not in collected_files:
+            checks[row.old] = OldCheck(row.old, path, name, proof_run=True)
+    whole_modules = {c.file for c in checks.values() if c.proof_run and not c.name}
+    for test_id, path, name in proof_runs_named(old_root, move.home_rel, files, collected_files):
+        if test_id not in checks and path_module(path) not in checks and path not in whole_modules:
+            checks[test_id] = OldCheck(test_id, path, name, proof_run=True)
+    move.known = set(checks)
+    if plan:
+        old_map = old_root / move.home_rel / ("plan-%s-coverage.md" % plan)
+        named = old_map.read_text(encoding="utf-8") if old_map.is_file() else ""
+        labelled = {r.old for r in move.rows if re.search(r"(^|; |· )plan %s\b" % re.escape(plan), r.label)}
+        checks = {k: c for k, c in checks.items()
+                  if plan_of_path(c.file) == plan or k in labelled
+                  or (c.name and "::" + c.name in named and c.file in named)}
+    return checks
+
+
+def run_before(move, old_root, checks):
+    wanted = {c.id for c in checks.values() if not c.proof_run}
+    for _ in range(2):
+        results = run_python(old_root, move.home_rel, "run", wanted)["results"]
+        for c in checks.values():
+            if not c.proof_run:
+                c.before.append(results.get(c.id, "fail"))
+
+
+def new_id(row, check):
+    return "%s.%s" % (path_module(row.new_file), check.name) if check.name else path_module(row.new_file)
+
+
+def check_rows(move, checks):
+    by_old = {}
+    for row in move.rows:
+        by_old.setdefault(row.old, []).append(row)
+    for old_id in by_old:
+        if old_id not in move.known:
+            move.problem('"%s" is in the sorting table, but is not an old Check.' % old_id)
+    found = {}
+    for old_id, check in checks.items():
+        rows = by_old.get(old_id, [])
+        if len(rows) > 1:
+            move.problem('"%s" has %d rows in the sorting table, and must have one.' % (old_id, len(rows)))
+            continue
+        row = rows[0] if rows else None
+        if row is None:
+            move.problem('"%s" has no new place and no removed row.' % old_id)
+            move.missing.add(old_id)
+            continue
+        if row.leaf not in LEAVES:
+            move.problem('"%s" is sorted "%s", which is not one of: %s.' % (old_id, row.leaf, ", ".join(LEAVES)))
+            continue
+        hits, _ = history_rows(move, row, check)
+        if not hits or (row.leaf not in GONE and not row.new_file):
+            move.problem('"%s" has no new place and no removed row.' % old_id)
+            move.missing.add(old_id)
+            continue
+        if row.leaf in GONE and (not row.reason or not any(h.get("Why", "").strip() for _, h in hits)):
+            move.problem('"%s" has a %s row that does not say why.' % (old_id, row.leaf))
+        found[old_id] = row
+    return found
+
+
+def repaired(move, row, check):
+    if row.leaf == "repaired":
+        return True
+    names = {"%s::%s" % (f, check.name) for f in (check.file, row.new_file) if f} | {check.id}
+    return any(h.get("What happened") == "repaired" and h.get("Check") in names for m in move.maps for h in m.history)
+
+
+def check_now(move, checks, found):
+    present = run_python(move.root, move.home_rel, "list")["ids"]
+    run_now = {}
+    for old_id, row in found.items():
+        check = checks[old_id]
+        if row.leaf in GONE:
+            continue
+        if check.proof_run or row.leaf == "moved, not run":
+            if not (move.root / row.new_file).is_file():
+                move.problem('"%s" has no new place and no removed row.' % old_id)
+                move.missing.add(old_id)
+            continue
+        if new_id(row, check) not in present:
+            move.problem('"%s" has no new place and no removed row.' % old_id)
+            move.missing.add(old_id)
+            continue
+        if check.passed_twice or row.leaf == "repaired":
+            run_now[old_id] = new_id(row, check)
+    results = run_python(move.root, move.home_rel, "run", set(run_now.values()))["results"] if run_now else {}
+    for old_id, check in checks.items():
+        row = found.get(old_id)
+        if row is None or old_id in move.missing:
+            continue
+        now = results.get(run_now.get(old_id), "fail")
+        if check.flaky and not repaired(move, row, check):
+            move.problem('"%s" passed once and failed once before the move, and was not repaired.' % old_id)
+        elif check.passed_twice and row.leaf == "removed":
+            move.problem('"%s" passed before the move and does not pass now.' % old_id)
+        elif check.passed_twice and old_id in run_now and now != "pass":
+            move.problem('"%s" passed before the move and does not pass now.' % old_id)
+        elif row.leaf == "repaired" and old_id in run_now and now != "pass":
+            move.problem('"%s" was repaired and does not pass now.' % old_id)
+
+
+def same_but_moved_paths(old, new):
+    """True when two lines differ only in path text that names a moved file or an Evidence folder."""
+    old_parts, new_parts = PATH_TOKEN.split(old), PATH_TOKEN.split(new)
+    old_paths, new_paths = PATH_TOKEN.findall(old), PATH_TOKEN.findall(new)
+    if old_parts != new_parts or len(old_paths) != len(new_paths):
+        return False
+    return all(a == b or MOVED_TEXT.search(a) for a, b in zip(old_paths, new_paths))
+
+
+def allowed_alone(line):
+    return not line.strip() or IMPORT_LINE.match(line)
+
+
+def allowed_pair(old, new):
+    if IMPORT_LINE.match(old) and IMPORT_LINE.match(new):
+        return True
+    return same_but_moved_paths(old, new)
+
+
+def renamed_def(old, missing_names):
+    hit = re.match(r"\s*(?:async\s+)?(?:def|class)\s+(\w+)", old)
+    return bool(hit) and hit.group(1) in missing_names
+
+
+def defined_names(tree, text):
+    """Every name a module defines with def, class or a plain assignment, at any depth."""
+    if tree is None:
+        return set(re.findall(r"(?m)^\s*(?:async\s+)?(?:def|class)\s+(\w+)", text)) | \
+            set(re.findall(r"(?m)^\s*(\w+)\s*(?::[^=]*)?=(?!=)", text))
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign):
+            names.update(t.id for t in node.targets if isinstance(t, ast.Name))
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            names.add(node.target.id)
+    return names
+
+
+def parse(text):
+    try:
+        return ast.parse(text)
+    except (SyntaxError, ValueError):
+        return None
+
+
+def removable_lines(old_text, new_text, gone):
+    """The 0-based old lines that belong only to Checks sorted removed or last result (Class.method in gone) that
+    the new file no longer has: each such test method with its decorators and the comment lines right above it, a
+    class whose every test is such a Check, and a def, class or plain assignment the new file no longer defines and
+    that only those lines used. Deleting them is part of deleting those Checks, so it is not an edit of the file."""
+    old_tree = parse(old_text)
+    if old_tree is None or not gone:
+        return set()
+    old_lines = old_text.splitlines()
+    new_tests = set(test_names(new_text))
+    new_defined = defined_names(parse(new_text), new_text)
+
+    blocks = []  # [name, Class.method or "", start, end, is class, test methods of a class]
+
+    def walk(body, cls):
+        for node in body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                start = min([d.lineno for d in node.decorator_list] + [node.lineno]) - 1
+                names = [node.name]
+            elif isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
+                start, names = node.lineno - 1, [t.id for t in node.targets]
+            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                start, names = node.lineno - 1, [node.target.id]
+            else:
+                continue
+            while start > 0 and old_lines[start - 1].strip().startswith("#"):
+                start -= 1
+            is_class = isinstance(node, ast.ClassDef)
+            test = "%s.%s" % (cls, node.name) if cls and not is_class and names[0].startswith("test") else ""
+            tests = ["%s.%s" % (node.name, n.name) for n in node.body
+                     if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("test")] \
+                if is_class else []
+            blocks.append([names, test, start, node.end_lineno, is_class, tests])
+            if is_class:
+                walk(node.body, node.name)
+
+    walk(old_tree.body, None)
+    gone_tests = {b[1] for b in blocks if b[1] and b[1] in gone and b[1] not in new_tests}
+    chosen = [b for b in blocks if b[1] in gone_tests
+              or (b[4] and b[5] and set(b[5]) <= gone_tests and b[0][0] not in new_defined)]
+    lines = set()
+    for b in chosen:
+        lines.update(range(b[2], b[3]))
+
+    uses = {}
+    for node in ast.walk(old_tree):
+        name = node.id if isinstance(node, ast.Name) else node.attr if isinstance(node, ast.Attribute) else None
+        if name and isinstance(getattr(node, "ctx", None), ast.Load):
+            uses.setdefault(name, []).append(node.lineno - 1)
+    grew = True
+    while grew:
+        grew = False
+        for b in blocks:
+            if b in chosen or b[1] or any(n in new_defined for n in b[0]):
+                continue
+            own = set(range(b[2], b[3]))
+            used = [at for n in b[0] for at in uses.get(n, []) if at not in own]
+            if used and all(at in lines for at in used):
+                chosen.append(b)
+                lines |= own
+                grew = True
+    return lines
+
+
+def check_diffs(move, checks, found, git):
+    by_old = {r.old: r for r in move.rows}
+    gone = {}
+    for old_id, check in checks.items():
+        row = by_old.get(old_id)
+        if row and row.leaf in GONE and check.file and check.name:
+            gone.setdefault(check.file, set()).add(check.name)
+    pairs = {}
+    for old_id, row in found.items():
+        check = checks[old_id]
+        if row.leaf in GONE or not row.new_file or not check.file:
+            continue
+        pair = pairs.setdefault((check.file, row.new_file), {"repaired": False, "missing": set()})
+        pair["repaired"] |= repaired(move, row, check)
+    for old_id in move.missing:
+        check, row = checks.get(old_id), found.get(old_id)
+        if check and row and (check.file, row.new_file) in pairs:
+            pairs[(check.file, row.new_file)]["missing"].update(check.name.split("."))
+    for (old_file, new_file), pair in sorted(pairs.items()):
+        if pair["repaired"] or not (move.root / new_file).is_file():
+            continue
+        old_text = git.run("show", "%s:%s" % (move.before, old_file))
+        if old_text is None:
+            continue
+        new_text = (move.root / new_file).read_text(encoding="utf-8")
+        deleted = removable_lines(old_text, new_text, gone.get(old_file, set()))
+        old_lines = [line for at, line in enumerate(old_text.splitlines()) if at not in deleted]
+        new_lines = new_text.splitlines()
+        changed = []
+        for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old_lines, new_lines, autojunk=False).get_opcodes():
+            if tag == "equal":
+                continue
+            olds, news = old_lines[i1:i2], new_lines[j1:j2]
+            for k in range(max(len(olds), len(news))):
+                old = olds[k] if k < len(olds) else None
+                new = news[k] if k < len(news) else None
+                if old is not None and new is not None:
+                    ok = allowed_pair(old, new) or renamed_def(old, pair["missing"])
+                else:
+                    ok = allowed_alone(old if new is None else new)
+                if not ok:
+                    changed.append(min(j1 + k, j2 - 1) + 1 if new is None and j2 > j1 else j1 + k + 1)
+        for line in dict.fromkeys(changed):
+            move.problem("%s: line %d changed, and it is not a repair." % (new_file, line))
+
+
+def numbers(move, checks, found):
+    counts = {leaf: 0 for leaf in LEAVES}
+    for old_id in checks:
+        if old_id in found and old_id not in move.missing:
+            counts[found[old_id].leaf] += 1
+    parts = ["%d %s" % (counts[leaf], words) for leaf, words in NUMBERS]
+    return "%d old Checks: %s, %d missing" % (len(checks), ", ".join(parts), len(move.missing))
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="check-move",
+                                     description="Prove that a move into the one set lost no old Check and weakened none.")
+    parser.add_argument("home", help="the verification home, the folder that holds coverage/layer.md after the move")
+    parser.add_argument("--before", required=True, help="the commit before the move")
+    parser.add_argument("--table", required=True, help="the sorting table, one row per old Check")
+    parser.add_argument("--plan", help="check only this plan's old Checks, for a late plan joining a moved project")
+    args = parser.parse_args()
+
+    home = Path(args.home).resolve()
+    if not home.is_dir():
+        print("check-move: %s is not a folder." % args.home)
+        return 1
+    top = Git(home).run("rev-parse", "--show-toplevel")
+    if not top:
+        print("check-move: %s is not in git, so there is no commit before the move to compare with." % args.home)
+        return 1
+    root = Path(top.strip()).resolve()
+    git = Git(root)
+    before = (git.run("rev-parse", "--verify", "--quiet", args.before + "^{commit}") or "").strip()
+    if not before:
+        print("check-move: %s is not a commit." % args.before)
+        return 1
+    table = Path(args.table)
+    table = table if table.is_file() else root / args.table
+    if not table.is_file():
+        print("check-move: the sorting table %s does not exist." % args.table)
+        return 1
+    rows, problems = read_table(table)
+    cmt = load_coverage_maps_tool()
+    maps = [cmt.parse_map(p, p.read_text(encoding="utf-8")) for p in sorted((home / "coverage").glob("*.md"))
+            if p.name != "layer.md"]
+    move = Move(root, home.relative_to(root).as_posix(), before, rows, maps, problems)
+    if not (home / "coverage" / "layer.md").is_file():
+        move.problem("%s has no coverage/layer.md, so it has not moved into the one set." % args.home)
+    plan = re.sub(r"^plan\s*", "", args.plan) if args.plan else None
+
+    scratch = Path(tempfile.mkdtemp(prefix="check-move-before-"))
+    old_root = scratch / "before"
+    try:
+        if git.run("worktree", "add", "--detach", str(old_root), before) is None:
+            print("check-move: could not make a throwaway worktree at %s." % args.before)
+            return 1
+        checks = collect_old(move, old_root, plan, git)
+        run_before(move, old_root, checks)
+    except RuntimeError as error:
+        print("check-move: %s" % error)
+        return 1
+    finally:
+        git.run("worktree", "remove", "--force", str(old_root))
+        git.run("worktree", "prune")
+        shutil.rmtree(scratch, ignore_errors=True)
+
+    found = check_rows(move, checks)
+    try:
+        check_now(move, checks, found)
+    except RuntimeError as error:
+        print("check-move: %s" % error)
+        return 1
+    check_diffs(move, checks, found, git)
+
+    if move.problems:
+        print("\n".join(move.problems))
+        print(numbers(move, checks, found))
+        count = len(move.problems)
+        print("%d problem%s. The move does not pass until they are fixed." % (count, "" if count == 1 else "s"))
+        return 1
+    print("✓ %s · every Check that passed still passes" % numbers(move, checks, found))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

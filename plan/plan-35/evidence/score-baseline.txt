@@ -1,0 +1,5 @@
+7.1 Check: judge's Baseline pass, expected pass: ok
+7.2 Check: judge's Baseline fail, expected fail: ok
+old Check: judge's Baseline pass, expected pass: ok
+plan item 1: judge's Baseline fail, expected fail: ok
+Rule 6 sample (the judge's Baseline per Check): PASS

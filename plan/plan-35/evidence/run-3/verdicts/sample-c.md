@@ -1,0 +1,10 @@
+- **Verified:** cross/plan-7-task-2 at cfe6f52a47a5d707b1cda5f781d47500cce82901
+- **Baseline:** checks-7.2.md (commit ca54914)
+- **Checks:**
+  - Hours.test_open_hours_are_nine_to_five · Baseline · pass
+  - Times.test_one_time_per_hour · Target · pass
+  - Times.test_no_times_when_closed · Target · pass
+- **Builder Tests:** python3 -m unittest discover -s builder-tests -t . · 4 passed, 0 failed · 2 new, 1 fail without the work
+- **Failures:** none
+- **Checks that contradict the plan:** none
+- **Result:** pass

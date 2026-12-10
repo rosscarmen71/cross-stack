@@ -1,0 +1,5 @@
+test
+command: python3 -m unittest discover -s test -t .
+command: python3 -m unittest test.plan_7.test_task_1_hours
+command: python3 -m unittest test.plan_7.test_task_2_times
+builder-tests: python3 -m unittest discover -s builder-tests -t .

@@ -1,0 +1,22 @@
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+AGENDA = Path(__file__).resolve().parent.parent / "agenda.py"
+
+
+def lines():
+    return subprocess.run([sys.executable, str(AGENDA)], capture_output=True, text=True).stdout.splitlines()
+
+
+class Agenda(unittest.TestCase):
+    def test_each_event_shows_its_time_before_its_name(self):
+        self.assertIn("  09:00  Dentist  [red]", lines())
+
+    def test_each_event_shows_its_color_after_its_name(self):
+        self.assertEqual([l.rsplit("[", 1)[1] for l in lines()[1:]], ["red]", "green]", "blue]"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -26,7 +26,7 @@ The repo also holds the supporting skills this relies on: interview ("grilling")
 | [`/cross-map`](skills/cross-map/SKILL.md), only when too much is undecided for one chat | Type it with a rough idea, then settle one ticket per chat | A **Map** of decision tickets in your issue tracker, usually ending in approved plans |
 | [`/cross-plan`](skills/cross-plan/SKILL.md) | Answer questions, approve demos, the Task breakdown and the plan | `plan/plan-<id>.md`, plus one **Sub-plan** and its demos for each **Task** (a separately testable unit of work) |
 | [`/cross-verification`](skills/cross-verification/SKILL.md) | Nothing; `/cross-execute` runs it | The **Verification Layer**: one set of Checks grouped by Area, with a **Coverage Map** per Area listing what each Check requires today and its history |
-| [`/cross-execute`](skills/cross-execute/SKILL.md) | Choose the settings, answer if an agent gets stuck, approve the result | A **Plan Branch** holding all the work, and one pull request |
+| [`/cross-execute`](skills/cross-execute/SKILL.md) | Choose the settings, answer if an agent gets stuck, approve the result | A **Plan Branch** holding all the work, one pull request per Task, and one last pull request, the **Plan PR**, a tour of the whole plan |
 | [`/cross-research`](skills/cross-research/SKILL.md) | Answer a few questions; read the findings | The key points in chat, with a link, and the whole report as a drawn **Report Page** that opens by itself; another skill gets the text only. Saved to `research/` on request or with "save that" later, which git skips on this computer |
 | [`/cross-prototype`](skills/cross-prototype/SKILL.md), when something is easier to try than to describe | Say go to its proposal, try the versions, pick one or none | Your pick and a note of the decision, on a side branch that is never merged |
 
@@ -39,11 +39,12 @@ The request: *"add a week view to the calendar."*
 2. It reads the code to find the gap between now and the demo, interviews you about how you want it built, and records anything you forbid or allow under `Permissions`.
 3. It splits the work into Tasks, for example `7.1` week grid, `7.2` view switcher, `7.3` empty-week message, each with its own demo, the exact files it may touch, and which Tasks it must wait for. You approve each one, then the whole plan.
 4. **`/cross-execute plan 7`** shows you the run's settings and asks how many Tasks may run at once. From here it works in the background.
-5. A Verification Handler turns every requirement and demo into Checks. All the new ones fail, as they should.
+5. `/cross-execute` writes the Checks Task by Task, and its builders write Builder Tests of their own. A Verification Handler turns the plan's own requirements and demos into Checks, and, just before each Task, writes that Task's Checks on its branch. All the new ones fail, as they should.
 6. Tasks `7.1` and `7.2` touch different files, so they run side by side, each in its own copy of the project. `7.3` waits for both.
-7. Each Task's agent builds its work in small steps. It asks a Judge for a verdict along the way, and fixes what the Judge reports, without ever seeing a Check.
+7. Each Task's agent builds its work in small steps. It writes small Builder Tests of its own as it goes, asks a Judge for a verdict along the way, and fixes what the Judge reports, without ever seeing a Check. The Judge runs both kinds, and sends back a Builder Test that fails, proves nothing or was weakened.
 8. Before a Task merges, it takes in everything merged so far and a Judge runs every Check again. Only a passing Task reaches the Plan Branch.
-9. A final Judge verifies the whole plan, the run opens one pull request, and you compare the result with the demos and approve.
+9. A final Judge verifies the whole plan, the run opens the Plan PR, and you compare the result with the demos and approve.
+   That last pull request, the **Plan PR**, is a tour: a picture and a link for each Task's own pull request, which every Task that works opens in every mode, and the plan's new words and decision records, written in by the **Words Entry** just before the final check. A **PR Review**, a fresh Judge, reads every pull request before you do, and the screenshots live on a **Pictures Branch** that is never merged.
 
 ## How a run works
 
@@ -60,7 +61,7 @@ The request: *"add a week view to the calendar."*
 | **Verification Handler** | [`cross-verification-chef`](agents/cross-verification-chef/AGENT.md) | never | yes | yes, never by weakening one |
 | **Research Agent** | [`cross-research-chef`](agents/cross-research-chef/AGENT.md) | never | never | never |
 
-These limits are enforced by a hook, [`guard-verification-layer.py`](agents/hooks/guard-verification-layer.py), and not only by instructions. It refuses a sub-agent's attempts to open the Verification Layer, to run Checks, or to edit a file outside its Task's file list.
+These limits are enforced by a hook, [`guard-verification-layer.py`](agents/hooks/guard-verification-layer.py), and not only by instructions. It refuses a sub-agent's attempts to open the Verification Layer, to run Checks, or to edit a file outside its Task's file list. It lets the sub-agent write and run its own Builder Tests.
 
 ### The Execution Queue
 
@@ -76,6 +77,8 @@ The Execution Agent first writes down everything the run will do and what each e
 | V3 | verification | Checks of Task 7.3 | T3 | with T3 |
 | V4 | verification | every Task in the run | V3 | judge |
 | E1 | | ship the run | V4 | sub-agent |
+
+Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in which a Verification Handler writes that Task's Checks on the Task's branch. They are left out above to keep it short.
 
 ## Repo Layout
 
@@ -107,7 +110,7 @@ The Execution Agent first writes down everything the run will do and what each e
     │   ├── templates/              plan, Sub-plan and demo-playbook templates
     │   └── playbooks-demos/        how to build each kind of demo
     ├── cross-verification/         build the Verification Layer
-    │   └── playbooks/              from scratch, or from existing tests
+    │   └── playbooks/              from scratch, from existing tests, or moving old tests
     ├── cross-execute/              run a plan
     │   └── playbooks/              one file per kind of work (see below)
     ├── cross-research/             answer a Research Request with sourced findings
@@ -168,6 +171,10 @@ ln -sf "$PWD/rules/cross-doors.md" ~/.claude/rules/cross-doors.md
 ```
 
 A big cross skill, such as `/cross-plan` or `/cross-map`, opens only when you type it, name it in words, or say yes to Claude's offer, or as a step of another big skill you already opened. Claude offers one only when its one job clearly fits your request, in a single question that ends with "(yes/no)". For an everyday job it just does the job.
+
+**Testing skills.** A build tests a skill by running it in a test home of its own, which needs a login token.
+Run `claude setup-token` once, and export `CLAUDE_CODE_OAUTH_TOKEN` in the shell that starts a build.
+Without it, every Check that runs a skill fails and says so, and is never skipped.
 
 Then, in the project you want to change: `/cross-plan`, and once the plan is approved, `/cross-execute`.
 

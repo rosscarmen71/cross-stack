@@ -15,5 +15,7 @@ The plan says what to build. How a run behaves is chosen when it starts and belo
 | | `hands-off` | `hands-on` |
 |---|---|---|
 | The work needs a library the plan never mentioned | adds it and lists the choice in its report | stops and asks you |
-| A Task passes its verification | merges into the Plan Branch | opens a pull request for you to merge |
+| A Task passes its verification | opens its pull request and merges it into the Plan Branch right away | opens its pull request and waits for you to merge it |
 | The work needs a file outside the Task's file list, or would break a `Permissions` line | stops and asks you | stops and asks you |
+
+Whatever the settings, every Task that works opens one pull request of its own, and the run ends with one last pull request, the Plan PR, a tour of every Task. Before any of them is opened, a **PR Review** (a fresh Judge that sends the pull request back if it is unclear, unproven or holds something the plan did not ask for) reads it first.

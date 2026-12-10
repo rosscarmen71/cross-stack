@@ -1,0 +1,4 @@
+map equals expected/ (every row, history in date order): ok
+no file left unmerged: ok
+check-coverage-maps: exit 0 ✓ 1 Areas, 3 Checks, maps match
+Rule 7 sample: PASS

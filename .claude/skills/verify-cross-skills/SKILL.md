@@ -5,7 +5,7 @@ description: Drive the Cross Skills repo's user-facing surfaces the way a user s
 
 # Verify Cross Skills
 
-This repo is a set of skills (Markdown) plus two things a person looks at: the **Plan View** (a plan file rendered in a browser, refreshing as it changes) and the **docs diagrams** (SVGs drawn by `docs/images/build.py`). Skill text itself has no runtime: an agent reads it, so its proof is the text (the Checks in `test/plan_2/` assert it).
+This repo is a set of skills (Markdown) plus two things a person looks at: the **Plan View** (a plan file rendered in a browser, refreshing as it changes) and the **docs diagrams** (SVGs drawn by `docs/images/build.py`). Skill text itself has no runtime: an agent reads it, so its proof is the text (the Checks listed in the Coverage Maps in `test/coverage/` assert it).
 
 All commands run from the project root. Only Python 3 (standard library) and Google Chrome are needed.
 
@@ -55,6 +55,6 @@ Stop the servers you started and delete the scratch project folders you created 
 * `test/helpers/cdp.py` - headless Chrome over the DevTools protocol (standard library only).
 * `test/helpers/plan_view.py` - `scratch_project()` and `Server(root, port).start()/.stop()` for serve-plan.py.
 * `test/helpers/svg.py` - reads a drawn diagram back into nodes and arrows (see `features/docs-diagrams.md`).
-* `test/helpers/research_report.py` - reads a `/cross-research` report back into parts, sections, Findings and sources, and renders it as HTML for screenshots; `python3 -m test.plan_5.research_run` makes real reports (see `features/research-reports.md`).
+* `test/helpers/research_report.py` - reads a `/cross-research` report back into parts, sections, Findings and sources, and renders it as HTML for screenshots; `python3 -m test.cross_research.plan_5_research_run` makes real reports (see `features/research-reports.md`).
 * `test/helpers/tree_demo.py` - opens a Decision Tree demo from disk at 1280px, walks it by its answer buttons and reads what it shows (see `features/tree-demos.md`).
-* Whole layer: `python3 -m unittest discover -s test -t .` (see `test/plan-1-coverage.md`, `test/plan-2-coverage.md`, `test/plan-3-coverage.md`, `test/plan-5-coverage.md` and `test/plan-32-coverage.md`).
+* Whole layer: `python3 -m unittest discover -s test -t . && skills/cross-verification/tools/check-coverage-maps test` (see `test/coverage/layer.md` and the Coverage Map of each Area in `test/coverage/`). The Builder Tests place, `builder-tests/` at the project root, is not part of the Verification Layer: builders write and run their Builder Tests there, and it holds no Check.
