@@ -80,6 +80,7 @@ Read this section when your brief asks for a PR review (the PR Review, `principl
 
 1. **Read** the description file, the diff against the PR's base (`git diff <base>...<branch>`), the Sub-plan or plan your brief names, its demos, and the template.
    The PR review also reads the last verdict of the PR's entry in `plan/plan-<id>/verdicts/`, and for the Plan PR every Task's last verdict and the final verification's, and sends back `missing suspicion: <line>` for each `Suspicions` line not in `## Bad news`; the five never-OK rules do not change (`principle-maker-never-has-the-last-word`).
+   For a Job PR (a PR without a plan), the brief holds the user's request word for word and the Behavior List or job notes in place of the Sub-plan, plan and demos.
 2. **Apply the five rules of the template's `## Never OK`**, one by one, to every part of the description:
    1. **Within a minute:** could the user tell what changed from the description alone, within a minute of reading, without opening the code?
    2. **Not asked for:** compare the diff and the description with the Sub-plan's (or plan's) goal, scope and `How`. Work in the diff, or described as done, that they do not ask for breaks this rule, however small or useful. Vague or empty wording that names no such work, such as "and some other improvements" when the diff holds nothing extra, is rule 1, not this one.

@@ -1,6 +1,6 @@
 ---
 name: cross-verification
-description: Create or extend a project's Verification Layer so that it passes only when the final state of a `/cross-plan` plan or Task is reached. Turns every `final verification` item, spec and demo into Checks, proves each new Check fails now for the right reason, and has an impartial judge confirm coverage.
+description: Create or extend a project's Verification Layer so that it passes only when the final state of a `/cross-plan` plan or Task is reached. Turns every `final verification` item, spec and demo into Checks, proves each new Check fails now for the right reason, and has an impartial judge confirm coverage. Without a plan, it writes a project's first tests or brings its tests up to par, each as one PR.
 disable-model-invocation: true
 ---
 
@@ -26,9 +26,10 @@ Update the project's Verification Layer so that it passes if and only if the pro
 
 ## Input
 
-* **Required:** the path from the project root to each plan and/or Sub-plan to cover. A plan path alone means the plan **and every Task in its Road Map**. Sub-plan paths alone mean only those Tasks, plus any plan-level item they inherit.
+* **Optional:** the path from the project root to each plan and/or Sub-plan to cover. A plan path alone means the plan **and every Task in its Road Map**. Sub-plan paths alone mean only those Tasks, plus any plan-level item they inherit.
   * **`plan items only`**, with a plan path: only the plan's own `final verification` items that no Task covers, plus the Builder Tests place (step 1.6). `/cross-execute` step 2 asks for this.
   * **One Sub-plan in a named worktree**: only that Task, plus any plan-level item it inherits. Build the layer in that worktree, and commit the Checks there, on the branch checked out in it. A `checks` entry of `/cross-execute` asks for this.
+* With no plan or Sub-plan path, follow `./playbooks/without-a-plan.md` instead of steps 2 to 7. First, run `tools/pr-watch check --jobs` and handle what it prints, as `job-pr` "After It Opens" says.
 * **Optional:** Run Settings from the caller (normally `/cross-execute`) with any of:
   * `judge model`: the model the judge runs on.
   * `judge requirements`: extra instructions for the judge.
@@ -178,6 +179,14 @@ Return a summary with exactly these parts and nothing else:
 5. Any judge dispute still open, with the judge's reason.
 6. In a one-set project, every Missed Impact: an old Check the plan would change or make wrong with no line of What Changes From Before, left as it is, for the user to decide. The plan is not finished until the user answers.
 7. Every `needs-human` Check, one per item marked 🟡, each with the path to its picture and to its demo, for the user to judge (`principle-prefer-visual-verification`).
+
+## Its Job PR
+
+Read `../job-pr/SKILL.md` at the step that opens it. Without a plan, `/cross-verification` opens one Job PR for each finished job:
+* **First tests** in a project with no tests: `test(<scope>): first tests for <the parts, in plain words>`.
+* **Better tests** in a project with tests: `test(<scope>): better tests for <the parts, in plain words>`, after a move PR first in a project filed by plan.
+* **A move:** `test(<scope>): move the tests into one set`.
+* Each part comes from the handler's summary and the judge's findings; `./playbooks/without-a-plan.md` says which.
 
 ## Principles
 
