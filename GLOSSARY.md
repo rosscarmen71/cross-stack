@@ -86,7 +86,7 @@ The file in the `Verification Layer` that lists the `Checks` of one `Area`: what
 _Avoid_: traceability matrix, test plan
 
 **Run Record**:
-The one standard file a run of the `Verification Layer` leaves behind: the result, plain-words message and `Evidence` location of every `Check`, plus when the run started, on which commit, and the state of the project's files at that moment.
+The one standard file a run of the `Verification Layer` leaves behind: the result, plain-words message and `Evidence` location of every `Check`, plus when the run started, on which commit, and the state of the project's files at that moment. It is kept in the evidence folder, which git ignores.
 _Avoid_: test report, results file, junit output
 
 **Area**:
@@ -98,7 +98,7 @@ The local page that shows the whole `Verification Layer` as of the latest `Run R
 _Avoid_: dashboard, test report, coverage page
 
 **Layer Snapshot**:
-The smaller version of the `Layer View` that goes into a PR.
+The smaller version of the `Layer View` that goes into a PR: one row per `Area` with its counts and what changed, and the problems the PR did not cause. It never repeats the Tests part.
 _Avoid_: PR block, screenshot, test summary
 
 **Expected Red**:
