@@ -222,6 +222,7 @@ STEPS, for the Execution Agent:
    * every skill under `Needs your eye` in that verdict, with the path of its Results Page, made fresh with `../cross-verification/tools/skill-runs page <skill folder> --yes plan/plan-<id>/verdicts/needs-human.md`;
    * the demos to compare the result against;
    * the PR link, and whether it was merged, and the link of every Task's PR, or "ready locally" for each when no PR could be opened.
+   * the picture of all the tests, as its last line. Before the Plan Branch's worktree is removed, run `../cross-verification/tools/show-layer --no-open --record <the final verification's Run Record> --out <evidence folder of the project root>/layer-view/plan-<id>.html` in that worktree. The line before the link gives its headline counts and says whether every problem was there before the plan, and asks the user to open the page and say yes, or what to change, for each `needs-human` item. The report's last line is `See all your tests: <that path>`. When the layer has no runner, there is no link, and one line says the picture will be there after the next `/cross-verification` run.
 
 STEPS, for the main agent:
 

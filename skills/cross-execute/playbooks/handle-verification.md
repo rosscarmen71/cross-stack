@@ -46,12 +46,16 @@ The judge replies with exactly this:
   - **Not tested:** <each `final verification` item no Check covers, and why, or "nothing">
   - **Broken on purpose:** <each Non-negotiable that was broken on purpose, and whether its Check caught it, or "none">
   - **Builder Tests:** <from the verdict's Builder Tests line, in plain words>
+- **Layer Snapshot:**
+  <what `show-layer --snapshot --since <Baseline>` printed, word for word, or `none, the layer has no runner yet`>
 - **Result:** pass | pass with expected failures | problem
 ```
 
 A Builder Test that fails, is hollow or is weakened gets its own block in **Failures**: its file and test · `problem` · `builder test`, `hollow builder test` or `weakened builder test` · what the judge observed · the cause. In the middle of a Task, a failing Builder Test is `expected: unfinished work` only if an Actionable Item not yet executed is its cause. The result is `pass` only when every Target Check passes, every Baseline Check that passed still passes, and every Builder Test passes and is honest. Passing Builder Tests never make up for a failing Check.
 
 The judge fills **Tests in plain words** only at a Task's own verification and at the final verification, and writes `none` in its place everywhere else. It is written for the user, who reads it in a PR's `## Tests` part: plain words, no Check, file or function names. The **Breaks** line feeds `Broken on purpose`, and the **Builder Tests** line feeds `Builder Tests`. The builder never sees a Check, so it copies this block into its PR word for word (`../templates/pr.md`).
+
+The judge fills **Layer Snapshot** at the same two verifications only, and writes `none` in its place everywhere else. It shows how all the tests stand after the PR, part by part, and the problems the PR did not cause. It never names a thing the `Tests in plain words` block names, and nothing in it is folded. The builder copies it into the PR word for word, under the `Tests in plain words` block.
 
 ## Steps, For A Verification Entry Run By A Judge
 

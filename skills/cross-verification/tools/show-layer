@@ -2,9 +2,11 @@
 """Draw a one-set Verification Layer as one page, the Layer View, from its maps and its latest Run Record.
 
     show-layer [<project folder>] [--no-open] [--out <path>] [--record <path>] [--plan <plan id>]
+    show-layer [<project folder>] --snapshot [--since <verdict>] [--touched <area>,...] [--title ...] [--marker ...]
 
 It reads the Layer File, every Coverage Map and the latest Run Record, writes <evidence folder>/layer-view.html
-(or --out) and opens it. It never runs a Check and writes nothing else.
+(or --out) and opens it. It never runs a Check and writes nothing else. With --snapshot it prints the Layer
+Snapshot, the smaller Markdown picture a PR carries, compared with the Baseline verdict, and writes nothing.
 Exit 0 with the headline and the page's path, 2 when the project has no one-set layer, 3 when it is filed by plan.
 Python 3 standard library only.
 """
@@ -357,8 +359,154 @@ def main():
     return 0
 
 
+WORDS = {"bad": "are broken", "eye": "need your eye", "no Check": "have no Check", "couldn't run": "couldn't run",
+         "can't be trusted": "can't be trusted", "not run yet": "have not run yet"}
+NO_RUNNER = "Layer Snapshot: none, the layer has no runner yet"
+
+
+def cell_count(text):
+    text = text.strip()
+    return 0 if text in ("·", "") else int(text)
+
+
+def read_baseline(path):
+    """(counts per part or None, names of Checks not passing, branch) from a verdict or baseline.md."""
+    text = Path(path).read_text(encoding="utf-8")
+    verified = re.search(r"\*\*Verified:\*\* *`?([^\s`]+)`? at", text)
+    branch = verified.group(1) if verified else "main"
+    failing = set()
+    for line in text.splitlines():
+        row = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
+        if len(row) == 3 and row[2] in ("fail", "excused"):
+            failing.add(row[0].strip("`"))
+        hit = re.match(r"\s*-?\s*(?:\*\*Checks:\*\*)?\s*`?([^`·]+?)`?\s*·\s*(?:Baseline|Target)\s*·\s*(fail|excused)", line)
+        if hit:
+            failing.add(hit.group(1).strip())
+    at = text.find("**Layer Snapshot:**")
+    if at < 0:
+        return None, failing, branch
+    parts = {}
+    for line in text[at:].splitlines()[1:]:
+        if line.strip().startswith("- **") and "Layer Snapshot" not in line:
+            break
+        row = [c.strip() for c in line.strip().strip("|").split("|")] if line.strip().startswith("|") else []
+        if len(row) < 6 or row[1] in ("Part", "---") or set(row[0]) <= set("-"):
+            continue
+        name = re.sub(r"\*\*|←.*", "", row[1]).strip()
+        values = dict(zip(("ok", "bad", "dk", "eye"), (cell_count(c) for c in row[2:6])))
+        others = re.match(r"\d+ other parts?(?:: (.+))?", name)
+        if others:
+            parts[("other", tuple(n.strip() for n in (others.group(1) or "").split(",") if n.strip()))] = values
+        else:
+            parts[name] = values
+    return parts, failing, branch
+
+
+def merge_base_touched(root, layer, branch):
+    base = git(root, "merge-base", "HEAD", branch) or git(root, "merge-base", "HEAD", "origin/" + branch)
+    if not base:
+        return set()
+    coverage = (layer.home / "coverage").relative_to(root).as_posix()
+    changed = (git(root, "diff", "--name-only", base.strip(), "--", coverage) or "").splitlines()
+    return {Path(p).stem for p in changed if p.endswith(".md") and not p.endswith("layer.md")}
+
+
+def since_cell(now, then):
+    if then is None:
+        return "+%d ✓ new" % now["ok"] if not any(now[s] for s in ("bad", "dk", "eye")) else "new"
+    moves = ["%s%d %s" % ("+" if now[s] > then[s] else "−", abs(now[s] - then[s]), GLYPH[s])
+             for s in ("ok", "bad", "dk", "eye") if now[s] != then[s]]
+    return " · ".join(moves) or "no change"
+
+
+def row(sign, name, c, since):
+    cells = [GLYPH[sign], name] + [str(c[s]) if c[s] else "·" for s in ("ok", "bad", "dk", "eye")]
+    return "| " + " | ".join(cells + ([since] if since is not None else [])) + " |"
+
+
+def problem_lines(items, failing, touched, names):
+    def old(item):
+        if not item["check"]:
+            return item["area"] not in touched
+        check = item["check"]
+        return bool({check, check.rsplit("::", 1)[-1], check.rsplit(".", 1)[-1]} & failing)
+    rank = {s: n for n, s in enumerate(SIGNS)}
+    groups = {}
+    for item in (i for i in items if i["sign"] != "ok" and old(i)):
+        kind = "bad" if item["sign"] == "bad" else "eye" if item["sign"] == "eye" else item["kind"]
+        key = (item["sign"], item["area"], kind, grouped(item.get("why") or item["short"]))
+        groups.setdefault(key, []).append(item)
+    lines = []
+    for (sign, area, kind, _), group in sorted(groups.items(), key=lambda g: (rank[g[0][0]], -len(g[1]))):
+        if len(group) >= 3:
+            reason = grouped(group[0].get("why") or group[0]["short"])
+            lines.append("- %s **%s**, %d things %s%s" % (GLYPH[sign], names[area], len(group), WORDS[kind],
+                                                          ": " + reason if reason else ""))
+        else:
+            for item in group:
+                req = item["req"] if len(item["req"]) <= 80 else item["req"][:79] + "…"
+                lines.append("- %s **%s**: %s. %s" % (GLYPH[sign], names[area], req.rstrip("."), item["short"]))
+    return lines
+
+
 def snapshot(root, layer, items, args):
-    raise SystemExit("show-layer: --snapshot is not built yet")
+    if not layer.record:
+        return NO_RUNNER
+    base_parts, failing, branch = read_baseline(args.since) if args.since else (None, set(), "main")
+    touched = ({a.strip() for a in args.touched.split(",") if a.strip()} if args.touched is not None
+               else merge_base_touched(root, layer, branch))
+    names = {a["id"]: a["name"] for a in layer.areas()}
+    rank = {s: n for n, s in enumerate(SIGNS)}
+    parts = []
+    for area in names:
+        mine = [i for i in items if i["area"] == area]
+        c = counts(mine)
+        sign = next((s for s in SIGNS if c[s]), "dk")
+        parts.append((area, sign, c))
+    then = {}
+    if base_parts is not None:
+        for key, values in base_parts.items():
+            if isinstance(key, tuple):
+                group = [a for a, _, c in parts if names[a] in key[1] or a in key[1]]
+                now_ok = sum(c["ok"] for a, _, c in parts if a in group)
+                for a, _, c in parts:
+                    if a in group and now_ok == values["ok"]:
+                        then[a] = dict(c)
+            else:
+                then[next((a for a in names if names[a] == key or a == key), key)] = values
+    since = (lambda a, c: since_cell(c, then.get(a))) if base_parts is not None else (lambda a, c: None)
+    first = [p for p in parts if p[0] in touched]
+    rest = [p for p in parts if p[0] not in touched]
+    problems = sorted((p for p in rest if p[1] != "ok" or since(p[0], p[2]) not in (None, "no change")),
+                      key=lambda p: (rank[p[1]], -(p[2]["bad"] + p[2]["dk"] + p[2]["eye"])))
+    quiet = [p for p in rest if p not in problems]
+    out = ["**%s** · ran %s on `%s` · %d things you approved, in %d parts"
+           % (args.title, human_time(layer.record.get("finished") or layer.record.get("started")),
+              (layer.record.get("commit") or "")[:7], len(items), len(parts)), ""]
+    if base_parts is None:
+        out += ["No earlier run to compare with.", ""]
+    header = ["", "Part", "✓ Works", "✗ Broken", "? Don't know", "◉ Your eye"]
+    if base_parts is not None:
+        header.append("Since `%s`" % branch)
+    out += ["| |" + "".join(" %s |" % h for h in header[1:]), "|" + "---|" * len(header)]
+    for area, sign, c in first:
+        out.append(row(sign, "**%s** %s" % (names[area], args.marker), c, since(area, c)))
+    for area, sign, c in problems:
+        out.append(row(sign, names[area], c, since(area, c)))
+    if quiet:
+        total = {s: sum(p[2][s] for p in quiet) for s in SIGNS}
+        label = "%d other part%s: %s" % (len(quiet), "" if len(quiet) == 1 else "s", ", ".join(names[p[0]] for p in quiet))
+        out.append(row("ok", label, total, "no change" if base_parts is not None else None))
+    lines = problem_lines(items, failing, touched, names)
+    out.append("")
+    if not lines:
+        out.append("Nothing else needs you.")
+        return "\n".join(out)
+    out += ["**Already there before this PR, not caused by it:**", ""] + lines[:5]
+    if len(lines) > 5:
+        out.append('- and %d more. See them all: say "show me my tests", or run `python3 tools/show-layer`.'
+                   % (len(lines) - 5))
+    return "\n".join(out)
 
 
 if __name__ == "__main__":
