@@ -1,0 +1,15 @@
+- **Verified:** cross/plan-36-task-3 at 26d9028, in .cross-worktrees/cross-plan-36-task-3
+- **Baseline:** checks-36.3.md (277b174), then V2.md (3cf76ea), checks-36.2.md, V1.md (7f91915), checks-36.1.md and baseline.md (ece810d)
+- **Checks:** Task 36.3: 7 pass, 4 fail (below). Template ten-parts Check and both plan 36 guards · pass. Tasks 36.1 and 36.2's Checks · pass. Whole layer: 921 passed, 74 failed, 50 skipped (excused); 70 are the Baseline's.
+- **Builder Tests:** python3.10 -m pytest builder-tests -q · 0 passed, 0 failed · 0 new, 0 fail without the work
+- **Failures:**
+  - Words.test_the_stopgap_is_replaced_by_one_words_entry · rule 16, spec 1 and 2, How "with its file list `GLOSSARY.md` and `docs/adr/`" · Task 36.3 · `problem` · the words entry bullet names its file list only as "those files". · skills/cross-execute/SKILL.md L108 says "Its file list is those files." Write it out, for example "Its file list is `GLOSSARY.md` and `docs/adr/`."
+  - Shipping.test_the_plan_pr_is_a_tour_written_from_the_saved_task_descriptions · rules 3 and 19, How "using every Task's saved description in `plan/plan-<id>/prs/` and the final verdict" · Task 36.3 · `problem` · shipping.md's tour step never names the final verdict as a source in an accepted form ("final verdict", "final verification's verdict" or "verdict of the final verification"). · skills/cross-execute/playbooks/shipping.md L12 says "the `Tests in plain words` block of the final verification's last verdict"; "last" splits the phrase. Say "the final verdict" or "the final verification's verdict".
+  - Merge.test_merge_has_a_record_numbers_section_with_rule_18 · rule 18 ("in one commit `docs(<plan id>): renumber decision record <old> to <new>`"), spec 4 ("in one `renumber` commit"), Must-have 3 · Task 36.3 · `problem` · `## Record Numbers` never says the move happens in one commit. · skills/cross-execute/playbooks/merge.md L44 says "**Commit each move on its own**". Reword step 4 so the move, with every link updated, is one commit, without "per", for example "**Commit the moves in one commit**, as …".
+  - Guides.test_readme_tells_of_a_pr_per_task_and_the_plan_pr_tour · Current Delta "`README.md` wherever it describes the PRs a build makes" · Task 36.3 · `problem` · README still has an unqualified "one pull request": "9. A final Judge verifies the whole plan, the run opens one pull request, and you compare the result with the demos and approve." · README.md L46 (step 9) was kept and a line added below it. Reword L46 itself, for example "the run opens the Plan PR". The Must-have 6 guard lets README lines about PRs change.
+  - With all four changes together in a throwaway copy, all 42 plan 36 Checks pass.
+- **Breaks:** none tried (4 Target Checks fail)
+- **Checks that contradict the plan:** none
+- **Needs your eye:** none
+- **Tests in plain words:** filled by the judge (in the run log)
+- **Result:** problem

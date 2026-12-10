@@ -39,10 +39,18 @@ The judge replies with exactly this:
 - **Breaks:** <one line each: Non-negotiable · the break tried · its folder under `<evidence folder>/breaks/` · the Checks that failed on it, or "none">
 - **Checks that contradict the plan:** <each, with the plan text it contradicts, or "none">
 - **Needs your eye:** <one line each: Check · item · picture path · demo path, or "none">
+- **Tests in plain words:**
+  - **Tested:** <one line per Target Check, in plain words: what a person would see>
+  - **Older tests changed:** <each, and why, or "none">
+  - **Not tested:** <each `final verification` item no Check covers, and why, or "nothing">
+  - **Broken on purpose:** <each Non-negotiable that was broken on purpose, and whether its Check caught it, or "none">
+  - **Builder Tests:** <from the verdict's Builder Tests line, in plain words>
 - **Result:** pass | pass with expected failures | problem
 ```
 
 A Builder Test that fails, is hollow or is weakened gets its own block in **Failures**: its file and test · `problem` · `builder test`, `hollow builder test` or `weakened builder test` · what the judge observed · the cause. In the middle of a Task, a failing Builder Test is `expected: unfinished work` only if an Actionable Item not yet executed is its cause. The result is `pass` only when every Target Check passes, every Baseline Check that passed still passes, and every Builder Test passes and is honest. Passing Builder Tests never make up for a failing Check.
+
+The judge fills **Tests in plain words** only at a Task's own verification and at the final verification, and writes `none` in its place everywhere else. It is written for the user, who reads it in a PR's `## Tests` part: plain words, no Check, file or function names. The **Breaks** line feeds `Broken on purpose`, and the **Builder Tests** line feeds `Builder Tests`. The builder never sees a Check, so it copies this block into its PR word for word (`../templates/pr.md`).
 
 ## Steps, For A Verification Entry Run By A Judge
 
@@ -56,7 +64,7 @@ The only such entry in the queue is the final verification: every other verifica
 4. **A Check contradicts the plan:** mark the entry `needs-human` and write its record (`SKILL.md` step 3.2).
 5. **A Check is flaky (`flaky Check`), fooled (`fooled Check`), or cannot find code that moved:** start a fresh Verification Handler (`cross-verification-chef`) to make only that Check reliable, to make only that Check stricter, or to update only that Check's path to the code. Nothing relies on its commit until a fresh reviewer approves it (`principle-maker-never-has-the-last-word`). On `done`, start a fresh `cross-judge-chef` with the commit, the folder, the paths to the plan and the Sub-plan, and "review a changed Check", and wait for its reply. Never open the reasons. A reply of `done, wording only` or `already covered` starts no reviewer. On `rejected`, undo the commit with `git revert` and start a fresh Verification Handler with the same brief plus the path to the reasons, `check-reviews/<commit>.md` in the Evidence folder, and review its change the same way. A reviewer that replies with anything other than `approved` or `rejected` counts as `rejected`, and each rejected redo counts as one fix attempt. A reviewer that cannot run is started again once, fresh; if it still cannot run, mark the entry `needs-human`. Once a fresh reviewer approves the change, then run a new verification for the same entry. This counts as one fix attempt.
 6. **Problem:** run the fix loop. It adds no Queue Entry: this entry stays `running`.
-   1. Spawn a fresh Execution Sub-agent with `./handle-task.md`, the verdict, verbatim, as its instructions in place of a Sub-plan, the plan paths and a fix branch named `cross/plan-<id>-fix-<attempt>`. Write its file list from the files the verdict names. It fixes the problem with `./bug-fix.md`, and merges only after its own verification passed. It has no `with` entry: its own verification is `./handle-task.md` step 5.2, and it merges as `hands-off`, whatever `Task merge approval` says.
+   1. Spawn a fresh Execution Sub-agent with `./handle-task.md`, the verdict, verbatim, as its instructions in place of a Sub-plan, the plan paths and a fix branch named `cross/plan-<id>-fix-<attempt>`. Write its file list from the files the verdict names. It fixes the problem with `./bug-fix.md`, and merges only after its own verification passed. It has no `with` entry: its own verification is `./handle-task.md` step 5.2. After the PR Review said `ok`, it opens a fix PR into the Plan Branch, titled with the plan id (`../templates/pr.md`, `## Fix PR`), as `./handle-task.md` step 5.3 says, and then merges as `hands-off`, whatever `Task merge approval` says.
    2. When it reports that its fix is merged, run a new verification for the same entry.
    3. Repeat up to the fix attempts in the Run Settings. When they run out, mark the entry `needs-human` and write its record.
 

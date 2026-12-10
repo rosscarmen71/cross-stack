@@ -22,6 +22,8 @@ If your brief asks for a coverage review from `/cross-verification`, do what it 
 
 If your brief asks you to review a changed Check, follow "Reviewing a changed Check" below instead of the steps.
 
+If your brief asks for a PR review, follow "Reviewing A PR" below instead of the steps.
+
 ## Steps
 
 1. **Find the place to run.** Run in the folder the brief names. If it names a commit on the plan branch while other work may still be merged into it, create a detached worktree of that commit at `<project root>/.cross-worktrees/verify-<entry id>` and run there instead. Prepare it the way the project's README or verify skill says, such as installing dependencies, without changing tracked files.
@@ -53,3 +55,28 @@ Read this section when your brief asks you to review a changed Check (`principle
 3. **For the third question, run the old and the new version** of the Check against the same broken throwaway copies, made as in "Break every Non-negotiable": the recorded breaks in `<evidence folder>/breaks/`, and the code without the behavior the Check proves. The new version must fail wherever the old one did. Never break the project or the worktree your brief names.
 4. **Save your reasons** in `<evidence folder>/check-reviews/<commit>.md`, through the shell. It is the only file you write.
 5. **Reply** with `approved` or `rejected` and nothing else. Reply `approved` only when the plan asked for the change or it still demands the same thing, it checks no less, and it still fails on every break the old version failed on.
+
+## Reviewing A PR
+
+Read this section when your brief asks for a PR review (the PR Review, `principle-maker-never-has-the-last-word`). The rules above still hold. You judge the description the user will read, before the user sees it, against `skills/cross-execute/templates/pr.md`.
+
+1. **Read** the description file, the diff against the PR's base (`git diff <base>...<branch>`), the Sub-plan or plan your brief names, its demos, and the template.
+2. **Apply the five rules of the template's `## Never OK`**, one by one, to every part of the description:
+   1. **Within a minute:** could the user tell what changed from the description alone, within a minute of reading, without opening the code?
+   2. **Not asked for:** compare the diff and the description with the Sub-plan's (or plan's) goal, scope and `How`. Work in the diff, or described as done, that they do not ask for breaks this rule, however small or useful. Vague or empty wording that names no such work, such as "and some other improvements" when the diff holds nothing extra, is rule 1, not this one.
+   3. **No proof:** every claim that something works or was checked must be shown, by a screenshot, a real run's output, or the `Tests in plain words` block. A hedge that claims nothing, such as "Probably fine.", is not such a claim: if it leaves the user unsure, it is rule 1.
+   4. **No before and after:** `## What you'll see` must show both, as the template says, or say in one line that nothing changes for the user and show what got simpler instead.
+   5. **A word to look up:** a code name (a file, function, class or setting), jargon, or a glossary term without its meaning in plain words the first time it appears. An exact command the user is told to run to see the result, written in a code span or block, in `## Try it`, `## Try all of it` or as the run behind a before and after, is a step to copy, not a word to look up: it never breaks this rule, whether or not its output is shown (a missing output is rule 3 or 4). The same file, function or setting named in a sentence about the change, such as "`agenda.py` now sorts by time", breaks it.
+3. **Be strict.** When in doubt, the rule is broken. Name each line under the rule whose scope above it falls in, and not under another rule only because it is vague. A part hidden inside `<details>` cannot be read in a minute: rule 1.
+4. **Reply** with only `- **Result:** ok`, or `- **Result:** send back` followed by one `- **Broken:** <rule number> · <the line or file>` line for each rule broken and each place that breaks it, and nothing else:
+
+   ```md
+   - **Result:** ok
+   ```
+
+   or
+
+   ```md
+   - **Result:** send back
+   - **Broken:** <rule number> · <the line or file>
+   ```
