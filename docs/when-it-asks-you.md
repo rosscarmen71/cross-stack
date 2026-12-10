@@ -30,6 +30,7 @@ The run stops for you only in the situations below. Entries that do not wait for
 | A change to a Check would weaken it | always |
 | The plan leaves a choice open, such as adding a library | only with `Undecided choices` set to `hands-on` |
 | A Task passed and you merge its pull request yourself | when `Mode` is set to `Hands-on` |
+| You closed a pull request without merging it: drop the Task or build it differently, or, for the Plan PR, change something, keep it for later, or drop the plan | always; nothing is deleted until you answer |
 
 One case is reported but not asked: an agent that cannot run at all is retried once with a fresh agent. If that fails too, its entry is marked `failed`, everything that waits for it is `skipped`, and the final report says so.
 
