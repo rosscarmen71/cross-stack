@@ -82,18 +82,47 @@ def report_of(check):
     return part
 
 
-def fences(lines):
-    """Every fenced block in `lines`, each as its list of lines."""
-    out, inside = [], None
-    for line in lines:
+def fenced(lines):
+    """Every fenced block in `lines`, each as (index of its opening line, its list of lines)."""
+    out, inside, start = [], None, None
+    for at, line in enumerate(lines):
         if line.strip().startswith("```"):
             if inside is None:
-                inside = []
+                inside, start = [], at
             else:
-                out.append(inside)
+                out.append((start, inside))
                 inside = None
         elif inside is not None:
             inside.append(line)
+    return out
+
+
+def fences(lines):
+    """Every fenced block in `lines`, each as its list of lines."""
+    return [block for _, block in fenced(lines)]
+
+
+NEGATORS = {"no", "not", "never", "don't", "doesn't", "isn't", "cannot", "can't", "won't", "nor"}
+
+
+def clauses(sentence):
+    """The clauses of a sentence, split at commas, colons, semicolons and dashes."""
+    return [c for c in re.split(r"[,:;—–]", sentence) if c.strip()]
+
+
+def unnegated(sentence, word_regex):
+    """Each match of `word_regex` in `sentence` that no negator binds: a negator (no, not, never, ...) among the three
+    words before it in the same clause ("no longer" is not one), or `nothing` right after it ("redo nothing")."""
+    out = []
+    for clause in clauses(sentence):
+        for m in re.finditer(word_regex, clause, re.I):
+            before = re.findall(r"[\w'’-]+", clause[:m.start()].replace("`", ""))
+            before = [w.lower().replace("’", "'") for w in before]
+            window = [w for i, w in enumerate(before[-3:])
+                      if not (w == "no" and before[-3:][i + 1:i + 2] == ["longer"])]
+            if any(w in NEGATORS for w in window) or re.match(r"\W*nothing\b", clause[m.end():], re.I):
+                continue
+            out.append(m.group(0))
     return out
 
 
@@ -141,14 +170,24 @@ class HandleTask(Plan40Check):
 
     def test_guard_the_fix_loop_never_hands_over(self):
         """Rule 13, spec Behavior 2, Example row 2: compacted in the fix loop, the builder carries on; the fix loop (from
-        `**The fix loop.**` up to `**Review a changed Check**`) never says to report `handover`."""
+        `**The fix loop.**` up to `**Review a changed Check**`) never says to report `handover`. A sentence is excused
+        only where a negator binds the handover itself ("never hand over", "do not report `handover`"), not because
+        "no" or "not" stands elsewhere in it; a sentence on running out of room or compaction must also say to carry
+        on or not to hand over."""
         lines = self.step(4, "Execute Each Actionable Item").splitlines()
         loop = block_lines(lines, r"^\s*\*\*The fix loop\.\*\*", r"^\s*\*\*Review a changed Check\*\*")
         self.assertIsNotNone(loop, "expected `**The fix loop.**` in step 4 of %s" % TASK)
         text = flat("\n".join(loop))
         self.note("fix loop:\n" + "\n".join(loop))
-        hits = [s for s in sentences(text) if re.search(r"handover|hand(s)? over|running out of room", s, re.I)
-                and not re.search(r"\b(never|not|no)\b", s, re.I)]
+        hand = r"\bhandover\b|\bhand(s|ed|ing)? (it )?over\b"
+        hits = []
+        for s in sentences(text):
+            if unnegated(s, hand):
+                hits.append(s)
+            elif (re.search(r"running out of room|compact\w*|no longer hold", s, re.I)
+                  and not re.search(r"\b(carry|carries|go|goes|keep|keeps) on\b|\bkeep going\b", s, re.I)
+                  and not re.search(hand, s, re.I)):
+                hits.append(s)
         self.note("sentences of the fix loop that hand over: %r" % hits)
         self.assertEqual(hits, [], "expected the fix loop never to hand over, found: %r" % hits)
 
@@ -169,25 +208,39 @@ class HandleTask(Plan40Check):
 
     def test_step_5_4_the_handover_block_only_on_handover(self):
         """Rule 14, Sub-plan How, Example row 1: step 5.4's report gains the Handover block, word for word and in order,
-        and only on `handover`."""
+        and only on `handover`: the sentence that leads into the block's fence (the last one before it, with the one
+        before that when it says "only then") ties the block to `handover` with "only then", "only on", "only when",
+        "only for", "only if" or "only in", and never says "always" or "every"."""
         part = self.report()
-        found = None
-        for fence in fences(part):
+        found, at = None, None
+        for start, fence in fenced(part):
             stripped = [l.strip() for l in fence]
             for i in range(len(stripped)):
                 if stripped[i:i + len(HANDOVER_BLOCK)] == HANDOVER_BLOCK:
-                    found = fence[i:i + len(HANDOVER_BLOCK)]
+                    found, at = fence[i:i + len(HANDOVER_BLOCK)], start
         self.note("step 5.4:\n" + "\n".join(part))
         self.assertIsNotNone(found, "expected the Handover block, word for word and in order, in a fenced block of step "
                              "5.4 of %s, found none" % TASK)
         indent = [len(l) - len(l.lstrip()) for l in found]
         self.assertTrue(all(i > indent[0] for i in indent[1:]), "expected Done to Worth knowing nested under the "
                         "`Handover` line, found indents %r" % indent)
-        only = [s for s in sentences("\n".join(l for l in part if not l.strip().startswith("- **")))
-                if re.search(r"\bonly\b", s, re.I) and "handover" in s]
-        self.note("sentences saying the block is only for a handover: %r" % only)
-        self.assertTrue(only, "expected step 5.4 to say the report gains the Handover block only on `handover`, found "
-                        "no such sentence")
+        above = part[:at]
+        while above and not above[-1].strip():
+            above.pop()
+        lead = []
+        while above and above[-1].strip() and not above[-1].strip().startswith("```"):
+            lead.insert(0, above.pop())
+        said = sentences("\n".join(lead))
+        self.note("the text leading into the block's fence: %r" % said[-2:])
+        self.assertTrue(said, "expected a sentence right before the Handover block's fence in step 5.4 of %s saying it "
+                        "is only for `handover`, found none" % TASK)
+        last = said[-1]
+        tie = r"\bonly,? (then|on|when|for|if|in)\b"
+        bound = re.search(tie, last, re.I) and (
+            "handover" in last or (re.search(r"\bonly,? then\b", last, re.I) and len(said) > 1 and "handover" in said[-2]))
+        self.assertTrue(bound and not re.search(r"\b(always|every)\b", last, re.I),
+                        "expected the sentence leading into the Handover block (step 5.4 of %s) to say the report gains "
+                        "it only on `handover` (\"only then\", \"only on\", ...), found: %r" % (TASK, last))
 
     def test_step_8_when_you_take_over(self):
         """Rule 15, spec Behavior 4, Sub-plan How: step 8 for the fresh builder, each part in its own sentence."""
@@ -197,7 +250,7 @@ class HandleTask(Plan40Check):
         wanted = {
             "a fresh Execution Sub-agent whose brief holds a Handover block":
                 r"fresh Execution Sub-agent[^.]*brief[^.]*Handover|Handover[^.]*brief[^.]*fresh Execution Sub-agent",
-            "reads the Sub-plan and plan as in step 2.1": r"Read\w*[^.]*Sub-plan[^.]*plan[^.]*step 2\.1",
+            "reads the Sub-plan and plan as in step 2.1": r"\b[Rr]ead\w*[^.]*Sub-plan[^.]*plan[^.]*step 2\.1",
             "works in the existing worktree and branch": r"existing worktree and branch",
             "checks that the branch tip is the Handover's commit": r"branch tip[^.]*Handover'?s? commit|"
                                                                     r"Handover'?s? commit[^.]*branch tip",
@@ -219,24 +272,48 @@ class HandleTask(Plan40Check):
         """Sub-plan Other Specs, Example row 3: a fresh builder that finds the branch tip is not the Handover's commit
         reports `needs-human` with both commits, and changes nothing."""
         said = sentences(self.step(8, "When You Take Over"))
-        hit = [s for s in said if "`needs-human`" in s and re.search(r"both commits", s)]
-        self.note("sentences with `needs-human` and both commits: %r" % hit)
-        self.assertTrue(hit, "expected step 8 of %s to report `needs-human` with both commits when the tip is not the "
-                        "Handover's commit, found no such sentence" % TASK)
-        context = " ".join(said[max(0, said.index(hit[0]) - 1):said.index(hit[0]) + 1])
-        self.assertRegex(context, r"\b(is not|isn't|differs|other than|not the)\b",
-                         "expected the sentence (or the one before it) to say when: the tip is not the Handover's commit")
-        self.assertRegex(context, r"chang\w* nothing|nothing (is )?changed|without changing anything",
-                         "expected it to change nothing, found: %s" % context)
+        tip = r"branch tip[^.]*Handover'?s? commit|Handover'?s? commit[^.]*branch tip"
+        differs = r"\b(is not|isn't|differs|does not match|doesn't match|is other than)\b"
+        explicit = (r"\btip\b[^.]*%s[^.]*Handover|Handover'?s? commit[^.]*%s[^.]*\btip\b|\btip\b[^.]*≠"
+                    % (differs, differs))
+        anaphoric = r"^(If|When) (it|they|the two|that)\b[^,]*%s|^(If|When) (they|the two) differ|^(If not|Otherwise)\b" \
+                    % differs
+        hits = []
+        for i, s in enumerate(said):
+            if not ("`needs-human`" in s and "both commits" in s
+                    and re.search(r"chang\w* nothing|nothing (is )?changed|without changing anything", s)):
+                continue
+            if re.search(explicit, s) or (re.search(anaphoric, s) and i > 0 and re.search(tip, said[i - 1])):
+                hits.append(s)
+        self.note("sentences holding the wrong-tip rule: %r" % hits)
+        self.assertTrue(hits, "expected step 8 of %s to say, in one sentence (or one that opens \"If it is not\" right "
+                        "after the sentence on the branch tip and the Handover's commit), that when the tip is not the "
+                        "Handover's commit the builder reports `needs-human` with both commits and changes nothing, found "
+                        "none in: %r" % (TASK, said))
 
     def test_step_8_gives_no_new_fix_attempts(self):
         """Sub-plan Other Specs: a handover does not reset or add fix attempts. Step 8 exists, and no sentence of it
-        grants new, fresh or reset fix attempts."""
+        grants new, fresh, reset, more, another or added fix attempts; a sentence is excused only where a negator binds
+        that word ("does not reset or add fix attempts"), not because "no" stands elsewhere in it. "new" before
+        "(verification) point" is about the point, not the attempts."""
         said = sentences(self.step(8, "When You Take Over"))
-        grants = [s for s in said if re.search(r"fix attempts", s)
-                  and re.search(r"\b(new|fresh|reset|more|another)\b", s) and not re.search(r"\b(not|never|no)\b", s)]
+        grant = r"\b(new|fresh|more|another)\b(?!\s+(verification\s+)?points?\b)|\breset\w*|\badd(s|ed|ing)?\b"
+        grants = [s for s in said if re.search(r"fix attempts?", s) and unnegated(s, grant)]
         self.note("sentences of step 8 that grant fix attempts: %r" % grants)
         self.assertEqual(grants, [], "expected step 8 of %s to give no new fix attempts, found: %r" % (TASK, grants))
+
+    def test_step_8_redoes_nothing_that_is_committed(self):
+        """Rule 15, spec Behavior 4: the fresh builder redoes nothing under `Done`, nothing committed. Step 8 exists, and
+        no sentence of it tells the builder to redo, repeat, re-run or re-execute work that is done or committed; a
+        sentence is excused only where a negator binds that verb ("never redo", "redo nothing")."""
+        said = sentences(self.step(8, "When You Take Over"))
+        redo = (r"\bre-?do(es|ne|ing)?\b|\brepeat\w*|\bre-?run\w*|\bre-?execut\w*|\bre-?implement\w*|\bstart\w* over\b|"
+                r"\b(do|does|run|runs|build|builds|make|makes)\b[^.,;:]{0,40}?\bagain\b")
+        done = r"`Done`|\bdone\b|\bcommitted\b|\balready\b"
+        hits = [s for s in said if re.search(done, s, re.I) and unnegated(s, redo)]
+        self.note("sentences of step 8 that redo done work: %r" % hits)
+        self.assertEqual(hits, [], "expected step 8 of %s never to redo work that is done or committed, found: %r"
+                         % (TASK, hits))
 
 
 class ExecutionAgent(Plan40Check):
@@ -265,17 +342,23 @@ class ExecutionAgent(Plan40Check):
 
     def test_every_handover_gets_a_dated_road_map_line(self):
         """Spec Rule 3: a dated line in `road map evolution` for every handover, in the spec's two forms, each in a
-        sentence about `road map evolution`, in step 3.2 item 3 or the `cross-execute-chef` bullet."""
-        places = self.step_3_2_item_3() + " " + flat(self.require(EXEC_CHEF))
+        sentence about `road map evolution` in its own place: a builder's handover in step 3.2 item 3, the Execution
+        Agent's own in the `cross-execute-chef` bullet `* **Running out of room.**` among its rules."""
+        rules = self.require(EXEC_CHEF).split("## Default Run Settings")[0]
+        bullet = next((l for l in rules.splitlines() if l.startswith("* **Running out of room.**")), "")
+        self.note("cross-execute-chef bullet: %r" % bullet)
         absent = []
-        for form in ("<date> · T<n> handed over after <item> at <commit>",
-                     "<date> · the Execution Agent handed over after <entry>"):
-            hit = [s for s in sentences(places) if form in s and "road map evolution" in s]
-            self.note("%-58s %s" % (form, ("found: %r" % hit[0]) if hit else "NOT FOUND"))
+        for form, place, where in (
+                ("<date> · T<n> handed over after <item> at <commit>", self.step_3_2_item_3(),
+                 "step 3.2 item 3 of %s" % EXECUTE),
+                ("<date> · the Execution Agent handed over after <entry>", flat(bullet),
+                 "the `* **Running out of room.**` bullet of %s" % EXEC_CHEF)):
+            hit = [s for s in sentences(place) if form in s and "road map evolution" in s]
+            self.note("%-58s %s" % (form, ("found: %r" % hit[0]) if hit else "NOT FOUND in " + where))
             if not hit:
-                absent.append(form)
-        self.assertEqual(absent, [], "expected each form in a sentence on `road map evolution`, in step 3.2 item 3 of "
-                                     "%s or in %s, found missing: %s" % (EXECUTE, EXEC_CHEF, " | ".join(absent)))
+                absent.append("%s (in %s)" % (form, where))
+        self.assertEqual(absent, [], "expected each form in a sentence on `road map evolution`, in its own place, found "
+                                     "missing: %s" % " | ".join(absent))
 
     def test_step_1_4_main_agent_starts_a_fresh_execution_agent_on_handover(self):
         """Rule 16, spec Behavior 5, Sub-plan How: the sentence word for word in step 1.4, after "The main agent runs
@@ -310,7 +393,8 @@ class GuideAndSlide(Plan40Check):
 
     def test_task_life_cycle_says_a_long_task_may_change_builders(self):
         """Sub-plan Final State and How: one sentence after the guide's first paragraph says that a long Task may change
-        builders after a passed check."""
+        builders after a passed check: it names a long Task, builders and a passed check, says builders may change
+        ("may change", "can switch", "may take over"), and denies none of it."""
         from test.helpers.base import baseline
         first = next(p for p in baseline("40", LIFE).split("\n\n") if p.startswith("An **Actionable Item**"))
         text = self.require(LIFE)
@@ -325,9 +409,13 @@ class GuideAndSlide(Plan40Check):
                          % (LIFE, said))
         for needle, what in ((r"\blong Task\b", "a long Task"), (r"\bbuilders?\b", "builders"),
                              (r"\bpass\w*\b[^.]*\b(check|verification)\b|\b(check|verification)\b[^.]*\bpass\w*\b",
-                              "a passed check")):
+                              "a passed check"),
+                             (r"\b(may|can)\b[^.,;:]*\b(change|switch|take over|hand over|pass)",
+                              "that builders may change (\"may change builders\", \"a fresh builder may take over\")")):
             self.assertRegex(said[0], re.compile(needle, re.I), "expected the sentence to name %s, found: %s"
                              % (what, said[0]))
+        self.assertNotRegex(said[0], re.compile(r"\b(not|never|cannot|can't|keeps one builder|only one builder)\b", re.I),
+                            "expected the sentence to say builders may change, found it denies it: %s" % said[0])
 
     def handover_template(self):
         for fence in fences(report_of(self)):
