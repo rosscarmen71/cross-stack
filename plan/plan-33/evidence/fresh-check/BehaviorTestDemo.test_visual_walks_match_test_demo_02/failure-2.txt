@@ -1,0 +1,18 @@
+Check: test.plan_3.test_task_1_template.BehaviorTestDemo.test_visual_walks_match_test_demo_02
+Break: template skills/cross-plan/templates/decision-tree-demo.html never draws its tree (final render() call removed)
+Run: cd <scratch>/fc-6 && PYTHONDONTWRITEBYTECODE=1 python3.10 -m unittest <every repaired Check covered by this break>
+
+FAIL: test_visual_walks_match_test_demo_02 (test.plan_3.test_task_1_template.BehaviorTestDemo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/570377581624/scratchpad/fresh-check/fc-6/test/plan_3/test_task_1_template.py", line 334, in test_visual_walks_match_test_demo_02
+    visual_side_by_side(self, self.SOURCE, [{"c0": "yes", "c1": "yes", "c2": "no"}, {"c0": "no"}])
+  File "/private/tmp/claude-501/s/570377581624/scratchpad/fresh-check/fc-6/test/plan_3/test_task_1_template.py", line 430, in visual_side_by_side
+    probe, expected = check.walk(page, tree, answers, shot="%s-%d-walk.png" % (name, k))
+  File "/private/tmp/claude-501/s/570377581624/scratchpad/fresh-check/fc-6/test/plan_3/__init__.py", line 99, in walk
+    self.assertIn(td.label(node), probe["walkText"] or "",
+AssertionError: 'Open pull request?' not found in 'WALK A CASE' : the walk card does not ask 'Open pull request?' next
+
+-- run summary --
+Ran 35 tests in 38.624s
+FAILED (failures=34)

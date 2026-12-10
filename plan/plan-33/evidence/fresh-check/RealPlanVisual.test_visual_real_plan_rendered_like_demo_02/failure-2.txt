@@ -1,0 +1,14 @@
+Check: test.plan_2.test_task_2_plan_view.RealPlanVisual.test_visual_real_plan_rendered_like_demo_02
+Break: Plan View skills/cross-plan/tools/plan-view.html shows .html demos as plain links instead of embedded iframes
+Run: cd <scratch>/fc-7 && PYTHONDONTWRITEBYTECODE=1 python3.10 -m unittest test.plan_2.test_task_2_plan_view.RealPlanVisual.test_visual_real_plan_rendered_like_demo_02
+
+FAIL: test_visual_real_plan_rendered_like_demo_02 (test.plan_2.test_task_2_plan_view.RealPlanVisual)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/570377581624/scratchpad/fresh-check/fc-7/test/plan_2/test_task_2_plan_view.py", line 403, in test_visual_real_plan_rendered_like_demo_02
+    self.assertTrue(any(f and f.endswith(demo_name) for f in probe["iframes"]), "%s not embedded" % demo_name)
+AssertionError: False is not true : 01-mock-cross-plan-run.html not embedded
+
+-- run summary --
+Ran 1 test in 6.910s
+FAILED (failures=1)

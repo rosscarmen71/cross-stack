@@ -1,0 +1,13 @@
+diff --git a/skills/cross-plan/tools/plan-view.html b/skills/cross-plan/tools/plan-view.html
+index 880dd34..738d305 100644
+--- a/skills/cross-plan/tools/plan-view.html
++++ b/skills/cross-plan/tools/plan-view.html
+@@ -122,7 +122,7 @@ function render(md){
+     if(m=l.match(/^\s{0,3}(`{3,}|~{3,})\s*(\S*)/)){flush();const fence=m[1];const body=[];i++;
+       while(i<lines.length&&!lines[i].trim().startsWith(fence)){body.push(lines[i]);i++}
+       i++;out.push(`<pre><code>${esc(body.join('\n'))}</code></pre>`);continue}
+-    if(m=l.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/)){flush();out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`);i++;continue}
++    if(m=l.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/)){flush();out.push(`<h${m[1].length+1}>${inline(m[2])}</h${m[1].length+1}>`);i++;continue}
+     if(/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(l)){flush();out.push('<hr>');i++;continue}
+     if(/^\s{0,3}>/.test(l)){flush();const q=[];
+       while(i<lines.length&&/^\s{0,3}>/.test(lines[i])){q.push(lines[i].replace(/^\s{0,3}>\s?/,''));i++}
