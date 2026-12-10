@@ -34,14 +34,58 @@ class CrossExecute(Plan31Check):
             self.assertEqual(missing_in_order(old, new), [], rel)
             self.assertEqual([l for l in old if l.startswith("#")], [l for l in new if l.startswith("#")], rel)
 
+    # Altered for plan 38 (Task 38.2): "Step 1 gains, first and before plan 31's `plan-waits reminders`,
+    # `tools/pr-watch check --all` and handling its events" (plan/plan-38.md How; Must-have 8 lets the numbers move).
+    # chose "everything before the reminders is nothing or one catch-up line made only of allowed clauses (run
+    # pr-watch, hand or handle its events, where and when)" over "every sentence or clause mentions pr-watch or events"
+    # (passes "handle its events and start the Execution Agent with them") and "a list of forbidden actions" (passes
+    # any action not on the list) because only a closed list of clauses fails on every other action before the reminders.
     def test_step_1_runs_reminders_first_and_puts_them_in_the_first_message(self):
         body = section(self.require(SKILL), r"^1\. Identify The Plan or Task$", 2)
-        steps = body.split("STEPS:", 1)[1].strip().splitlines()
-        self.note(steps[0])
-        self.assertTrue(steps[0].startswith("0. **Reminders first.**"))
+        steps = body.split("STEPS:", 1)[1].strip()
+        label = "**Reminders first.**"
+        self.assertIn(label, steps, "expected step 1 to hold %s, found none" % label)
+        before, after = steps.split(label, 1)
+        reminders = label + after.splitlines()[0]
+        self.note(before + reminders)
+        if before != "0. ":
+            # Only one catch-up may come first, on one line: its own step 0 with the reminders as step 1, or opening
+            # step 0 with the reminders after it on the same line or on step 0's next, indented line.
+            catch_up = re.fullmatch(r"0\. ([^\n]*?)(?:\n1\. | |\n   )", before)
+            self.assertTrue(catch_up, "expected only a catch-up step before the reminders, found %r" % before)
+            self.assert_only_the_catch_up(catch_up.group(1))
         for needle in ("Before step 0's table", "tools/plan-waits reminders", "first message",
                        "`../cross-plan/plans-that-wait.md`"):
-            self.assertIn(needle, steps[0])
+            self.assertIn(needle, reminders)
+
+    def assert_only_the_catch_up(self, text):
+        """The catch-up runs `tools/pr-watch check --all` and hands or handles its events, and does nothing else:
+        each of its clauses must be one of the few that say that, or where and when."""
+        codes = re.findall(r"`[^`]*`", text)
+        plain = re.sub(r"`[^`]*`", "CODE", re.sub(r"^\*\*[^*]+\*\*\s*", "", text.strip()))
+        allowed = {
+            "run": r"(?:then )?(?:first )?runs? CODE(?: from the project root)?",
+            "events": r"(?:then )?(?:hand|handle|pass|give)s? (?:over )?(?:its|the|their) events(?: over)?"
+                      r"(?: to the execution agent)?(?: as CODE says)?",
+            "where": r"from the project root|where CODE is this skill's folder|before anything else|first",
+        }
+        seen, code = set(), iter(codes)
+        for clause in re.split(r"[.;,](?:\s+|$)|\s+(?:and|then)\s+(?=\S)", plain):
+            clause = clause.strip()
+            if not clause:
+                continue
+            kind = next((k for k, rx in allowed.items() if re.fullmatch(rx, clause, re.I)), None)
+            self.assertIsNotNone(kind, "expected the catch-up to only run pr-watch and hand over its events, "
+                                       "found %r" % clause)
+            for _ in range(clause.count("CODE")):
+                held = next(code)
+                if kind == "run":
+                    self.assertIn("tools/pr-watch check --all", held)
+                if kind == "events":
+                    self.assertIn("pr-events.md", held)
+            seen.add(kind)
+        self.assertEqual({"run", "events"} - seen, set(), "expected the catch-up to run `tools/pr-watch check "
+                                                          "--all` and handle its events, found %r" % text)
 
     def test_step_1_checks_the_plan_after_the_id_is_confirmed_and_hands_over_only_on_exit_0(self):
         lines = section(self.require(SKILL), r"^1\. Identify The Plan or Task$", 2).splitlines()
