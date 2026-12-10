@@ -25,7 +25,7 @@ Turn the user's request into a plan that an Execution Agent with no other contex
 * **No Run Settings in the plan.** How work is shipped (commits, branches, pushing, PRs) and how a run behaves in general (how often it retries, when it contacts the user, how it decides an open choice) are Run Settings. They belong to the Execution Agent and are set when the plan is executed (ADRs 0002 and 0004). If the user brings one up, tell them so and leave it out of the plan.
 * **Read and announce every principle.** Before a step's work, read `skills/principle-<name>/SKILL.md` in full for every principle the step names, and print `📖 Applying principle-<name>` in chat for each one. Then do the step's work as the principle asks.
 * **Show the extraction table.** After any user message with more than one point, show a table with one row per point and the plan field it went to (point → plan field). Write every point that fits no field to the plan's `context` section as a one-line, tagged entry (`- [tag] text`), and ask the user about every point that cannot be placed. No point is dropped silently. At any step, when the user agrees to something but says they are unsure about it, mark it `🟡 (agreed, but unsure)` everywhere the plan, a `Sub-plan` or a spec records it, and whenever you mention it in chat. Remove the mark only when the user says they are sure.
-* **Explain with a visual, and offer research.** Whenever the user asks you to explain, elaborate, give options or "get in the weeds", asks a direct question or says "I don't understand", apply `principle-clarify-first` and `principle-prefer-visual-explanation`: the reply has a visual whenever one can be made, plus text, and offers research in the same reply. Research never runs without the user's yes. Until `/cross-research` exists, research is a `general-purpose` sub-agent doing web research.
+* **Explain with a visual.** Whenever the user asks you to explain, elaborate, give options or "get in the weeds", asks a direct question or says "I don't understand", apply `principle-clarify-first` and `principle-prefer-visual-explanation`: the reply has a visual whenever one can be made, plus text, and offers research only as `principle-clarify-first` says. Until `/cross-research` exists, research is a `general-purpose` sub-agent doing web research.
 
 ## Output
 
@@ -59,6 +59,7 @@ STEPS:
 5. Fill in the `date` field of the new plan with the current date.
 6. Fill in the `status` field of the new plan with `writing in progress`.
 7. **Open the Plan View.** From the project root, run `python3 <skill-dir>/../../tools/show-plan <id>`, where `<skill-dir>` is this skill's folder. It opens one page with the plan, its demos, its sketches and its `Sub-plans` in a sidebar. The page updates by itself every 2 seconds, so run this once per plan, and again only if the user asks for the page. From then on, never open a plan, demo, sketch or `Sub-plan` in its own tab: save the file, and tell the user which sidebar entry to click. New entries are marked ●.
+   * **Then ask about dropped plans.** From the project root, run `python3 <skill-dir>/../../tools/plan-waits reminders`. For every unfinished plan it says needs a dropped plan, ask the questions of "A needed plan was dropped" in `./plans-that-wait.md` before anything else. Its lines about queued plans are for `/cross-execute`; leave them.
 8. **Show the extraction table for the request.** If the request has more than one point, show where each point will go (point → plan field), write the points that fit no field to `context`, and ask about every point that cannot be placed, as the Non-Negotiables say.
 
 ## 1. Define The `What`
@@ -126,6 +127,7 @@ STEPS:
 4. Update the demo with the requested changes. Then show the updated demo to the user.
 5. **Offer new demos.** Each time the user approves a demo, offer the good new demo ideas, 1 to 4, each with its playbook, that would show something the demos so far have not (`principle-ask-only-real-choices`). If there is none, say so: "I have no other demo that would show you something new." Then ask "another, or enough?", for example "Want another demo, or is that enough?". Build each new idea the user picks with steps 1–3 of 1.2, show it, and revise it with steps 1–4 above.
 6. **Only "enough" ends the loop.** The demo loop ends only when the user explicitly says "enough" or an explicit equivalent, such as "no more demos". Approving one demo, "ok", "yeah" or "looks good" do not end it: answer with step 5.
+7. **Recount the skill runs.** When a change here alters the `final verification` list, redo steps 5 and 6 of 1.4 so the `Skill Runs` part matches it.
 
 Repeat steps 1–4 of 1.3 until the user says they are satisfied with the demo. Then move on to step 1.4.
 Being satisfied with a demo is not the end of the loop: keep running step 5, and move on to step 1.4 only when the user explicitly says "enough", as step 6 says.
@@ -150,6 +152,8 @@ STEPS:
 2. Add all rules and specifications known so far that must be met for the request to be completed to the `final verification` list.
 3. Fill in the `final state` field of the plan created in step 0 with a description.
 4. **Never add a sketch.** Sketches saved as `plan/plan-<id>/demos/sketch-<nn>-<slug>.html` show the options of one question; they are not demos of the final state. Never add one to the `final verification` list.
+5. **Mark the skill runs.** End every `final verification` item that can only be checked by running a skill or agent with `(skill run: /<name>)`. An agent counts as a skill. An item that only checks a skill's text, such as a word, a line or a link, is not a skill run. While research is switched off, an item about how `/cross-research`, `find-best-practice` or `research-options` behaves ends with `(skill run: /<name>, waits until research is ready)` and adds 0 runs.
+6. **Fill in `Skill Runs`.** Fill the plan's `Skill Runs` part with a table, as demo 03 shows, with one row per skill the marked items name, counted once per plan however many items name it. Each row gives the skill, its 3 requests (normal, hard, hold back), 3 runs before the build if the skill exists today (else 0), 3 runs after the build, 1 run per Non-negotiable its runs check, the total runs, and twice as many judge answers. Add a total row to the table, and under it the line "Each request that fails adds 5 runs once the skill is fixed. Results still current from an earlier build are reused and cost nothing." When no item is a skill run, fill the part with the word `none` instead of a table. Count runs and judge answers only, never minutes or money.
 
 ## 2. Identify The Delta
 
@@ -166,6 +170,8 @@ STEPS:
 1. **Identify the behavioral difference.** Read the code base and identify the differences between the demos and defined final state, and the current behavior and state of the project.
 2. **Pinpoint the differences.** Identify what in the existing code base needs to be added, changed or removed to close the delta between the current and intended final state.
 3. Record your findings in the `current delta` field of the plan created in step 0. Then fill in `What Changes From Before`: every way the project will work differently from today, as today → after. Mark ⚠ and put first every change the user did not directly ask for. Where a Check already proves what the plan asks for, say that it is reused, not copied.
+4. **Read the other unfinished plans.** Read every other plan in `plan/` whose status is not `done` or `discarded`: its `goal`, `final verification`, `how`, `What Changes From Before` and `road map`. When this plan and one of them cannot both be true once both are built, such as one showing 3 options and the other 5, or one deleting a file the other changes, ask the user which wins, with a recommendation and why. The plan that loses is corrected before this plan is approved. When the other plan loses, show its changed lines in the Plan View and add a dated line to its `road map evolution` saying what changed and why. A plan being built (as `./plans-that-wait.md` defines it) is never changed: if it loses, this plan lists it in `Depends-on Plans` and changes that part back itself. Plans that change the same files in ways that fit together raise no question. New words and decisions are compared by `domain-modeling`, not here.
+5. **Write the `Depends-on Plans` list.** List every unfinished plan whose output this plan uses, and every plan the user names, each as `- plan <id> (<title>): <why it is needed>`, or write `- none`. Plans that only edit the same files never go on it. Then, from the project root, run `python3 <skill-dir>/../../tools/plan-waits check <id>`. If it reports a loop, draw the loop for the user and ask which plan gives way, with a recommendation, and change that plan so the loop is gone before this plan is approved. Approving the plan approves the list.
 
 ## 3. Scope The `How`
 
@@ -204,7 +210,7 @@ GOALS:
 
 STEPS:
 0. **Review the notes in the `how` field of the plan template.**
-1. **Determine `how` to close the delta.** Run the **`/grill-how-with-docs`** skill to get specifications for how the user wants to update the code base to reach the intended final result. Input all known information about `what` the plan must do, the current delta, and every `how` item marked `(from initial request)`. Add the output list of specs to the `how` list in the plan created in step 0, and the reasons the user gives to the "why this approach" part of the `why` field.
+1. **Determine `how` to close the delta.** Run the **`/grill-how`** skill, with **`domain-modeling`**, to get specifications for how the user wants to update the code base to reach the intended final result. Input all known information about `what` the plan must do, the current delta, and every `how` item marked `(from initial request)`. Add the output list of specs to the `how` list in the plan created in step 0, and the reasons the user gives to the "why this approach" part of the `why` field.
 2. If the returned list has any **What changes**, go back to section 1 (Define The `What`) and apply them through `/grill-what` and the 1.3 revision loop. Then redo section 2 (Identify The Delta) for anything the change affects, before continuing.
 3. **Every gap gets a decision.** Do not leave 3.1 while an item of `current delta` has no decision in `how`. Before moving on, show the user one table of every gap, its decision and who decided it (the user, or you), with your hard-to-undo picks first, marked ⚠ (`principle-ask-only-real-choices`). Change what the user objects to.
 
@@ -221,6 +227,7 @@ STEPS:
 2. From the returned list, add each `what` non-negotiable to the `final verification` list and each `how` non-negotiable to the `how` list in the plan created in step 0, each with its **Verify by**.
 3. Add any substantive **Why** to the matching part of the `why` field.
 4. Check the returned **Files updated**. If any demos were changed, make sure the `final verification` list still describes them correctly.
+5. **Recount the skill runs.** Redo steps 5 and 6 of 1.4 for every item this step added or changed. Each Non-negotiable checked by a skill run adds 1 run to that skill.
 
 ## 4. Create The Roadmap
 
@@ -430,6 +437,7 @@ STEPS:
    * a change to the `Task` breakdown → step 4.3, then the coverage check in step 4.5,
    * a change to a `Sub-plan` → step 4.4 for that `Task`,
    * a change to the `permissions` → step 5.
+   * any change to the `final verification` also redoes steps 5 and 6 of 1.4, so the `Skill Runs` part is recounted.
 2. Update every file affected by the change, then go back to the review step you came from.
 
 ### 6.5. Final Approval
@@ -441,8 +449,10 @@ GOALS:
 
 STEPS:
 1. **Explicitly ask the user if they approve the whole plan.** If not, ask what should change and follow step 6.4.
+   When `Skill Runs` is not `none`, the question names the total runs, the runs per skill, the judge answers, the 5 extra runs for each request that fails, and that the user reads every result before the build is done. For example: "Do you approve the whole plan? Before you do: testing it needs 13 skill runs (7 of /grill-what, 6 of /cross-plan) and 26 judge answers, plus 5 runs for each request that fails and is fixed. You will read every new result beside the judges' answers before the build is done." When it is `none`, the question says nothing about skill runs.
 2. Once the user approves, set the `status` of the plan created in step 0 and of every `Sub-plan` to `approved`.
 3. Tell the user the path to the plan, and that it is ready for `/cross-execute`. **Do not start executing the plan.**
+4. **If the user drops the plan** instead of approving it, set its `status` to `discarded`, and ask the questions of "A needed plan was dropped" in `./plans-that-wait.md` about every unfinished plan that lists it.
 
 ## Principles
 
@@ -452,7 +462,7 @@ Read the leaf skill in full whenever you apply one. Each entry says when it appl
 * **`principle-get-specific`**: steps 1, 1.1, 1.3, 1.4, 2, 3, 3.2, 4.4, 5, 5.2 and 6.1. Whenever the user states a want, a result or a rule with a vague word, push for the number, example or named thing behind it, and mark what the user accepts as given with 🟡.
 * **`principle-get-sharp`**: steps 0, 1, 1.1, 5.3 and 6. When the user's wording is long, jumbled or muddled, offer precise rewordings and cut needless complexity, and keep the plan's own wording sharp.
 * **`principle-get-measurable`**: steps 1, 1.1, 1.4, 3, 3.2, 4.4 and 6.1. Every want, rule and non-negotiable gets a way to check it, or is marked 🟡 as judged by eye.
-* **`principle-clarify-first`**: steps 0, 1, 1.1, 1.3, 3, 3.1, 5, 5.1, 5.2 and 6.4, and at any step when the user asks to explain, elaborate, give options or "get in the weeds", asks a direct question or says "I don't understand". Ask the follow-up rather than guess, and offer research before recommending; research runs only on the user's yes.
+* **`principle-clarify-first`**: steps 0, 1, 1.1, 1.3, 3, 3.1, 5, 5.1, 5.2 and 6.4, and at any step when the user asks to explain, elaborate, give options or "get in the weeds", asks a direct question or says "I don't understand". Ask the follow-up rather than guess, split broad questions, explain with a picture and ask again, and offer research only when outside facts would help or a recommendation is a guess; a bigger search runs only on the user's yes.
 * **`principle-prefer-visual-explanation`**: steps 0, 1, 1.1, 1.2, 2, 3.1, 4.3, 6, 6.2 and 6.5, and at any step when the user asks to explain, elaborate, give options or "get in the weeds", asks a direct question or says "I don't understand". Explain, compare and show with a visual plus text whenever a visual can be made, starting with the Plan View opened in step 0.
 * **`principle-demonstrate-understanding`**: steps 1, 1.2, 1.3, 4, 4.4, 6, 6.2 and 6.3. Show demos of the result, for the plan and for each `Task`, and get the user's feedback before anything is built.
 * **`principle-exhaust-the-design-space`**: steps 1, 1.2, 1.3, 3 and 3.1. Offer the good, clearly different candidates side by side, as `principle-ask-only-real-choices` says: the demo menu, new demo ideas after an approved demo, and the options for `how`.

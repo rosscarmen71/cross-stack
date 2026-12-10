@@ -95,8 +95,9 @@ class Guides(Check):
         """Spec Rules: the README's /cross-research row reads the agreed wording."""
         rows = table(section(self.require("README.md"), r"^Overview$", level=2) or "")
         self.note("row: %r" % rows.get("/cross-research"))
-        self.assertEqual((rows.get("/cross-research") or [""])[-1], "Findings as one or more Output Types, in chat; "
-                         "saved to research/ on request, which git skips on this computer")
+        self.assertEqual((rows.get("/cross-research") or [""])[-1], "The key points in chat, with a link, and the whole "
+                         "report as a drawn Report Page that opens by itself; another skill gets the text only. Saved "
+                         "to research/ on request or with \"save that\" later, which git skips on this computer")
 
     def test_glossary_output_type_has_six_kinds_and_no_kind_entry(self):
         """Spec Behaviors: Output Type lists exactly the six kinds and says which skill does best-practice and

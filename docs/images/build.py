@@ -409,7 +409,7 @@ def pick():
     d.n("q3", 2, 0, "judge", "Just thinking: what is unclear?")
     d.n("x", 0, 1, "cmd", "/cross-execute plan 7", w=176).n("p", 1, 1, "cmd", "/cross-plan")
     d.n("g1", 3, 0, "cmd", "/grill-what\nwhat I want").n("g2", 3, 1, "cmd", "/grill-how\nhow to build it")
-    d.n("g3", 3, 2, "cmd", "/grill-non-negotiables\nwhat must hold").n("g4", 3, 3, "cmd", "/grill-with-docs\nall of it, with docs")
+    d.n("g3", 3, 2, "cmd", "/grill-non-negotiables\nwhat must hold")
     d.n("n1", 0, 2, "muted", "Only want a plan's Checks written").n("v", 1, 2, "cmd", "/cross-verification")
     d.n("n2", 0, 3, "muted", "No scripted way to drive the app").n("c", 1, 3, "cmd", "/create-verification-skill", w=196)
     d.n("q4", 4, 0, "judge", "Need findings with sources?").n("r", 4, 1, "cmd", "/cross-research")
@@ -418,7 +418,7 @@ def pick():
     d.e("q1", "x", "yes", route="vxa").e("q2", "p", "yes").e("q4", "r", "yes")
     d.e("q4", "q5", "no").e("q5", "t", "yes")
     d.e("q3", "g1").e("q3", "g2", route="hvh")
-    d.e("q3", "g3", route="hvh").e("q3", "g4", route="hvh")
+    d.e("q3", "g3", route="hvh")
     d.e("n1", "v").e("n2", "c")
     return d
 
@@ -426,7 +426,7 @@ def pick():
 def calls():
     d = Diagram("calls", cw=152, ch=52, nw=138, nh=38, size=11.5)
     d.n("cp", 0, 1.5, "cmd", "/cross-plan")
-    for i, t in enumerate(["grill-what\nstep 1", "grill-how-with-docs\nstep 3", "grill-non-negotiables\nstep 3", "grill-how\nsteps 4 and 5"]):
+    for i, t in enumerate(["grill-what\nstep 1", "grill-how\nstep 3", "grill-non-negotiables\nstep 3", "grill-how\nsteps 4 and 5"]):
         d.n(f"a{i}", 1, i, "you", t)
         d.e("cp", f"a{i}", route="hvh")
     d.n("ce", 2.15, 1.5, "cmd", "/cross-execute")
@@ -468,22 +468,93 @@ def task_life():
 
 
 def verdict():
-    d = Diagram("judge-decision", cw=160, ch=58, nw=138, nh=42, size=11.5, legend=True)
-    d.n("v", 0, 2, "judge", "A Judge's verdict")
-    d.n("p", 1, 0, "end", "pass").n("mv", 1, 1, "muted", "moved code\nfile was renamed")
-    d.n("fl", 1, 2, "muted", "flaky Check\nfails, then passes").n("ct", 1, 3, "muted", "a Check contradicts the plan")
-    d.n("pr", 1, 4, "muted", "problem\nin the code")
-    d.n("go", 2, 0, "end", "Carry on")
-    d.n("vh", 2, 1.5, "file", "A Verification Handler repairs that one Check", h=52)
-    d.n("ask", 2, 3, "stop", "Stops and asks you")
-    d.n("fx", 2, 4, "step", "Fix from the verdict, commit")
-    d.n("nj", 3.45, 2.5, "judge", "A new Judge", w=120, h=46)
-    for k in ("p", "mv", "fl", "ct", "pr"):
-        d.e("v", k, route="hvh")
-    d.e("p", "go").e("mv", "vh", route="hvh").e("fl", "vh", route="hvh").e("ct", "ask").e("pr", "fx")
-    d.e("vh", "nj", route="hv", dxb=-10).e("fx", "nj", "same failures: undo the fix,\ntry something different", route="hv", both=True, lpos=0.5)
-    d.e("nj", "go", "pass", route="vh", dxa=34, lpos=0.5)
-    d.e("nj", "ask", "out of attempts", dash=True, route="h", dyb=0, dya=14, lpos=0.62)
+    d = Diagram("judge-decision")
+    out = []
+
+    def path(p, dash=False, both=False):
+        out.append(f'<path d="{p}" fill="none" stroke="{LINE}" stroke-width="1.5" stroke-linejoin="round"'
+                   + (' stroke-dasharray="5 4"' if dash else '')
+                   + (' marker-start="url(#head)"' if both else '') + ' marker-end="url(#head)"/>')
+
+    def label(x, y, t):
+        out.append(f'<text x="{x}" y="{y}" text-anchor="middle" font-size="10.0" font-family="{FONT}" fill="#374151" '
+                   f'stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">{t}</text>')
+
+    def text(x, y, t, bold=False):
+        out.append(f'<text x="{x}" y="{y}" text-anchor="middle" font-size="11.5" font-family="{FONT}" fill="{INK}"'
+                   + (' font-weight="600"' if bold else '') + f'>{t}</text>')
+
+    def lines(cx, cy, ls):
+        if len(ls) == 1:
+            return text(cx, cy + 4, ls[0])
+        y0 = cy - 14.5 * (len(ls) - 1) / 2 + 3.8
+        for i, t in enumerate(ls):
+            text(cx, round(y0 + 14.5 * i, 1), t.lstrip("*"), t.startswith("*"))
+
+    shapes = {"end": 'rx="21.0" fill="#bbf7d0" stroke="#15803d" stroke-width="1.5"',
+              "kind": 'rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4 3"',
+              "stop": 'rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="2"',
+              "stack": 'rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"',
+              "ask": 'rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"'}
+
+    def box(x, cy, ls, kind):
+        out.append(f'<rect x="{x}" y="{cy - 21}" width="138" height="42" {shapes[kind]}/>')
+        lines(x + 69, cy, ls)
+
+    def hexa(x, cy, t):
+        pts = f"{x + 11},{cy - 21} {x + 127},{cy - 21} {x + 138},{cy} {x + 127},{cy + 21} {x + 11},{cy + 21} {x},{cy}"
+        out.append(f'<polygon points="{pts}" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>')
+        text(x + 138 / 2, cy + 4, t)
+
+    rows = {"pass": 29, "moved": 87, "flaky": 145, "fooled": 203, "nh": 261, "contra": 319, "problem": 377}
+    for y in rows.values():
+        path(f"M149.0,203 L160.0,203 L160.0,{y} L171.0,{y}")
+    path("M309.0,29.0 L331.0,29.0")
+    for k in ("moved", "flaky", "fooled"):
+        path(f"M309.0,{rows[k]} L320.0,{rows[k]} L320.0,145.0 L331.0,145.0")
+    for k in ("nh", "contra", "problem"):
+        path(f"M309.0,{rows[k]} L331.0,{rows[k]}")
+    path("M469.0,145.0 L520.0,145.0")
+    path("M589.0,124.0 L589.0,82.0 L400.0,82.0 L400.0,119.0")
+    label(494.5, 61, "rejected: undone, a fresh")
+    label(494.5, 74, "Handler redoes it, one attempt")
+    path("M658.0,145.0 L745.0,145.0 L745.0,238.0")
+    label(701.5, 139, "approved")
+    path("M469.0,377.0 L745.0,377.0 L745.0,284.0", both=True)
+    label(607.0, 355, "same failures: undo the fix,")
+    label(607.0, 368, "try something different")
+    path("M800.0,261.0 L840.0,261.0 L840.0,29.0 L469.0,29.0")
+    label(654.5, 24, "pass")
+    path("M690.0,261.0 L560.0,261.0 L560.0,319.0 L469.0,319.0", dash=True)
+    label(514.5, 313, "out of attempts")
+
+    hexa(11, 203, "A Judge&#x27;s verdict")
+    box(171, 29, ["pass"], "end")
+    box(171, 87, ["*moved code", "file was renamed"], "kind")
+    box(171, 145, ["*flaky Check", "fails, then passes"], "kind")
+    box(171, 203, ["*fooled Check", "passes a break"], "kind")
+    box(171, 261, ["*needs-human", "only you can judge"], "kind")
+    box(171, 319, ["a Check contradicts", "the plan"], "kind")
+    box(171, 377, ["*problem", "in the code"], "kind")
+    box(331, 29, ["Carry on"], "end")
+    out.append('<path d="M331,119 H458 L469,130 V171 H331 Z" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" '
+               'stroke-linejoin="round"/><path d="M458,119 V130 H469" fill="none" stroke="#16a34a" stroke-width="1.2"/>')
+    lines(400.0, 145.0, ["A Verification", "Handler repairs that", "one Check"])
+    box(331, 261, ["Your yes to its picture", "before the plan is done"], "ask")
+    box(331, 319, ["Stops and asks you"], "stop")
+    box(331, 377, ["Fix from the", "verdict, commit"], "stack")
+    hexa(520, 145, "A fresh reviewer")
+    out.append('<polygon points="701.0,238.0 789.0,238.0 800.0,261.0 789.0,284.0 701.0,284.0 690.0,261.0" '
+               'fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>')
+    text(745.0, 265.0, "A new Judge")
+
+    for x, fill, stroke, name in ((11.0, "#dbeafe", "#2563eb", "the stack"),
+                                  (88.0, "#ede9fe", "#7c3aed", "a Judge or a question"),
+                                  (228.0, "#dcfce7", "#16a34a", "a file or the Checks"),
+                                  (362.0, "#fee2e2", "#dc2626", "stops and asks you")):
+        out.append(f'<rect x="{x}" y="418" width="14" height="10" rx="3" fill="{fill}" stroke="{stroke}"/>'
+                   f'<text x="{x + 19}" y="427" font-size="9.5" font-family="{FONT}" fill="#4b5563">{name}</text>')
+    d.raw("".join(out), [(11, 8), (849, 426)])
     return d
 
 
@@ -575,15 +646,16 @@ def p_get_measurable():
 
 
 def p_clarify_first():
-    d = Diagram("principle-clarify-first", cw=164, ch=78, nw=142, nh=56, size=11.5)
-    d.n("t", 0, 0.5, "you", "explain · elaborate · options · get in the weeds · a direct question · “I don’t understand” · not sharp yet", w=150, h=104)
-    d.n("f", 1, 0.5, "step", "Ask the follow-up rather than guess")
-    d.n("o", 2, 0.5, "step", "Offer research: “Want me to research X? (yes/no)”")
-    d.n("q", 3, 0.5, "judge", "The user says")
-    d.n("y", 4, 0, "step", "Yes: research runs, then recommend")
-    d.n("n", 4, 1, "step", "No, or no answer: answer from what you know, and say so")
-    d.e("t", "f").e("f", "o").e("o", "q")
-    d.e("q", "y", route="hvh").e("q", "n", route="hvh")
+    d = Diagram("principle-clarify-first", cw=176, ch=84, nw=154, nh=60, size=11.5)
+    d.n("t", 0, 0.5, "you", "not sharp · too broad · lacks background · doesn’t understand · a guess", w=150, h=104)
+    d.n("f", 1, 0, "step", "Ask the follow-up; split a broad question in the next round")
+    d.n("e", 1, 1, "step", "Explain with a picture, then ask the same question again")
+    d.n("s", 2, 1, "step", "Lost again: explain another way, offer an outside explanation")
+    d.n("q", 2, 0, "judge", "Outside facts needed, or the pick a guess?")
+    d.n("y", 3, 0, "step", "Say so; read 1–2 trusted pages; a bigger search only on yes")
+    d.n("n", 3, 1, "end", "No research offer: answer from what you know")
+    d.e("t", "f", route="hvh").e("t", "e", route="hvh").e("f", "q").e("e", "s")
+    d.e("q", "y", "yes").e("q", "n", "no", route="hvh")
     return d
 
 
@@ -709,10 +781,23 @@ def p_shaping_or_settled_work():
     return d
 
 
+def p_ask_only_real_choices():
+    d = Diagram("principle-ask-only-real-choices", cw=184, ch=78, nw=160, nh=58, size=11.5)
+    d.n("c", 0, 0.5, "judge", "A choice comes up: would the user notice it?")
+    d.n("u", 1, 0, "you", "Yes: ask, with 2 to 4 good options, one recommended")
+    d.n("a", 1, 1, "step", "No: the agent decides it")
+    d.n("r", 2, 0.5, "end", "Read-back: “I decided these”, ⚠ hard to undo first")
+    d.n("x", 1, 2, "stop", "Never: 7 near-copy options, or asking about a field name")
+    d.e("c", "u", route="hvh").e("c", "a", route="hvh")
+    d.e("u", "r", route="hvh").e("a", "r", route="hvh")
+    d.e("c", "x", route="hvh", dash=True)
+    return d
+
+
 PRINCIPLES = (p_get_specific, p_get_sharp, p_get_measurable, p_clarify_first, p_prefer_visual_explanation,
               p_demonstrate_understanding, p_exhaust_the_design_space, p_experience_first,
               p_prefer_visual_verification, p_test_behavior_not_implementation, p_decompose_tasks,
-              p_shaping_or_settled_work,
+              p_shaping_or_settled_work, p_ask_only_real_choices,
               p_work_like_a_professional)
 
 

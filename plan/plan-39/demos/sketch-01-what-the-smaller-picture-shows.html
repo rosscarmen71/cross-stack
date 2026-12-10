@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Sketch: what the smaller picture shows</title><style>
+:root{--bg:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--code:#eff1f3;--pg:#f6f8fa}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--code:#262c36;--pg:#010409}}
+body{margin:0;background:var(--pg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+.pr{background:var(--bg);border:1px solid var(--line);border-radius:6px;margin:14px 0}
+.pr .top{padding:10px 16px;border-bottom:1px solid var(--line);color:var(--mute);font-size:13px;background:var(--pg);border-radius:6px 6px 0 0}
+.pr .body{padding:6px 20px 16px}
+h1{font-size:22px;font-weight:400;margin:6px 0}h1 b{font-weight:600}
+h2{font-size:20px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:6px;margin:18px 0 10px}
+table{border-collapse:collapse;margin:8px 0;display:block;overflow:auto}
+th,td{border:1px solid var(--line);padding:5px 12px;text-align:left}
+th{font-weight:600}tr:nth-child(2n) td{background:var(--pg)}
+td:nth-child(n+3):not(:last-child){text-align:right;font-variant-numeric:tabular-nums}
+code{background:var(--code);padding:1px 5px;border-radius:5px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.note{color:var(--mute);font-size:13px}
+.tag{display:inline-block;background:#ddf4ff;color:#0969da;border-radius:999px;padding:0 8px;font-size:12px;font-weight:600}
+@media (prefers-color-scheme:dark){.tag{background:#121d2f;color:#4493f8}}
+.fade{opacity:.55}
+pre{background:var(--code);padding:12px;border-radius:6px;overflow:auto;font-size:12px;white-space:pre-wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.opt h3{margin:0 0 6px;font-size:15px}
+.pick{border:2px solid #1a7f37}
+</style></head><body><div class="wrap">
+<h1><b>Sketch: what the smaller picture in a PR shows</b></h1>
+<p class="note">Four ways, each drawn with this project's real numbers. The <code>## Tests</code> part above it already lists, in words, what this Task tests, which older tests changed, what is not tested, and what was broken on purpose. So the smaller picture only says how <b>all</b> your tests stand after this PR. Recommended: <b>A</b>.</p>
+<div class="two">
+<div class="opt pick"><h3>A · One row per part, with what changed (recommended)</h3><p><strong>All your tests after this PR</strong> · ran Wed 9 Dec 2026, 12:54 on <code>a3f9c21</code> · 512 things you approved, in 9 parts</p>
+<table><thead><tr><th></th><th>Part</th><th>✓ Works</th><th>✗ Broken</th><th>? Don&#x27;t know</th><th>◉ Your eye</th><th>Since <code>cross/plan-39</code></th></tr></thead><tbody><tr><td>✓</td><td><strong>cross-verification</strong> ← this PR</td><td>12</td><td>·</td><td>·</td><td>·</td><td>+12 ✓ new</td></tr><tr><td>✗</td><td>cross-plan</td><td>63</td><td>65</td><td>8</td><td>5</td><td>no change</td></tr><tr><td>✗</td><td>whole app</td><td>22</td><td>1</td><td>9</td><td>2</td><td>no change</td></tr><tr><td>?</td><td>cross-research</td><td>93</td><td>·</td><td>16</td><td>·</td><td>no change</td></tr><tr><td>?</td><td>guides</td><td>30</td><td>·</td><td>9</td><td>1</td><td>no change</td></tr><tr><td>?</td><td>interviews</td><td>6</td><td>·</td><td>1</td><td>·</td><td>no change</td></tr><tr><td>✓</td><td>3 other parts: cross-map, cross-execute, cross-prototype</td><td>169</td><td>·</td><td>·</td><td>·</td><td>no change</td></tr></tbody></table>
+<p><strong>Already there before this PR, not caused by it:</strong></p>
+<ul><li>✗ <strong>cross-plan</strong>, 65 things are broken: the samples they check in plan/plan-3/ were deleted on 2026-12-08</li><li>✗ <strong>whole app</strong>: Demo plan/plan-3/demos/01-decision-tree-demo.html (visual: the real samples side by side w…. cannot click tab Sample 1: not on the page</li><li>? <strong>whole app</strong>, 9 things couldn&#x27;t run: switched off, as guards of plans that are finished</li><li>? <strong>cross-research</strong>, 9 things have no Check: they need a live run with a model</li><li>? <strong>guides</strong>, 9 things couldn&#x27;t run: switched off, as guards of plans that are finished</li><li>and 9 more. See them all: say &quot;show me my tests&quot;, or run <code>python3 tools/show-layer</code>.</li></ul></div>
+<div class="opt"><h3>B · One line of totals</h3><p><strong>All your tests after this PR:</strong> 512 things · ✓ 395 · ✗ 66 · ? 43 · ◉ 8. Nothing new is broken.</p><p class="note">Shortest, but you can't see where the problems are, so you would still have to open the full page.</p></div>
+<div class="opt"><h3>C · The map as a picture</h3><svg viewBox="0 0 460 200" width="100%"><g font-size="12" font-family="sans-serif"><rect x="10" y="10" width="130" height="40" rx="6" fill="none" stroke="#9a6700" stroke-width="2"/><text x="20" y="35" fill="currentColor">? cross-map</text><rect x="10" y="80" width="130" height="40" rx="6" fill="none" stroke="#9a6700" stroke-width="2"/><text x="20" y="105" fill="currentColor">? cross-plan</text><rect x="165" y="80" width="130" height="40" rx="6" fill="none" stroke="#1a7f37" stroke-width="2"/><text x="175" y="105" fill="currentColor">✓ cross-execute</text><rect x="10" y="150" width="130" height="40" rx="6" fill="none" stroke="#8250df" stroke-width="2"/><text x="20" y="175" fill="currentColor">◉ interviews</text><rect x="165" y="150" width="130" height="40" rx="6" fill="none" stroke="#9a6700" stroke-width="2"/><text x="175" y="175" fill="currentColor">? cross-research</text><rect x="320" y="150" width="130" height="40" rx="6" fill="none" stroke="#1a7f37" stroke-width="2"/><text x="330" y="175" fill="currentColor">✓ cross-prototype</text><rect x="320" y="10" width="130" height="40" rx="6" fill="none" stroke="#1a7f37" stroke-width="2"/><text x="330" y="35" fill="currentColor">✓ cross-verification ←</text><rect x="320" y="80" width="130" height="40" rx="6" fill="none" stroke="#9a6700" stroke-width="2"/><text x="330" y="105" fill="currentColor">? whole app</text></g></svg><p class="note">An image on the Pictures Branch, coloured by sign, with this PR's part marked.</p><p class="note">Looks like the full page, but has no numbers, can't be read by a screen reader, and needs an image per PR.</p></div>
+<div class="opt"><h3>D · Only the problems</h3><p><strong>Problems in your tests after this PR:</strong></p>
+<ul><li>✗ <strong>cross-plan</strong>, 65 things are broken: the samples they check in plan/plan-3/ were deleted on 2026-12-08</li><li>✗ <strong>whole app</strong>: Demo plan/plan-3/demos/01-decision-tree-demo.html (visual: the real samples side by side w…. cannot click tab Sample 1: not on the page</li><li>? <strong>whole app</strong>, 9 things couldn&#x27;t run: switched off, as guards of plans that are finished</li><li>? <strong>cross-research</strong>, 9 things have no Check: they need a live run with a model</li><li>? <strong>guides</strong>, 9 things couldn&#x27;t run: switched off, as guards of plans that are finished</li></ul><p class="note">Good when things are wrong, but says nothing about what works, and is empty most of the time.</p></div>
+</div></div></body></html>

@@ -2,7 +2,7 @@
 
 Principles are short rules the cross skills cite by name. Each one lives in its own `skills/principle-<name>/SKILL.md`. A step of a skill names the principles it applies; before the step's work, the agent reads each named file in full and says so in chat (`📖 Applying principle-<name>`).
 
-This page covers every principle `/cross-plan` applies, as listed in the `## Principles` section of [its skill](../skills/cross-plan/SKILL.md). Each entry gives the principle's rule, what it does, why it matters, what it asks of the agent, a diagram with a bad and a good example, and the principles it works with. The full list of principles is in the [skill catalogue](skill-catalogue.md).
+This page covers every principle `/cross-plan` applies, as listed in the `## Principles` section of [its skill](../skills/cross-plan/SKILL.md), and every principle its interviews name at their start. Each entry gives the principle's rule, what it does, why it matters, what it asks of the agent, a diagram with a bad and a good example, and the principles it works with. The full list of principles is in the [skill catalogue](skill-catalogue.md).
 
 **Index**
 
@@ -11,7 +11,7 @@ This page covers every principle `/cross-plan` applies, as listed in the `## Pri
 | [`get-specific`](#principle-get-specific) | Push until every want holds a number, an example or a named thing; back off only on "it's fine". | cross-plan, grill-what |
 | [`get-sharp`](#principle-get-sharp) | Turn long, jumbled wording into precise one-line rewordings, and cut needless complexity. | cross-plan, grill-what |
 | [`get-measurable`](#principle-get-measurable) | Push until every want has a way to check it; back off only when none exists. | cross-plan, grill-what |
-| [`clarify-first`](#principle-clarify-first) | When in doubt, ask the follow-up and offer research before recommending. | cross-plan, grill-what |
+| [`clarify-first`](#principle-clarify-first) | When in doubt, ask; split broad questions, explain with a picture and ask again, and offer research only when outside facts would help. | cross-plan, grill-what, grill-how, grill-non-negotiables, grilling |
 | [`prefer-visual-explanation`](#principle-prefer-visual-explanation) | Explain with a visual plus text whenever a visual can be made. | cross-plan, grill-what |
 | [`demonstrate-understanding`](#principle-demonstrate-understanding) | Show a demo of the result and get feedback before building it. | cross-plan |
 | [`exhaust-the-design-space`](#principle-exhaust-the-design-space) | Build several candidates and compare them side by side before committing to one. | cross-plan |
@@ -20,6 +20,7 @@ This page covers every principle `/cross-plan` applies, as listed in the `## Pri
 | [`test-behavior-not-implementation`](#principle-test-behavior-not-implementation) | A Check asserts what users can observe, not how the code does it. | cross-plan, cross-verification |
 | [`decompose-tasks`](#principle-decompose-tasks) | Break large work into pieces that verify on their own, and mark what can run in parallel. | cross-plan, cross-execute, cross-verification |
 | [`shaping-or-settled-work`](#principle-shaping-or-settled-work) | While the shape is open, the better-organized way leads; once it is settled, the smallest change does. | cross-plan, grill-how, cross-verification |
+| [`ask-only-real-choices`](#principle-ask-only-real-choices) | Show 2 to 4 good, clearly different options; the user decides what they would notice, the agent decides the rest and lists it. | grill-what, grill-how, grill-non-negotiables, grilling |
 | [`work-like-a-professional`](#principle-work-like-a-professional) | Keep asking what a top professional, doing this exact thing, would do and ask. Push once, never bluff. | every skill and agent |
 
 ## principle-get-specific
@@ -98,24 +99,26 @@ A want nobody can check is argued about at the end instead of settled at the sta
 
 ## principle-clarify-first
 
-> Apply when the request is not yet sharp, or when the user says explain, elaborate, give options, "get in the weeds", asks a direct question or says "I don't understand", and you are about to answer, recommend or move on.
+> Apply when the request is not yet sharp, a question is too broad, the user lacks background or doesn't understand, or a recommendation would be a guess, and you are about to answer, recommend or move on.
 
 ### What it does
-When in doubt, the agent asks rather than guesses. And whenever the user asks it to explain, elaborate, give options or "get in the weeds", asks a direct question, says "I don't understand", or the request is still not sharp, the reply also offers research: it names what the research would look into and asks "Want me to research X? (yes/no)". Research runs only on a yes.
+When in doubt, the agent asks rather than guesses. A question that is too broad, or that got a vague answer, comes back split into smaller questions in the next round, each with a recommendation, without the user having to ask. When the user lacks the background for a question, the agent explains it with a picture and asks the same question again. If the user is lost a second time on the same topic, the agent explains it another way and offers to find a good outside explanation. Research is offered only when outside facts would help or the agent's recommendation would be a guess. Reading one or two trusted pages needs no yes; a bigger search does.
 
 ### Why it matters
-A follow-up costs one message. A wrong assumption costs a rebuilt plan and a user who has to repeat themselves to be understood. Options and recommendations that nothing backs are guesses, so the offer of research comes before the recommendation.
+A follow-up costs one message. A wrong assumption costs a rebuilt plan and a user who has to repeat themselves to be understood. A broad question makes the user do the breaking down, and being lost twice usually means the agent is leaving something out. An offer of research on every explanation is noise, so it comes only when it would change the answer.
 
 ### What it asks of the agent
 - Ask the follow-up whenever the request is not yet sharp.
-- On the trigger words, offer research in the same reply, naming what it would look into.
-- Never run research without the user's yes. On a no, or no answer, answer from what you know and say so.
+- Split a broad or vaguely answered question in the next round, unasked.
+- Explain with a picture, then ask the same question again. On a second confusion, explain differently and offer an outside explanation.
+- Offer research only when outside facts would help or the recommendation is a guess, and say it is a guess.
+- Read one or two trusted pages without asking and name them in one line. Run a bigger search only on a yes.
 
 ### How it gets that across
-![The triggers (explain, elaborate, options, get in the weeds, a direct question, "I don't understand", a request not yet sharp) lead to a follow-up and an offer of research; a yes runs the research before recommending, a no means answering from what is known and saying so](images/principle-clarify-first.svg)
+![A request that is not sharp, a question too broad, a user who lacks background or doesn't understand, or a recommendation that would be a guess: a broad question is split in the next round, a missing background is explained with a picture before the same question is asked again, a second confusion gets a different explanation and an offer of an outside one; research is offered only when outside facts are needed or the pick is a guess, with one or two trusted pages read without asking and a bigger search only on a yes](images/principle-clarify-first.svg)
 
-- **Bad:** "Give me options for storing the settings." The agent lists three options and recommends one at once.
-- **Good:** The agent asks who edits the settings, shows the three options, and asks "Want me to research how similar tools store settings? (yes/no)" before recommending.
+- **Bad:** "Give me options for storing the settings." The agent lists three options, explains each, and ends every reply with "Want me to research this? (yes/no)", even when nothing outside the project would change the answer.
+- **Good:** The agent splits the question into "who edits the settings?" and "should they sync between devices?", draws the three options, and asks again. Unsure how similar tools sync settings, it reads one trusted page, names it in one line, and says which part of its pick is still a guess.
 
 ### Related
 `prefer-visual-explanation` sets the form of the reply; this one sets what it must ask and offer. `get-sharp` is the tool for a request that is unclear because of its wording.
@@ -143,7 +146,7 @@ Most people understand a picture with an example faster than a paragraph. Prose 
 - **Good:** The same three layouts as ASCII sketches side by side, with one line under each on what to notice.
 
 ### Related
-`prefer-visual-verification` is the same idea for Checks: proving what the user sees, rather than explaining to the user. `clarify-first` adds the offer of research to the same replies.
+`prefer-visual-verification` is the same idea for Checks: proving what the user sees, rather than explaining to the user. `clarify-first` adds asking the same question again after the visual.
 
 ## principle-demonstrate-understanding
 
@@ -343,3 +346,29 @@ You should not have to be the expert to get expert work. An agent left to itself
 
 ### Related
 `get-sharp` works only on what you already said. This one brings up what you didn't think to ask. `clarify-first` asks the follow-up. This one makes it the follow-up an expert would ask.
+
+## principle-ask-only-real-choices
+
+> Apply whenever you are about to give the user multiple choice, or a choice comes up that someone has to make.
+
+### What it does
+When an interview gives you multiple choice, it shows only 2 to 4 good options that really differ, never more than 5, and says which one it would pick and why. When only one answer is good, it says so and asks whether you agree. It also sorts every choice in two. A choice you would notice, in what you see, wait for, pay, lose or have to do, is put to you. The agent decides every other choice itself and lists it under "I decided these" in the read-back, hard-to-undo picks first and marked ⚠.
+
+### Why it matters
+A long list of near-copies makes you do the filtering the agent should have done. A question about a field name you will never see makes you guess, and a guess written down as your wish is worse than the agent's own reasoned pick. Plenty of choices you would never notice still matter a lot, so they are shown rather than hidden, and you can object before you agree.
+
+### What it asks of the agent
+- Show 2 to 4 good, clearly different options, never more than 5, and drop near-copies and weak ones without listing them.
+- Recommend one, with why. With only one good answer, say so and ask.
+- Put to the user only the choices they would notice, and decide the rest.
+- List every choice it made under "I decided these", the hard-to-undo ones first, marked ⚠, each with one line on why.
+- Never record its own choice as something the user asked for.
+
+### How it gets that across
+![A choice comes up: if the user would notice it, they are asked with 2 to 4 good options and one recommended; if not, the agent decides it; both end in the read-back, where "I decided these" lists the agent's picks with the hard-to-undo ones first and marked; never seven near-copy options, or a question about a field name](images/principle-ask-only-real-choices.svg)
+
+- **Bad:** Asked to give each calendar event a color, the agent asks "Store the color as a hex code or a name?", then lists seven palettes, three of them nearly the same.
+- **Good:** It asks one question you would see, with three clearly different palettes drawn side by side and one recommended. Its read-back ends with "I decided these: ⚠ each event keeps its own color, so old events don't change if the palette does; colors are saved as hex codes."
+
+### Related
+`exhaust-the-design-space` produces the candidates; this one decides how many reach the user and which choices are theirs at all. `clarify-first` asks the follow-up; this one keeps the follow-ups to what the user would notice.

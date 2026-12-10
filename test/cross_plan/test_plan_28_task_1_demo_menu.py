@@ -3,7 +3,7 @@ import os
 import re
 import unittest
 
-from test.helpers.base import ROOT, read, section
+from test.helpers.base import ROOT, read, run_scoped, section
 from test.helpers.plan_28 import BUILD, SKILL, SVG, Plan28Check, other_specs, prose
 
 STEP_6 = ('6. **Only "enough" ends the loop.** The demo loop ends only when the user explicitly says "enough" or an '
@@ -19,6 +19,7 @@ OLD_DEMAND = re.compile(r"at least (3|three|2|two)\b[^\n]{0,40}\b(demo )?ideas|(
 class DemoMenu(Plan28Check):
     GROUP = "task-1"
 
+    @run_scoped
     def test_changed_passages_match_other_specs_word_for_word(self):
         self.assertPassagesWordForWord(other_specs(1) + prose(1))
 
@@ -66,7 +67,7 @@ class DemoMenu(Plan28Check):
         self.assertIn('"Demo menu: only good ideas"', self.require(BUILD))
 
     def test_waits_on_plan_26_principle_ask_only_real_choices_exists(self):
-        """WAITS ON PLAN 26: the principle the changed steps name is written by plan 26. Red until it lands."""
+        """WAITS ON PLAN 26: the principle the changed steps name is written by plan 26."""
         text = read("skills/principle-ask-only-real-choices/SKILL.md")
         self.note("skills/principle-ask-only-real-choices/SKILL.md: %s" % ("present" if text else "missing"))
         self.assertTrue(text and text.strip(), "skills/principle-ask-only-real-choices/SKILL.md is missing (plan 26)")

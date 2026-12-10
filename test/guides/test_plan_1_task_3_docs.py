@@ -40,8 +40,9 @@ class Docs(Check):
         self.assertIn("skills/cross-research/SKILL.md", [m for m in re.findall(r"\]\(([^)]+)\)", self.raw_row(
             text, "/cross-research", r"^Overview$"))], "the row does not link skills/cross-research/SKILL.md")
         self.assertEqual(c[1:], ["Answer a few questions; read the findings",
-                                 "Findings as one or more Output Types, in chat; saved to research/ on request, which git skips on "
-                                 "this computer"])
+                                 "The key points in chat, with a link, and the whole report as a drawn Report Page that opens by itself; another "
+                                 "skill gets the text only. Saved to research/ on request or with \"save that\" later, which git skips on this "
+                                 "computer"])
 
     def raw_row(self, text, first, heading):
         part = section(text, heading, level=2) or ""

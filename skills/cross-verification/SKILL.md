@@ -20,6 +20,7 @@ Update the project's Verification Layer so that it passes if and only if the pro
 * **Never weaken a Check.** Follow `principle-never-weaken-a-check` on every edit to an existing Check.
 * **Every item is covered.** Every `final verification` item of the plan and of every given Task is in the Coverage Map with at least one Check, or is reported as uncovered with a reason.
 * **Red first.** Every new or altered Check fails now for the right reason. Every untouched existing Check still passes. The one exception is a **guard Check**: a Check for an item that is already true and must stay true (for example "no other file is changed" or "the license file stays unchanged"). A guard Check passes now and must fail if the item is broken. A guard that holds only while its plan runs (it compares files with a snapshot taken before that plan) is labelled `run-only · plan <id>` in a one-set project and deleted when its plan finishes (`./playbooks/one-set.md`, When A Plan Finishes). In a project filed by plan it is marked run-scoped, so it goes quiet once its plan is `done`. Never make a Check fail artificially.
+* **Strict when in doubt.** A false pass is worse than a false alarm. In the red-first run, a Check that crashed, was skipped, errored or could not run is `red for the wrong reason`, and is fixed before the judge starts. A Check never skips itself, and a missing tool makes it fail with what is missing. The one exception is a run-scoped guard of a finished plan. It skips with a reason that starts `run-scoped guard: plan <id>`, and when `plan/plan-<id>.md` is `done` or deleted that skip is `excused`. An `excused` skip is not `red for the wrong reason`. Every other skip still is `red for the wrong reason`.
 * **Reviewable.** Every Check writes Evidence to a named location.
 * **Impartial judge.** Coverage is confirmed by a fresh judge that sees only files, never this agent's reasoning or history.
 
@@ -106,6 +107,7 @@ STEPS:
    * Neither → `./playbooks/from-scratch.md`, which builds the one set and sorts in any tests the project already has.
 2. Copy the playbook's steps into the to-do list and run them.
 3. Keep the returned **Check list**: every Check to add, alter or remove, with its `final verification` item, Task, kind (automated or visual) and Evidence location.
+   **When it is tricky** (`principle-exhaust-the-design-space`). Only for a project's first Checks, an item the rule gives no clear way to test, or a Check that was fooled or rejected, compare at least 3 ways to test it. Pick the one most likely to catch a real break, then the simplest. Ask nobody. Leave one line, "chose X over Y and Z because …", in the Check's history `Why` (one-set project) or in a comment at the top of the Check itself (project filed by plan, whose Coverage Map has no place for it). Otherwise, there is no comparison and no line.
 
 ## 4. Create The Execution Plan
 
@@ -126,8 +128,9 @@ GOALS:
 STEPS:
 For each Check, in to-do order:
 1. Take its `final verification` item and re-read the spec row or demo it comes from.
-2. Write or change the Check in the project's existing framework, folder layout and naming. Assert what a user can observe (`principle-test-behavior-not-implementation`), and reach the code through stable entry points, such as running the app, calling its CLI or HTTP endpoints, or importing from the package's public entry, never through an internal file path unless there is no other way, so that moving or renaming files rarely breaks a Check. For a visual Check, drive the real app through the demo's flow with the project's verify skill and capture at the demo's points (`principle-prefer-visual-verification`).
+2. Write or change the Check in the project's existing framework, folder layout and naming. Assert what a user can observe (`principle-test-behavior-not-implementation`), and reach the code through stable entry points, such as running the app, calling its CLI or HTTP endpoints, or importing from the package's public entry, never through an internal file path unless the request is about that file, so that moving or renaming files rarely breaks a Check. For a visual Check, drive the real app through the demo's flow with the project's verify skill and capture at the demo's points (`principle-prefer-visual-verification`).
    Use the pieces the plan names, and report code that is hard to reach instead of asking for it to be reshaped (`principle-shaping-or-settled-work`).
+   There is one Check per item that uses the real app or skill as a person would. The item's detailed cases go through a piece the plan names, or the whole thing if it names none. No Check reads or imports a file inside a piece unless the request is about that file. A failing Check says in plain words what it expected and what it found: "expected …, found …".
 3. Make the Check write its Evidence to `<evidence folder>/<area>/<check>/` in a one-set project, or `<evidence folder>/plan-<id>/<task-n or plan>/<check>/` in a project filed by plan.
 4. Run that Check on its own (`principle-incremental-verification`). Confirm it fails, and that the failure message names the missing behavior. For a guard Check, confirm it passes now, then confirm it would fail by breaking the item in a scratch copy, never in the project. If it errors or fails for another reason, fix the Check, never by weakening it.
 5. Record it. In a one-set project, its row in its Area's Coverage Map (Check, what it requires today, run command, Evidence location, labels) and one history row at the bottom of that map for each change, as `./playbooks/one-set.md` says: `added`, `reused`, `changed` or `repaired`. Never edit an old history row. In a project filed by plan, record it in the Coverage Map: item, Check, run command, Evidence location, status (`new`, `guard`, `existing-cited`, `altered` or `removed`).
@@ -141,12 +144,15 @@ GOALS:
 
 STEPS:
 1. **Run the whole layer.** Every Check that was not added or altered still passes. Every guard Check passes. Every other new or altered Check fails for the right reason. Fix anything else under step 5's rules and re-run.
+   Then run the whole layer a second time in reverse order, where the runner has an option for it, otherwise each Check on its own. A Check whose result changed is a flaky Check: repair it so it demands the same thing reliably, never re-run it until it happens to pass (`principle-never-weaken-a-check`).
 2. **Run each Task's Checks on their own**, using the per-Task commands in the Coverage Map, and confirm each group runs without the others. In a one-set project, step 6.1 runs the Layer File's `Run all`, which ends with `check-coverage-maps`, so a failing checker is a failing layer; a Task's commands are what `check-coverage-maps <verification home> --task <task id>` prints.
 3. **Spawn the judge** as a fresh sub-agent on the `judge model` from step 0. Give it only paths: the plan and Sub-plans, every demo and spec, the Coverage Map, the Verification Layer's files, and the Evidence of the run from step 6.1. Add the `judge requirements`. Give it no summary, reasoning or history of your own. Ask it to return:
    * for each `final verification` item: `covered`, `partial` or `uncovered`, with a reason;
    * for each new or altered Check: `red for the right reason`, `red for the wrong reason` or `green`, with a reason, and for each guard Check whether it really is already true and would catch a break;
    * any Check that looks weakened compared with the spec.
+   * for every changed existing Check, `approved` or `rejected` on three questions (`principle-maker-never-has-the-last-word`): did the plan ask for it, or is it a repair that still demands the same thing? Does it check less? Does it still fail on every break the old version failed on? For the third question, the judge runs the old and the new version against the same broken throwaway copies, never the project.
 4. **Handle disputes.** Fix every result that is not `covered` or `red for the right reason` under step 5's rules, re-run step 6.1, and spawn a **new** judge. Repeat up to the `fix attempts` from step 0, then return the dispute as still open (step 7.5).
+   A `rejected` change to an existing Check is undone, then a fresh Verification Handler (`cross-verification-chef`) redoes it and a new judge looks again (`principle-maker-never-has-the-last-word`). Each redo uses one fix attempt.
 
 ## 7. Return
 
@@ -161,6 +167,7 @@ Return a summary with exactly these parts and nothing else:
 4. The red-first result, one line per Check: name · `existing`, `guard` or `new` · `pass` or `fail`.
 5. Any judge dispute still open, with the judge's reason.
 6. In a one-set project, every Missed Impact: an old Check the plan would change or make wrong with no line of What Changes From Before, left as it is, for the user to decide. The plan is not finished until the user answers.
+7. Every `needs-human` Check, one per item marked 🟡, each with the path to its picture and to its demo, for the user to judge (`principle-prefer-visual-verification`).
 
 ## Principles
 
@@ -169,7 +176,9 @@ Read the leaf skill in full whenever you apply one. Each entry says when it appl
 * **`principle-work-like-a-professional`**: every step, read once at the start. Keep asking what a top professional, doing this exact thing, would do and ask here.
 * **`principle-extensive-verification`**: steps 3 and 5. Every requirement, rule and example gets its own Check.
 * **`principle-incremental-verification`**: steps 4 and 5. Every Check and every Task's group of Checks runs on its own.
-* **`principle-prefer-visual-verification`**: steps 3 and 5. User-facing behavior is checked by driving the real surface.
+* **`principle-prefer-visual-verification`**: steps 3, 5 and 7. User-facing behavior is checked by driving the real surface.
+* **`principle-exhaust-the-design-space`**: step 3. When a Check is tricky, compare at least 3 ways before writing it.
+* **`principle-maker-never-has-the-last-word`**: steps 6.3 and 6.4. A fresh judge reviews every changed Check, and a fresh Verification Handler redoes a rejected one.
 * **`principle-never-weaken-a-check`**: every edit to an existing Check, every fix in steps 5 and 6.
 * **`principle-decompose-tasks`**: step 4. Break the Check list into modular batches with dependencies.
 * **`principle-test-behavior-not-implementation`**: step 5. Assert what users can observe.

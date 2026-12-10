@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 01 · A project's first tests, as a PR on GitHub</title>
+<style>
+  :root{--bd:#d1d9e0;--mut:#59636e;--fg:#1f2328;--green:#1f883d;--purple:#8250df;--red:#d1242f;--bg2:#f6f8fa}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;color:var(--fg);background:#fff}
+  .demo-bar{background:#fff8c5;border-bottom:1px solid #d4a72c;padding:8px 24px;font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .demo-bar button{font:inherit;border:1px solid var(--bd);background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer}
+  .demo-bar button.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+  .gh-top{background:#f6f8fa;border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;align-items:center;gap:8px;color:var(--mut)}
+  .gh-top b{color:var(--fg)}
+  .wrap{max-width:1012px;margin:0 auto;padding:20px 24px 60px}
+  h1.prt{font-size:26px;font-weight:400;margin:0 0 8px}
+  h1.prt span{color:var(--mut)}
+  .state{display:inline-flex;align-items:center;gap:4px;border-radius:2em;padding:4px 12px;color:#fff;font-weight:500;font-size:14px;margin-right:8px}
+  .open{background:var(--green)} .merged{background:var(--purple)}
+  .meta{color:var(--mut);margin-bottom:16px}
+  code,.br{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#ddf4ff;color:#0969da;padding:2px 6px;border-radius:6px}
+  .md code{background:#eff1f3;color:var(--fg)}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin-bottom:16px}
+  .tab{padding:8px 16px;border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;cursor:pointer;color:var(--mut);background:none;font:inherit}
+  .tab.on{border-color:var(--bd);background:#fff;color:var(--fg);margin-bottom:-1px}
+  .cnt{background:#e9ecef;border-radius:2em;padding:0 6px;font-size:12px;margin-left:4px}
+  .layout{display:grid;grid-template-columns:1fr 240px;gap:24px}
+  .comment{border:1px solid var(--bd);border-radius:6px;margin-bottom:16px}
+  .chead{background:var(--bg2);border-bottom:1px solid var(--bd);padding:8px 16px;color:var(--mut);border-radius:6px 6px 0 0}
+  .chead b{color:var(--fg)}
+  .md{padding:16px}
+  .md h2{font-size:20px;font-weight:600;border-bottom:1px solid var(--bd);padding-bottom:6px;margin:20px 0 10px}
+  .md h2:first-child{margin-top:0}
+  .md p{margin:0 0 10px}
+  .md ul{margin:0 0 10px;padding-left:24px}
+  .md table{border-collapse:collapse;margin:0 0 12px;display:block;overflow:auto}
+  .md th,.md td{border:1px solid var(--bd);padding:6px 13px}
+  .md th{background:var(--bg2);font-weight:600}
+  .md tr:nth-child(2n) td{background:#f6f8fa}
+  .md blockquote{margin:0 0 10px;padding:0 1em;color:var(--mut);border-left:.25em solid var(--bd)}
+  .md pre{background:var(--bg2);padding:12px;border-radius:6px;overflow:auto;font-size:12px}
+  .md sub{color:var(--mut)}
+  .side h4{font-size:12px;color:var(--mut);margin:0 0 6px;font-weight:600}
+  .side div{border-bottom:1px solid var(--bd);padding-bottom:12px;margin-bottom:12px;font-size:12px}
+  .label{display:inline-block;background:#ddf4ff;color:#0969da;border-radius:2em;padding:0 8px;font-size:12px}
+  .event{display:flex;gap:8px;color:var(--mut);padding:8px 0 8px 16px;border-left:2px solid var(--bd);margin-left:16px}
+  .event b{color:var(--fg)}
+  .mergebox{border:1px solid var(--bd);border-radius:6px;padding:16px;display:flex;gap:12px;align-items:center}
+  .mergebox .dot{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700}
+  .mergebox.done .dot{background:var(--purple)}
+  .btn{background:var(--green);color:#fff;border:none;border-radius:6px;padding:5px 16px;font:inherit;font-weight:500}
+  .file{border:1px solid var(--bd);border-radius:6px;margin-bottom:12px}
+  .fhead{background:var(--bg2);padding:8px 12px;font-family:ui-monospace,monospace;font-size:12px;display:flex;justify-content:space-between;border-radius:6px 6px 0 0}
+  .fold{padding:14px;text-align:center;color:var(--mut);font-size:13px}
+  .fold a{color:#0969da;cursor:pointer}
+  .diff{font-family:ui-monospace,monospace;font-size:12px;margin:0;padding:0}
+  .diff div{padding:0 12px;white-space:pre}
+  .add{background:#dafbe1}
+  .hide{display:none}
+  .note{font-size:12px;color:var(--mut);margin-top:24px;border-top:1px dashed var(--bd);padding-top:8px}
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <b>Demo 01 · plan 43</b> A project's first tests, as the PR looks on GitHub. Show:
+  <button id="s-open" class="on" onclick="setState('open')">Just opened</button>
+  <button id="s-merged" onclick="setState('merged')">After you merge it</button>
+  <span>Made-up project: <i>recipe-box</i>, a small web app with no tests.</span>
+</div>
+<div class="gh-top"><b>you / recipe-box</b> · Pull requests · #12</div>
+<div class="wrap">
+  <h1 class="prt">test(recipes): first tests for saving, searching, sharing and the shopping list <span>#12</span></h1>
+  <div class="meta">
+    <span id="st" class="state open">⇄ Open</span>
+    <span id="stline"><b>you</b> wants to merge 1 commit into <span class="br">main</span> from <span class="br">cross/job-verification-2026-12-09-first-tests</span></span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" id="t-conv" onclick="tab('conv')">Conversation <span class="cnt">0</span></button>
+    <button class="tab" id="t-files" onclick="tab('files')">Files changed <span class="cnt">13</span></button>
+  </div>
+
+  <div id="p-conv" class="layout">
+    <div>
+      <div class="comment">
+        <div class="chead"><b>you</b> commented · opened by /cross-verification</div>
+        <div class="md">
+<h2>Bad news</h2>
+<ul>
+<li><b>A real bug:</b> when two recipes both need eggs, the shopping list shows eggs twice. Its test, "the shopping list adds up the same item", fails on purpose and stays red until the bug is fixed. Nothing here fixes it.</li>
+</ul>
+
+<h2>Why</h2>
+<p>You asked: "set up tests for my recipe app".</p>
+
+<h2>What you'll see</h2>
+<table>
+<tr><th></th><th>Before</th><th>After</th></tr>
+<tr><td>Tests</td><td>none</td><td>24, in 4 parts</td></tr>
+<tr><td>When something breaks</td><td>nothing tells you</td><td>a test fails and says what it expected</td></tr>
+<tr><td>"show me my tests"</td><td>"no tests yet"</td><td>a page with ✓ 23 · ✗ 1</td></tr>
+</table>
+
+<h2>What changed</h2>
+<p>What your app does, and what is now tested. Each line is something a person can do or see.</p>
+<table>
+<tr><th>Part</th><th>Tested now</th></tr>
+<tr><td><b>Recipes</b></td><td>✓ add a recipe · ✓ edit it · ✓ delete it · ✓ a recipe with no title is refused · ✓ photos up to 5 MB · ✓ the list is newest first</td></tr>
+<tr><td><b>Search</b></td><td>✓ by name · ✓ by ingredient · ✓ upper or lower case · ✓ no results says so · ✓ 500 recipes in under a second</td></tr>
+<tr><td><b>Sharing</b></td><td>✓ a share link opens the recipe · ✓ someone with the link can't edit · ✓ a deleted recipe's link says "gone" · ✓ private recipes have no link</td></tr>
+<tr><td><b>Shopping list</b></td><td>✓ add a recipe's ingredients · ✓ tick an item off · ✗ the same item adds up (the bug above) · ✓ clear the list · ✓ the list survives a restart · ✓ amounts in grams and cups</td></tr>
+</table>
+<p>Plus 3 tests that walk through the app the way a person would: add a recipe, find it, share it, shop for it.</p>
+
+<h2>Try it</h2>
+<ol>
+<li>Run <code>python -m pytest</code>. You get 23 passed and 1 failed: the shopping-list bug.</li>
+<li>Say "show me my tests" to see the page, part by part.</li>
+</ol>
+
+<h2>Risk</h2>
+<p>Easy to undo: this only adds files under <code>tests/</code>, one line to <code>requirements-dev.txt</code> and one line to <code>.gitattributes</code> that folds test code shut in PRs. No app code changed.</p>
+
+<h2>Tests</h2>
+<ul>
+<li><b>Proven:</b> each of the 24 tests was checked by breaking, on purpose and in a throwaway copy, the thing it tests. All 24 noticed.</li>
+<li><b>Checked by a second agent</b> that did not write them: every line of "What changed" has a test, no test passes without really looking, and none was skipped.</li>
+</ul>
+<p><b>All your tests</b> · 2026-12-09 · <code>a41c9e2</code> · 24 things in 4 parts</p>
+<table>
+<tr><th></th><th>Part</th><th>✓</th><th>✗</th><th>?</th><th>◉</th><th>Since main</th></tr>
+<tr><td>✗</td><td><b>Shopping list</b> ← this PR</td><td>5</td><td>1</td><td>·</td><td>·</td><td>+5 ✓ · +1 ✗ new</td></tr>
+<tr><td>✓</td><td><b>Recipes</b> ← this PR</td><td>6</td><td>·</td><td>·</td><td>·</td><td>+6 ✓ new</td></tr>
+<tr><td>✓</td><td><b>Search</b> ← this PR</td><td>5</td><td>·</td><td>·</td><td>·</td><td>+5 ✓ new</td></tr>
+<tr><td>✓</td><td><b>Sharing</b> ← this PR</td><td>4</td><td>·</td><td>·</td><td>·</td><td>+4 ✓ new</td></tr>
+</table>
+<p>Nothing else needs you.</p>
+
+<h2>Not included</h2>
+<ul>
+<li><b>Reminder emails:</b> not tested. They go through a paid mail service, and a test would send real emails.</li>
+<li><b>How the pages look:</b> not tested. Only you can judge that.</li>
+<li><b>The shopping-list bug:</b> not fixed. Fixing it is a job of its own.</li>
+</ul>
+
+<h2>Choices made for you</h2>
+<ul>
+<li>Used pytest, which the project already lists, so there is nothing new to install.</li>
+<li>Recipes with the same name are allowed today. The test says they still are, because that is how the app works now and it may be on purpose.</li>
+<li>"Under a second" for 500 recipes: the app takes 0.2 s today, so the test leaves room for a slower computer.</li>
+</ul>
+
+<p><sub>Opened by /cross-verification, with no plan. Only you can merge it.</sub></p>
+        </div>
+      </div>
+
+      <div id="events-merged" class="hide">
+        <div class="event">⇄ <span><b>you</b> merged commit <code>b72d0f1</code> into <span class="br">main</span> · 1 minute ago</span></div>
+        <div class="event">🗑 <span><b>you</b> deleted the <span class="br">cross/job-verification-2026-12-09-first-tests</span> branch · just now</span></div>
+        <div class="comment" style="margin-top:16px">
+          <div class="chead">And in your chat, within about a minute, without you saying anything:</div>
+          <div class="md"><p>Merged: your first tests are in main. I deleted the branch on GitHub and on your computer. Your folder is on <code>main</code>, 1 commit behind GitHub. Nothing in it was changed.</p></div>
+        </div>
+      </div>
+
+      <div id="mergebox" class="mergebox">
+        <div class="dot">✓</div>
+        <div style="flex:1"><b>This branch has no conflicts with the base branch</b><br><span style="color:var(--mut)">Merging can be performed automatically. Only you merge: here, or by saying "merge it" in the chat.</span></div>
+        <button class="btn">Merge pull request</button>
+      </div>
+    </div>
+    <div class="side">
+      <div><h4>Reviewers</h4>No reviews</div>
+      <div><h4>Labels</h4><span class="label">tests</span></div>
+      <div><h4>Development</h4>Opened by /cross-verification in your chat</div>
+    </div>
+  </div>
+
+  <div id="p-files" class="hide">
+    <div class="file">
+      <div class="fhead"><span>.gitattributes</span><span style="color:var(--green)">+1</span></div>
+      <div class="diff"><div class="add">+tests/** linguist-generated</div></div>
+    </div>
+    <div class="file">
+      <div class="fhead"><span>requirements-dev.txt</span><span style="color:var(--green)">+1</span></div>
+      <div class="diff"><div class="add">+pytest==8.3.4</div></div>
+    </div>
+    <div class="file"><div class="fhead"><span>tests/recipes/test_recipes.py</span><span style="color:var(--green)">+142</span></div><div class="fold">Some generated files are not rendered by default. <a>Load diff</a></div></div>
+    <div class="file"><div class="fhead"><span>tests/search/test_search.py</span><span style="color:var(--green)">+98</span></div><div class="fold">Some generated files are not rendered by default. <a>Load diff</a></div></div>
+    <div class="file"><div class="fhead"><span>tests/sharing/test_sharing.py</span><span style="color:var(--green)">+87</span></div><div class="fold">Some generated files are not rendered by default. <a>Load diff</a></div></div>
+    <div class="file"><div class="fhead"><span>tests/shopping/test_shopping_list.py</span><span style="color:var(--green)">+121</span></div><div class="fold">Some generated files are not rendered by default. <a>Load diff</a></div></div>
+    <div class="file"><div class="fhead"><span>tests/test_walkthrough.py</span><span style="color:var(--green)">+64</span></div><div class="fold">Some generated files are not rendered by default. <a>Load diff</a></div></div>
+    <div class="file"><div class="fhead"><span>tests/coverage/recipes.md · search.md · sharing.md · shopping.md</span><span style="color:var(--green)">+88</span></div><div class="fold">4 Coverage Maps, one per part. Folded like the tests. <a>Load diff</a></div></div>
+    <div class="file"><div class="fhead"><span>tests/conftest_record_run.py</span><span style="color:var(--green)">+40</span></div><div class="fold">The runner that leaves a Run Record after every run, for "show me my tests". Folded like the tests. <a>Load diff</a></div></div>
+    <div class="file"><div class="fhead"><span>tests/layer.md</span><span style="color:var(--green)">+19</span></div><div class="fold">The Layer File: how to run all of it. Folded like the tests. <a>Load diff</a></div></div>
+  </div>
+
+  <div class="note">Demo notes: the project, its numbers and its bug are made up. The look follows plan 36's Task PR without a plan number; the snapshot block follows plan 39. Everything this page cannot show is in <code>01-first-tests-pr.spec.md</code>.</div>
+</div>
+<script>
+function tab(t){
+  for(const n of ['conv','files']){
+    document.getElementById('t-'+n).classList.toggle('on',n===t);
+    document.getElementById('p-'+n).classList.toggle('hide',n!==t);
+  }
+}
+function setState(s){
+  const merged=s==='merged';
+  document.getElementById('s-open').classList.toggle('on',!merged);
+  document.getElementById('s-merged').classList.toggle('on',merged);
+  const st=document.getElementById('st');
+  st.className='state '+(merged?'merged':'open');
+  st.textContent=merged?'⇄ Merged':'⇄ Open';
+  document.getElementById('stline').innerHTML=merged
+    ?'<b>you</b> merged 1 commit into <span class="br">main</span> from <span class="br">cross/job-verification-2026-12-09-first-tests</span>'
+    :'<b>you</b> wants to merge 1 commit into <span class="br">main</span> from <span class="br">cross/job-verification-2026-12-09-first-tests</span>';
+  document.getElementById('events-merged').classList.toggle('hide',!merged);
+  document.getElementById('mergebox').classList.toggle('hide',merged);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The smaller picture in a PR</title><style>
+:root{--bg:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--code:#eff1f3;--pg:#f6f8fa}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--code:#262c36;--pg:#010409}}
+body{margin:0;background:var(--pg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+.pr{background:var(--bg);border:1px solid var(--line);border-radius:6px;margin:14px 0}
+.pr .top{padding:10px 16px;border-bottom:1px solid var(--line);color:var(--mute);font-size:13px;background:var(--pg);border-radius:6px 6px 0 0}
+.pr .body{padding:6px 20px 16px}
+h1{font-size:22px;font-weight:400;margin:6px 0}h1 b{font-weight:600}
+h2{font-size:20px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:6px;margin:18px 0 10px}
+table{border-collapse:collapse;margin:8px 0;display:block;overflow:auto}
+th,td{border:1px solid var(--line);padding:5px 12px;text-align:left}
+th{font-weight:600}tr:nth-child(2n) td{background:var(--pg)}
+td:nth-child(n+3):not(:last-child){text-align:right;font-variant-numeric:tabular-nums}
+code{background:var(--code);padding:1px 5px;border-radius:5px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.note{color:var(--mute);font-size:13px}
+.tag{display:inline-block;background:#ddf4ff;color:#0969da;border-radius:999px;padding:0 8px;font-size:12px;font-weight:600}
+@media (prefers-color-scheme:dark){.tag{background:#121d2f;color:#4493f8}}
+.fade{opacity:.55}
+pre{background:var(--code);padding:12px;border-radius:6px;overflow:auto;font-size:12px;white-space:pre-wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.opt h3{margin:0 0 6px;font-size:15px}
+.pick{border:2px solid #1a7f37}
+</style></head><body><div class="wrap">
+<h1><b>The smaller picture in a PR</b> <span class="note">(the Layer Snapshot)</span></h1>
+<p class="note">How the <code>## Tests</code> part of a Task PR and the <code>## Checked together</code> part of the Plan PR read on GitHub once this plan is built.
+The numbers are this project's real Checks, run on Wed 9 Dec 2026, 12:54 and sorted into plan 33's parts. The <code>cross-verification</code> part and its 12 Checks are what Task 39.2 would add, so they are made up.
+The judge's words above the table are an example of plan 36's block.</p>
+
+<div class="pr"><div class="top">Task PR · <b>39.2 feat(tests): see all your tests on one page</b> · cross/plan-39-task-2 → cross/plan-39 · <span class="tag">only the Tests part is shown</span></div>
+<div class="body"><h2>Tests</h2>
+<div class="fade"><ul><li><strong>Tested:</strong><ul><li>Saying &quot;show me my tests&quot; opens one page with what needs you on top, then the map of the parts, then the table.</li><li>Clicking a part lists every thing you approved in it, problems first.</li><li>Clicking one thing opens its card: what is wrong, what you approved beside what it does now, and what its Check catches and misses.</li><li>A Check that crashed, was skipped or never ran shows ? Don&#x27;t know with the reason, never ✓.</li><li>When your files changed after the last run, the page says so at the top.</li><li>Choosing &quot;plan 33 only&quot; shows only what plan 33 asked for.</li></ul></li><li><strong>Older tests changed:</strong> none</li><li><strong>Not tested:</strong> whether the first screen reads well at a glance. That is yours to judge (◉ below).</li><li><strong>Broken on purpose:</strong> &quot;Nothing unclear shows as ✓&quot;: the page was made to count a crashed Check as working, and its Check caught it.</li><li><strong>Builder Tests:</strong> 9 small tests of reading the Run Record and the maps, all passing.</li></ul></div>
+<p><strong>All your tests after this PR</strong> · ran Wed 9 Dec 2026, 12:54 on <code>a3f9c21</code> · 512 things you approved, in 9 parts</p>
+<table><thead><tr><th></th><th>Part</th><th>✓ Works</th><th>✗ Broken</th><th>? Don&#x27;t know</th><th>◉ Your eye</th><th>Since <code>cross/plan-39</code></th></tr></thead><tbody><tr><td>✓</td><td><strong>cross-verification</strong> ← this PR</td><td>12</td><td>·</td><td>·</td><td>·</td><td>+12 ✓ new</td></tr><tr><td>✗</td><td>cross-plan</td><td>63</td><td>65</td><td>8</td><td>5</td><td>no change</td></tr><tr><td>✗</td><td>whole app</td><td>22</td><td>1</td><td>9</td><td>2</td><td>no change</td></tr><tr><td>?</td><td>cross-research</td><td>93</td><td>·</td><td>16</td><td>·</td><td>no change</td></tr><tr><td>?</td><td>guides</td><td>30</td><td>·</td><td>9</td><td>1</td><td>no change</td></tr><tr><td>?</td><td>interviews</td><td>6</td><td>·</td><td>1</td><td>·</td><td>no change</td></tr><tr><td>✓</td><td>3 other parts: cross-map, cross-execute, cross-prototype</td><td>169</td><td>·</td><td>·</td><td>·</td><td>no change</td></tr></tbody></table>
+<p><strong>Already there before this PR, not caused by it:</strong></p>
+<ul><li>✗ <strong>cross-plan</strong>, 65 things are broken: the samples they check in plan/plan-3/ were deleted on 2026-12-08</li><li>✗ <strong>whole app</strong>: Demo plan/plan-3/demos/01-decision-tree-demo.html (visual: the real samples side by side w…. cannot click tab Sample 1: not on the page</li><li>? <strong>whole app</strong>, 9 things couldn&#x27;t run: switched off, as guards of plans that are finished</li><li>? <strong>cross-research</strong>, 9 things have no Check: they need a live run with a model</li><li>? <strong>guides</strong>, 9 things couldn&#x27;t run: switched off, as guards of plans that are finished</li><li>and 9 more. See them all: say &quot;show me my tests&quot;, or run <code>python3 tools/show-layer</code>.</li></ul>
+</div></div>
+
+<div class="pr"><div class="top">Plan PR · <b>39 feat(tests): the picture of your tests</b> · cross/plan-39 → main · <span class="tag">only Checked together is shown</span></div>
+<div class="body"><h2>Checked together</h2>
+<p class="fade">The final verification passed: every Check the plan asked for works, and nothing that worked before stopped working. (Plan 36's words.)</p>
+<p><strong>All your tests, the whole plan together</strong> · ran Wed 9 Dec 2026, 12:54 on <code>c0ffee1</code> · 517 things you approved, in 9 parts</p>
+<table><thead><tr><th></th><th>Part</th><th>✓ Works</th><th>✗ Broken</th><th>? Don&#x27;t know</th><th>◉ Your eye</th><th>Since <code>main</code></th></tr></thead><tbody><tr><td>✓</td><td><strong>cross-verification</strong> ← this plan</td><td>17</td><td>·</td><td>·</td><td>·</td><td>+17 ✓ new</td></tr><tr><td>✓</td><td><strong>cross-execute</strong> ← this plan</td><td>9</td><td>·</td><td>·</td><td>·</td><td>+3 ✓ new</td></tr><tr><td>✗</td><td>cross-plan</td><td>63</td><td>65</td><td>8</td><td>5</td><td>no change</td></tr><tr><td>✗</td><td>whole app</td><td>22</td><td>1</td><td>9</td><td>2</td><td>no change</td></tr><tr><td>?</td><td>cross-research</td><td>93</td><td>·</td><td>16</td><td>·</td><td>no change</td></tr><tr><td>?</td><td>guides</td><td>30</td><td>·</td><td>9</td><td>1</td><td>no change</td></tr><tr><td>?</td><td>interviews</td><td>6</td><td>·</td><td>1</td><td>·</td><td>no change</td></tr><tr><td>✓</td><td>2 other parts</td><td>163</td><td>·</td><td>·</td><td>·</td><td>no change</td></tr></tbody></table>
+<p><strong>Already there before this plan, not caused by it:</strong> the same 14 groups as in each Task PR. See them all: say &quot;show me my tests&quot;.</p>
+</div></div>
+
+<h2>The exact Markdown the judge writes</h2>
+<p class="note">The judge adds this block to its verdict as <code>Layer Snapshot</code>. The builder copies it into <code>## Tests</code> word for word, under the <code>Tests in plain words</code> block. Nothing is folded.</p>
+<pre>**All your tests after this PR** · ran Wed 9 Dec 2026, 12:54 on `a3f9c21` · 512 things you approved, in 9 parts
+
+| | Part | ✓ Works | ✗ Broken | ? Don&#x27;t know | ◉ Your eye | Since `cross/plan-39` |
+|---|---|---|---|---|---|---|
+| ✓ | **cross-verification** ← this PR | 12 | · | · | · | +12 ✓ new |
+| ✗ | cross-plan | 63 | 65 | 8 | 5 | no change |
+| ✗ | whole app | 22 | 1 | 9 | 2 | no change |
+| ? | cross-research | 93 | · | 16 | · | no change |
+| ? | guides | 30 | · | 9 | 1 | no change |
+| ? | interviews | 6 | · | 1 | · | no change |
+| ✓ | 3 other parts: cross-map, cross-execute, cross-prototype | 169 | · | · | · | no change |
+
+**Already there before this PR, not caused by it:**
+- ✗ **cross-plan**, 65 things are broken: the samples they check in plan/plan-3/ were deleted on 2026-12-08
+- ✗ **whole app**: Demo plan/plan-3/demos/01-decision-tree-demo.html (visual: the real samples side by side w…. cannot click tab Sample 1: not on the page
+- ? **whole app**, 9 things couldn&#x27;t run: switched off, as guards of plans that are finished
+- ? **cross-research**, 9 things have no Check: they need a live run with a model
+- ? **guides**, 9 things couldn&#x27;t run: switched off, as guards of plans that are finished
+- and 9 more. See them all: say &quot;show me my tests&quot;, or run `python3 tools/show-layer`.</pre>
+</div></body></html>

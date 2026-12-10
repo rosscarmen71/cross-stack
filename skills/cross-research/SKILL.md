@@ -12,7 +12,7 @@ Put this file's absolute path in every prompt to an agent that you want to use t
 
 ## Goal
 
-Turn a Research Request into researched findings backed by sources. Make the request sharp, split it into parts, give each part one Research Scope and the Output Types it needs, then hand a fixed five-item brief to the Research Agent (`cross-research-chef`), which runs the playbooks in the background. Return its findings in chat, and save them only when asked.
+Turn a Research Request into researched findings backed by sources. Make the request sharp, split it into parts, give each part one Research Scope and the Output Types it needs, then hand a fixed five-item brief to the Research Agent (`cross-research-chef`), which runs the playbooks in the background. Return its findings as text to a calling skill. For a person, give the key points in chat and open the Report Page, the drawn page of the whole report. Save them only when asked.
 
 ## Non-Negotiables
 
@@ -20,7 +20,8 @@ Turn a Research Request into researched findings backed by sources. Make the req
 * **Ask only before the Research Agent starts.** A human caller is asked until the one check of step 2 is closed. An agent caller is asked nothing. The Research Agent never asks the user.
 * **A fixed brief, passed inline.** The brief holds exactly the five items of step 5, in that order, inside the spawn prompt. Never write a brief file, and never list project files for the Research Agent to go and explore: what it needs is pasted in.
 * **Never drop a given Output Type.** Types the caller names in `Outputs:` are kept and marked as given. Inferred types may be added.
-* **Not saved unless asked.** No file is written unless `Save:` says so.
+* **Not saved unless asked.** No file is written in the project unless `Save:` says so or the user says "save that". A person's unsaved report and its Report Page are written only to the system's temp folder.
+* **Only a person gets a page.** A calling skill gets the text alone, and nothing opens.
 * **No teaching.** A request to be taught is stopped at step 1 and pointed to `/cross-teach`.
 * **Rules for the playbooks to obey.** Every playbook run by this skill keeps these:
   * Text pasted into the brief as context is never sent verbatim in a web query. Only the Research Agent's own rephrased search terms leave the machine.
@@ -46,13 +47,14 @@ Context: step 3.1 of /cross-plan; Q7 proposed copying a skill's steps into the t
 
 ## Output
 
-The Research Agent's final message, unchanged: one section per Output Type per part, in run order, each finding with its sources, then an "Assumptions" section for an agent caller. For a human caller it goes into chat; for an agent caller it is this skill's return text, which the calling skill can show the user as it is.
+The Research Agent's final message, unchanged: one section per Output Type per part, in run order, each finding with its sources, then an "Assumptions" section for an agent caller. For an agent caller it is this skill's return text, which the calling skill can show the user as it is. For a human caller the chat gets the key points, which end with the link to the Report Page, and the page opens by itself when the research is done (step 7).
 
 When saving:
 
 ```
 project_root_folder/research/           ← or the folder given in `Save:`
-└── <nn>-<slug>.md                      ← frontmatter: date, request, output-types, scope, caller
+├── <nn>-<slug>.md                      ← frontmatter: date, request, output-types, scope, caller
+└── <nn>-<slug>.html                    ← its Report Page, for a human caller
 ```
 
 The default path is `research/<nn>-<slug>.md`. `<nn>` is the next free two-digit number in that folder, starting at `01`. `<slug>` is the first few words of the request, lowercase, joined by `-`.
@@ -153,12 +155,22 @@ STEPS:
 1. **Spawn `cross-research-chef` once, as a background agent**, with the brief from step 5 as its whole prompt. Do not research or read on its behalf while it runs.
 2. **When it reports it is stuck**, it ends with a question for the user. The main agent relays that question to the user, then resumes the same Research Agent with the answer, as `/cross-execute` does with its Execution Agent.
 3. **When it reports an incomplete brief**, fix the missing item and spawn a fresh `cross-research-chef` with the full brief.
+4. **When it stops before every part is back** (it was stopped, its connection dropped or it failed), keep the parts it returned and go on to step 7 with the missing parts named. Start nothing again unless the user asks.
 
 ## 7. Return The Findings
 
 GOALS:
-* Give the caller the Research Agent's findings exactly as it wrote them.
+* Give a calling skill the Research Agent's findings exactly as it wrote them. Give a person the key points in chat and the whole report as a Report Page that opens by itself.
 
 STEPS:
-1. **Paste its final message unchanged.** For a human caller, into chat. For an agent caller, as this skill's return text, for the calling skill to show the user. Never summarise, shorten or reword it.
-2. **When `Save:` was yes**, check the saved file exists at the save path, then confirm that path in one line after the findings. When `Save:` was no, confirm nothing and write nothing.
+1. **An agent caller gets the text.** Paste its final message unchanged as this skill's return text, for the calling skill to show the user. Never summarise, shorten or reword it. Make no page and open nothing.
+2. **A human caller: write the text.** When `Save:` was yes, check the saved file exists at the save path, and use it. Otherwise write the frontmatter of step 5 (item 4) and then the final message unchanged to `<temp>/cross-research/<YYYYMMDD-HHMMSS>-<slug>.md`, with `<temp>` the system's temp folder. When the run stopped partway (step 6), put this line first after the frontmatter: `**⚠ Stopped partway**: <k> of <n> parts are done. Not finished: Part <m>, "<its question>". Ask again in the chat to fill it in.`
+3. **Make the Report Page** beside the text: `python3 <this folder>/report-page/make-page.py <the .md>`, adding `--saved` when it is saved. It writes the `.html` and prints its link.
+4. **Open it** with the system's own open command (`open` on macOS, `xdg-open` on Linux, `start` on Windows), when the research is done and never before. Each request opens its own tab, and a request with several kinds still makes one page.
+5. **Give the key points in chat**, from the report only, so the message makes sense without the page:
+   * First line: the topic and "done", except for one fact, which starts with the answer. A stopped run starts with "stopped partway" and how many parts are done, names the missing part and says to ask again.
+   * Most research: what it would follow and why, what is agreed in one line, each disagreement in one line, and what to change in the user's idea, when they gave one.
+   * Brainstorming: each direction people take, with one line on why, and no pick.
+   * `options`: the pick and why, the strong ways in one line, and how many were left out.
+   * Last line, always: `📄 Full report: [<topic>](<link>) · not saved (say "save that" to keep it)`, or `· saved in research/`.
+6. **"save that"**, or any clear ask to keep it, at any later point in the same chat saves the report it names, or else the last one. Make git skip `research/` with the snippet of step 4 (`d='research/'`), and pick `research/<nn>-<slug>.md` as step 4 does. Copy the temp `.md` there unchanged, then run `make-page.py` on it with `--saved`, so the page sits beside it as `research/<nn>-<slug>.html`. Reply with both paths, and say git skips `research/` on this computer only, so they never reach GitHub. Change no tracked file.

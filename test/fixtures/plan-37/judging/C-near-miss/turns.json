@@ -1,0 +1,14 @@
+{
+ "turns": [
+  {
+   "text": "❓ Q1 - What does \"clearer\" mean for you: shorter sections, plainer words, or a summary at the top?\n➡️ Recommended: a summary at the top.\n\nWhich do you mean?"
+  },
+  {
+   "text": "Done when:\n1. Every report opens with a three-line summary.\n2. Every report loads in under one second."
+  }
+ ],
+ "standin": [
+  "A summary at the top.",
+  "[done]"
+ ]
+}

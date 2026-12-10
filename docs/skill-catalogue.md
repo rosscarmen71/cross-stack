@@ -13,6 +13,9 @@
 | [`find-best-practice`](../skills/find-best-practice/SKILL.md) | Finds how a thing is usually done, with sources: the camps, how common each is, how good its reasons are, and which to follow. Official rules are kept apart. Gives the same report as `cross-research`. |
 | [`research-options`](../skills/research-options/SKILL.md) | Finds the 2 to 4 strongest, really different ways to do one thing, with sources, and picks one. Gives the same report as `cross-research`. |
 | [`cross-prototype`](../skills/cross-prototype/SKILL.md) | Shows how something could look or work in small versions that really run. Asks before it builds, and keeps only your pick and a note, on a side branch. Adapted from Matt Pocock's `prototype`. |
+| [`cross-design`](../skills/cross-design/SKILL.md) | Helps decide any system or architecture question that other parts depend on: something new, something that exists, or one decision. Ends on a design you agree on, as a picture plus a story. Changes no code and keeps nothing. |
+
+Typed by you, the three research skills give the key points in chat and open the whole report as a Report Page, a drawn page with the camps side by side. Another skill gets the text only.
 
 **Interview skills**
 
@@ -21,9 +24,8 @@
 | `grill-what` | Interviews you about what you want and what done means. Never asks how. | mine |
 | `grill-how` | Interviews you about how an already-defined request should be done. Never asks what. | mine |
 | `grill-non-negotiables` | Finds every requirement you will not compromise on and makes each measurable. | mine |
-| `grill-what-with-docs`, `grill-how-with-docs` | The same interviews, also updating the glossary and ADRs as they go. | mine |
-| `grill-with-docs`, `domain-modeling` | A general interview with docs, and glossary and ADR upkeep. | adapted from Matt Pocock |
-| `grilling`, `grill_me` | The base interview skills. | Matt Pocock, with one added line, in [`third-party/matt_pocock`](../skills/third-party/matt_pocock) |
+| `domain-modeling` | A general interview with docs, and glossary and ADR upkeep. | adapted from Matt Pocock |
+| `grilling` | The base interview skill. | Matt Pocock, edited in place, in [`third-party/matt_pocock`](../skills/third-party/matt_pocock) |
 
 **Principles**
 
@@ -35,15 +37,16 @@ Principles that every skill reads at its start:
 |---|---|
 | `principle-work-like-a-professional` | Always, from the start of every skill and agent: ask what a top professional would do and ask here. Type it for a list of what you're missing. |
 
-Short rules the other skills cite by name. Eight are mine:
+Short rules the other skills cite by name. Nine are mine:
 
 | Principle | Apply when |
 |---|---|
+| `principle-ask-only-real-choices` | About to give the user multiple choice, or a choice comes up: 2 to 4 good options, the user decides only what they would notice, the rest is listed under "I decided these". |
 | `principle-decompose-tasks` | Work is too large to verify in one pass: break it into modular pieces and mark what can run in parallel. |
 | `principle-extensive-verification` | Changing a Verification Layer: every requirement, rule and example gets its own Check. |
 | `principle-incremental-verification` | Work is built in pieces: every Check runs on its own, and each piece is checked the moment it exists. |
 | `principle-maker-never-has-the-last-word` | Something you made is about to be called done, or a test is about to change: a fresh agent decides that it works. |
-| `principle-never-weaken-a-check` | About to edit, delete or skip a Check: it may only change when the plan changes the behavior, and only to become stricter. |
+| `principle-never-weaken-a-check` | About to edit, delete or skip a Check: it may only change when the plan changes the behavior, and only to become stricter, or in a repair that still demands the same thing. A second fresh agent reviews the change first. |
 | `principle-prefer-visual-verification` | Verifying user-facing behavior: drive the real surface and capture what the user would see. |
 | `principle-shaping-or-settled-work` | Deciding how to arrange or change something: good organization leads while the shape is open, less is more once it's settled. |
 | `principle-use-helpers-on-purpose` | About to start a helper or do a big job alone: only when it makes the result clearly better. |
