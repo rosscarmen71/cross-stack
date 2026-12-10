@@ -22,7 +22,7 @@ Step 3 of `./handle-task.md`, every time an entry of work is broken into Actiona
    ```
 
    * A row with no item: add an item for it, then redo steps 3 and 4.
-   * An item that appears in no row: drop it. It is work the Sub-plan does not ask for.
+   * An item that appears in no row: drop it, unless the request cannot really work without it. Then keep it, and list it under "Choices made" with why. (`principle-work-like-a-professional`)
 6. **Return** the ordered list of Actionable Items, each with its outcome, files, layer mark and verification point, if it has one, and the table from step 5.
 
 ## Changing The List

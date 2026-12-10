@@ -22,7 +22,7 @@ These hold in every step, for every agent of the run. The Principles section bel
 1. **Restate the goal first.** Open your first message, every agent brief, the PR's `## Why` and the final report with the goal of the plan or Task.
 2. **A fresh judge runs every verification** (ADR 0003). The agent that did the work never runs Checks and never reads them or their output. It only receives a judge's verdict.
 3. **Only a Verification Handler changes the Verification Layer** (ADR 0005), and never by weakening a Check (`principle-never-weaken-a-check`). Agents that write product code never open the layer and never write Checks. They write Builder Tests in the Builder Tests place (ADR 0036).
-4. **Stay within the plan's `out of scope` and `Permissions`.** A repair that needs a file outside its file list asks the Execution Agent for it (step 3.2); work that would break a line of `Permissions` or `out of scope` is never done. Anything `Permissions` do not mention is an undecided choice, handled by the `Undecided choices` Run Setting.
+4. **Stay within the plan's `out of scope` and `Permissions`.** A repair that needs a file outside its file list asks the Execution Agent for it (step 3.2); work that would break a line of `Permissions` or `out of scope` is never done. Anything `Permissions` do not mention is a choice the agent makes as a top professional would, asked first only as `handle-task.md`, "Choices", says.
 5. **One writer.** During steps 2 to 4 only the Execution Agent writes the queue file, the plan and Sub-plan files, `road map evolution`, the verdicts, the Verification Layer paths file and `plan/plan-<id>/pr-events.md`. Every other agent reports to it.
 6. **Run Settings are written nowhere** (ADR 0004). Not in the plan, not in the queue file, not in any other file.
 7. **Never block on the user** (`principle-never-block-on-the-human`). Work that does not depend on an open question keeps running.
@@ -62,7 +62,7 @@ STEPS:
 3. Update the state of the plan and or task/s to `in progress`.
 4. Hand over to the Execution Agent. Tell the user, in one line: `Building plan <id>: <n> Task(s), up to <k> at a time. Each Task gets its own builder and a fresh checker.` `<n>` counts the Tasks of the run, with those added in step 1.2. `<k>` is the smaller of `Parallel entries` and the most Tasks of the run none of which depends on another, directly or through others. With one Task, it says `1 Task, up to 1 at a time`. Say nothing else about agents (decision record 0029). Spawn `cross-execute-chef` as a background agent. Its brief holds the goal, the absolute path to this file, the project root, the confirmed ids, and the Run Settings changes from step 0. If the user changed the Execution Agent's model, pass it as the spawn's model. The Execution Agent runs steps 2 to 4.4. The main agent runs none of them: it only passes the Execution Agent's questions to the user, resumes it with the answers, and runs steps 4.5 and 4.6. On a `handover` report, start a fresh `cross-execute-chef` with the same brief, the Run Settings from the report, and 'carry on at step 3.2 from the queue file'.
    Then start the PR Watcher (step 3.2, "For the main agent").
-   While the Execution Agent runs, keep `python3 <skill-dir>/../../tools/run-questions wait <id> --after <k>` running in the background, with `k` the highest record number shown so far (0 at the start). When it ends, show the new records to the user right away, before anything else, start it again, and pass each answer to the Execution Agent with SendMessage. If the Execution Agent has ended, resume it with the answers. (`principle-never-block-on-the-human`)
+   While the Execution Agent runs, keep `python3 <skill-dir>/../../tools/run-questions wait <id> --after <k>` running in the background, with `k` the highest record number shown so far (0 at the start). When it ends, show the new records to the user right away, before anything else, start it again, and pass each answer to the Execution Agent with SendMessage. If the Execution Agent has ended, resume it with the answers. When a record says `offer /cross-prototype`, offer it in one line; on a yes, open `/cross-prototype` here, in the chat, and pass its verdict on as the answer. (`principle-never-block-on-the-human`)
    When the user switches `Mode` in the chat ("go hands-off", "go hands-on" or the same in other words), pass it on when you next resume the Execution Agent. It holds the new value from then on.
 
 ## 2. Update The Verification Layer
@@ -251,7 +251,7 @@ STEPS, for the Execution Agent:
 4. **Report to the main agent** and end. The report opens with the goal, then lists:
    * the Tasks completed, and the Tasks added to the run because others depended on them;
    * every entry not `done`, with its reason, and every open `needs-human` record;
-   * the choices made under the Run Settings' rule for undecided choices;
+   * the choices made, and every Major Change made without the user (Hands-off), first;
    * the last verdict of the final verification, and the path to its Evidence;
    * every skill under `Needs your eye` in that verdict, with the path of its Results Page, made fresh with `../cross-verification/tools/skill-runs page <skill folder> --yes plan/plan-<id>/verdicts/needs-human.md`;
    * the demos to compare the result against;

@@ -18,7 +18,7 @@ This playbook contains the universal steps that are always run for every Task th
   This keeps two judges from running Checks over each other in the same worktree. The agents you start do not count toward `Parallel entries`.
 * **Repairs.** When the design as written does not work, repair it and keep everything fixed: what the plan specifies, and what works today that the plan does not say to change. Look for another way that keeps it, and ask only at a Dead End, naming what is fixed; treat a change that would give the user something different from what they approved, including a `/cross-design` answer flagged "different from what you approved", the same way. Files outside your list go through `needs-files`: see `SKILL.md` step 3.2, "Handle `needs-files`". (`principle-shaping-or-settled-work`)
 * **Indicate when a user is needed.** When you need the user, stop and report `needs-human`.
-* **Undecided choices** follow the Run Settings in your brief. Anything the work needs that `Permissions` do not mention, such as adding a library, deleting a file your own work created or a design choice, is an undecided choice. With `hands-off`, pick the option closest to the plan and or sub-plans, and list it under "Choices made" in your report. With `hands-on`, stop and report `needs-human`.
+* **Choices** the plan leaves open, and anything the work needs that `Permissions` do not mention, such as adding a library, deleting a file your own work created or a design choice, are yours to decide as a top professional would, as long as it fits the plan (`principle-work-like-a-professional`). List each under "Choices made" with one line why. Ask first, by reporting `needs-human`, only for: a `Major Change` when `Mode` is `Hands-on`; anything that cannot be undone, in either Mode; and anything that would change what the user approved and has no other way. In `Hands-off` a `Major Change` is made, and listed under "Major changes made". A design choice other parts depend on goes to `/cross-design` first.
 
 ## Steps
 
@@ -30,7 +30,7 @@ For the Execution Agent. Spawn one fresh Execution Sub-agent (`cross-execute-sub
 * the entry id, and the id of its `with` verification entry, if there is one;
 * the plan branch, and the name of its own branch: `cross/plan-<id>-task-<n>`;
 * the Builder Tests place and its command, from the `**Builder tests:**` and `**Run builder tests:**` lines of the Layer File or the plan's Coverage Map;
-* the Run Settings it needs: judge model, judge requirements, the rule for undecided choices, `Mode`, and the model for Verification Handlers.
+* the Run Settings it needs: judge model, judge requirements, `Mode`, and the model for Verification Handlers.
 
 Before you spawn it, write its file list (`SKILL.md` step 3.2, "File lists").
 
@@ -122,6 +122,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    - **Last verdict:** <verbatim>
    - **Needs your eye:** <the `Needs your eye` lines of the last verdict, or "none">
    - **Choices made:** <each undecided choice you settled, and why, and each file added for a repair as `Also changed <file>, which the plan didn't list, because <why>`>
+   - **Major changes made:** <each: what · why · how to undo it, or "none">
    - **Notes for road map evolution:** <what was done, what changed, what was left unfinished and why>
    - **Needs human:** <the record fields from SKILL.md step 3.2, or "none">
    - **Needs files:** <each file and why, only with needs-files>

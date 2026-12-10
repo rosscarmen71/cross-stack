@@ -29,7 +29,8 @@ The run stops for you only in the situations below. Entries that do not wait for
 | The Road Map contradicts itself, such as two Tasks waiting for each other | always |
 | A Task can no longer be built as written, because the code it names was removed or rewritten | always |
 | A change to a Check would weaken it | always |
-| The plan leaves a choice open, such as adding a library | only with `Undecided choices` set to `hands-on` |
+| A `Major Change` the plan did not settle | only in `Hands-on` |
+| Anything that can't be undone | always |
 | A Task passed and you merge its pull request yourself | when `Mode` is set to `Hands-on` |
 | You closed a pull request without merging it: drop the Task or build it differently, or, for the Plan PR, change something, keep it for later, or drop the plan | always; nothing is deleted until you answer |
 
@@ -88,12 +89,11 @@ Nothing merges the Plan PR for you, in any mode, and a guard stops any agent of 
 
 ## Hands-off and hands-on
 
-Two Run Settings decide how often you are asked. You choose them before the run starts.
+`Mode` decides how often you are asked. You choose it before the run starts.
 You can switch `Mode` at any time by saying so in the chat, such as "go hands-off". Switching to `Hands-off` also merges the Task pull requests waiting for you that have no change request open.
 
 | Setting | Default | With `hands-off` | With `hands-on` |
 |---|---|---|---|
-| Undecided choices | `hands-off` | The agent picks the option closest to the plan and lists the choice in its report | It stops and asks you |
 | Mode | `Hands-on` | A Task that passes its verification opens its pull request, which is merged into the Plan Branch for you once its PR Review says ok | Each Task's pull request waits for you |
 
 What a run looks like from your seat at each extreme:
@@ -101,7 +101,7 @@ What a run looks like from your seat at each extreme:
 | Everything `hands-off` | The defaults | Everything `hands-on` |
 |---|---|---|
 | Start the run | Start the run | Start the run |
-| Answer only if it is truly stuck | Answer only if it is truly stuck | Decide every open choice |
+| Answer only if it is truly stuck | Answer only if it is truly stuck | Decide every Major Change |
 | Look back at one merged pull request per Task, if you like | Review and merge one pull request per Task | Review and merge one pull request per Task |
 | Read the report, merge the Plan PR | Read the report, merge the Plan PR | Read the report, merge the Plan PR |
 
