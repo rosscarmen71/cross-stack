@@ -31,6 +31,14 @@ The Plan PR is `<plan id> <type>(<scope>): <the plan's title in plain words>`. A
 | `7.2 fix(calendar): show midnight events on the right day` | OK, a fix PR |
 | `feat(calendar): add EventColorProvider to event.ts` | Not OK: no task id, a code name and a file name |
 
+For the calendar example, the titles of its Task PR, its Plan PR and its fix PR:
+
+```md
+7.2 feat(calendar): give events a time and a color
+7 feat(calendar): events with times, colors and repeats
+7.2 fix(calendar): show midnight events on the right day
+```
+
 ## Task PR
 
 One per Task, from `cross/plan-<id>-task-<n>` into the Plan Branch. These `##` parts, in this order:
