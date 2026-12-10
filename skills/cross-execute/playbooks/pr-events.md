@@ -68,9 +68,9 @@ For the main agent, once the Execution Agent has reported that the Plan PR is me
 
 1. **Run the reminders:** `python3 <stack>/tools/plan-waits reminders` from the project root.
 2. **For each plan whose wait is over:**
-   * `Hands-on`: ask "Plan `<n>` can start now: `<why>`. Start it?", as `../cross-plan/plans-that-wait.md`, "The reminder", says.
+   * `Hands-on`: ask "Plan `<n>` can start now: `<why>`. Start it?", as `../../cross-plan/plans-that-wait.md`, "The reminder", says.
    * `Hands-off`: a `queued` plan the user asked to run in this same chat (they ran `/cross-execute` for it here, and it was set to `queued`) starts by itself, from the latest main: run it as if the user had asked for it, with the same Run Settings, starting with its check (`../SKILL.md` step 1.2). Any other plan is asked about, as in `Hands-on`.
-3. **Every other line it prints,** such as a dropped plan with no answer, is handled as `../cross-plan/plans-that-wait.md` says.
+3. **Every other line it prints,** such as a dropped plan with no answer, is handled as `../../cross-plan/plans-that-wait.md` says.
 
 ## Building On A Waiting PR
 
