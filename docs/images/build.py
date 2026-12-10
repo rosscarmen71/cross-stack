@@ -262,13 +262,13 @@ def agents():
     d.n("s2", 2.8, 1, "step", "Execution Sub-agent\nbuilds Task 7.2")
     d.n("fj", 4, 1, "judge", "Judge\nfinal verification")
     d.n("j1", 0.75, 2, "judge", "Judge\nverifies Task 7.1")
-    d.n("rn", 1.75, 2, "muted", "Runner\none arena attempt")
+    d.n("hp", 1.75, 2, "muted", "Helpers\nparts, lookups, arena")
     d.n("j2", 2.8, 2, "judge", "Judge\nverifies Task 7.2")
     d.e("you", "chat", both=True).e("chat", "ea", both=True).e("chat", "ra", route="over", both=True)
     for k in ("vh", "s1", "fj"):
         d.e("ea", k, route="vhv")
     d.e("ea", "s2", route="v")
-    d.e("s1", "j1", route="vhv").e("s1", "rn", route="vhv").e("s2", "j2", route="v")
+    d.e("s1", "j1", route="vhv").e("s1", "hp", route="vhv").e("s2", "j2", route="v")
     return d
 
 
