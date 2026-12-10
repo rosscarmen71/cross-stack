@@ -146,8 +146,12 @@ An agent spawned by the `Execution Agent` to carry out one `Queue Entry` of work
 _Avoid_: execute sub-agent, stream agent, worker
 
 **Helper**:
-An agent started by another agent to do one piece of that agent's split work, under all of its starter's rules.
+An agent started by another agent to do one piece of that agent's split work, under all of its starter's rules. It is started as an agent type that carries its starter's blocks: a builder's as `cross-runner-chef`, a Verification Handler's as `cross-verification-chef`.
 _Avoid_: worker, child, delegate
+
+**Handover**:
+A fresh agent taking over a long job from one that is running out of room, right after a check passed, with a Handover note of what is done, what is left and what was tried.
+_Avoid_: hand-off, relay, restart
 
 **Brief**:
 The five-part message that starts a `Helper` or any other agent: goal, files, inherited rules, what to return, and what is already ruled out.
@@ -348,6 +352,10 @@ _Avoid_: area (alone; collides with `Area`), lens, category
 **Proven Break**:
 A way code or a skill fails that comes with the exact steps and their result, and that fails again when an agent other than its attacker repeats them.
 _Avoid_: finding (collides with `Finding`), bug, issue
+
+**Suspicion**:
+A cheat the checker suspects but could not prove by running anything. It is one `Not proven` line in the PR's `## Bad news`, never a failure or a ticket.
+_Avoid_: hunch, warning, soft failure
 
 **Hunch**:
 A problem `/cross-critique` suspects but cannot back with the proof its kind needs. It gets one line on the `Critique Ticket` and no ticket of its own.
