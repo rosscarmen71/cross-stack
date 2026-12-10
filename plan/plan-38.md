@@ -1,6 +1,6 @@
 # Plan: Merges
 
-**id:** 38  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 38  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -213,6 +213,7 @@ In a run of `/cross-execute`, the user chooses `Hands-on` or `Hands-off` and can
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-10: Built on branch `worktree-plan-38` in `.claude/worktrees/plan-38`, stacked on `stack/base-36` (7c112aa: plans 34, 35 and 36 on top of main with 31 and 32), because those plans are not in main yet; the user chose to stack rather than wait for the `[order]` line. This worktree is the Plan Branch. The four Tasks depend on each other in a line, so each is built straight on it, one after another, instead of on its own Task Branch; no Task PRs are opened, and the run ships one PR. Plan 33 is not in this base, so this plan's Checks are filed in `test/plan_38/` and `test/plan-38-coverage.md`. The Execution Agent starts each Task's judge itself, so every `with` verification is still a fresh judge. As in plan 37's build, builders are general-purpose agents told never to open `test/`, because the installed hook lets `cross-execute-sub-chef` edit only under `.cross-worktrees/`.
 
 
 

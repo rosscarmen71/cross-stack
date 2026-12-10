@@ -1,6 +1,6 @@
 # Sub-plan: Building on while a PR waits, and your changes
 
-**plan-id:** 38  ·  **task-id:** 38.3  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 38  ·  **task-id:** 38.3  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
