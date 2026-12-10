@@ -23,6 +23,10 @@ SKILL = "skills/cross-execute/SKILL.md"
 EXEC_CHEF = "agents/cross-execute-chef/AGENT.md"
 SUB_CHEF = "agents/cross-execute-sub-chef/AGENT.md"
 HANDLER = "agents/cross-verification-chef/AGENT.md"
+ASKED = (r"\bif (the )?(user|they|you|asked|requested|wanted|needed)|\bwhen (asked|requested|the user|they|you)|"
+         r"\bshould the user|\bon (the user'?s )?request|\bon the user'?s|\bopt[- ]?in\b|\boptional|\bunless\b|"
+         r"\bwith the user'?s (consent|approval|permission)|\bask the user\b|"
+         r"\buser (asks|wants|agrees|approves|says|chooses|requests)|\bat the user'?s")
 REVIEW = r"PR Review|review(s|ing)? (of )?(a|the|its|your) PR"
 
 
@@ -92,6 +96,13 @@ class HandleTask(Task2Check):
         after = ff[ff.index("--ff-only"):]
         self.expect(after, [r"push[^.]{0,80}Plan Branch|Plan Branch[^.]{0,40}push"],
                     where + ", the hands-off line after `--ff-only` (spec 1: hands-off pushes the Plan Branch)")
+        # step 5.3 opens the Task PR in both modes: one sentence names the mode-free opening, and the line neither
+        # names a mode to restrict it nor puts a condition on it
+        step = flat(self.line(TASK, r"Open the Task's PR, then merge or wait"))
+        where53 = "step 5.3 of %s (spec 1: every Task that works opens its PR, in both modes)" % TASK
+        mode = r"(both|either|each|every|whichever|whatever|any) modes?"
+        self.expect(step, [mode + r"[^.]{0,120}Task PR|Task PR[^.]{0,120}" + mode], where53)
+        self.expect_not(step, [r"hands-(on|off)", r"\bonly\b", ASKED], where53)
 
     def test_the_description_is_written_in_the_scratch_folder_and_the_report_names_the_pr(self):
         wrap = self.sect(TASK, r"Wrap Up")
@@ -227,6 +238,18 @@ class SkillAndAgents(Task2Check):
             r"(never|no other)[^.]{0,40}(other )?line",
             r"chore\(<plan id>\): fold test code in PRs", r"Plan Branch",
         ], "%s (rule 20, spec 7)" % HANDLER)
+        # the fold is not conditional on the user asking, in the agent file or in step 2 of the skill: "only if it
+        # is missing" and "already there" are about the lines, not the user, so they are taken out first
+        def unconditional(text):
+            return re.sub(r"(only )?if (it is |they are |the line is )?missing|unless[^.,;]{0,40}already there", "", text)
+        agent_fold = flat(self.line(HANDLER, r"\*\*Fold test code in PRs\.\*\*"))
+        self.expect_not(unconditional(agent_fold), [ASKED, r"\bonly if\b"], "the fold paragraph of %s (rule 20: "
+                        "the fold happens without the user asking)" % HANDLER)
+        skill_fold = flat(self.line(SKILL, r"fold test code in PRs"))
+        self.expect(skill_fold, [r"\b(ask|have|tell|brief)\b[^.]{0,30}\bfold test code"],
+                    "the fold line of step 2 of %s (rule 20: it asks the Verification Handler to fold)" % SKILL)
+        self.expect_not(unconditional(skill_fold), [ASKED, r"\bonly if\b"], "the fold line of step 2 of %s "
+                        "(rule 20: no condition on the user asking)" % SKILL)
 
 
 def section_between(text, first, last):
