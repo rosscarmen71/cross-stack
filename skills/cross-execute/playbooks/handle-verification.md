@@ -81,7 +81,7 @@ For the Execution Agent, for every `checks` entry (`SKILL.md` step 3.1.5). It wr
 
 ## After The User Merges Task PRs
 
-For the Execution Agent, with `Mode` set to `Hands-on`, when it is resumed and finds Task PRs the user merged on GitHub.
+For the Execution Agent, in both modes, when it finds Task PRs the user merged on GitHub with any button, merge, squash or rebase (`./pr-events.md`, "A Task PR Is Merged").
 
 1. **Bring the Plan Branch up to date** in its worktree: `git -C <project root>/.cross-worktrees/cross-plan-<id> pull --ff-only`.
 2. **Close the merged entries.** For each merged PR, mark its `task` entry and its `with` verification `done`, and remove its worktree and branch (`./merge.md`, "After A Merge").

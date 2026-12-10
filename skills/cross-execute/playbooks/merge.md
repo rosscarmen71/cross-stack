@@ -46,4 +46,6 @@ A decision record of this plan can lose its number after the words entry wrote i
 
 ## After A Merge
 
+A branch with a PR of its own is deleted as `./pr-events.md`, "Deleting A Branch", says: on GitHub and locally, and only when nothing on it would be lost. A branch with no PR, such as a `plan` or unlabeled entry's, is deleted as follows.
+
 Once the work of a branch is in the Plan Branch, remove its worktree and delete the branch, from the Plan Branch's worktree, so `-d` checks against the Plan Branch: `git -C <project root>/.cross-worktrees/cross-plan-<id> worktree remove <worktree>`, then `git -C <project root>/.cross-worktrees/cross-plan-<id> branch -d <branch>`. `-d` refuses a branch that is not merged. Never force it. The worktree and branch of an entry that is not `done` stay in place for the user.
