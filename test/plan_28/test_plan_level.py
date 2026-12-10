@@ -5,6 +5,7 @@ import subprocess
 import unittest
 
 from test.helpers.base import FIXTURES, ROOT, added_lines, baseline, read, section
+from test.helpers.plan_35_edits import undo_plan_35
 from test.plan_28 import (CHANGED, FILE_SCOPE, OLD_TESTS, PRINCIPLE_ENTRIES, PRINCIPLES_LINES, PROSE, REPLACED, SKILL,
                           TABLE_ROWS, Plan28Check, other_specs)
 
@@ -41,7 +42,9 @@ class PlanLevel(Plan28Check):
 
     def test_must_have_1_untouched_lines_stay_word_for_word_in_order(self):
         """Altered for plan 31 (plan/plan-31.md How): the lines plan 31 adds to these files after its own baseline
-        (test/fixtures/plan-31/baseline/) are allowed too; nothing else is."""
+        (test/fixtures/plan-31/baseline/) are allowed too; nothing else is. Altered for plan 35 (plan/plan-35.md What
+        Changes From Before: "Older guards that freeze the text of ... the guides allow this plan's lines"; the user's
+        decision of 2026-12-09): plan 35's edits (test/helpers/plan_35_edits.py) are undone first, block by block."""
         allowed = {l for task in (1, 2, 3, 4) for p in other_specs(task) for l in p.text.splitlines()}
         for rel in CHANGED:
             if os.path.isfile(os.path.join(FIXTURES, "plan-31", "baseline", rel)):
@@ -49,7 +52,7 @@ class PlanLevel(Plan28Check):
         allowed |= set(PRINCIPLE_ENTRIES.values()) | set(TABLE_ROWS) | set(PRINCIPLES_LINES)
         problems = {}
         for rel in CHANGED:
-            old, new = baseline("28", rel).splitlines(), self.require(rel).splitlines()
+            old, new = baseline("28", rel).splitlines(), undo_plan_35(rel, self.require(rel)).splitlines()
             gone, added = diff(old, new)
             unnamed = [l for l in gone if not any(l.startswith(r) for r in REPLACED[rel])]
             kept = [r for r in REPLACED[rel] if not any(l.startswith(r) for l in gone)]
