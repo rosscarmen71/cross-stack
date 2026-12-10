@@ -193,15 +193,12 @@ Repeats are daily, weekly or monthly only, because the demo shows those three.
 The PR review sends a PR back if:
 
 1. the user can't tell what changed within a minute of reading;
+   * A line that breaks it: `## What changed` is three screens of notes on each file, and the change itself is never said.
 2. it holds something the Sub-plan or plan did not ask for;
+   * A line that breaks it: `## What changed` says "also added a dark mode", which the Sub-plan does not ask for.
 3. it says something works but shows no proof;
+   * A line that breaks it: `## What you'll see` says "colors now work", with no screenshot or output.
 4. it has no before and after;
+   * A line that breaks it: `## What you'll see` shows only the new week view, with nothing from before.
 5. it uses a word the user would have to look up: code names, jargon, or a glossary term without its meaning in plain words the first time.
-
-| Rule | A line that breaks it |
-|---|---|
-| 1 | `## What changed` is three screens of notes on each file, and the change itself is never said |
-| 2 | `## What changed` says "also added a dark mode", which the Sub-plan does not ask for |
-| 3 | `## What you'll see` says "colors now work", with no screenshot or output |
-| 4 | `## What you'll see` shows only the new week view, with nothing from before |
-| 5 | `## What changed` says "added EventColorProvider to the DI container" |
+   * A line that breaks it: `## What changed` says "added EventColorProvider to the DI container".
