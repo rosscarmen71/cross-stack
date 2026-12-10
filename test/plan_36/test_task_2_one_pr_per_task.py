@@ -187,7 +187,8 @@ class SkillAndAgents(Task2Check):
     def test_skill_says_every_task_opens_a_pr_saves_prs_and_draws_the_stuck_task(self):
         text = self.text_of(SKILL)
         verified = flat(self.line(SKILL, r"\*\*Verified before merged\.\*\*"))
-        self.expect(verified, [r"With `Task merge approval` set to `hands-on`, the user merges the Task's PR instead",
+        # plan 38 (Task 38.1, How "The mode"): `Task merge approval` became `Mode`, `hands-on` became `Hands-on`
+        self.expect(verified, [r"With `Mode` set to `Hands-on`, the user merges the Task's PR instead",
                                r"\b(every|each) Task\b[^.]*\bPR\b[^.]*\b(both|either|whatever)\b"],
                     "the `Verified before merged` line of %s (How: the hands-on sentence stays; every Task opens a "
                     "PR in both modes)" % SKILL)
@@ -207,17 +208,25 @@ class SkillAndAgents(Task2Check):
         report = flat(self.line(SKILL, r"every Task's PR"))
         self.expect_not(report, [r"hands-on"], "the wrap-up report line of %s that lists every Task's PR (How: L202 "
                         "lists every Task's PR, in both modes)" % SKILL)
-        self.expect(flat(self.line(SKILL, r"Commit the plan and Sub-plan files")), [r"prs/"],
-                    "the wrap-up commit line of %s (rule 7: prs/ is committed with verdicts/)" % SKILL)
+        # plan 38 (Task 38.1, rule 6): the wrap-up commit moves from SKILL.md step 4.6 into shipping.md's done commit
+        ship = "skills/cross-execute/playbooks/shipping.md"
+        commits = [l for rel in (SKILL, ship) for l in self.text_of(rel).splitlines()
+                   if re.search(r"\bcommit", l, re.I) and "verdicts/" in l]
+        self.note("--- commit lines with verdicts/ in %s and %s ---\n%s" % (SKILL, ship, "\n".join(commits)))
+        if not commits:
+            self.fail("expected a line of %s or %s that commits verdicts/, found none" % (SKILL, ship))
+        self.expect(flat("\n".join(commits)), [r"prs/"],
+                    "the wrap-up commit line of %s or %s (rule 7: prs/ is committed with verdicts/)" % (SKILL, ship))
         step2 = flat(section_between(text, r"^2\. Spawn a fresh Verification Handler", r"^3\. "))
         self.expect(step2, [r"gitattributes|linguist-generated|fold"],
                     "step 2's brief to the Verification Handler in %s (rule 20)" % SKILL)
 
     def test_agents_open_every_task_pr_run_the_pr_review_and_fold_test_code(self):
-        row = flat(self.line(EXEC_CHEF, r"^\| Task merge approval \|"))
-        self.expect(row, [r"opens the Task's PR and merges it right away"],
-                    "the `Task merge approval` row of %s" % EXEC_CHEF)
-        self.expect_not(row, [r"with no PR"], "the `Task merge approval` row of %s" % EXEC_CHEF)
+        # plan 38 (Task 38.1, rule 1): the `Mode` row replaces `Task merge approval`; its `Hands-off` still opens
+        # each Task PR and merges it for the user, never with no PR
+        row = flat(self.line(EXEC_CHEF, r"^\| Mode \|"))
+        self.expect(row, [r"`Hands-off` \(each Task PR[^)]*merged for the user"], "the `Mode` row of %s" % EXEC_CHEF)
+        self.expect_not(row, [r"with no PR"], "the `Mode` row of %s" % EXEC_CHEF)
         self.expect(flat(self.line(SUB_CHEF, r"only agents you may start")), [REVIEW],
                     "the line of %s that lists the agents it may start" % SUB_CHEF)
         self.expect(flat(self.text_of(HANDLER)), [
