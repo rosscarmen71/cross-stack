@@ -19,7 +19,11 @@ ADR_SHA = {ADR16: "22074718c5801d579672768037c37781cee06efd704cf898e6ec430a447ef
 ADR_LINE = {ADR16: "`skills/cross-research/source-rules.md`", ADR37: "`skills/find-best-practice/`"}
 # Folders the final-check sweep skips: plans and fixtures (spec Rules), generated Evidence, caches, nested worktrees,
 # and this plan's own Checks, which name the deleted playbooks to look for them.
-SKIP = {"plan", "test/fixtures", "test/evidence", "test/plan_27", ".git", ".claude/worktrees", "research"}
+SKIP = {"plan", "test/fixtures", "test/evidence", ".git", ".claude/worktrees", "research",
+        "test/helpers/plan_27.py", "test/cross_research/test_plan_27_task_1_source_rules.py",
+        "test/cross_research/test_plan_27_task_2_find_best_practice.py",
+        "test/cross_research/test_plan_27_task_3_research_options.py",
+        "test/cross_research/test_plan_27_task_4_cross_research.py", "test/guides/test_plan_27_task_5_guides.py"}
 
 
 def plain(text):
@@ -131,6 +135,8 @@ class Guides(Check):
                            and (d if rel_dir == "." else "%s/%s" % (rel_dir, d)) not in SKIP]
             for f in filenames:
                 rel = os.path.relpath(os.path.join(dirpath, f), root).replace(os.sep, "/")
+                if rel in SKIP:
+                    continue
                 try:
                     with open(os.path.join(dirpath, f), encoding="utf-8") as handle:
                         text = handle.read()
