@@ -1,0 +1,126 @@
+# Workflow: using the stack, step by step
+
+This page follows one change from idea to merged pull request and shows what you do at each point. The running example is the one from the main README: *"add a week view to the calendar"*, planned as plan `7` with three Tasks.
+
+- [The whole journey](#the-whole-journey)
+- [Before you start](#before-you-start)
+- [Part 1: `/cross-plan`](#part-1-cross-plan)
+- [Part 2: `/cross-execute`](#part-2-cross-execute)
+- [Part 3: approve and merge](#part-3-approve-and-merge)
+- [Coming back to a plan](#coming-back-to-a-plan)
+
+Related pages: [what ends up on disk](plan-files.md), [when it stops and asks you](when-it-asks-you.md), [picking a skill](picking-a-skill.md).
+
+## The whole journey
+
+You are involved at the start (planning) and at the end (approving). In between, the run works in the background and only comes to you when it is stuck.
+
+![What you do and what the stack does, from typing /cross-plan to merging the pull request](images/journey.svg)
+
+## Before you start
+
+1. Install the skills, the agents and the hook once, as the [main README](../README.md#install) describes.
+2. **Start Claude Code in the root folder of the project you want to change.** Plans are stored in that project's `plan/` folder, and the run creates its branches there.
+3. Commit or stash your own unfinished work. `/cross-execute` switches the folder to a new branch and asks you what to do with any uncommitted change outside `plan/`.
+4. For the pull request at the end, the project needs a GitHub remote and the `gh` command signed in. Without them the run still finishes, and reports that the branch is ready locally.
+
+## Part 1: `/cross-plan`
+
+`/cross-plan` only plans. It never changes your code. You type it yourself: Claude cannot start it for you.
+
+It decides **what** you want first. Nothing about **how** is decided until you have approved a demo of the result.
+
+From step 0, `/cross-plan` opens the plan in the **Plan View**, one page in your browser with the plan, its demos, its sketches and its Sub-plans in a sidebar. It updates as they are written, and new entries are marked ●. It is the same page that [`show-plan`](show-plan.md) opens.
+
+![The seven steps of /cross-plan and the loops back to earlier steps](images/plan-steps.svg)
+
+| Step | What happens | What you do |
+|---|---|---|
+| 0. Setup | A new plan file is created | Give the plan a title |
+| 1. What | An interview, then one or more demos of the finished result | Answer, then say what is wrong with the demos until nothing is |
+| 2. Delta | Claude reads the code and writes down the gap between today and the demos | Nothing |
+| 3. How | An interview about how it should be built, then about what must hold no matter what. If a big design choice is open, you're offered a `/cross-design` session first. | Answer. Each non-negotiable gets a way to verify it |
+| 4. Tasks | The work is split into Tasks, each ending with something you can use or see, with the Tasks it waits for, a Sub-plan and its own demos | Approve the breakdown, then each Task's demos |
+| 5. Permissions | Questions about risky work only, such as deleting data | Answer. Often there are none |
+| 6. Finalize | Loose ends are swept up, then everything is shown to you once more | Approve each Task, then the whole plan |
+
+### What your approvals mean
+
+| When | What you see | What your yes means |
+|---|---|---|
+| Step 1 | Each demo of the finished result | "This is the result I want." Every later Check is written from these demos. |
+| Step 4 | The list of Tasks: what you can do after each, and what it waits for | "This is how the work may be split." |
+| Step 4 | Each Task's own demos | "This is what this one Task must show." |
+| Step 6 | Each Task's Sub-plan | "This Task may be built as written." |
+| Step 6 | The whole plan | "Execute this." The status becomes `approved`. |
+
+### The kinds of demo
+
+A demo is something you can look at, with a spec file beside it for everything it cannot show.
+
+| Demo | Used when |
+|---|---|
+| Interactive prototype | The change is something you click through or type into. A single HTML page with fake data. |
+| Slides | The change is best shown as a few before-and-after pictures. |
+| Video | The behavior only makes sense in motion. |
+| Spec alone | Nothing visual is practical, such as a rule inside the code. A table of exact inputs and expected outputs. |
+
+### What the plan must not contain
+
+How work is shipped (branches, commits, pull requests) and how a run behaves when it is stuck are **Run Settings**. You choose them when you execute, not when you plan, so the same plan can be run cautiously one day and freely the next. If you bring one up during planning, Claude tells you so and leaves it out.
+
+### The life of a plan
+
+![The statuses of a plan, from writing in progress to done](images/plan-status.svg)
+
+Each Sub-plan carries the same statuses for its own Task.
+
+## Part 2: `/cross-execute`
+
+Type `/cross-execute plan 7` to run the whole plan, or name Tasks to run only those (see [coming back to a plan](#coming-back-to-a-plan)).
+
+Before anything runs you are asked three things: how many Tasks may run at once, whether to change any other [setting](execution-settings.md), and whether the plan and Tasks named are the right ones. Then the run goes to the background.
+
+![Inside a run: Tasks 7.1 and 7.2 are built side by side, each judged and merged, then Task 7.3, the final Judge and one pull request](images/run.svg)
+
+Each `build ▶ Judge` is a loop: when the Judge reports a problem, the Task is fixed from the verdict and judged again, three times by default before it stops and asks you. The loop is drawn in [task life cycle](task-life-cycle.md) and [a Judge's verdict](judge-decision.md).
+
+Three rules explain most of what you will see:
+
+- **The agent that writes the code never sees the Checks.** It only receives a Judge's verdict: what failed and where in the code the cause is. A hook blocks it from opening the Checks.
+- **A Task merges only after a Judge has passed it** with everything merged so far taken in. So the Plan Branch only ever holds verified work.
+- **A stuck Task does not stop the others.** Everything that does not wait for it keeps running, and you get one message listing every open question once nothing else can move. See [when it stops and asks you](when-it-asks-you.md).
+
+## Part 3: approve and merge
+
+When the run ends you get one report. It always opens with the goal of the plan, then lists:
+
+- the Tasks completed, and any Task added to the run because another depended on it;
+- every entry that is not done, with the reason;
+- the choices the run made where the plan left something open;
+- the verdict of the final verification and where its evidence is stored;
+- the demos to compare the result against;
+- the link to the pull request.
+
+Then:
+
+1. Open the demos you approved during planning.
+2. Open the pull request, or run the project on the Plan Branch, and compare.
+3. Tell Claude whether you approve.
+   - **Yes:** finished Tasks are set to `done`, and the plan too if every Task is. You then merge the pull request, unless you set `Plan merge approval` to `hands-off`, in which case the run already merged it.
+   - **No:** your reasons are logged in the plan and everything stays `in progress`. Change the plan with `/cross-plan`, or run `/cross-execute` again.
+
+Merge pull requests with a merge commit, never a squash, so every commit a Judge verified is kept.
+
+## Coming back to a plan
+
+| Situation | What to type | What happens |
+|---|---|---|
+| Run the whole plan | `/cross-execute plan 7` | Every Task that is not done is queued. |
+| Run only some Tasks | `/cross-execute plan 7, tasks 7.1 and 7.2` | Those Tasks run, plus any unfinished Task they depend on. You are told which were added. |
+| The run was stopped | `/cross-execute plan 7` again | A Task counts as done only if its status is `done` and its Checks pass, so finished work is skipped and the rest is queued. |
+| You did not approve the result | Fix the plan with `/cross-plan`, or run `/cross-execute` again | The plan stays `in progress` until you approve. |
+| The code changed a lot since planning | `/cross-execute plan 7` | The run notes the drift in the plan. If a Task can no longer be built as written, it stops and asks you. It never redesigns the plan itself. |
+| The plan needs a plan that isn't in main yet | `/cross-execute plan 7` | Nothing is built. You are told which plan it needs and why, and offered to build that one first or not now. There is no start anyway: if the plan's `Depends-on Plans` list is wrong, it is corrected with you. A plan that waits is `queued`, and you are reminded of it the first time you use `/cross-execute` once its wait is over. |
+| The plan shares a file with another plan | `/cross-execute plan 7` | If the other plan is being built (`in progress`, or its pull request is open), plan 7 can't start and is `queued` until that plan is done. If the other plan is `paused`, plan 7 starts and the paused plan gives up its turn: it resumes only once plan 7 is done, after taking in the latest main. |
+| A plan it needs was dropped | `/cross-execute plan 7`, or `/cross-plan` | Before anything else you are asked whether to change plan 7 to work without it, move the missing part into plan 7, or drop plan 7 too. Plan 7 is not built until you answer. |
