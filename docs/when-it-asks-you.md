@@ -70,6 +70,8 @@ Merge with a merge commit, never a squash, so every verified commit is kept.
 
 You receive the final report and are asked whether you approve the result.
 
+The report also says how many suspicions the run left, things the checker suspected but could not prove, and that each is a `Not proven` line in the pull requests' `## Bad news`, on its Task's pull request and on the Plan PR.
+
 - **Yes:** finished Tasks are set to `done`, and the plan too if every Task is. With the default settings you then merge the pull request yourself.
 - **No:** your reasons are logged in the plan and everything stays `in progress`.
 
