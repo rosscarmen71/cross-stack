@@ -106,7 +106,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
 
    ```md
    - **Goal:** <the goal of the Task>
-   - **Entries:** T<n>: done | needs-human | failed. V<n>: done | needs-human | failed
+   - **Entries:** T<n>: done | needs-human | failed | handover. V<n>: done | needs-human | failed
    - **Branch:** <branch>, merged into <plan branch> at <commit>, or waiting in PR <link>, or not merged
    - **PR:** <link, or "ready locally", or "none" and why; one line per part of a split Task>
    - **PR description:** <path to `pr.md` in your scratch folder, and to `pr-review.md`, or "none">
@@ -120,6 +120,18 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    - **Choices made:** <each undecided choice you settled, and why>
    - **Notes for road map evolution:** <what was done, what changed, what was left unfinished and why>
    - **Needs human:** <the record fields from SKILL.md step 3.2, or "none">
+   ```
+
+   With `T<n>: handover`, and only then, the report also holds:
+
+   ```md
+   - **Handover:** after <item>, at <commit>, verdict <pass or pass with expected failures>
+     - **Done:** <items>
+     - **Left:** <items, in order>
+     - **Tried:** <the attempt lines so far, or "none">
+     - **Choices made:** <each, and why, or "none">
+     - **Builder Tests:** <each file added or changed, or "none">
+     - **Worth knowing:** <what is not in a commit, or "nothing">
    ```
 
 ### 6. When You Are Resumed
