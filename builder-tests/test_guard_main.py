@@ -112,15 +112,19 @@ def test_push_with_no_destination_on_main_is_refused(repo, command):
 
 def test_push_with_no_destination_on_origin_head_branch_is_refused(repo):
     git(repo, "switch", "trunk")
-    assert run("git push", repo).returncode == 2
+    result = run("git push", repo)
+    assert result.returncode == 2
+    assert REASON in result.stderr
 
 
 def test_git_dash_c_follows_the_folder(repo, tmp_path):
     git(repo, "switch", "-c", "main")
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
-    assert run(f"git -C {repo} push", elsewhere).returncode == 2
-    assert run(f"cd {repo} && git push", elsewhere).returncode == 2
+    for command in (f"git -C {repo} push", f"cd {repo} && git push"):
+        result = run(command, elsewhere)
+        assert result.returncode == 2, command
+        assert REASON in result.stderr, command
 
 
 def test_other_tools_are_allowed(repo):
