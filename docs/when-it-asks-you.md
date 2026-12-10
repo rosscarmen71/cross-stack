@@ -87,6 +87,8 @@ The report also says how many suspicions the run left, things the checker suspec
 
 Nothing merges the Plan PR for you, in any mode, and a guard stops any agent of the run that tries.
 
+When the run makes the same kind of mistake twice, it also opens a guard pull request, separate from the plan, with something automatic that catches that mistake. It waits for you, the plan never waits for it, and you may close it.
+
 ## Hands-off and hands-on
 
 `Mode` decides how often you are asked. You choose it before the run starts.

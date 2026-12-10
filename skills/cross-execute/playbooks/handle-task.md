@@ -30,6 +30,7 @@ For the Execution Agent. Spawn one fresh Execution Sub-agent (`cross-execute-sub
 * the entry id, and the id of its `with` verification entry, if there is one;
 * the plan branch, and the name of its own branch: `cross/plan-<id>-task-<n>`;
 * the Builder Tests place and its command, from the `**Builder tests:**` and `**Run builder tests:**` lines of the Layer File or the plan's Coverage Map;
+* one line `Known mistake, guard pending: <kind of mistake>` for each open guard PR of the run;
 * the Run Settings it needs: judge model, judge requirements, `Mode`, and the model for Verification Handlers.
 
 Before you spawn it, write its file list (`SKILL.md` step 3.2, "File lists").
@@ -123,6 +124,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    - **Needs your eye:** <the `Needs your eye` lines of the last verdict, or "none">
    - **Choices made:** <each undecided choice you settled, and why, and each file added for a repair as `Also changed <file>, which the plan didn't list, because <why>`>
    - **Major changes made:** <each: what · why · how to undo it, or "none">
+   - **Mistakes fixed:** <one line per proven cause: kind of mistake · file:line · fix commit, or "none">. The kind of mistake is a short plain sentence about what went wrong, not where, such as "a renamed function still had an old caller".
    - **Notes for road map evolution:** <what was done, what changed, what was left unfinished and why>
    - **Needs human:** <the record fields from SKILL.md step 3.2, or "none">
    - **Needs files:** <each file and why, only with needs-files>
