@@ -200,6 +200,14 @@ def write(path: Path, text: str) -> None:
     path.write_text(scrub(text))
 
 
+def copy_scrubbed(source: str, target: str) -> None:
+    data = Path(source).read_bytes()
+    for value in token().values():
+        data = data.replace(value.encode(), b"[token]")
+    Path(target).write_bytes(data)
+    shutil.copymode(source, target)
+
+
 def write_json(path: Path, data) -> None:
     write(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
@@ -745,7 +753,7 @@ class Sealed:
             write(staging / "gh-calls.jsonl", self.gh_log.read_text())
         nested = self.evidence_in_project()
         if nested:
-            shutil.copytree(self.project / nested, staging / "nested-evidence")
+            shutil.copytree(self.project / nested, staging / "nested-evidence", copy_function=copy_scrubbed)
         return {
             "model": model_of(self.events) or self.case.model,
             "claude_version": version,
@@ -1138,6 +1146,13 @@ def found_in(decided: dict) -> str:
     return (deciding[0]["quote"] or deciding[0]["why"]) if deciding else decided["reason"]
 
 
+def in_sentence(text: str) -> str:
+    first = text.split(" ", 1)[0]
+    if first[:1].isupper() and (first == "A" or not first.isupper()) and not re.search(r"[A-Z`/_.()=]", first[1:]):
+        return text[:1].lower() + text[1:]
+    return text
+
+
 def cmd_check(args) -> int:
     if args.brk and not args.kind:
         raise Fail("--break needs --kind")
@@ -1166,7 +1181,7 @@ def cmd_check(args) -> int:
         for n in wanted:
             decided = by_line[n]
             if decided["result"] == "fail":
-                problems.append(f"FAIL {kind} line {n}: expected {texts[n]}, found {found_in(decided)}")
+                problems.append(f"{kind} line {n}: expected {in_sentence(texts[n])}, found {found_in(decided)}")
             elif decided["result"] == "needs-human":
                 open_lines.append(f"needs-human: {kind} line {n}")
     for line in problems + open_lines:
@@ -1361,7 +1376,8 @@ def cmd_page(args) -> int:
                 reused += 1
             else:
                 new += 1
-        answers += sum(len(load_json(folder / f"{judge}.json").get("lines") or []) for judge, _ in JUDGES)
+        if verdict.get("result"):
+            answers += sum((folder / f"{judge}.json").is_file() for judge, _ in JUDGES)
         tabs.append(f'<button data-show="{latest}" data-kind="{kind}"{" class=on" if kind == KINDS[0] else ""}>'
                     f'{KIND_LABELS[kind]}<span class="dot {STATUS_CLASS.get(status, "none")}" '
                     f'title="{esc(STATUS_WORD.get(status, "no result yet"))}"></span></button>')
@@ -1370,7 +1386,7 @@ def cmd_page(args) -> int:
     pills.append(f'<span class="pill new">{new} new since your last yes</span>')
     models = dict(JUDGES)
     out = where.evidence / "skill-runs" / where.skill / "results.html"
-    meta = (f"{new} new runs · {reused} reused · {answers} judge answers · page made {now()} · "
+    meta = (f"{new} new runs · {reused} reused · {answers} judge answers · made {datetime.now().strftime('%Y-%m-%d %H:%M')} · "
             f"made from the Saved Results and verdicts in {out.parent}")
     page = PAGE.format(
         skill=esc(where.skill), plan=esc(plan or "no plan named"), j1=esc(models["judge-1"]), j2=esc(models["judge-2"]),
