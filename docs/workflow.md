@@ -110,9 +110,19 @@ Then:
 2. Open the pull request, or run the project on the Plan Branch, and compare.
 3. Merge the pull request when you are happy with it, on GitHub or by saying "merge it" in the chat while it is open.
    - **Merging it is your approval.** The plan and its finished Tasks are already marked `done` inside it, so main says `done` the moment you merge. Nothing merges it for you, in any mode.
+   - **You never say you merged.** While the chat is open, the build checks GitHub every minute and notices the merge by itself. If the chat was closed, the next `/cross-execute` in the project notices it first, before anything else. The same goes for each Task PR you merge.
    - **Not happy:** leave it unmerged and say what is wrong. Change the plan with `/cross-plan`, or run `/cross-execute` again. The plan stays `in progress` until you merge.
 
-Merge pull requests with a merge commit, never a squash, so every commit a Judge verified is kept.
+Merge pull requests with any button: a merge commit, a squash or a rebase. The build takes in the result either way, and checks it again when it differs from what a Judge passed.
+
+### After you merge the Plan PR
+
+Within about a minute while the chat is open, or at your next `/cross-execute`, without a word from you:
+
+- the plan is `done` in main;
+- the run's branches are deleted on GitHub and on your computer, except the Pictures Branch, and so are its folders in `.cross-worktrees/` and its leftover files in `plan/plan-7/` (`execution-queue.md` and `file-scopes/`). See [branches](branches.md);
+- the chat says "Plan 7 is in main. Your folder is on `main`, 3 commits behind main on GitHub. Nothing in it was changed." Pull when you are ready;
+- a plan that was waiting for this one is offered to you, or, in Hands-off, started by itself if you asked to run it in this chat.
 
 ## Coming back to a plan
 
@@ -121,6 +131,7 @@ Merge pull requests with a merge commit, never a squash, so every commit a Judge
 | Run the whole plan | `/cross-execute plan 7` | Every Task that is not done is queued. |
 | Run only some Tasks | `/cross-execute plan 7, tasks 7.1 and 7.2` | Those Tasks run, plus any unfinished Task they depend on. You are told which were added. |
 | The run was stopped | `/cross-execute plan 7` again | A Task counts as done only if its status is `done` and its Checks pass, so finished work is skipped and the rest is queued. |
+| You merged a pull request while the chat was closed | `/cross-execute` | Before anything else, it notices the merge, takes it in and tidies up, as if the chat had been open. |
 | You have not merged the Plan PR because the result is not right | Fix the plan with `/cross-plan`, or run `/cross-execute` again | The plan stays `in progress` until you merge its pull request. |
 | The code changed a lot since planning | `/cross-execute plan 7` | The run notes the drift in the plan. If a Task can no longer be built as written, it stops and asks you. It never redesigns the plan itself. |
 | The plan needs a plan that isn't in main yet | `/cross-execute plan 7` | Nothing is built. You are told which plan it needs and why, and offered to build that one first or not now. There is no start anyway: if the plan's `Depends-on Plans` list is wrong, it is corrected with you. A plan that waits is `queued`, and you are reminded of it the first time you use `/cross-execute` once its wait is over. |
