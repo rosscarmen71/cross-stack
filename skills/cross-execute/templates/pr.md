@@ -141,7 +141,7 @@ One last PR, from the Plan Branch `cross/plan-<id>` into the branch the run star
 | `## The tour` | One picture per Task, each with its Task PR link and one line of what it gave |
 | `## Try all of it` | The exact steps to see the whole plan working |
 | `## Checked together` | The final verification's result and its `Tests in plain words` |
-| `## Changed since you approved` | Every fix, renumbering or change after a Task PR was approved. Left out when there is none |
+| `## Changed since you approved` | Every fix, renumbering or change after a Task PR was approved, left out when there is none |
 | `## New words and decisions` | Each glossary entry with its meaning, and each decision record with its number and one line |
 | `## Risk` | Whether it is easy to undo, and what could break |
 | `## Not included` | What was left out |
