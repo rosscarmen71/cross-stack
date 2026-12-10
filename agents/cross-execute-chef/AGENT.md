@@ -10,6 +10,10 @@ hooks:
       hooks:
         - type: command
           command: python3 "$HOME/.claude/hooks/cross-guard-verification-layer.py" cross-execute-chef
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: python3 "$HOME/.claude/hooks/cross-guard-main.py" cross-execute-chef
 ---
 
 # Cross Execute Chef
