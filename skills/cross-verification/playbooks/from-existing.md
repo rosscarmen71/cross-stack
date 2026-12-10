@@ -31,6 +31,7 @@ GOALS:
 
 STEPS:
 1. Build the list exactly as in `./from-scratch.md` step 3. It does not matter yet whether a Check already exists somewhere in the layer.
+2. For every item that can only be checked by running a skill or agent, follow `./skill-runs.md`.
 
 ### 4. Match Against The Existing Layer
 

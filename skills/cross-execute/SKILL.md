@@ -207,17 +207,25 @@ STEPS, for the Execution Agent:
    * every entry not `done`, with its reason, and every open `needs-human` record;
    * the choices made under the Run Settings' rule for undecided choices;
    * the last verdict of the final verification, and the path to its Evidence;
+   * every skill under `Needs your eye` in that verdict, with the path of its Results Page, made fresh with `../cross-verification/tools/skill-runs page <skill folder> --yes plan/plan-<id>/verdicts/needs-human.md`;
    * the demos to compare the result against;
    * the PR link, and whether it was merged, and with `Task merge approval` set to `hands-on`, the link of every Task's PR.
 
 STEPS, for the main agent:
 
 5. **Ask for approval.** Show the user the report, point them to the demos and the PR, and ask whether they approve the result. If the PR is still open, ask them to answer before they merge it, so the `done` statuses go into the PR with the work.
+   With Results Pages in the report, show the user every path, and ask them to read all 3 results of each skill beside the judges' answers (`principle-maker-never-has-the-last-word`). They answer `agree`, or the request and line they disagree with, and `pass` or `fail` for each `needs your eye` line. `agree` settles the lines the judges settled, but not a `needs your eye` line: ask once more for that line only. Resume the Execution Agent with the answers, and go on to step 6 once it reports.
 6. **Set the statuses.**
    * Approved: set every Task of the run that is fully done to `done`, and the plan to `done` if every one of its Tasks is now `done`. Otherwise the plan stays `in progress`.
+     The plan also stays `in progress` while a new skill result has no yes in `plan/plan-<id>/verdicts/needs-human.md`. The work that does not depend on it carries on.
    * Not approved: leave everything `in progress` and add the user's reasons to `road map evolution` as a dated line.
    * Discarded, in a one-set project, with Tasks of the plan in main: read `/cross-verification`'s `playbooks/one-set.md`, **When A Plan Is Dropped**, ask the user whether to keep the plan's work in main or take it out, recommending keep unless they said the work is unwanted, and pass the answer, the plan paths and the folder to work in to a fresh Verification Handler (`cross-verification-chef`). A paused plan changes nothing and asks nothing.
    * Commit the plan and Sub-plan files and `plan/plan-<id>/verdicts/`, never the queue file or `file-scopes/`, and never switch the project root's branch. If the plan's PR is not merged (`gh pr view <link> --json state`), or no PR was opened, copy them from the project root into the Plan Branch's worktree, commit them there, and push them if the PR is open. Then restore those files in the project root (`git -C <project root> restore` for the plan and Sub-plan files, and delete its copy of `verdicts/`), so the user can pull the merged PR. If the PR is already merged, commit them in the project root, on the branch the run started from, as one commit. If the project root is no longer on that branch, ask the user where they go.
+
+STEPS, for the Execution Agent, resumed with the user's answers about Results Pages:
+
+7. **Record each answer** in `plan/plan-<id>/verdicts/needs-human.md`, with the commit and the fingerprints of the skill's 3 Saved Results (each `run.json`). A result already said yes to needs no new yes. A result whose fingerprint changed after a yes needs a new one.
+8. **When the user disagrees with a line**, start a fresh Verification Handler (`cross-verification-chef`) with the user's words, the skill's Quality List and the plan paths. It corrects only that Quality List line. Have its change reviewed as `./playbooks/handle-verification.md` step 5 says (`principle-maker-never-has-the-last-word`), then start a fresh judge for the final verification. It judges the same Saved Results again, with no new run. Only a request that now fails goes back to the builder as a `problem`, through the fix loop. Then report again, from step 4.
 
 
 ## Handle An Unlabeled Entry
