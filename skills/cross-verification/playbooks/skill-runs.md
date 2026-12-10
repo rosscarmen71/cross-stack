@@ -12,7 +12,7 @@ GOALS:
 STEPS:
 1. List every such item with the skill or agent it runs. Group the items by skill.
 2. **Research skills.** While research is switched off, an item about `/cross-research`, `find-best-practice`, `research-options` or `cross-research-chef` gets no case, no folder and no Check. Put it on the list as `uncovered: waits until research is ready`.
-3. Make one folder for each skill except the research skills, `skill-runs/<skill>/`, where that skill's Checks live: their Area folder in a one-set project, or the plan's Checks folder, such as `test/plan_<id>/`, in a project filed by plan. The folder name is the skill's name without `/`.
+3. Make one folder for each skill except the research skills, `skill-runs/<skill>/`, wherever plans 32 and 33 put that item's Checks: their Area folder in a one-set project, or the plan's Checks folder, such as `test/plan_<id>/`, in a project filed by plan. The folder name is the skill's name without `/`.
 
 The skill folder is part of the Verification Layer, so the builder never sees it. Its Saved Results, verdicts and Results Page are Evidence, in `<evidence folder>/skill-runs/<skill>/` of the project's main checkout, and are never committed.
 
