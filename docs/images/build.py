@@ -279,7 +279,7 @@ def journey():
     d.n("y2", 2, 0, "you", "Approve the demos, the Tasks, the plan")
     d.n("y3", 3, 0, "you", "Type /cross-execute, choose settings")
     d.n("y4", 4, 0, "you", "Answer, only if it gets stuck")
-    d.n("y5", 5, 0, "you", "Compare with the demos, approve, merge")
+    d.n("y5", 5, 0, "you", "Compare with the demos, merge the Plan PR")
     d.n("s1", 1, 1, "step", "Builds demos of the finished result")
     d.n("s2", 2, 1, "file", "plan/plan-7.md approved")
     d.n("s3", 3, 1, "step", "Works in the background: Plan Branch, Checks, Tasks, final verification", w=244)
@@ -311,7 +311,7 @@ def plan_status():
     d.n("w", 0, 0, "muted", "writing in progress").n("d", 1, 0, "muted", "draft").n("a", 2, 0, "you", "approved")
     d.n("i", 3, 0, "step", "in progress").n("done", 4, 0, "end", "done")
     d.n("p", 3, 1, "stop", "paused").n("x", 1, 1, "muted", "discarded")
-    d.e("w", "d").e("d", "a", "approve").e("a", "i", "execute").e("i", "done", "approve")
+    d.e("w", "d").e("d", "a", "approve").e("a", "i", "execute").e("i", "done", "you merge")
     d.e("i", "p", "you stop it / you run it again", both=True)
     d.e("d", "x", "no longer wanted", dash=True)
     return d
@@ -338,9 +338,9 @@ def run():
 
 def asks_when():
     d = Diagram("asks-when", cw=250, ch=120, nw=228, nh=104, size=11.5)
-    d.n("b", 0, 0, "you", "Before the run\nHow many Tasks at once? Change other settings? Right plan and Tasks? Uncommitted changes: commit, stash or cancel?")
+    d.n("b", 0, 0, "you", "Before the run\nHow many Tasks at once? Change other settings? Right plan and Tasks?")
     d.n("d", 1, 0, "step", "During the run\nNothing, unless it is stuck. Then one message lists every open question, while the other Tasks keep running.")
-    d.n("a", 2, 0, "you", "After the run\nDo you approve the result? Then merge the pull request.")
+    d.n("a", 2, 0, "you", "After the run\nNothing. Merge the Plan PR when you are happy with it: merging it is your yes.")
     for nd in d.nodes.values():
         nd.kind = "step" if nd.kind == "step" else "you"
     d.e("b", "d").e("d", "a")
@@ -458,8 +458,8 @@ def task_life():
     d.n("q", 3, 1, "judge", "Completes a requirement?").n("j", 2, 1, "judge", "Judge runs every Check")
     d.n("m", 1, 1, "judge", "More items?")
     d.n("t", 1, 2, "step", "Take in the latest Plan Branch").n("fj", 2, 2, "judge", "Judge runs every Check, nothing excused")
-    d.n("s", 3, 2, "judge", "Task merge approval")
-    d.n("off", 4, 2, "end", "hands-off: fast-forward the Plan Branch").n("on", 4, 1, "you", "hands-on: a pull request for you")
+    d.n("s", 3, 2, "judge", "Mode")
+    d.n("off", 4, 2, "end", "Hands-off: fast-forward the Plan Branch").n("on", 4, 1, "you", "Hands-on: a pull request for you")
     d.e("a", "b").e("b", "c").e("c", "d").e("d", "q")
     d.e("q", "j", "yes").e("j", "m").e("q", "m", "no", route="under", off=12, dxa=-20, dxb=-24)
     d.e("m", "d", "yes", route="vhv", dxa=0, dxb=-24, lpos=0.3).e("m", "t", "no", dxa=24, dxb=24)
