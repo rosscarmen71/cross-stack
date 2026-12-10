@@ -110,7 +110,7 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
     │   ├── templates/              plan, Sub-plan and demo-playbook templates
     │   └── playbooks-demos/        how to build each kind of demo
     ├── cross-verification/         build the Verification Layer
-    │   └── playbooks/              from scratch, or from existing tests
+    │   └── playbooks/              from scratch, from existing tests, or moving old tests
     ├── cross-execute/              run a plan
     │   └── playbooks/              one file per kind of work (see below)
     ├── cross-research/             answer a Research Request with sourced findings
@@ -171,6 +171,10 @@ ln -sf "$PWD/rules/cross-doors.md" ~/.claude/rules/cross-doors.md
 ```
 
 A big cross skill, such as `/cross-plan` or `/cross-map`, opens only when you type it, name it in words, or say yes to Claude's offer, or as a step of another big skill you already opened. Claude offers one only when its one job clearly fits your request, in a single question that ends with "(yes/no)". For an everyday job it just does the job.
+
+**Testing skills.** A build tests a skill by running it in a test home of its own, which needs a login token.
+Run `claude setup-token` once, and export `CLAUDE_CODE_OAUTH_TOKEN` in the shell that starts a build.
+Without it, every Check that runs a skill fails and says so, and is never skipped.
 
 Then, in the project you want to change: `/cross-plan`, and once the plan is approved, `/cross-execute`.
 

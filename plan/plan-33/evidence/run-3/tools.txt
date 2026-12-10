@@ -1,0 +1,7 @@
+$ /private/tmp/claude-501/s/570377581624/scratchpad/p33-practice3/plan33-home/.claude/skills/cross-verification/tools/check-move test --before 6deb32ced49088ddb2c5cba643e6ab63c9332eda --table plan/plan-9/sorting.md
+✓ 14 old Checks: 6 moved, 2 sorted in, 1 moved not run, 1 repaired, 1 last result, 0 removed, 1 real bugs, 2 unclear, 0 missing · every Check that passed still passes
+(exit 0)
+
+$ /private/tmp/claude-501/s/570377581624/scratchpad/p33-practice3/plan33-home/.claude/skills/cross-verification/tools/check-coverage-maps test
+✓ 4 Areas, 13 Checks, maps match
+(exit 0)

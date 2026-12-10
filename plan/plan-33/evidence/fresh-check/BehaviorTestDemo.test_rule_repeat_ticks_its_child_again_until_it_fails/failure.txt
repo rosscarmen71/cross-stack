@@ -1,0 +1,10 @@
+Check: test.plan_3.test_task_1_template.BehaviorTestDemo.test_rule_repeat_ticks_its_child_again_until_it_fails
+Break: restored copy test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/02-test-behavior-tree.html: its tree-data block made unreadable (opening brace removed)
+Run: cd <scratch>/fc-2 && PYTHONDONTWRITEBYTECODE=1 python3.10 -m unittest <every repaired Check covered by this break>
+
+ERROR: test_rule_repeat_ticks_its_child_again_until_it_fails (test.plan_3.test_task_1_template.BehaviorTestDemo)
+A succeeding tick says it repeats; a failing tick ends the loop with the onFailure text.
+
+-- run summary --
+Ran 18 tests in 0.041s
+FAILED (errors=18)

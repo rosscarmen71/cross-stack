@@ -127,6 +127,7 @@ STEPS:
 4. Update the demo with the requested changes. Then show the updated demo to the user.
 5. **Offer new demos.** Each time the user approves a demo, offer the good new demo ideas, 1 to 4, each with its playbook, that would show something the demos so far have not (`principle-ask-only-real-choices`). If there is none, say so: "I have no other demo that would show you something new." Then ask "another, or enough?", for example "Want another demo, or is that enough?". Build each new idea the user picks with steps 1–3 of 1.2, show it, and revise it with steps 1–4 above.
 6. **Only "enough" ends the loop.** The demo loop ends only when the user explicitly says "enough" or an explicit equivalent, such as "no more demos". Approving one demo, "ok", "yeah" or "looks good" do not end it: answer with step 5.
+7. **Recount the skill runs.** When a change here alters the `final verification` list, redo steps 5 and 6 of 1.4 so the `Skill Runs` part matches it.
 
 Repeat steps 1–4 of 1.3 until the user says they are satisfied with the demo. Then move on to step 1.4.
 Being satisfied with a demo is not the end of the loop: keep running step 5, and move on to step 1.4 only when the user explicitly says "enough", as step 6 says.
@@ -151,6 +152,8 @@ STEPS:
 2. Add all rules and specifications known so far that must be met for the request to be completed to the `final verification` list.
 3. Fill in the `final state` field of the plan created in step 0 with a description.
 4. **Never add a sketch.** Sketches saved as `plan/plan-<id>/demos/sketch-<nn>-<slug>.html` show the options of one question; they are not demos of the final state. Never add one to the `final verification` list.
+5. **Mark the skill runs.** End every `final verification` item that can only be checked by running a skill or agent with `(skill run: /<name>)`. An agent counts as a skill. An item that only checks a skill's text, such as a word, a line or a link, is not a skill run. While research is switched off, an item about how `/cross-research`, `find-best-practice` or `research-options` behaves ends with `(skill run: /<name>, waits until research is ready)` and adds 0 runs.
+6. **Fill in `Skill Runs`.** Fill the plan's `Skill Runs` part with a table, as demo 03 shows, with one row per skill the marked items name, counted once per plan however many items name it. Each row gives the skill, its 3 requests (normal, hard, hold back), 3 runs before the build if the skill exists today (else 0), 3 runs after the build, 1 run per Non-negotiable its runs check, the total runs, and twice as many judge answers. Add a total row to the table, and under it the line "Each request that fails adds 5 runs once the skill is fixed. Results still current from an earlier build are reused and cost nothing." When no item is a skill run, fill the part with the word `none` instead of a table. Count runs and judge answers only, never minutes or money.
 
 ## 2. Identify The Delta
 
@@ -224,6 +227,7 @@ STEPS:
 2. From the returned list, add each `what` non-negotiable to the `final verification` list and each `how` non-negotiable to the `how` list in the plan created in step 0, each with its **Verify by**.
 3. Add any substantive **Why** to the matching part of the `why` field.
 4. Check the returned **Files updated**. If any demos were changed, make sure the `final verification` list still describes them correctly.
+5. **Recount the skill runs.** Redo steps 5 and 6 of 1.4 for every item this step added or changed. Each Non-negotiable checked by a skill run adds 1 run to that skill.
 
 ## 4. Create The Roadmap
 
@@ -433,6 +437,7 @@ STEPS:
    * a change to the `Task` breakdown → step 4.3, then the coverage check in step 4.5,
    * a change to a `Sub-plan` → step 4.4 for that `Task`,
    * a change to the `permissions` → step 5.
+   * any change to the `final verification` also redoes steps 5 and 6 of 1.4, so the `Skill Runs` part is recounted.
 2. Update every file affected by the change, then go back to the review step you came from.
 
 ### 6.5. Final Approval
@@ -444,6 +449,7 @@ GOALS:
 
 STEPS:
 1. **Explicitly ask the user if they approve the whole plan.** If not, ask what should change and follow step 6.4.
+   When `Skill Runs` is not `none`, the question names the total runs, the runs per skill, the judge answers, the 5 extra runs for each request that fails, and that the user reads every result before the build is done. For example: "Do you approve the whole plan? Before you do: testing it needs 13 skill runs (7 of /grill-what, 6 of /cross-plan) and 26 judge answers, plus 5 runs for each request that fails and is fixed. You will read every new result beside the judges' answers before the build is done." When it is `none`, the question says nothing about skill runs.
 2. Once the user approves, set the `status` of the plan created in step 0 and of every `Sub-plan` to `approved`.
 3. Tell the user the path to the plan, and that it is ready for `/cross-execute`. **Do not start executing the plan.**
 4. **If the user drops the plan** instead of approving it, set its `status` to `discarded`, and ask the questions of "A needed plan was dropped" in `./plans-that-wait.md` about every unfinished plan that lists it.

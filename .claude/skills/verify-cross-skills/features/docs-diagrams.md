@@ -18,7 +18,7 @@ Copy `docs/images/` to a scratch folder and run its `build.py` there (it writes 
 ## Reading a diagram back
 
 `test/helpers/svg.py` turns a drawn SVG into what a reader sees: `parse(svg_text)` returns nodes (`kind` from the fill colour, `text` with line breaks as spaces, `box`) and arrows (`source`, `target`, `label`, `both` for two-way). Compare two versions with `node_set` and `edge_set`; positions are left out on purpose, since moving a node is not changing it.
-For overlaps, render in Chrome and read each shape's and text's `getBoundingClientRect()`: a node label must stay inside its node, and no arrow label may cover a node or another label (see `test/plan_1/test_task_4_diagrams.py`, `DiagramsVisual`).
+For overlaps, render in Chrome and read each shape's and text's `getBoundingClientRect()`: a node label must stay inside its node, and no arrow label may cover a node or another label (see `test/guides/test_plan_1_task_4_diagrams.py`, `DiagramsVisual`).
 
 ## Gotchas
 

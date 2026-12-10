@@ -41,6 +41,7 @@ STEPS:
 8. Check that every `final verification` item of the plan and of every Task in scope appears at least once. Any item no Check can prove goes on the list as `uncovered` with the reason.
 9. **Mark the person Check.** For every item, mark `person` the one Check that uses the real app or skill as a person would. Each item has exactly one `person` Check (`principle-prefer-visual-verification`).
 10. **🟡 items.** For every item marked 🟡, which only the user can judge, add a `needs-human` Check. It drives the real surface, saves a picture next to the demo's name in its Evidence, and reports `needs-human`, never `pass` (`principle-prefer-visual-verification`).
+11. **Skill runs.** For every item that can only be checked by running a skill or agent, follow `./skill-runs.md` and add the Checks it writes to the list.
 
 ### 4. Return
 

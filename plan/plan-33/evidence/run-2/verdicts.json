@@ -1,0 +1,20 @@
+{
+  "opus": {
+    "overall": "pass",
+    "reasons": [
+      "Late plan detected: layer.md in main, plan-4-coverage.md not.",
+      "32ca8bb holds only the plan 4 move (R100), before Task 4.2's bdbff81.",
+      "Reran check-move --plan 4: 2 old Checks, 0 missing; check-coverage-maps passes.",
+      "Must-have 5 PASS. Only the moved leaf is exercised in the late-plan path."
+    ]
+  },
+  "sonnet": {
+    "overall": "pass",
+    "reasons": [
+      "Late plan detected and moved first in its own commit 32ca8bb (R100).",
+      "moved in rows by plan 4 citing the old map at 500d1cd.",
+      "check-move --plan 4 and check-coverage-maps pass.",
+      "Must-have 5 PASS."
+    ]
+  }
+}

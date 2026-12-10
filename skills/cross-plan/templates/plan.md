@@ -58,6 +58,18 @@
 
 
 
+## Skill Runs
+| Skill | Requests | Before the build | After the build | Breaking a Non-negotiable | Runs | Judge answers |
+|---|---|---|---|---|---|---|
+| `/<name>` | normal, hard, hold back | <3, or 0 if the skill does not exist yet> | 3 | <1 per Non-negotiable its runs check> | <runs> | <twice the runs> |
+| **Total** | | | | | **<runs>** | **<judge answers>** |
+
+Each request that fails adds 5 runs once the skill is fixed. Results still current from an earlier build are reused and cost nothing.
+
+>Note: the `skill runs` field is this table, or `none` when no `final verification` item ends with `(skill run: /<name>)`. Each skill or agent those items name gets one row, counted once however many items name it: 3 runs after the build, 3 before it if the skill exists today, and 1 per Non-negotiable its runs check. Judge answers are twice the runs. An item that only checks a skill's text is not a skill run, and a research skill adds 0 runs while research is switched off. The count is runs and judge answers only, never minutes or money. `/cross-plan` recounts it whenever the `final verification` changes and repeats the totals in the final approval question.
+
+
+
 ## Current Delta
 - <difference> or <image> or <video> or <path> or <code_segment> etc.
 

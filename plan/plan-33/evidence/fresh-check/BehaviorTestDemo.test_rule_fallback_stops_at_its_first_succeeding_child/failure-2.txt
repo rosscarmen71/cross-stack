@@ -1,0 +1,10 @@
+Check: test.plan_3.test_task_1_template.BehaviorTestDemo.test_rule_fallback_stops_at_its_first_succeeding_child
+Break: template skills/cross-plan/templates/decision-tree-demo.html never draws its tree (final render() call removed)
+Run: cd <scratch>/fc-6 && PYTHONDONTWRITEBYTECODE=1 python3.10 -m unittest <every repaired Check covered by this break>
+
+FAIL: test_rule_fallback_stops_at_its_first_succeeding_child (test.plan_3.test_task_1_template.BehaviorTestDemo)
+Lint and tests pass: the fallback's first child succeeds, so "Request changes" is never ticked.
+
+-- run summary --
+Ran 35 tests in 38.624s
+FAILED (failures=34)

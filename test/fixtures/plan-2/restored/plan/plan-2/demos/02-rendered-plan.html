@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rendered Plan View</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--quote:#59636e;--code:#f6f8fa;--hl:#fff8c5}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--quote:#8d96a0;--code:#1f242c;--hl:#3a3000}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;gap:12px;align-items:center;font-size:13px;color:var(--mute)}
+.bar code{color:var(--ink)}
+.bar .st{margin-left:auto}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#aaa;margin-right:6px;vertical-align:middle}
+.dot.live{background:#1a7f37}
+article{max-width:900px;margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:32px 40px}
+@media (max-width:700px){article{padding:20px 16px;margin:12px}}
+h1,h2,h3{font-weight:600;line-height:1.25;margin:24px 0 16px}
+h1{font-size:2em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.5em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h3{font-size:1.25em}
+p,ul,ol,table,blockquote{margin:0 0 16px}
+ul,ol{padding-left:2em}
+li+li{margin-top:.25em}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:85%;background:var(--code);padding:.2em .4em;border-radius:6px}
+blockquote{padding:0 1em;color:var(--quote);border-left:.25em solid var(--line)}
+table{border-collapse:collapse;display:block;overflow:auto;width:max-content;max-width:100%}
+th,td{border:1px solid var(--line);padding:6px 13px}
+th{font-weight:600}
+tr:nth-child(2n){background:var(--bg)}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+img{max-width:100%;border:1px solid var(--line);border-radius:6px}
+.ph{color:var(--mute);font-style:italic}
+.changed{background:var(--hl);transition:background 2s}
+.demo{border:1px solid var(--line);border-radius:6px;margin:8px 0 16px;overflow:hidden}
+.demo .cap{font-size:12px;color:var(--mute);padding:4px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.demo iframe{width:100%;height:360px;border:0;display:block;background:#fff}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+</style>
+</head>
+<body>
+<div class="bar"><span>Rendered view of</span><code id="path">plan/plan-2.md</code><span class="st"><span class="dot" id="dot"></span><span id="status">embedded snapshot</span></span></div>
+<article id="out"></article>
+
+<script type="text/markdown" id="snapshot">
+# Plan: Improve cross-plan's what
+# Plan: <title>
+
+**id:** 2  ·  **Date:** 2026-12-01  ·  **Status:** writing in progress
+
+>Note: all plans within a project must have a unique numeric `id`.
+
+>Note: the `date` of the plan is the date that the plan was created by the user unless otherwise specified.
+
+>Note: the status options are as follows:
+* `writing in progress`: the plan is not completed being written, you are currently in the process of writing the plan or creating the demos and verification specifications.
+* `draft`: the plan is done being written, but has not been approved to be acted upon yet.
+* `approved`: the plan has been approved and may be acted upon.
+* `in progress`: one or more agents (or a person) are currently working to fulfill the plan. 
+* `paused`: the plan was previously `in progress`, however, progress has been put on hold for the time being. The plan has had some work towards it, but is not complete and is not currently being worked on.
+* `done`: the plan has been fully executed and approved by the user as being completed, meaning that all of the requirements have successfully been met.
+* `discarded`: the plan is no longer wanted. All progress towards the plan, user or agent wise should be halted and not resumed.
+
+## Goal
+Make the `what` phase of `/cross-plan` (and `/grill-what`, which it calls) actually push for clarity and actually put visuals and demos first. Concretely: every cross-plan step names and reads the principles it applies; six missing principles are written (`get-specific`, `get-sharp`, `get-measurable`, `clarify-first`, `prefer-visual-explanation`, `demonstrate-understanding`); the demo loop keeps offering demos until the user says "enough"; explanations come with visuals and an offer of research; long user messages are mined into the plan with a visible extraction table and a new `context` section; the plan can be seen rendered (GitHub style) from step 0; and every principle cross-plan uses gets a docs entry.
+
+>Note: the `goal` field should contain a one sentence to one paragraph description of what the goal of this plan is. The focus is on defining what is going to be accomplished, but side notes can be added for any specifications that are really central to how it is supposed to be accomplished.
+
+## Why
+- **Why the user wants this:** Plan mode keeps failing the user: they have to elaborate constantly and "rant" to be understood. cross-plan claims to apply principles (visuals in particular) but does not act like it; it makes one demo and asks "good enough?"; grill-what gives up before anything is crystal clear. The user's preferred way to understand anything is a visual with an example or demo.
+- **Why this result:** Step 1.1 points at `principle-get-specific`, whose folder is empty, so the agent guesses what "specific" means. Research (plan-2 explainer, Q9) showed every comparable tool stops on a question cap or on the user saying "ok", and none tests whether answers are sharp; so the stopping rule must depend on the state of the answers. Research should be offered before recommending, because unresearched options are "wobbling in the air". No step-checklist or to-do machinery: the user can already tell when steps are skipped.
+- **Why this approach:** <reason>
+
+>Note: the `why` field records the reasons the user gave for wanting the change (filled in at step 1.1), for wanting this specific result (steps 1.3 and 1.4), and for wanting it done this way (step 3). Use these reasons to guide decisions and verification during execution. Only record reasons the user actually gave.
+
+## Out of scope
+- Improving `/grill-how` or `/grill-how-with-docs` (waits for cross-research, plan-1).
+- Task decomposition in cross-plan section 4 (a later plan).
+- Writing `/cross-research` itself (plan-1). Until it exists, web-research sub-agents stand in.
+- Principles cross-plan does not apply (`delta-based`, `prefer-standard`, and the rest of the catalogue).
+- Any step checklist, to-do list requirement or hook that proves steps ran (dropped by the user).
+- Applying the new principles to cross-execute, cross-verification or other cross skills.
+
+>Note: the out of scope section contains things that are out of scope of this plan. This can include files that may not be edited or read, work that is not part of any `Task`, and decisions that are not part of the plan.
+
+## Permissions
+- <description> or <rule>
+
+>Note: the `permissions` field is optional. It covers only how the code may be edited: which files may be changed, what kinds of change are allowed, installing dependencies, destructive edits and similar. Record a permission here only if the user explicitly forbids something (for example a file that must not be changed) or explicitly allows something an Execution Sub-agent would normally have to ask for. Each entry is a plain sentence in the user's words, and every entry is a hard rule for every agent in the run. Anything not listed here is an undecided choice, handled by the Execution Agent's `Undecided choices` Run Setting. How work is shipped (commits, branches, pushing, PRs) and how a run handles problems never go here: they belong to the Execution Agent.
+
+
+
+## Final State
+<description>
+
+> Note: the `final state` field should contain a description of one sentence to one paragraph of what the final state after the request and plan is completed should be.
+
+### Final Verification
+- <spec> or <rule> or <demo> etc.
+
+> Note: the `final verification` sub field of the `final state` field should contain a list of paths to demos of the final global state, explicit rules that defined the intended final state and any other form of specification defining what the final state after the request is met should look like. These are basically all the parameters that are needed to create a verification later once the execution agent passes over this plan.
+
+
+
+## Current Delta
+- <difference> or <image> or <video> or <path> or <code_segment> etc.
+
+> Note: the `current delta` field contains a list of evidence and descriptions and links to how and where the code base in its current state needs to change to match the intended outcome of the plan defined by the `final state`, `final verification` and `goal`.
+
+
+
+## How 
+- Docs entry for principles lives in `docs/skill-catalogue.md` or a new file it links to. (from initial request)
+- Until `/cross-research` exists, research is done by web-research sub-agents. (from initial request)
+- The user approves the text of each new principle and each docs visual. (from initial request)
+
+> Note: the `how` field contains a list of the specific requirements, directions and methods the user wants for closing the `current delta`. Items copied from the request before step 3 are marked `(from initial request)`. Each `how` non-negotiable is listed with its **Verify by**.
+
+
+
+## Context
+- [grilling] "ok" / "good enough" ends pushing on one question only; the user does not want to be badgered on a topic they are tired of.
+- [research] Triggers to offer research immediately: "get in the weeds", explain, elaborate, come up with options, a direct question, "I don't understand".
+- [visuals] A visual is not required when none makes sense, but whenever one can be made it should be.
+- [extraction] The user worries long explanations are under-mined; the rendered plan view is how they want to check that.
+- [principles] get-specific and get-measurable push the user and back off only on "it's fine" / "no measurable way exists". get-sharp does not push the user; it offers precise rewordings and cuts needless complexity.
+
+> Note: the `context` field holds one-line, tagged facts the user gave that fit no other field but could affect decisions. Tag = the part of the plan it could affect.
+
+## Road Map
+
+| id | Title | Sub-plan | File scope | depends-on | Parallel |
+|----|-------|----------|------------|------------|----------|
+| <plan-id>.<n> | <title> | `plan/plan-<id>/task-<n>.md` | <paths, folders or globs, separated by `<br>`> | <task ids, or empty> | <yes or no> |
+
+> Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
+
+### Road map evolution
+
+</script>
+
+<script>
+// Minimal GitHub-flavored Markdown renderer: headings, paragraphs, bold/italic/code/links,
+// bullet & numbered lists, blockquotes, pipe tables, images, hr. Enough for a plan file.
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function inline(s){
+  s=esc(s);
+  s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+  s=s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,(m,alt,src)=>demoEmbed(src,alt));
+  s=s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,(m,t,href)=>{
+    if(/\.(html?|webm|gif|png|jpe?g|svg)$/i.test(href)) return demoEmbed(href,t);
+    return `<a href="${href}">${t}</a>`});
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  s=s.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
+  s=s.replace(/&lt;([a-z][a-z -]*)&gt;/g,'<span class="ph">&lt;$1&gt;</span>');
+  return s;
+}
+function demoEmbed(src,cap){
+  // Paths in the plan are relative to the project root; this page lives in plan/plan-<id>/demos/.
+  const rel=src.startsWith('http')?src:'../../../'+src.replace(/^\.?\//,'');
+  if(/\.html?$/i.test(src)) return `</p><div class="demo"><div class="cap">▶ ${esc(cap||src)} · <a href="${rel}" target="_blank">open</a></div><iframe src="${rel}"></iframe></div><p>`;
+  if(/\.(png|jpe?g|gif|svg)$/i.test(src)) return `</p><div class="demo"><div class="cap">${esc(cap||src)}</div><img src="${rel}" alt="${esc(cap)}"></div><p>`;
+  if(/\.webm$/i.test(src)) return `</p><div class="demo"><div class="cap">${esc(cap||src)}</div><video src="${rel}" controls style="width:100%"></video></div><p>`;
+  return `<a href="${rel}">${esc(cap||src)}</a>`;
+}
+function render(md){
+  const lines=md.replace(/\r/g,'').split('\n');let out=[],i=0;
+  const para=[];const flush=()=>{if(para.length){out.push('<p>'+inline(para.join(' '))+'</p>');para.length=0}};
+  while(i<lines.length){
+    const l=lines[i];
+    if(/^\s*$/.test(l)){flush();i++;continue}
+    let m;
+    if(m=l.match(/^(#{1,6})\s+(.*)/)){flush();out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`);i++;continue}
+    if(/^---+\s*$/.test(l)){flush();out.push('<hr>');i++;continue}
+    if(/^\s*>/.test(l)){flush();const q=[];while(i<lines.length&&/^\s*>/.test(lines[i])){q.push(lines[i].replace(/^\s*>\s?/,''));i++}out.push('<blockquote>'+render(q.join('\n'))+'</blockquote>');continue}
+    if(/^\s*\|/.test(l)&&i+1<lines.length&&/^\s*\|?\s*:?-+/.test(lines[i+1])){flush();
+      const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>inline(c.trim()));
+      const head=cells(l);i+=2;let rows=[];
+      while(i<lines.length&&/^\s*\|/.test(lines[i])){rows.push(cells(lines[i]));i++}
+      out.push('<table><thead><tr>'+head.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</tbody></table>');continue}
+    if(/^\s*([-*]|\d+\.)\s+/.test(l)){flush();const ordered=/^\s*\d+\./.test(l);const items=[];
+      while(i<lines.length&&/^\s*([-*]|\d+\.)\s+/.test(lines[i])){let item=lines[i].replace(/^\s*([-*]|\d+\.)\s+/,'');i++;
+        while(i<lines.length&&/^\s{2,}\S/.test(lines[i])&&!/^\s*([-*]|\d+\.)\s+/.test(lines[i])){item+=' '+lines[i].trim();i++}
+        items.push(`<li>${inline(item)}</li>`)}
+      out.push(`<${ordered?'ol':'ul'}>${items.join('')}</${ordered?'ol':'ul'}>`);continue}
+    para.push(l.trim());i++;
+  }
+  flush();return out.join('\n');
+}
+const out=document.getElementById('out');
+let last='';
+function show(md,live){
+  if(md===last)return;
+  const changed=last!=='';last=md;
+  out.innerHTML=render(md);
+  if(changed){out.classList.add('changed');setTimeout(()=>out.classList.remove('changed'),50)}
+  document.getElementById('status').textContent=live?'live · refreshes every 2 s':'embedded snapshot (open over http for live refresh)';
+  document.getElementById('dot').className='dot'+(live?' live':'');
+}
+show(document.getElementById('snapshot').textContent.trim(),false);
+const planPath=new URLSearchParams(location.search).get('plan')||'plan/plan-2.md';document.getElementById('path').textContent=planPath;
+async function poll(){
+  try{const r=await fetch('/'+planPath,{cache:'no-store'});if(r.ok){show(await r.text(),true)}}catch(e){}
+}
+poll();setInterval(poll,2000);
+</script>
+</body>
+</html>

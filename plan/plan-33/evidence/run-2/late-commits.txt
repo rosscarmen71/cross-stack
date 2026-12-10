@@ -1,0 +1,11 @@
+== 32ca8bb Plan 4: move its Checks into the one set (late plan)
+
+A	plan/plan-4/sorting.md
+R100	test/plan_4/test_task_1.py	test/booking/test_plan_4_task_1.py
+M	test/coverage/booking.md
+D	test/plan-4-coverage.md
+D	test/plan_4/__init__.py
+== bdbff81 Plan 4: Task 4.2's Check, red first (one set)
+
+A	test/booking/test_plan_4_task_2.py
+M	test/coverage/booking.md

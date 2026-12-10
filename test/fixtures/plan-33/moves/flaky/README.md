@@ -1,0 +1,1 @@
+# flaky: before the move `test_e` passes one run and fails the next (it flips a marker in the git folder, which every worktree shares), and it has no `repaired` row. After the move it fails every run (the move's commit also broke `cancel`), which is not "passed before", because it did not pass both runs.

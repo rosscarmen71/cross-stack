@@ -1,0 +1,48 @@
+* bdbff81 Plan 4: Task 4.2's Check, red first (one set) (HEAD -> cross/plan-4)
+| 
+|  test/booking/test_plan_4_task_2.py | 23 +++++++++++++++++++++++
+|  test/coverage/booking.md           |  2 ++
+|  2 files changed, 25 insertions(+)
+* 32ca8bb Plan 4: move its Checks into the one set (late plan) ()
+| 
+|  plan/plan-4/sorting.md                                     |  8 ++++++++
+|  .../test_task_1.py => booking/test_plan_4_task_1.py}       |  0
+|  test/coverage/booking.md                                   |  4 ++++
+|  test/plan-4-coverage.md                                    | 12 ------------
+|  test/plan_4/__init__.py                                    |  0
+|  5 files changed, 12 insertions(+), 12 deletions(-)
+* 500d1cd Plan 4, Task 4.1 built on its Plan Branch, filed the old way ()
+| 
+|  plan/plan-4.md             | 42 ++++++++++++++++++++++++++++++++++++++++++
+|  plan/plan-4/task-2.md      | 10 ++++++++++
+|  test/plan-4-coverage.md    | 12 ++++++++++++
+|  test/plan_4/__init__.py    |  0
+|  test/plan_4/test_task_1.py | 16 ++++++++++++++++
+|  5 files changed, 80 insertions(+)
+* 75b7c19 Booking in main: moved into one set by plan 9 (main)
+  
+   .gitignore                                        |  2 ++
+   README.md                                         |  5 ++++
+   booking.py                                        | 22 ++++++++++++++++
+   plan/plan-1.md                                    |  3 +++
+   plan/plan-2.md                                    |  3 +++
+   plan/plan-9.md                                    |  3 +++
+   plan/plan-9/sorting.md                            | 16 ++++++++++++
+   test/__init__.py                                  |  0
+   test/booking/__init__.py                          |  0
+   test/booking/test_plan_1_task_1.py                | 21 +++++++++++++++
+   test/booking/test_plan_1_task_2.py                | 17 ++++++++++++
+   test/coverage/booking.md                          | 29 +++++++++++++++++++++
+   test/coverage/layer.md                            |  7 +++++
+   test/coverage/reports.md                          | 24 +++++++++++++++++
+   .../plan-2/restored/plan/plan-2/demos/rooms.html  |  2 ++
+   test/helpers/__init__.py                          |  0
+   test/helpers/plan_1.py                            |  5 ++++
+   test/list_checks.py                               | 19 ++++++++++++++
+   test/reports/__init__.py                          |  0
+   test/reports/plan_2_words_run.py                  | 17 ++++++++++++
+   test/reports/test_plan_2_task_1.py                | 24 +++++++++++++++++
+   test/test_rules.py                                | 16 ++++++++++++
+   22 files changed, 235 insertions(+)
+
+== git status ==
