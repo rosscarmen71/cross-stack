@@ -57,7 +57,11 @@ Every Task that works opens its own pull request, in both modes. With `Mode` set
 
 ![What happens when you merge, comment on, or ask the run to merge a Task's pull request](images/task-pr.svg)
 
-Merge with a merge commit, never a squash, so every verified commit is kept.
+Merge with any button: a merge commit, a squash or a rebase. The build notices within about a minute and takes it in.
+
+The build keeps going while a pull request waits for you. A Task that needs the waiting one is built on top of it, and its pull request starts with "Merge 7.2 first", so you merge them in order.
+
+Comment on a pull request, or submit a review, and the build acts on it by itself: you never tell it in the chat. The fix goes into the same pull request, with a reply below each comment showing before and after. While it changes, the pull requests on top become drafts that say "Waiting: 7.2 is being changed". If a comment is unclear, or its change would break something, the build replies with a question and changes nothing until you answer. An approval with no comment asks for nothing.
 
 ### What the pull requests show you
 

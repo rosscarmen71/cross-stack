@@ -368,13 +368,15 @@ def task_pr():
     d = Diagram("task-pr", cw=190, ch=58, nw=174, nh=42, size=11.5)
     d.n("pr", 0, 1, "you", "A Task's pull request waits for you")
     d.n("m", 1, 0, "you", "You merge it").n("c", 1, 1, "you", "You leave comments").n("a", 1, 2, "you", "You ask the run to merge it")
-    d.n("m2", 2, 0, "end", "Tasks that waited for it start")
-    d.n("c2", 2, 1, "step", "A Sub-agent works through them")
-    d.n("c3", 3, 1, "judge", "A Judge verifies, the PR is updated")
+    d.n("m2", 2, 0, "end", "Noticed within a minute, PRs on top catch up")
+    d.n("c2", 2, 1, "step", "Noticed, a Sub-agent works through them")
+    d.n("c3", 3, 1, "judge", "Verified, a reply below each comment")
     d.n("a2", 2, 2, "judge", "Verified again if the Plan Branch moved")
     d.n("a3", 3, 2, "end", "Merged by the run")
+    d.n("b", 0, 2, "step", "Tasks that need it are built on top")
     d.e("pr", "m", route="hvh").e("pr", "c").e("pr", "a", route="hvh")
     d.e("m", "m2").e("c", "c2").e("c2", "c3").e("a", "a2").e("a2", "a3")
+    d.e("pr", "b")
     d.e("c3", "pr", "waits for you again", route="over", off=74, lpos=0.5)
     return d
 
