@@ -1,8 +1,7 @@
 ### Opening a PR
 
 ## When To Use
-Invoked by `./shipping.md` at the end of the run, for the plan branch, and by `./handle-task.md` step 5.3 with `Task merge approval` set to `hands-on`, for a Task Branch. For a Task Branch, read "Task Branch" for "plan branch" below, the goal of the Task for the goal of the plan, the Task's own verification for the final verification, and the PR goes into the Plan Branch.
-`./handle-task.md` step 5.3 runs it in both `Task merge approval` modes, for every Task Branch, and for a fix branch (`../templates/pr.md`, `## Fix PR`), before the branch is merged.
+Invoked by `./shipping.md` at the end of the run, for the plan branch, and by `./handle-task.md` step 5.3, in both `Task merge approval` modes, for a Task Branch or a fix branch. For a Task Branch, read "Task Branch" for "plan branch" below, the goal of the Task for the goal of the plan, the Task's own verification for the final verification, and the PR goes into the Plan Branch.
 
 ## Steps
 
