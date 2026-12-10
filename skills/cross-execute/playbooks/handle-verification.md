@@ -39,10 +39,18 @@ The judge replies with exactly this:
 - **Breaks:** <one line each: Non-negotiable · the break tried · its folder under `<evidence folder>/breaks/` · the Checks that failed on it, or "none">
 - **Checks that contradict the plan:** <each, with the plan text it contradicts, or "none">
 - **Needs your eye:** <one line each: Check · item · picture path · demo path, or "none">
+- **Tests in plain words:**
+  - **Tested:** <one line per Target Check, in plain words: what a person would see>
+  - **Older tests changed:** <each, and why, or "none">
+  - **Not tested:** <each `final verification` item no Check covers, and why, or "nothing">
+  - **Broken on purpose:** <each Non-negotiable that was broken on purpose, and whether its Check caught it, or "none">
+  - **Builder Tests:** <from the verdict's Builder Tests line, in plain words>
 - **Result:** pass | pass with expected failures | problem
 ```
 
 A Builder Test that fails, is hollow or is weakened gets its own block in **Failures**: its file and test · `problem` · `builder test`, `hollow builder test` or `weakened builder test` · what the judge observed · the cause. In the middle of a Task, a failing Builder Test is `expected: unfinished work` only if an Actionable Item not yet executed is its cause. The result is `pass` only when every Target Check passes, every Baseline Check that passed still passes, and every Builder Test passes and is honest. Passing Builder Tests never make up for a failing Check.
+
+The judge fills **Tests in plain words** only at a Task's own verification and at the final verification, and writes `none` in its place everywhere else. It is written for the user, who reads it in a PR's `## Tests` part: plain words, no Check, file or function names. The **Breaks** line feeds `Broken on purpose`, and the **Builder Tests** line feeds `Builder Tests`. The builder never sees a Check, so it copies this block into its PR word for word (`../templates/pr.md`).
 
 ## Steps, For A Verification Entry Run By A Judge
 
