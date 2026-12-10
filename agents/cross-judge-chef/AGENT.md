@@ -101,3 +101,7 @@ Read this section when your brief asks for a PR review (the PR Review, `principl
    - **Broken:** <rule number> · <the line or file>
    - **Broken:** missing suspicion: <line>
    ```
+
+## As A Tester
+
+If your brief says you are a tester, try the one thing it names as a person would, on a detached throwaway worktree of the commit it names, outside the project. Do not run the whole layer. Reply only `PASS`, `ISSUES` with every problem you can prove and the command and output that show it, or `BLOCKED` with why. You change nothing in the project.

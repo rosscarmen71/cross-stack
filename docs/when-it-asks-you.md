@@ -16,19 +16,21 @@ You are not asked about uncommitted changes in your folder. The build starts fro
 
 ## During the run
 
-The run stops for you only in the situations below. Entries that do not wait for the stuck one keep running, and you get all open questions in one message once nothing else can move.
+The run stops for you only in the situations below. Entries that do not wait for the stuck one keep running, and you see each question as soon as it comes up, numbered `Q1`, `Q2`, and so on, while the rest keeps building.
 
 | Situation | Stops |
 |---|---|
-| The work needs a file outside the Task's file scope | always |
+| The work needs a file another running Task is changing, and that Task waits for this one too | always |
+| A clash with something that already worked, with no way to keep both | always |
 | The work would break a line of the plan's `Permissions` or `Out of scope` | always |
 | A Check contradicts the plan | always |
-| The fix attempts for one verification ran out (3 by default) | always |
+| A part is at a dead end, or there is proof it can't be done | always |
 | A merge conflict has no clear resolution, or touches a file outside the Task's file scope | always |
 | The Road Map contradicts itself, such as two Tasks waiting for each other | always |
 | A Task can no longer be built as written, because the code it names was removed or rewritten | always |
 | A change to a Check would weaken it | always |
-| The plan leaves a choice open, such as adding a library | only with `Undecided choices` set to `hands-on` |
+| A `Major Change` the plan did not settle | only in `Hands-on` |
+| Anything that can't be undone | always |
 | A Task passed and you merge its pull request yourself | when `Mode` is set to `Hands-on` |
 | You closed a pull request without merging it: drop the Task or build it differently, or, for the Plan PR, change something, keep it for later, or drop the plan | always; nothing is deleted until you answer |
 
@@ -37,13 +39,15 @@ One case is reported but not asked: an agent that cannot run at all is retried o
 ### What you are shown
 
 ```md
-### T2 · Task 7.2
+### Q1 · T2 · Task 7.2 · dead end
 - **Actionable Item:** the item that is stuck
 - **Failed requirement:** the final verification item
 - **What the judge observed:** from the last verdict
-- **What was tried:** one line per attempt, with its result
+- **What was tried:** the list of every fix, test and replanning, one line each
+- **Why it is stuck:** why the part cannot go on
 - **What the sub-agent thinks is wrong:** its diagnosis
 - **What it needs from the user:** the decision or information
+- **Recommendation:** the pick a top professional would make, or none
 ```
 
 ### What your answer leads to
@@ -76,6 +80,8 @@ Comment on a pull request, or submit a review, and the build acts on it by itsel
 
 You receive the final report. It asks you nothing, and ends with "Merge the Plan PR when you are happy with it. Merging it is your yes, and marks plan `<id>` done."
 
+After the final check passes for a plan with several Tasks, the run may start a test team, one fresh tester for each thing you approved and one for older behavior; the Plan PR says how many ran and why, or why none did. In `Hands-off` the run also keeps a log of its decisions, and a reviewer on another model flags what deserves a look, in the Plan PR's `## Bad news` as `Worth your eye`.
+
 The report also says how many suspicions the run left, things the checker suspected but could not prove, and that each is a `Not proven` line in the pull requests' `## Bad news`, on its Task's pull request and on the Plan PR.
 
 - **Happy with it:** merge the Plan PR on GitHub, or say "merge it" in the chat while it is open. Merging it is your approval: the plan and its finished Tasks are already marked `done` inside it. If the Plan PR changed after you said "merge it", nothing is merged and you are asked again.
@@ -83,14 +89,15 @@ The report also says how many suspicions the run left, things the checker suspec
 
 Nothing merges the Plan PR for you, in any mode, and a guard stops any agent of the run that tries.
 
+When the run makes the same kind of mistake twice, it also opens a guard pull request, separate from the plan, with something automatic that catches that mistake. It waits for you, the plan never waits for it, and you may close it.
+
 ## Hands-off and hands-on
 
-Two Run Settings decide how often you are asked. You choose them before the run starts.
+`Mode` decides how often you are asked. You choose it before the run starts.
 You can switch `Mode` at any time by saying so in the chat, such as "go hands-off". Switching to `Hands-off` also merges the Task pull requests waiting for you that have no change request open.
 
 | Setting | Default | With `hands-off` | With `hands-on` |
 |---|---|---|---|
-| Undecided choices | `hands-off` | The agent picks the option closest to the plan and lists the choice in its report | It stops and asks you |
 | Mode | `Hands-on` | A Task that passes its verification opens its pull request, which is merged into the Plan Branch for you once its PR Review says ok | Each Task's pull request waits for you |
 
 What a run looks like from your seat at each extreme:
@@ -98,8 +105,8 @@ What a run looks like from your seat at each extreme:
 | Everything `hands-off` | The defaults | Everything `hands-on` |
 |---|---|---|
 | Start the run | Start the run | Start the run |
-| Answer only if it is truly stuck | Answer only if it is truly stuck | Decide every open choice |
+| Answer only if it is truly stuck | Answer only if it is truly stuck | Decide every Major Change |
 | Look back at one merged pull request per Task, if you like | Review and merge one pull request per Task | Review and merge one pull request per Task |
 | Read the report, merge the Plan PR | Read the report, merge the Plan PR | Read the report, merge the Plan PR |
 
-No setting lets a run edit a file outside a Task's file scope or break a line of `Permissions`. Those always stop for you.
+No setting lets a run break a line of `Permissions`. A file outside a Task's file list is added when a repair needs it and the plan does not forbid it, and the pull request names it.
