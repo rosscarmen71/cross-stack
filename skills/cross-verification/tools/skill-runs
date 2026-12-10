@@ -1146,13 +1146,6 @@ def found_in(decided: dict) -> str:
     return (deciding[0]["quote"] or deciding[0]["why"]) if deciding else decided["reason"]
 
 
-def in_sentence(text: str) -> str:
-    first = text.split(" ", 1)[0]
-    if first[:1].isupper() and (first == "A" or not first.isupper()) and not re.search(r"[A-Z`/_.()=]", first[1:]):
-        return text[:1].lower() + text[1:]
-    return text
-
-
 def cmd_check(args) -> int:
     if args.brk and not args.kind:
         raise Fail("--break needs --kind")
@@ -1181,7 +1174,7 @@ def cmd_check(args) -> int:
         for n in wanted:
             decided = by_line[n]
             if decided["result"] == "fail":
-                problems.append(f"{kind} line {n}: expected {in_sentence(texts[n])}, found {found_in(decided)}")
+                problems.append(f"{kind} line {n}: expected {texts[n]}, found {found_in(decided)}")
             elif decided["result"] == "needs-human":
                 open_lines.append(f"needs-human: {kind} line {n}")
     for line in problems + open_lines:
