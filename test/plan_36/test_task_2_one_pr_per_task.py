@@ -74,21 +74,35 @@ class HandleTask(Task2Check):
     """handle-task.md: spec 1, 3, 4, 5, 6; rules 1, 4, 5, 9, 21 and the builder's side of 13 to 15."""
 
     def test_every_task_opens_its_pr_after_the_pr_review_then_hands_off_merges_ff_only_and_pushes(self):
-        wrap = flat(self.sect(TASK, r"Wrap Up"))
-        where = "the Wrap Up step of %s (spec 1, rule 1)" % TASK
-        self.expect(wrap, [REVIEW, r"opening-a-pr\.md", r"--ff-only",
-                           r"push[^.]{0,80}Plan Branch|Plan Branch[^.]{0,40}push",
-                           r"review the PR at <link>"], where)
-        self.before(wrap, REVIEW, r"--ff-only", where)
-        self.before(wrap, r"opening-a-pr\.md", r"--ff-only", where)
+        raw = self.sect(TASK, r"Wrap Up")
+        wrap = flat(raw)
+        where = "the Wrap Up step of %s (spec 1 and 3, rules 1 and 9)" % TASK
+        self.expect(wrap, [r"opening-a-pr\.md", r"--ff-only", r"review the PR at <link>",
+                           r"exactly the commit the (judge|verdict) passed"], where)
+        # "review the PR at <link>" is the hands-on report, not the PR Review: take it out before looking for the review
+        own = re.sub(r"review the PR at <link>", "", wrap)
+        self.expect(own, [REVIEW], where + ", a PR Review besides the hands-on \"review the PR at <link>\"")
+        self.before(own, REVIEW, r"opening-a-pr\.md", where)
+        self.before(own, r"opening-a-pr\.md", r"--ff-only", where)
+        # hands-off pushes the Plan Branch after its fast-forward, on the --ff-only line itself, so GitHub shows the
+        # PR as merged; the hands-on "push your branch ... into the Plan Branch" does not count
+        ff = flat(self.line(TASK, r"--ff-only"))
+        after = ff[ff.index("--ff-only"):]
+        self.expect(after, [r"push[^.]{0,80}Plan Branch|Plan Branch[^.]{0,40}push"],
+                    where + ", the hands-off line after `--ff-only` (spec 1: hands-off pushes the Plan Branch)")
 
     def test_the_description_is_written_in_the_scratch_folder_and_the_report_names_the_pr(self):
         wrap = self.sect(TASK, r"Wrap Up")
-        self.expect(flat(wrap), [r"description[^.]{0,160}scratch folder|scratch folder[^.]{0,160}description"],
-                    "the Wrap Up step of %s (How: the description lives in the scratch folder, never committed)" % TASK)
+        where = "the Wrap Up step of %s (How: the description lives in the scratch folder, never committed)" % TASK
+        scratch = r"description[^.]{0,160}scratch folder|scratch folder[^.]{0,160}description"
+        self.expect(flat(wrap), [scratch], where)
+        # written before opening-a-pr.md, which opens nothing without a remote, so the description exists either way
+        self.before(flat(wrap), scratch, r"opening-a-pr\.md", where + " (spec 8, rule 6: written with or without a "
+                    "remote)")
         report = "\n".join(b for b in re.findall(r"```md\n(.*?)```", wrap, re.S) if "**Goal:**" in b)
-        self.expect(report, [r"^\s*- \*\*PR:\*\*", r"^\s*- \*\*PR description:\*\*"],
-                    "the report block of %s (How: the report gains PR and PR description)" % TASK, re.M)
+        self.expect(report, [r"^\s*- \*\*PR:\*\*[^\n]*ready locally", r"^\s*- \*\*PR description:\*\*"],
+                    "the report block of %s (How: the report gains PR, with \"ready locally\" without a remote, and "
+                    "PR description)" % TASK, re.M)
 
     def test_the_builder_makes_before_and_after_and_copies_the_judges_tests_part(self):
         text = flat(self.text_of(TASK))
@@ -116,14 +130,26 @@ class HandleTask(Task2Check):
         ], "%s (spec 4 and 5, rules 4 and 5)" % TASK)
 
     def test_a_split_task_runs_the_wrap_up_for_part_a_then_part_b(self):
-        self.before(flat(self.text_of(TASK)), r"part `?a`?", r"part `?b`?", "%s (How: step 5 runs for part a, then "
-                    "for part b; rule 21)" % TASK)
+        # one sentence that names step 5 (or the Wrap Up) and runs it for part a, then for part b
+        self.expect(flat(self.text_of(TASK)), [
+            r"(step 5|Wrap Up)[^.]{0,160}part `?a`?[^.]{0,120}part `?b`?"
+            r"|part `?a`?[^.]{0,120}part `?b`?[^.]{0,160}(step 5|Wrap Up)"],
+            "%s (How: step 5 runs once for part a and once for part b; rule 21)" % TASK)
 
     def test_opening_a_pr_is_used_for_a_task_in_both_modes(self):
         when = flat(self.sect(OPENING, r"When To Use"))
-        self.expect(when, [r"handle-task\.md"], "`## When To Use` of %s" % OPENING)
-        self.expect_not(when, [r"handle-task\.md`? step 5\.3 with `?Task merge approval`? set to `?hands-on"],
-                        "`## When To Use` of %s (rule 1: a Task PR in both modes)" % OPENING)
+        where = "`## When To Use` of %s (rule 1: a Task PR in both modes)" % OPENING
+        self.expect(when, [r"handle-task\.md"], where)
+        self.expect_not(when, [r"handle-task\.md`? step 5\.3 with `?Task merge approval`? set to `?hands-on",
+                               r"only[^.]{0,60}`?hands-on|`?hands-on`?[^.]{0,20}\bonly\b"], where)
+
+    def test_guard_opening_a_pr_opens_only_after_ok_and_nothing_without_a_remote(self):
+        # spec 3 and 8, rule 6: the gate every Task PR now goes through; already true, and must stay true
+        text = flat(self.text_of(OPENING))
+        self.expect(text, [
+            r"(open|opening)[^.]{0,60}\bPR\b[^.]{0,40}only after `?ok`?",
+            r"no remote[^.]{0,80}(open nothing|no PR|never open)",
+        ], "%s (spec 3: no `ok`, no PR; spec 8: no remote, no PR)" % OPENING)
 
 
 class OtherPlaybooks(Task2Check):
@@ -139,12 +165,12 @@ class OtherPlaybooks(Task2Check):
         steps = flat(self.sect(NEW_BRANCH, r"For The Plan Branch"))
         where = "\"Steps, For The Plan Branch\" of %s (rule 2, spec 2)" % NEW_BRANCH
         self.expect(steps, [r"git push -u origin cross/plan-<id>", r"remote"], where)
-        self.expect_not(steps, [r"only with `?Task merge approval`?"], where)
+        self.expect_not(steps, [r"only (with|if|when)[^.]{0,60}(`?Task merge approval`?|`?hands-on)"], where)
 
     def test_changing_the_list_splits_a_task_that_is_two_things(self):
         text = flat(self.sect(DECOMPOSE, r"Changing The List"))
         self.expect(text, [
-            r"needs-human", r"approved",
+            r"what the user gets[^.]{0,160}needs-human|needs-human[^.]{0,160}what the user gets", r"approved",
             r"part `?a`?", r"part `?b`?", r"<task id>a", r"<task id>b",
             r"cross/plan-<id>-task-<n>b", r"part `?a`?'?s branch",
             r"expected: unfinished work",
@@ -166,6 +192,13 @@ class SkillAndAgents(Task2Check):
         writers = "\n".join(l for l in text.splitlines() if "**One writer.**" in l)   # step 3.2's, or the one it cites
         self.note("--- One writer lines ---\n%s" % writers)
         self.expect(flat(writers), [r"plan/plan-<id>/prs/"], "the `One writer` lines of %s (rule 7)" % SKILL)
+        # the Execution Agent copies each description in and replaces it when the PR's description changes
+        both = flat(text + "\n" + self.text_of(TASK))
+        where = ("%s or %s (How and rule 7: the description is copied to plan/plan-<id>/prs/<task id>.md and "
+                 "replaced when it changes)" % (SKILL, TASK))
+        self.expect(both, [r"plan/plan-<id>/prs/<task id>\.md"], where)
+        no_ext = re.sub(r"\.md\b", "", both)   # so a sentence is not cut at the dot of a file name
+        self.expect(no_ext, [r"prs/[^.]{0,200}(replac|overwrit)|(replac|overwrit)[^.]{0,200}prs/"], where)
         self.expect(flat(text), [r"pr-<task id>\.md"], "%s (rule 9: the PR Review's verdict is saved)" % SKILL)
         record = next((b for b in re.findall(r"```md\n(.*?)```", text, re.S) if "What it needs from the user" in b), "")
         self.expect(record, [r"^- \*\*Picture:\*\*"], "the `## Needs human` record format of %s (rule 5)" % SKILL, re.M)
