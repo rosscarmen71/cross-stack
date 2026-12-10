@@ -5,6 +5,7 @@ import os
 import unittest
 
 from test.helpers.base import Check, path, read
+from test.helpers.plan_35_edits import PLAN_35_EDITS, undo_plan_35
 from test.plan_26 import BASELINE, EDITS, expected_text
 
 
@@ -18,7 +19,10 @@ class PlanLevel(Check):
         self.assertEqual(bad, [])
 
     def test_must_have_2_and_4_untouched_areas_stay_byte_for_byte(self):
-        """skills/cross-map/, agents/, the pstack skills, GLOSSARY.md and docs/adr/ are as before the build."""
+        """skills/cross-map/, agents/, the pstack skills, GLOSSARY.md and docs/adr/ are as before the build. Altered
+        for plan 35 (plan/plan-35.md What Changes From Before: "Older guards that freeze the text of ... the three
+        agents, the hook ... allow this plan's lines"; the user's decision of 2026-12-09): plan 35's edits to the agents
+        and the hook (test/helpers/plan_35_edits.py) are undone first, block by block; every other byte counts."""
         with open(os.path.join(BASELINE, "snapshot.json")) as handle:
             before = json.load(handle)["untouched_sha256"]
         now = {}
@@ -30,7 +34,10 @@ class PlanLevel(Check):
                         continue
                     rel = os.path.relpath(os.path.join(dirpath, f), path("")).replace(os.sep, "/")
                     with open(os.path.join(dirpath, f), "rb") as handle:
-                        now[rel] = hashlib.sha256(handle.read()).hexdigest()
+                        data = handle.read()
+                    if rel in PLAN_35_EDITS:
+                        data = undo_plan_35(rel, data.decode("utf-8")).encode("utf-8")
+                    now[rel] = hashlib.sha256(data).hexdigest()
         if os.path.isfile(path("GLOSSARY.md")):
             with open(path("GLOSSARY.md"), "rb") as handle:
                 now["GLOSSARY.md"] = hashlib.sha256(handle.read()).hexdigest()
