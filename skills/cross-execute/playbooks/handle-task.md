@@ -10,7 +10,7 @@ This playbook contains the universal steps that are always run for every Task th
 
 * **Never open the Verification Layer**, the Coverage Map (in a one-set project, `coverage/` and every Area folder) or the Evidence, and never run Checks (ADR 0003, ADR 0005). A hook refuses these calls. If one is refused, do not look for another way in. You learn whether your work is correct only from a judge's verdict.
   This is enforced by the hook in `cross-execute-sub-chef`, which refuses your reads, searches and edits of the layer and every command listed as running Checks. Shell commands are checked on a best-effort basis only, and the hook works only in Claude Code with a trusted project folder.
-* **Never write tests.** You may run the app and write throwaway scripts to see what your code does. Keep them in `<project root>/.cross-worktrees/scratch-<your branch with every "/" replaced by "-">/`, never commit them, and delete them before step 5.
+* **Write Builder Tests, never Checks** (ADR 0036). Write them as `tdd` does (`../../tdd/SKILL.md`): one small test, see it fail, then the code. Do this for every Actionable Item that adds or changes behavior a small fast test can reach. Changes only to wording get none. A test that is meant to pass from the start is a guard: its name contains `guard`. Keep them in the Builder Tests place from your brief, and run them with its command. Never write, open or run a Check. You may also run the app and write throwaway scripts to see what your code does. Keep them in `<project root>/.cross-worktrees/scratch-<your branch with every "/" replaced by "-">/`, never commit them, and delete them before step 5.
 * **Stay inside your worktree and your Task.** Never edit files outside the Task's file scope (in the plan's Road Map), `out of scope` or `Permissions`. Never write the plan, Sub-plan or queue files: put what they need in your report.
   The hook enforces part of this: you may edit files only under `.cross-worktrees/`, only on your entry's file list, and never the plan files. Writes made through shell commands are not enforced.
   When the work needs a file outside that file scope, or cannot be done without breaking a line of `Permissions` or `out of scope`, stop and report `needs-human`, whatever the Run Settings say.
@@ -28,6 +28,7 @@ For the Execution Agent. Spawn one fresh Execution Sub-agent (`cross-execute-sub
 * the project root, and the paths to the plan and the Sub-plan;
 * the entry id, and the id of its `with` verification entry, if there is one;
 * the plan branch, and the name of its own branch: `cross/plan-<id>-task-<n>`;
+* the Builder Tests place and its command, from the `**Builder tests:**` and `**Run builder tests:**` lines of the Layer File or the plan's Coverage Map;
 * the Run Settings it needs: judge model, judge requirements, fix attempts, the rule for undecided choices, `Task merge approval`, and the model for Verification Handlers.
 
 Before you spawn it, write its file list (`SKILL.md` step 3.2, "File lists").
@@ -86,6 +87,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    - **Entries:** T<n>: done | needs-human | failed. V<n>: done | needs-human | failed
    - **Branch:** <branch>, merged into <plan branch> at <commit>, or waiting in PR <link>, or not merged
    - **Files changed:** <list>
+   - **Builder Tests:** <each file added or changed, with what it tests, or "none" and why>
    - **Actionable Items:** <one line each: done or needs-human, then every change made to the list and why>
    - **Coverage:** <the table from `task-decompose.md` step 5>
    - **Last verdict:** <verbatim>
