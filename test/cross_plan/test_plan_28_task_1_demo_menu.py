@@ -9,6 +9,10 @@ from test.helpers.plan_28 import BUILD, SKILL, SVG, Plan28Check, other_specs, pr
 STEP_6 = ('6. **Only "enough" ends the loop.** The demo loop ends only when the user explicitly says "enough" or an '
           'explicit equivalent, such as "no more demos". Approving one demo, "ok", "yeah" or "looks good" do not end '
           'it: answer with step 5.')
+# Plan 28's own Checks, which name the old demands to look for them: the files that were in test/plan_28/.
+OWN = {"test/helpers/plan_28.py", "test/cross_plan/plan_28_practice_run.py", "test/whole_app/test_plan_28_plan_level.py",
+       "test/cross_plan/test_plan_28_task_1_demo_menu.py", "test/cross_plan/test_plan_28_task_2_nothing_undecided.py",
+       "test/cross_plan/test_plan_28_task_3_design_first.py", "test/cross_plan/test_plan_28_task_4_usable_tasks.py"}
 OLD_DEMAND = re.compile(r"at least (3|three|2|two)\b[^\n]{0,40}\b(demo )?ideas|(at least|≥)\s*\d[^\n]{0,15}new demo ideas", re.I)
 
 
@@ -42,10 +46,12 @@ class DemoMenu(Plan28Check):
         hits = []
         tests = os.path.join(ROOT, "test")
         for dirpath, dirnames, filenames in os.walk(tests):
-            dirnames[:] = [d for d in dirnames if d not in ("__pycache__", "evidence", "fixtures", "plan_28")]
+            dirnames[:] = [d for d in dirnames if d not in ("__pycache__", "evidence", "fixtures")]
             for f in filenames:
                 if f.endswith(".py"):
                     full = os.path.join(dirpath, f)
+                    if os.path.relpath(full, ROOT).replace(os.sep, "/") in OWN:
+                        continue
                     for n, line in enumerate(open(full, encoding="utf-8"), 1):
                         if OLD_DEMAND.search(line):
                             hits.append("%s:%d %s" % (os.path.relpath(full, ROOT), n, line.strip()[:100]))
