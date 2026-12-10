@@ -42,6 +42,14 @@ PY
 ```
 `b.goto(url)`, `b.eval(js)` (returns JSON values), `b.text()` (visible text), `b.scroll_to(js_expr)`, `b.screenshot(file, full_page=)`. Stable handles: the `?plan=` URL parameter, plain HTML elements (`h1`-`h3`, `table`, `iframe`, `img`, `video`, `blockquote`), visible text. Feature recipes are in `features/`.
 
+## Layer View
+
+The page of a project's tests is a file, not a server. Build it from a scratch copy, never from a folder whose Run Record you care about:
+```
+python3 skills/cross-verification/tools/show-layer <project> --no-open --out <scratch>/layer-view.html
+```
+It prints the headline and the page's path, and exits 2 with no layer, 3 when the tests are filed by plan. Open the path with `b.goto("file://<path>", settle=1)`. Stable handles: the `#layer-data` JSON block (every thing with its `sign`: `ok`, `bad`, `dk`, `eye`), the ids `tiles`, `probList`, `map`, `tbody`, `areaList`, `card`, `planSel`, `stale` and `notRun`, and the classes `sign <s>` and `word <s>` beside every sign. Open a part with `openArea('<area>')` or a click on its `tr.row`, a card with a click on an `.item`, and pick a plan by setting `planSel` and dispatching `change`. For the grayscale proof, screenshot with `document.body.style.filter='grayscale(1)'`. Opening the page must leave `git status --porcelain` and the Run Record's bytes as they were.
+
 ## Evidence
 
 Evidence goes to `test/evidence/plan-<id>/<task-n or plan>/<check>/` (git-ignored): `log.txt` with what was probed, screenshots at each point of the matching demo, and the server output. Capture the action and the resulting state (for refresh: before and after the edit). Edit only scratch copies of plans, and confirm side effects (the plan file unchanged on disk) by reading the file, not by trusting the view.
