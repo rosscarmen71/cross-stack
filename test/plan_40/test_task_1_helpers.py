@@ -29,6 +29,7 @@ RUNNER = "agents/cross-runner-chef/AGENT.md"
 SUB_CHEF = "agents/cross-execute-sub-chef/AGENT.md"
 HANDLER = "agents/cross-verification-chef/AGENT.md"
 EXEC_CHEF = "agents/cross-execute-chef/AGENT.md"
+JUDGE = "agents/cross-judge-chef/AGENT.md"
 EXECUTE = "skills/cross-execute/SKILL.md"
 TASK = "skills/cross-execute/playbooks/handle-task.md"
 FEATURE = "skills/cross-execute/playbooks/feature.md"
@@ -250,12 +251,20 @@ class AgentText(Plan40Check):
         self.lacks(body, ["started you for one `arena` or `interrogate`"], RUNNER)
 
     def test_runner_part_too_big_goes_back_to_its_builder(self):
-        """Rule 4, Sub-plan How: L22 keeps "you start no agents" and plan 35's words, and adds the sentence."""
-        head, body = self.front(RUNNER)
-        self.has(body, ["You never open the layer and never write Checks: you never write, open or run a Check, and "
-                        "you start no agents.",
-                        "If your part is too big to do well alone, say so in your Return; your builder splits it.",
-                        "You write Builder Tests in the Builder Tests place (ADR 0036)."], RUNNER)
+        """Rule 4, Sub-plan How: L22 keeps "you start no agents" and plan 35's words, and adds the sentence, in that
+        same paragraph."""
+        text = self.require(RUNNER)
+        body = text[re.match(r"^---\n.*?\n---\n", text, re.S).end():] if text.startswith("---\n") else text
+        paragraphs = [flat(p).strip() for p in re.split(r"\n\s*\n", body)]
+        l22 = [p for p in paragraphs if "you start no agents." in p]
+        self.note("paragraphs holding \"you start no agents.\": %r" % l22)
+        self.assertEqual(len(l22), 1, "%s: expected one paragraph holding \"you start no agents.\", found %d"
+                         % (RUNNER, len(l22)))
+        self.has(l22[0], ["You never open the layer and never write Checks: you never write, open or run a Check, and "
+                          "you start no agents.",
+                          "If your part is too big to do well alone, say so in your Return; your builder splits it.",
+                          "You write Builder Tests in the Builder Tests place (ADR 0036)."],
+                 RUNNER + " L22 (the paragraph with \"you start no agents.\")")
 
     def test_guard_runner_still_cannot_start_agents_and_carries_the_hook(self):
         """Rule 4, plan How: its frontmatter, hook line and `disallowedTools: Agent` do not change."""
@@ -264,6 +273,18 @@ class AgentText(Plan40Check):
         self.assertRegex(head, r"(?m)^disallowedTools: Agent$", "expected `disallowedTools: Agent` in %s" % RUNNER)
         self.assertIn('cross-guard-verification-layer.py" cross-runner-chef', head,
                       "expected the hook line for cross-runner-chef in %s" % RUNNER)
+
+    def test_guard_the_judge_starts_no_agents(self):
+        """Rule 3: "The judge starts none." `cross-judge-chef` keeps `Agent` in `disallowedTools`, has no `Agent` in
+        `tools`, and still tells the judge it starts no agents."""
+        head, body = self.front(JUDGE)
+        self.note(head)
+        fields = dict((k.strip(), v.strip()) for k, v in re.findall(r"(?m)^(\w+):(.*)$", head))
+        blocked = [t.strip() for t in fields.get("disallowedTools", "").split(",")]
+        tools = [t.strip() for t in fields.get("tools", "").split(",")]
+        self.assertIn("Agent", blocked, "expected `Agent` in the `disallowedTools` of %s, found: %r" % (JUDGE, blocked))
+        self.assertNotIn("Agent", tools, "expected no `Agent` in the `tools` of %s, found: %r" % (JUDGE, tools))
+        self.assertIn("You start no agents.", body, "expected \"You start no agents.\" in %s, found none" % JUDGE)
 
     def test_sub_chef_may_start_helpers_as_cross_runner_chef(self):
         """Rule 3, Sub-plan How: `cross-execute-sub-chef` L22 word for word."""
@@ -350,6 +371,20 @@ class HandleTask(Plan40Check):
     def parts(self):
         return self.item(4, "Hand out parts.")
 
+    def report_block(self):
+        """The lines, stripped, of the fenced block of step 5.4 ("4. **Report**"), up to step 5's next numbered item."""
+        body = section(self.require(TASK), r"^5\. Wrap Up$", 3)
+        self.assertIsNotNone(body, "%s has no step `5. Wrap Up`" % TASK)
+        lines = body.splitlines()
+        start = next((i for i, l in enumerate(lines) if re.match(r"^4\. \*\*Report\*\*", l)), None)
+        self.assertIsNotNone(start, "expected step 5.4 `4. **Report**` in %s, found none" % TASK)
+        end = next((i for i in range(start + 1, len(lines)) if re.match(r"^\d+\. ", lines[i])), len(lines))
+        fences = [i for i in range(start + 1, end) if lines[i].strip().startswith("```")]
+        self.assertGreaterEqual(len(fences), 2, "expected a fenced report block in step 5.4 of %s" % TASK)
+        block = [l.strip() for l in lines[fences[0] + 1:fences[1]]]
+        self.note("step 5.4 report block:\n" + "\n".join(block))
+        return block
+
     def expect(self, text, needles, where, literal=()):
         absent = []
         for n in literal:
@@ -381,8 +416,9 @@ class HandleTask(Plan40Check):
 
     def test_guard_every_agent_a_builder_starts_is_one_of_three_kinds(self):
         """Task spec rule "Every agent a builder starts" and rule 3: the builder's texts name no other agent type."""
+        # Agent type names are matched case for case, so `plan` (a kind of entry) is not taken for the `Plan` agent.
         others = re.compile(r"`(general-purpose|Explore|Plan|claude|cross-execute-chef|cross-research-chef)`|"
-                            r"\b(general-purpose|Explore) (agent|sub-agent)", re.I)
+                            r"(?i:\b(general-purpose|Explore) (agent|sub-agent))")
         found = []
         for rel in (TASK, FEATURE, BUG_FIX, REFACTOR, SUB_CHEF):
             text = self.require(rel)
@@ -457,28 +493,29 @@ class HandleTask(Plan40Check):
         self.expect(self.parts(), [
             r"side by side", r"\b3 to 5\b", r"not a limit",
             r"refuse[sd]? to start[^.]*(yourself|itself)|(yourself|itself)[^.]*refuse[sd]? to start",
-            r"never skipped for lack of a place|it waits"], "%s step 3 item 4" % TASK)
+            r"never skipped for lack of a place[^.]*\bit waits\b"], "%s step 3 item 4" % TASK)
 
     def test_step_3_a_part_too_big_an_undone_part_and_a_conflict(self):
         """Rule 4 and the Sub-plan's Other Specs: a part too big comes back; an undone part leaves its branch unmerged
         and is deleted; a conflicting merge follows merge.md and is noted for road map evolution."""
         self.expect(self.parts(), [
-            r"too big", r"unmerged|not merged|without merging", r"delet\w+ (it|the branch|its branch)|`git branch -D`",
+            r"too big[^.]*\bsplit\w*\b[^.]*\bagain\b[^.]*\bor\b[^.]*\b(yourself|itself)\b",
+            r"unmerged|not merged|without merging", r"delet\w+ (it|the branch|its branch)|`git branch -D`",
             r"conflict[^.]*`?\.?/?merge\.md`?", r"Notes for road map evolution"], "%s step 3 item 4" % TASK)
 
     def test_step_3_a_big_search_goes_to_one_read_only_lookup_helper(self):
         """Rule 5 and 6, Task spec Behavior 4: item 5, a `cross-runner-chef` working read-only in your worktree."""
-        self.expect(self.item(5, "A big search"), [r"lookup helper", r"`cross-runner-chef`", r"read-only",
-                                                   r"in your (own )?worktree", r"quick lookup[^.]*yourself"],
-                    "%s step 3 item 5" % TASK)
+        self.expect(self.item(5, "A big search"), [r"\b(one|a single|only one) lookup helper", r"`cross-runner-chef`",
+                                                   r"read-only", r"in your (own )?worktree",
+                                                   r"quick lookup[^.]*yourself"],
+                    "%s step 3 item 5" % TASK, literal=[HELPERS_PRINCIPLE])
 
     def test_report_has_the_helpers_line(self):
         """Rule 12, Task spec Behavior 3: step 5.4's report gains the line, word for word."""
-        body = section(self.require(TASK), r"^5\. Wrap Up$", 3) or ""
-        lines = [l.strip() for l in body.splitlines()]
-        self.note("\n".join(l for l in lines if l.startswith("- **")))
+        lines = self.report_block()
         self.assertIn('- **Helpers:** <one line each: part · worktree · merged at <commit> or what was left undone, or '
-                      '"none">', lines, "expected the `Helpers` line in the report of step 5.4 of %s" % TASK)
+                      '"none">', lines, "expected the `Helpers` line in the report block of step 5.4 of %s, found: %r"
+                      % (TASK, lines))
         self.assertIn("Helpers", self.parts(), "expected step 3 item 4 to say what goes in the report's `Helpers` line")
 
 

@@ -9,6 +9,20 @@ from test.plan_35 import BASELINE, Plan35Check
 START = r"^(\s*)(\d+\.|\*|-) "
 
 
+def indexes_between(lines, first, last):
+    """The index of every line from the first line matching `first` up to (not including) the next line matching
+    `last`."""
+    out, inside = [], False
+    for index, line in enumerate(lines):
+        if inside and re.search(last, line):
+            break
+        if not inside and re.search(first, line):
+            inside = True
+        if inside:
+            out.append(index)
+    return out
+
+
 def lines_between(text, first, last):
     """Every line of text from the first line matching `first` up to (not including) the next line matching `last`."""
     out, inside = [], False
@@ -73,7 +87,9 @@ NAMED = {
 }
 
 # Altered for plan 40 (Task 40.1): plan 40's Permissions let this guard allow the old lines that plan/plan-40/task-1.md
-# (Current Delta and How) replaces, and nothing else, so it holds every other line as before. Found by what they say.
+# (Current Delta and How) replaces, and nothing else, so it holds every other line as before. Found by what they say,
+# except ("place", first, last): a block allowed by its place in the file, never by its text, so a line elsewhere with
+# the same text as one of the block's lines stays held, and a held line cannot hide inside the block's new version.
 PLAN_40_TASK_1 = {
     "README.md": [r"^\| An `arena` or `interrogate` agent a Sub-agent starts",           # the "Who does what" row
                   r"cross-runner-chef/\s+arena and interrogate agents"],                # the folder line
@@ -85,7 +101,7 @@ PLAN_40_TASK_1 = {
         r"^cross-runner-chef\s+an agent an Execution Sub-agent starts",                 # the docstring's runner lines
         r"^\s+Same rules as cross-execute-sub-chef\. Claude Code does not apply",
         r"^\s+an agent's hook to the agents it starts, so these carry their own\.",
-        ("between", r"^def load_file_list\(", r"^def on_file_list\(")],                  # one rule in load_file_list
+        ("place", r"^def load_file_list\(", r"^def on_file_list\(")],                    # one rule in load_file_list
     "skills/cross-execute/SKILL.md": [r"^\* \*\*Parallel entries\.\*\*"],
     "skills/cross-execute/playbooks/handle-task.md": [r"^\* \*\*One agent of your own at a time\.\*\*"],
     "skills/cross-execute/playbooks/feature.md": [r"^\*\*You own the design\. Plan, review, verify\.\*\*",
@@ -119,8 +135,18 @@ class PlanLevel(Plan35Check):
                 old, new = [re.sub(r"^\d+\. ", "<n>. ", l) for l in old], [re.sub(r"^\d+\. ", "<n>. ", l) for l in new]
             allowed = set()
             for rule in named:
-                if isinstance(rule, tuple):
+                if isinstance(rule, tuple) and rule[0] == "between":
                     allowed |= set(lines_between(old_text, rule[1], rule[2]))
+            # A ("place", ...) block may go or change by its place: its old lines are set aside, and its new lines keep
+            # no held line.
+            places = [r for r in named if isinstance(r, tuple) and r[0] == "place"]
+            old_place = {i for r in places for i in indexes_between(old, r[1], r[2])}
+            new_place = {i for r in places for i in indexes_between(new, r[1], r[2])}
+            missing_place = [r for r in places if not indexes_between(old, r[1], r[2])]
+            self.assertEqual(missing_place, [], "%s: expected each named block in the old file, found none for %r"
+                             % (rel, missing_place))
+            old = [l for i, l in enumerate(old) if i not in old_place]
+            new = [None if i in new_place else l for i, l in enumerate(new)]
             gone = missing_in_order(old, new)
             unnamed = [l for l in gone if l.strip() and l not in allowed
                        and not any(isinstance(r, str) and re.search(r, l) for r in named)]
