@@ -2,8 +2,7 @@
 usable Tasks, the /cross-design offer).
 
 The exact text each Task adds is read from the `Other Specs` of its Sub-plan (plan/plan-28/task-<n>.md), so the
-Checks compare the skill with the approved words, not with a copy typed here. Prose edits that `Other Specs`
-describes in a sentence rather than quotes are listed in PROSE."""
+Checks compare the skill with the approved words, not with a copy typed here."""
 import collections
 import os
 import re
@@ -25,12 +24,9 @@ SVG = "docs/images/principle-demonstrate-understanding.svg"
 
 CHANGED = [SKILL, PLAN_TEMPLATE, SUB_TEMPLATE, WORKFLOW, PLAN_FILES, PRINCIPLES_DOC, BUILD]
 
-# Every file plan 28 may change outside test/ (Road Map file scopes and the plan's Must-have 4).
 FILE_SCOPE = sorted(CHANGED + [SVG])
-# Old tests the plan's What Changes From Before lists.
 OLD_TESTS = ["test/plan_1/test_plan_level.py", "test/plan_2/test_plan_level.py",
              "test/plan_2/test_task_4_cross_plan.py", "test/plan_3/test_task_3_samples.py"]
-# Files under skills/cross-plan/ that plan 28 changes. Used by plan 1's guard.
 CROSS_PLAN_DELTA = [SKILL, PLAN_TEMPLATE, SUB_TEMPLATE]
 
 Passage = collections.namedtuple("Passage", "task file text inline")
@@ -50,7 +46,6 @@ PRINCIPLE_ENTRIES = {
         "is Settled Work: tidying the user agreed to is a Task of its own, and goes first.",
 }
 
-# Lines of the files before the build that the plan replaces, by file and the start of the old line.
 REPLACED = {
     SKILL: [
         "Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-prefer-visual-explanation`.",
@@ -83,7 +78,7 @@ REPLACED = {
 
 
 def without_replaced(lines, rel):
-    """lines with the first line that starts with each REPLACED prefix of rel removed. Only the first goes, because
+    """Only the first line matching each REPLACED prefix goes, because
     4.4's "For each `Task`, in id order:" is replaced and 6.3's identical line is kept."""
     lines = list(lines)
     for prefix in REPLACED[rel]:
@@ -93,7 +88,6 @@ def without_replaced(lines, rel):
     return lines
 
 
-# The `Principles:` lines the How extends, as (the line before the build, the rule added at its end).
 PRINCIPLES_ADDED = [
     ("Principles: `principle-demonstrate-understanding`, `principle-exhaust-the-design-space`, `principle-prefer-visual-explanation`.",
      "principle-ask-only-real-choices"),
@@ -106,7 +100,6 @@ PRINCIPLES_ADDED = [
 ]
 PRINCIPLES_LINES = [old[:-1] + ", `%s`." % rule for old, rule in PRINCIPLES_ADDED]
 
-# Edits `Other Specs` states in a sentence, as (task, file, the full line after the build).
 PROSE = [
     (1, PRINCIPLES_DOC, 'In cross-plan this is the demo menu: only good, clearly different ideas, then after each '
                         'approved demo any new ones and "another, or enough?".'),

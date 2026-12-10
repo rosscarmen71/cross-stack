@@ -10,7 +10,7 @@ Before anything else, read `principle-work-like-a-professional` in full, print `
 
 ## Goal
 
-Turn the user's question into one best-practice report backed by sources. Check the request, then hand a fixed five-item brief to the Research Agent (`cross-research-chef`), which runs `method.md` in the background and lays out the report with `template.md`. Pass its report on unchanged, and save it only when asked.
+Turn the user's question into one best-practice report backed by sources. Check the request, then hand a fixed five-item brief to the Research Agent (`cross-research-chef`), which runs `method.md` in the background and lays out the report with `template.md`. Give the key points in chat and open the report as a Report Page, as `/cross-research` step 7 does, and save it only when asked.
 
 Paths below are relative to this file's real location (resolve the symlink first).
 
@@ -20,7 +20,7 @@ Paths below are relative to this file's real location (resolve the symlink first
 * **At most one question before starting.** Ask only when it is unclear what the research is for, or when there is nothing to look up. The Research Agent never asks the user.
 * **At most one offer of another skill**, before the research starts. A no runs what was typed, with no second offer in this chat. Never open the other skill without a yes.
 * **A fixed brief, passed inline.** Exactly the five items of step 3, in that order, inside the spawn prompt. Never write a brief file, and never list project files for the Research Agent to explore: what it needs is pasted in.
-* **Not saved unless asked.** No file is written unless the user said to save it. Saved research stays on this computer: `research/` is in `.git/info/exclude`, and no tracked file such as `.gitignore` changes.
+* **Not saved unless asked.** No file is written in the project unless the user said to save it, when asking or later with "save that". Until then the report and its page are only in the system's temp folder. Saved research stays on this computer: `research/` is in `.git/info/exclude`, and no tracked file such as `.gitignore` changes.
 
 ## 1. Read The Request
 
@@ -72,6 +72,6 @@ STEPS:
 ## 4. Pass On The Report
 
 STEPS:
-1. **Paste its final message unchanged** into the chat. Never summarise, shorten or reword it.
-2. **When the report was saved**, check the file exists at the save path. Then say in one line where it is, and that git skips `research/` on this computer only, so it never reaches GitHub.
+1. **Paste its final message unchanged** into the text file of `/cross-research` step 7 (`../cross-research/SKILL.md`), and follow that step as for a person: the Report Page opens by itself, and the chat gets the key points, ending with the page's link. "save that" later in the chat saves the text and the page as that step says.
+2. **When the report was saved**, check the file and its page exist at the save path. Then say in one line where they are, and that git skips `research/` on this computer only, so it never reaches GitHub.
 3. **When the report shows the request was really one choice, or needed several kinds of research**, and nothing was offered in step 1, end with the offer of step 1, once.

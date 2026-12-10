@@ -190,10 +190,11 @@ The Research Agent (`cross-research-chef`) follows this file for every part of e
 
 When sources disagree and both sides could be right under different conditions (step 9, outcome 4), each side is a camp. Every kind of research shows camps the same way, so the camps can be read side by side.
 
-* When picking the other camp would change what the user does, explain each camp in full with these seven parts, in this order:
+* When picking the other camp would change what the user does, explain each camp in full with these seven parts, in this order, after its drawing block (`## Drawing Block`):
 
   ```md
   **Camp <n>: <a short name>**
+  <its drawing block>
   - How it works: <what the camp does>
   - Why they do it: <its reasons, by Finding id>
   - Good when · bad when: <the cases it fits, and the cases it does not>
@@ -205,6 +206,27 @@ When sources disagree and both sides could be right under different conditions (
 
 * When picking either camp changes little for the user, give the disagreement one line and a link. Leave no camp out.
 * A camp's reason is never only "most people do it" or "it is better".
+
+## Drawing Block
+
+A drawing block is a short plain-text picture of how one camp works. The Report Page draws it, and the saved `.md` still reads well without it being drawn.
+
+* **Who gets one.** Every camp explained in full, the one way when nearly everyone agrees, each way of an `options` section, and each direction when brainstorming. It comes first, before the text it draws. A disagreement given one line, a one-fact answer and a part where hardly anyone has written about it get no drawing block.
+* **How it is written.** A fenced block opened with ```` ```drawing <kind> ````, where the kind is one of exactly these four:
+  * `steps`: things that happen in order, such as signing in. One line of items joined by `->`.
+  * `tree`: how things are arranged, such as folders or menus. One item per line, indented by two spaces per level.
+  * `before-after`: what a change does. Exactly two lines, the first starting `before:` and the second `after:`.
+  * `screen`: what someone sees, such as a page or a form. One line per row, with each box written as `[ text ]`.
+* **What it shows.** Only what that camp's "How it works" says, never anything new.
+* **One kind per disagreement.** Every camp of one disagreement, every way of one `options` section and every direction of one brainstorm uses the same kind, so they can be compared line by line.
+
+````md
+**Camp 1: Passkeys first**
+```drawing steps
+Tap "Sign in" -> Fingerprint -> Signed in
+```
+- How it works: The phone or laptop keeps a secret key, and checks it whenever you unlock with your fingerprint.
+````
 
 ## Checks
 
@@ -220,6 +242,7 @@ Before returning the part, check every line below. Fix the part until each holds
 - [ ] Every recommendation and decision line names by id every Finding it rests on, and each of those has ≥ 2 independent sources. Single-source Findings appear only as context.
 - [ ] Every conflict between sources is shown as `⚖ Sources disagree`, with both sides, their sources and the stronger side with a reason.
 - [ ] Sides that could both be right under different conditions are shown as camps with the camp block, not as a conflict.
+- [ ] Every camp, way or direction explained in full starts with a drawing block of one of the four kinds, written as `## Drawing Block` says, and all of one disagreement use the same kind.
 - [ ] When people could disagree about the part's topic, or you were unsure, one camp-hunter ran on the other model and saw only the claims. For a plain fact, none ran.
 - [ ] No recommendation rests only on a company selling the thing it recommends.
 - [ ] Every word a newcomer would not know is explained where it is first used.

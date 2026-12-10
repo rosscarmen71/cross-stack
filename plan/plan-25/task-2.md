@@ -1,6 +1,6 @@
 # Sub-plan: Is this a mess?
 
-**plan-id:** 25  ·  **task-id:** 25.2  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 25  ·  **task-id:** 25.2  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

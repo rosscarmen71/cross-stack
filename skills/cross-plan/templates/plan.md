@@ -11,10 +11,16 @@
 * `writing in progress`: the plan is not completed being written, you are currently in the process of writing the plan or creating the demos and verification specifications.
 * `draft`: the plan is done being written, but has not been approved to be acted upon yet.
 * `approved`: the plan has been approved and may be acted upon.
+* `queued`: the user asked to run it, and it has to wait for a plan it needs or for a plan being built that edits the same file.
 * `in progress`: one or more agents (or a person) are currently working to fulfill the plan. 
 * `paused`: the plan was previously `in progress`, however, progress has been put on hold for the time being. The plan has had some work towards it, but is not complete and is not currently being worked on.
 * `done`: the plan has been fully executed and approved by the user as being completed, meaning that all of the requirements have successfully been met.
 * `discarded`: the plan is no longer wanted. All progress towards the plan, user or agent wise should be halted and not resumed.
+
+## Depends-on Plans
+- plan <id> (<title>): <why it is needed>
+
+>Note: the `depends-on plans` field lists, one line per plan as `- plan <id> (<title>): <why it is needed>`, every plan whose output this plan uses and every plan the user names, or says `- none`. Plans that only edit the same files never go on it. `/cross-execute` builds this plan only once every plan listed is `done` in main. A line about a dropped plan is struck through once answered: `- ~~plan <id> (<title>)~~: dropped on <date>. <answer>.` Approving the plan approves this list. The rules are in `skills/cross-plan/plans-that-wait.md`.
 
 ## Goal
 <description>
@@ -49,6 +55,18 @@
 - <spec> or <rule> or <demo> etc.
 
 > Note: the `final verification` sub field of the `final state` field should contain a list of paths to demos of the final global state, explicit rules that defined the intended final state and any other form of specification defining what the final state after the request is met should look like. These are basically all the parameters that are needed to create a verification later once the execution agent passes over this plan.
+
+
+
+## Skill Runs
+| Skill | Requests | Before the build | After the build | Breaking a Non-negotiable | Runs | Judge answers |
+|---|---|---|---|---|---|---|
+| `/<name>` | normal, hard, hold back | <3, or 0 if the skill does not exist yet> | 3 | <1 per Non-negotiable its runs check> | <runs> | <twice the runs> |
+| **Total** | | | | | **<runs>** | **<judge answers>** |
+
+Each request that fails adds 5 runs once the skill is fixed. Results still current from an earlier build are reused and cost nothing.
+
+>Note: the `skill runs` field is this table, or `none` when no `final verification` item ends with `(skill run: /<name>)`. Each skill or agent those items name gets one row, counted once however many items name it: 3 runs after the build, 3 before it if the skill exists today, and 1 per Non-negotiable its runs check. Judge answers are twice the runs. An item that only checks a skill's text is not a skill run, and a research skill adds 0 runs while research is switched off. The count is runs and judge answers only, never minutes or money. `/cross-plan` recounts it whenever the `final verification` changes and repeats the totals in the final approval question.
 
 
 
@@ -91,3 +109,8 @@
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for. `After this you can` is one line on what the user can use or see once the `Task` is done.
 
 ### Road map evolution
+
+
+## New Words And Decisions
+
+>Note: the `new words and decisions` field holds the exact text of every glossary entry and decision record settled while this plan is written, added by `domain-modeling`. A glossary entry is headed `### Glossary: <Term> (new)` or `(changed)` and holds the full entry in the format of `skills/domain-modeling/GLOSSARY-FORMAT.md`. A decision record is headed `### Decision record (new)` and holds the full record in the format of `skills/domain-modeling/ADR-FORMAT.md`, with no number. `GLOSSARY.md` and `docs/adr/` change only when the built plan is merged. Leave the section empty when nothing was settled.

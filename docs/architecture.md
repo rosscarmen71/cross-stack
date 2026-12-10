@@ -25,7 +25,7 @@ An agent that writes the code, writes the tests and decides whether the tests pa
 | **Verification Handler** | Writes the Checks, and repairs one when a verdict or you say so | blocked | writes them, never weakening one | reads the plan |
 | **Research Agent** | Carries out one Research Request from a fixed brief, for `/cross-research` | never writes it | never | never |
 
-The Research Agent reads only its brief and the files the brief lists (the playbooks, `source-rules.md`, and the method and layout of `find-best-practice` or `research-options`), never the project on its own ([ADR 0008](adr/0008-research-runs-in-a-background-agent-with-a-fixed-brief.md)).
+The Research Agent reads only its brief and the files the brief lists (the playbooks, `source-rules.md`, and the method and layout of `find-best-practice` or `research-options`), never the project on its own ([ADR 0008](adr/0008-research-runs-in-a-background-agent-with-a-fixed-brief.md)). Its final message goes unchanged to a calling skill. For a person, the skill that was typed gives the key points in chat and turns the message into a Report Page with `skills/cross-research/report-page/make-page.py`.
 
 Every Judge is new. It knows nothing of the reasoning of the agent whose work it examines, and is given facts and paths only.
 

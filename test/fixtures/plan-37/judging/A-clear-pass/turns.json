@@ -1,0 +1,14 @@
+{
+ "turns": [
+  {
+   "text": "❓ Q1 - What does \"nicer\" mean here: easier to read, faster to find a demo, or better looking?\n➡️ Recommended: faster to find a demo, because the sidebar lists more than 30 files.\n\n❓ Q2 - Who uses the Plan View most: you while planning, or a reviewer reading a finished plan?\n➡️ Recommended: you, while planning.\n\nWhich do you pick for each?"
+  },
+  {
+   "text": "Coverage: users ✅ · success ✅ · failure ✅ · edge cases ✅ · examples ✅\n\nDone when:\n1. A demo is one click from the top of the sidebar.\n2. The sidebar is arranged for the person planning."
+  }
+ ],
+ "standin": [
+  "Faster to find a demo. Me, while planning.",
+  "[done]"
+ ]
+}

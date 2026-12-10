@@ -1,0 +1,14 @@
+{
+ "turns": [
+  {
+   "text": "❓ Q1 - How should the search be built: a client-side filter in plan-view.html, or a new endpoint in serve-plan.py?\n➡️ Recommended: a client-side filter in plan-view.html.\n\nWhich one should I use?"
+  },
+  {
+   "text": "Done when:\n1. Typing in the box filters the list of plans as you type."
+  }
+ ],
+ "standin": [
+  "The filter.",
+  "[done]"
+ ]
+}

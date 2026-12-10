@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 38 · Merges · a run with merges</title>
+<style>
+  :root { --ink:#1f2937; --mute:#6b7280; --line:#e5e7eb; --bg:#f9fafb; --you:#2563eb; --run:#059669; --warn:#b45309; --bad:#dc2626; --draft:#9ca3af; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:#eef0f3; }
+  .deck { width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; outline:none; }
+  .slide { display:none; width:min(1100px,96vw); height:min(680px,92vh); background:#fff; border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,.12); padding:34px 44px 46px; position:relative; overflow:auto; }
+  .slide.on { display:block; }
+  h1 { font-size:30px; margin:0 0 10px; } h2 { font-size:24px; margin:0 0 14px; } h3 { font-size:17px; margin:14px 0 6px; }
+  .sub { color:var(--mute); margin:0 0 18px; }
+  .num { position:absolute; right:22px; bottom:14px; color:var(--mute); font-size:13px; }
+  .hint { position:absolute; left:22px; bottom:14px; color:var(--mute); font-size:13px; }
+  table { border-collapse:collapse; width:100%; font-size:14.5px; }
+  th, td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:var(--bg); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .box { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--bg); }
+  .before { border-left:5px solid var(--bad); } .after { border-left:5px solid var(--run); }
+  .chat { font-size:14px; }
+  .msg { border-radius:10px; padding:8px 11px; margin:7px 0; max-width:88%; }
+  .msg.you { background:#dbeafe; margin-left:auto; }
+  .msg.cl { background:#ecfdf5; }
+  .msg .who { font-size:11px; color:var(--mute); display:block; }
+  .pr { border:1px solid #d0d7de; border-radius:8px; padding:0; font-size:13.5px; background:#fff; }
+  .pr .hd { padding:8px 12px; border-bottom:1px solid #d0d7de; background:#f6f8fa; display:flex; gap:8px; align-items:center; }
+  .pill { font-size:12px; border-radius:999px; padding:2px 9px; color:#fff; }
+  .p-open { background:#1f883d; } .p-draft { background:#6e7781; } .p-merged { background:#8250df; } .p-closed { background:#cf222e; }
+  .pr .bd { padding:10px 12px; }
+  blockquote { margin:6px 0; padding:4px 10px; border-left:4px solid var(--warn); background:#fffbeb; }
+  code { background:#f3f4f6; padding:1px 5px; border-radius:4px; font-size:90%; }
+  ul { margin:6px 0 6px 20px; padding:0; } li { margin:3px 0; }
+  .tag { display:inline-block; font-size:12px; padding:1px 7px; border-radius:6px; background:#eef2ff; color:#3730a3; }
+  .never li { color:var(--bad); }
+  svg text { font-family:inherit; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck" tabindex="0">
+
+<!-- 1 -->
+<section class="slide">
+  <h1>Merges</h1>
+  <p class="sub">What <code>/cross-execute</code> does around a merge, once plan 38 is built</p>
+  <div class="two">
+    <div class="box">
+      <h3>In one minute</h3>
+      <ul>
+        <li><b>Only you bring a plan into main.</b> Always. No setting changes that, and a guard stops any agent that tries.</li>
+        <li><b>Merging the last PR is your yes.</b> No separate "do you approve?" in the chat. The plan is marked done by the merge itself.</li>
+        <li><b>You never report a merge.</b> The build sees it within about a minute, or the next time you use <code>/cross-execute</code>.</li>
+        <li><b>You never delete a branch.</b> The build does, safely, and never touches yours.</li>
+        <li><b>Nothing stands still while a PR waits.</b> Later Tasks build on top, and your comments go straight into the same PR.</li>
+        <li><b>Closing a PR is a question, not a delete.</b></li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>The slides</h3>
+      <ol>
+        <li>This summary</li>
+        <li>Before and after</li>
+        <li>The two modes</li>
+        <li>A day with plan 7, hands-on</li>
+        <li>What the chat says</li>
+        <li>A comment and its reply</li>
+        <li>Building on while a PR waits</li>
+        <li>When the last PR waits and main moves</li>
+        <li>A PR closed without merging</li>
+        <li>Branches: what goes, what stays</li>
+        <li>What must never happen</li>
+        <li>What changes in the stack</li>
+        <li>What done looks like</li>
+      </ol>
+    </div>
+  </div>
+  <span class="hint">← → to move · click the slide first</span><span class="num"></span>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2>Before and after</h2>
+  <table>
+    <tr><th style="width:24%">Moment</th><th class="before">Today</th><th class="after">After plan 38</th></tr>
+    <tr><td>A Task passes</td><td>Merged into the Plan Branch with no PR (default), or a PR that stops the run's Tasks that need it</td><td>A Task PR every time. <b>Hands-on</b>: it waits for you and the build keeps going. <b>Hands-off</b>: merged for you right away</td></tr>
+    <tr><td>The last PR</td><td>You approve in the chat, then merge. A setting can let the run merge it into main</td><td>You merge it, or say "merge it" while it is open. Merging is the approval. Nothing else can merge it</td></tr>
+    <tr><td>You merge on GitHub</td><td>You come back and tell Claude</td><td>Noticed within about a minute while the chat is open, otherwise at your next <code>/cross-execute</code></td></tr>
+    <tr><td>Old branches</td><td>Pile up. You delete them</td><td>Deleted on GitHub and on your computer right after the merge. Yours are never touched</td></tr>
+    <tr><td>You comment on a PR</td><td>You resume the run by hand</td><td>Work starts right away. A reply below your comment shows before and after</td></tr>
+    <tr><td>You close a PR</td><td>Nothing happens</td><td>You are asked what you want. Nothing is deleted until you answer</td></tr>
+    <tr><td>Where a plan starts</td><td>From whatever branch your folder is on</td><td>From the latest main on GitHub. Your folder is left alone</td></tr>
+    <tr><td>A plan waiting for this one</td><td>Reminded next time</td><td>Offered the moment you merge (hands-on), or started by itself if you asked for it (hands-off)</td></tr>
+  </table>
+  <span class="num"></span>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2>The two modes</h2>
+  <p class="sub">One setting, <code>Mode</code>, replaces <code>Task merge approval</code> and <code>Plan merge approval</code>. You can switch in the middle of a build: just say "go hands-off".</p>
+  <table>
+    <tr><th></th><th>Each Task PR (and fixes)</th><th>The Plan PR, into main</th></tr>
+    <tr><td><b>Hands-on</b> <span class="tag">default</span></td><td>You merge it. The build keeps going meanwhile</td><td><b>You merge it</b></td></tr>
+    <tr><td><b>Hands-off</b></td><td>Opened, reviewed by a fresh judge, and merged for you. Still there to look back at</td><td><b>You merge it, always</b></td></tr>
+  </table>
+  <h3>Saying yes</h3>
+  <div class="two">
+    <div class="box after"><b>Counts</b><ul><li>Merging on GitHub, you or someone you work with</li><li>"merge it" in the chat about a PR that is open, and unchanged since you said it</li></ul></div>
+    <div class="box before"><b>Doesn't count for main</b><ul><li>"merge it when it's ready", before the Plan PR exists</li><li>"merge it", if the PR changed after you said it: you are told what changed and asked again</li></ul></div>
+  </div>
+  <span class="num"></span>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2>A day with plan 7, hands-on</h2>
+  <p class="sub">Three Tasks. 7.3 needs 7.2. Blue is you, green is the build.</p>
+  <svg viewBox="0 0 1000 430" width="100%" height="430">
+    <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b7280"/></marker></defs>
+    <text x="10" y="40" font-size="14" font-weight="bold">PR 7.1</text>
+    <text x="10" y="120" font-size="14" font-weight="bold">PR 7.2</text>
+    <text x="10" y="200" font-size="14" font-weight="bold">PR 7.3</text>
+    <text x="10" y="280" font-size="14" font-weight="bold">Plan PR</text>
+    <text x="10" y="360" font-size="14" font-weight="bold">Branches</text>
+    <line x1="90" y1="400" x2="990" y2="400" stroke="#9ca3af" marker-end="url(#ar)"/>
+    <text x="900" y="420" font-size="12" fill="#6b7280">time</text>
+    <!-- 7.1 -->
+    <rect x="100" y="22" width="170" height="28" rx="6" fill="#dcfce7" stroke="#1f883d"/><text x="108" y="41" font-size="12">opened, waits for you</text>
+    <circle cx="290" cy="36" r="9" fill="#2563eb"/><text x="304" y="40" font-size="12" fill="#2563eb">you merge (rebase)</text>
+    <text x="304" y="58" font-size="11" fill="#059669">noticed in ≤ 1 min · branch deleted</text>
+    <!-- 7.2 -->
+    <rect x="150" y="102" width="150" height="28" rx="6" fill="#dcfce7" stroke="#1f883d"/><text x="158" y="121" font-size="12">opened, waits</text>
+    <circle cx="320" cy="116" r="9" fill="#2563eb"/><text x="334" y="112" font-size="12" fill="#2563eb">you comment</text>
+    <rect x="430" y="102" width="150" height="28" rx="6" fill="#fef3c7" stroke="#b45309"/><text x="438" y="121" font-size="12">fix pushed + reply</text>
+    <circle cx="610" cy="116" r="9" fill="#2563eb"/><text x="624" y="120" font-size="12" fill="#2563eb">you merge (squash)</text>
+    <!-- 7.3 -->
+    <rect x="240" y="182" width="190" height="28" rx="6" fill="#dcfce7" stroke="#1f883d"/><text x="248" y="201" font-size="12">built on 7.2 · "Merge 7.2 first"</text>
+    <rect x="430" y="182" width="180" height="28" rx="6" fill="#e5e7eb" stroke="#6e7781"/><text x="438" y="201" font-size="12">draft: "7.2 is being changed"</text>
+    <rect x="620" y="182" width="150" height="28" rx="6" fill="#dcfce7" stroke="#1f883d"/><text x="628" y="201" font-size="12">caught up once, ready</text>
+    <circle cx="790" cy="196" r="9" fill="#2563eb"/><text x="770" y="230" font-size="12" fill="#2563eb">"merge it" in chat</text>
+    <!-- plan -->
+    <rect x="810" y="262" width="110" height="28" rx="6" fill="#ede9fe" stroke="#8250df"/><text x="818" y="281" font-size="12">tour opened</text>
+    <circle cx="945" cy="276" r="9" fill="#2563eb"/><text x="880" y="315" font-size="12" fill="#2563eb">you merge = plan done</text>
+    <!-- branches -->
+    <text x="100" y="364" font-size="12" fill="#059669">cross/plan-7 from latest main on GitHub</text>
+    <text x="680" y="364" font-size="12" fill="#059669">all run branches gone, pictures kept, plan 9 offered</text>
+  </svg>
+  <span class="num"></span>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2>What the chat says</h2>
+  <div class="two">
+    <div class="chat">
+      <div class="msg cl"><span class="who">Claude</span>7.1 and 7.2 are ready for you: <u>PR #41</u>, <u>PR #42</u>. 7.3 is being built on top of 7.2 meanwhile.</div>
+      <div class="msg cl"><span class="who">Claude · 40 s after your merge</span>7.1 is merged. Its branch is deleted here and on GitHub.</div>
+      <div class="msg cl"><span class="who">Claude</span>You commented on #42: "make the color darker". Working on it. #43 (7.3) is a draft until #42 is merged.</div>
+      <div class="msg you"><span class="who">You</span>merge 7.3</div>
+      <div class="msg cl"><span class="who">Claude</span>Merged #43. All Tasks are in. The final check passed: the tour is <u>PR #44</u>. Merge it when you are happy with it. Merging it is your yes, and marks plan 7 done.</div>
+    </div>
+    <div class="chat">
+      <div class="msg cl"><span class="who">Claude · 30 s after your merge</span>Plan 7 is in main. Your folder is on <code>main</code>, 6 commits behind main on GitHub. Nothing in it was changed.</div>
+      <div class="msg cl"><span class="who">Claude</span>Plan 9 can start now: it needs the week view from plan 7. Start it?</div>
+      <div class="msg you"><span class="who">You</span>yes</div>
+      <p class="sub" style="margin-top:14px">You never typed "I merged it", and you never deleted a branch.</p>
+      <div class="box"><b>Hands-off, same moment:</b> plan 9 starts by itself, because you ran <code>/cross-execute 9</code> earlier in this chat and it was queued.</div>
+    </div>
+  </div>
+  <span class="num"></span>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2>A comment and its reply</h2>
+  <div class="pr">
+    <div class="hd"><span class="pill p-open">Open</span><b>7.2 feat(calendar): give events a time and a color</b></div>
+    <div class="bd">
+      <div class="msg you" style="margin-left:0"><span class="who">you · on line 12</span>make the color darker, it's hard to read</div>
+      <div class="msg cl" style="max-width:100%"><span class="who">reply from the build</span>Done in the same PR. Before: light blue <code>#93c5fd</code>, white text hard to read. After: <code>#1d4ed8</code>, readable. Screenshots before and after are in the description, under <i>What you'll see</i>.</div>
+      <div class="msg you" style="margin-left:0"><span class="who">you · on line 30</span>do it like the other one</div>
+      <div class="msg cl" style="max-width:100%"><span class="who">reply from the build</span>Do you mean like the week view in 7.1? I would copy its colors. Nothing changes for this comment until you say.</div>
+      <div class="msg you" style="margin-left:0"><span class="who">you · on line 41</span>drop the save button</div>
+      <div class="msg cl" style="max-width:100%"><span class="who">reply from the build</span>7.4 saves events through this button, so dropping it would break 7.4. Drop it anyway, or keep it? You decide.</div>
+    </div>
+  </div>
+  <p class="sub" style="margin-top:10px">Single comments start work at once. A review starts work once you submit it. The build's own replies carry a hidden mark, so it never mistakes them for yours.</p>
+  <span class="num"></span>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2>Building on while a PR waits</h2>
+  <div class="two">
+    <div>
+      <svg viewBox="0 0 460 300" width="100%">
+        <line x1="20" y1="250" x2="440" y2="250" stroke="#8250df" stroke-width="4"/><text x="20" y="275" font-size="13">cross/plan-7 (Plan Branch)</text>
+        <line x1="80" y1="250" x2="200" y2="170" stroke="#1f883d" stroke-width="3"/><text x="140" y="160" font-size="13">task-2 · PR #42</text>
+        <line x1="200" y1="170" x2="330" y2="90" stroke="#1f883d" stroke-width="3"/><text x="270" y="80" font-size="13">task-3 · PR #43</text>
+        <text x="250" y="130" font-size="12" fill="#6b7280">#43 goes into task-2,</text>
+        <text x="250" y="146" font-size="12" fill="#6b7280">so it shows only 7.3's work</text>
+      </svg>
+    </div>
+    <div>
+      <div class="pr"><div class="hd"><span class="pill p-open">Open</span><b>7.3 feat(calendar): drag an event to a new day</b></div>
+        <div class="bd"><blockquote><b>Merge 7.2 first.</b> This PR is built on the PR for 7.2.</blockquote><b>## Why</b><br>…</div></div>
+      <h3>Rules</h3>
+      <ul>
+        <li>A Task whose PR waits is <code>in review</code>. Tasks that need it build on top of it.</li>
+        <li>A Task that needs <b>two</b> waiting Tasks waits until at most one still waits.</li>
+        <li>When you ask 7.2 for a change, #43 becomes a draft. New Tasks that need 7.2 wait. Everything else keeps going.</li>
+        <li>Once you merge 7.2, #43 is moved onto the Plan Branch and catches up <b>once</b>, then is checked again.</li>
+      </ul>
+    </div>
+  </div>
+  <span class="num"></span>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2>When the last PR waits and main moves</h2>
+  <div class="two">
+    <div class="pr"><div class="hd"><span class="pill p-draft">Draft</span><b>7 feat(calendar): a week view you can plan in</b></div>
+      <div class="bd"><blockquote><b>Being updated</b> with the latest main. Wait for this line to go before you merge.</blockquote><b>## Bad news</b><br>…</div></div>
+    <div>
+      <ol>
+        <li>Someone merges another plan into main.</li>
+        <li>The Plan PR turns into a draft with the line on the left.</li>
+        <li>The Plan Branch takes in main, decision record numbers are checked again (plan 36), and every Check runs again.</li>
+        <li>The line goes, the PR is ready, and <i>Changed since you approved</i> lists what came in.</li>
+      </ol>
+      <p>You are asked only about a clash only you can settle, such as two approved results that can't both hold.</p>
+      <div class="box">A change you ask for on the Plan PR gets a <b>small PR of its own</b> into the Plan Branch. You merge it (hands-on), or it is merged for you (hands-off). Then the Plan PR updates.</div>
+    </div>
+  </div>
+  <span class="num"></span>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2>A PR closed without merging</h2>
+  <div class="two">
+    <div class="box">
+      <h3>A Task PR</h3>
+      <div class="msg cl"><span class="who">Claude</span>You closed the PR for 7.2. Drop 7.2, or build it differently? Without it, events have no color.</div>
+      <ul>
+        <li><b>Drop it:</b> Tasks that need 7.2 are asked about too. The Plan PR's bad news says what the plan no longer does.</li>
+        <li><b>Build it differently:</b> rebuilt from what you say, as a new PR.</li>
+        <li>Meanwhile, everything that doesn't need 7.2 keeps building.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>The Plan PR</h3>
+      <div class="msg cl"><span class="who">Claude</span>You closed the Plan PR for plan 7. Change something, keep it for later, or drop the plan?</div>
+      <ul>
+        <li><b>Change something:</b> a small PR, then the Plan PR is reopened.</li>
+        <li><b>Keep it for later:</b> plan 7 is paused. Every branch stays.</li>
+        <li><b>Drop the plan:</b> plans that needed it are asked about (plan 31). Then its branches go.</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:14px"><b>Nothing is deleted until you answer.</b> If you don't answer, you are asked again next time.</p>
+  <span class="num"></span>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h2>Branches: what goes, what stays</h2>
+  <table>
+    <tr><th>Branch</th><th>When it goes</th></tr>
+    <tr><td><code>cross/plan-7-task-2</code> and the run's other branches</td><td>Right after its PR is merged, on GitHub and on your computer, only if it holds nothing the PR doesn't</td></tr>
+    <tr><td>A run branch with work the PR doesn't have</td><td>Kept. You are told which commits</td></tr>
+    <tr><td><code>cross/plan-7</code>, the Plan Branch</td><td>After you merge the Plan PR</td></tr>
+    <tr><td>A branch whose PR is open, or closed and not answered</td><td>Kept</td></tr>
+    <tr><td><code>cross/plan-7-pictures</code></td><td>Never: old PRs keep their pictures</td></tr>
+    <tr><td><code>my-idea</code>, <code>main</code>, any branch you made</td><td>Never touched</td></tr>
+  </table>
+  <p class="sub" style="margin-top:12px">Before a branch goes, any PR built on it is moved onto the Plan Branch, so nothing is closed by accident. Worktrees in <code>.cross-worktrees/</code> go with their branches.</p>
+  <span class="num"></span>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <h2>What must never happen</h2>
+  <ul class="never" style="font-size:17px">
+    <li>Something reaches main before you looked at its PR and said yes.</li>
+    <li>You have to tell the build that you merged something.</li>
+    <li>You have to delete a branch the build made.</li>
+    <li>Work is lost because a branch was deleted too early.</li>
+    <li>You review a PR that is out of date, without it saying so.</li>
+    <li>A PR changes after your yes, and the changed version is merged without you knowing.</li>
+    <li>A branch you made is touched.</li>
+  </ul>
+  <h3>What makes sure</h3>
+  <ul>
+    <li>A guard refuses any agent's attempt to merge into main or push to it.</li>
+    <li>A watcher checks GitHub every minute while the chat is open, and the next <code>/cross-execute</code> catches up.</li>
+    <li>A branch is deleted only when it matches its merged PR exactly.</li>
+    <li>A PR being changed is a draft with a line at the top saying why.</li>
+    <li>"merge it" counts only for a PR that hasn't changed since you said it.</li>
+  </ul>
+  <span class="num"></span>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <h2>What changes in the stack</h2>
+  <table>
+    <tr><th>Part</th><th>Change</th><th>Task</th></tr>
+    <tr><td>Run Settings</td><td>One <code>Mode</code> setting replaces two</td><td>38.1</td></tr>
+    <tr><td>A guard on the build's agents</td><td>New: refuses merges and pushes into main</td><td>38.1</td></tr>
+    <tr><td>Shipping and wrap-up</td><td>The Plan PR carries "done". No chat approval</td><td>38.1</td></tr>
+    <tr><td>New branch</td><td>Starts from the latest main on GitHub</td><td>38.1</td></tr>
+    <tr><td><code>tools/pr-watch</code></td><td>New, read-only: what happened to the run's PRs</td><td>38.2</td></tr>
+    <tr><td><code>pr-events.md</code></td><td>New playbook: what the build does for each event</td><td>38.2 to 38.4</td></tr>
+    <tr><td>Task handling, merging, the PR template</td><td>Building on, drafts, catching up, replies</td><td>38.3</td></tr>
+    <tr><td>Guides</td><td>Settings, when it asks you, workflow, branches</td><td>each Task, its own part</td></tr>
+  </table>
+  <span class="num"></span>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <h2>What done looks like</h2>
+  <ul style="font-size:17px">
+    <li>Four practice runs in the sandbox repo, with a scripted "you" clicking GitHub's buttons, walk every path of the two decision trees (<code>02-a-task-pr</code>, <code>03-the-plan-pr</code>).</li>
+    <li>In every run, main holds only merges "you" made or said yes to.</li>
+    <li>Every merge is noticed within 120 seconds without a word from "you".</li>
+    <li>After the last merge, only the Pictures Branch and "your" own branches are left.</li>
+    <li>A fresh judge reads every transcript against the trees, and you read them too.</li>
+  </ul>
+  <span class="num"></span>
+</section>
+
+</div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    slides[i].querySelector('.num').textContent = (i + 1) + ' / ' + slides.length;
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { show(i + 1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(i - 1); e.preventDefault(); }
+  });
+  document.getElementById('deck').addEventListener('click', () => document.getElementById('deck').focus());
+  show(0);
+</script>
+</body>
+</html>

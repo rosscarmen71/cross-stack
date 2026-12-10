@@ -1,0 +1,66 @@
+# Handle Verification
+
+## When To Use
+This Handler Playbook is run for every `verification` entry whose `run by` is `judge`, by the Execution Agent.
+
+## Description
+Every verification is run by a fresh judge (ADR 0003). The agent that reaches the verification, called the caller here, only briefs the judge and reads its verdict. It never runs Checks and never reads them or their output.
+
+## Run A Verification
+
+Apply `principle-incremental-verification`.
+
+1. **Name what to verify.**
+   * Inside a Task: the current commit of the Task's branch, in its worktree.
+   * A `verification` entry run by `judge`: the current tip of the plan branch, in its worktree `<project root>/.cross-worktrees/cross-plan-<id>`.
+2. **Spawn a fresh judge** (`cross-judge-chef`), on the judge model in the Run Settings. Use a new judge for every run.
+3. **Brief it with facts and paths only**, never an explanation, reasoning or opinion of your own:
+   * the goal of the plan;
+   * the project root, the folder to run in, and the branch and commit to verify;
+   * the paths to the plan, the Sub-plans involved, the Coverage Map (in a one-set project, `coverage/`, which holds the Layer File and every Area's Coverage Map) and `plan/plan-<id>/verdicts/`;
+   * the `final verification` items expected to be met by now, or the Tasks named in the entry;
+   * inside a Task, the list of Actionable Items, each marked executed or not yet executed;
+   * whether this is a Task's own verification or the final verification, where nothing is excused;
+   * the judge requirements from the Run Settings.
+4. **The judge** works as its definition says: it picks the Baseline, runs the whole layer, compares, investigates every failure and returns a verdict. It never changes code or Checks.
+5. **Read only the verdict.** Then act on it, as `./handle-task.md` step 4.5 says inside a Task, or as below for a `verification` entry.
+
+## Verdict Format
+
+The judge replies with exactly this:
+
+```md
+- **Verified:** <branch> at <commit>, in <folder>
+- **Baseline:** <the verdict file used, or baseline.md>
+- **Checks:** <one line each: name · Baseline or Target · pass or fail>
+- **Failures:** <one block each: Check · requirement · owning Task · `expected: unfinished work`, `problem`, `moved code` (with the old and new location), `flaky Check` (with what makes it unreliable) or `fooled Check` (with the break it still passed) · what the Check observed · the cause the judge found, with file and line>
+- **Breaks:** <one line each: Non-negotiable · the break tried · its folder under `<evidence folder>/breaks/` · the Checks that failed on it, or "none">
+- **Checks that contradict the plan:** <each, with the plan text it contradicts, or "none">
+- **Needs your eye:** <one line each: Check · item · picture path · demo path, or "none">
+- **Result:** pass | pass with expected failures | problem
+```
+
+## Steps, For A Verification Entry Run By A Judge
+
+For the Execution Agent.
+
+The only such entry in the queue is the final verification: every other verification is run `with` its entry of work (`./handle-task.md`). The Execution Agent also follows these steps when `SKILL.md` step 3.2.4 asks for a fresh judge for an entry.
+
+1. **Run A Verification**, as above.
+2. **Save the verdict** as `plan/plan-<id>/verdicts/<entry id>.md`.
+3. **Pass:** mark the entry `done`. With Checks under `Needs your eye`, the final verification is `done` only when each has a yes in `plan/plan-<id>/verdicts/needs-human.md`, for a commit with no later change to the Task's files. Otherwise mark the entry `needs-human`, with the pictures and the demos in its record, and everything else carries on. Write each answer the user gives into that file, with the commit they looked at.
+4. **A Check contradicts the plan:** mark the entry `needs-human` and write its record (`SKILL.md` step 3.2).
+5. **A Check is flaky (`flaky Check`), fooled (`fooled Check`), or cannot find code that moved:** start a fresh Verification Handler (`cross-verification-chef`) to make only that Check reliable, to make only that Check stricter, or to update only that Check's path to the code. Nothing relies on its commit until a fresh reviewer approves it (`principle-maker-never-has-the-last-word`). On `done`, start a fresh `cross-judge-chef` with the commit, the folder, the paths to the plan and the Sub-plan, and "review a changed Check", and wait for its reply. Never open the reasons. A reply of `done, wording only` or `already covered` starts no reviewer. On `rejected`, undo the commit with `git revert` and start a fresh Verification Handler with the same brief plus the path to the reasons, `check-reviews/<commit>.md` in the Evidence folder, and review its change the same way. A reviewer that replies with anything other than `approved` or `rejected` counts as `rejected`, and each rejected redo counts as one fix attempt. A reviewer that cannot run is started again once, fresh; if it still cannot run, mark the entry `needs-human`. Once a fresh reviewer approves the change, then run a new verification for the same entry. This counts as one fix attempt.
+6. **Problem:** run the fix loop. It adds no Queue Entry: this entry stays `running`.
+   1. Spawn a fresh Execution Sub-agent with `./handle-task.md`, the verdict, verbatim, as its instructions in place of a Sub-plan, the plan paths and a fix branch named `cross/plan-<id>-fix-<attempt>`. Write its file list from the files the verdict names. It fixes the problem with `./bug-fix.md`, and merges only after its own verification passed. It has no `with` entry: its own verification is `./handle-task.md` step 5.2, and it merges as `hands-off`, whatever `Task merge approval` says.
+   2. When it reports that its fix is merged, run a new verification for the same entry.
+   3. Repeat up to the fix attempts in the Run Settings. When they run out, mark the entry `needs-human` and write its record.
+
+## After The User Merges Task PRs
+
+For the Execution Agent, with `Task merge approval` set to `hands-on`, when it is resumed and finds Task PRs the user merged on GitHub.
+
+1. **Bring the Plan Branch up to date** in its worktree: `git -C <project root>/.cross-worktrees/cross-plan-<id> pull --ff-only`.
+2. **Close the merged entries.** For each merged PR, mark its `task` entry and its `with` verification `done`, and remove its worktree and branch (`./merge.md`, "After A Merge").
+3. **See whether the result was verified.** It was if the tip of the Plan Branch has the same tree as a commit that a verdict in `plan/plan-<id>/verdicts/` passed (compare `git rev-parse <commit>^{tree}`). This is so when one PR was merged into a Plan Branch that had not moved since that Task's verification. Then go on.
+4. **Otherwise, Run A Verification** on the tip of the Plan Branch, as above, naming every Task merged so far, before starting any entry that waits for those Tasks. Save the verdict as `plan/plan-<id>/verdicts/merged-<commit>.md`. On a `problem`, run the fix loop of step 6 above.

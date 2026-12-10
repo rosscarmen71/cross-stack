@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 03 · /cross-map, today and after</title>
+<style>
+  :root { --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#f6f8fa; --ok:#1a7f37; --okbg:#dafbe1; --no:#cf222e; --nobg:#ffebe9; --blue:#0969da; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--fg); background: #eaeef2; }
+  .slide { display: none; position: absolute; inset: 24px; background: #fff; border-radius: 12px; padding: 36px 48px 56px; overflow: auto; box-shadow: 0 2px 12px #0002; }
+  .slide.on { display: block; }
+  h1 { font-size: 30px; margin: 0 0 6px; } h2 { font-size: 24px; margin: 0 0 14px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .num { position: absolute; right: 24px; bottom: 16px; color: var(--muted); font-size: 14px; }
+  .nav { position: absolute; left: 48px; bottom: 16px; color: var(--muted); font-size: 13px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; }
+  .box h3 { margin: 0 0 8px; font-size: 16px; text-transform: uppercase; letter-spacing: .04em; }
+  .today h3 { color: var(--muted); } .after h3 { color: var(--ok); }
+  .after { border-color: var(--ok); }
+  ul { margin: 6px 0; padding-left: 22px; } li { margin: 3px 0; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--bg); }
+  .y { color: var(--ok); font-weight: 600; } .n { color: var(--no); font-weight: 600; }
+  .flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+  .step { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--bg); font-size: 15px; }
+  .arrow { color: var(--muted); }
+  .warn { background: #fff8c5; border: 1px solid #d4a72c66; border-radius: 6px; padding: 8px 12px; }
+  .done li { list-style: "☐  "; }
+</style>
+</head>
+<body>
+
+<section class="slide on" data-n="1">
+  <h1>/cross-map, today and after</h1>
+  <p class="sub">Plan 45 · One PR for each map · a picture of every change, with made-up examples</p>
+  <ol>
+    <li><b>Words and records</b> a map settles go into its <b>one open PR</b>, not your folder.</li>
+    <li><b>Research</b> for a map is posted <b>in full in its ticket</b>, with no side branch.</li>
+    <li>An <b>errand's own fact</b> is <b>re-checked by a fresh agent</b> before it is done.</li>
+    <li><b>Other chats see</b> the words waiting in a Map PR, and record numbers never clash.</li>
+    <li>The <b>hook</b> lets a map chat do exactly that, and still no product code.</li>
+    <li><b><code>wayfinder</code> is gone</b>; <code>/cross-map</code> replaces it.</li>
+  </ol>
+</section>
+
+<section class="slide" data-n="2">
+  <h2>1 · Where a map's words and records go</h2>
+  <div class="cols">
+    <div class="box today"><h3>Today</h3>
+      <ul><li>On your "yes", <code>domain-modeling</code> writes them into <b>your folder</b>, uncommitted.</li>
+      <li>They pile up: 21 files on this map on 2026-12-08, 25 by ADR 0042's count.</li>
+      <li>You commit them by hand, or they get lost.</li></ul></div>
+    <div class="box after"><h3>After</h3>
+      <ul><li>On your "yes", the chat adds them as <b>one commit</b> to the map's <b>one open PR</b>, <code>docs(map): Recipe sharing</code>.</li>
+      <li>Every later chat on the map adds to the same PR. You merge whenever you like; the next chat starts a new one.</li>
+      <li>Your folder is never touched. Nothing is written on a "no".</li></ul></div>
+  </div>
+  <div class="flow"><span class="step">chat settles a ticket</span><span class="arrow">→</span><span class="step">"all, none or some?"</span><span class="arrow">→</span><span class="step">commit on <code>cross/job-map-…</code></span><span class="arrow">→</span><span class="step">PR Review (fresh agent)</span><span class="arrow">→</span><span class="step">push · PR opened or updated</span><span class="arrow">→</span><span class="step">ticket's answer links it</span></div>
+  <p class="sub">The PR itself: demo 01. Every path at the end of a chat: demo 02.</p>
+</section>
+
+<section class="slide" data-n="3">
+  <h2>2 · Research for a map</h2>
+  <div class="cols">
+    <div class="box today"><h3>Today</h3>
+      <ul><li><code>/cross-research</code> saves a file.</li>
+      <li>The chat commits it on an orphan branch <code>research/recipe-sharing-share-links</code> and pushes it.</li>
+      <li>The ticket links to the file; later chats must open the branch.</li></ul></div>
+    <div class="box after"><h3>After</h3>
+      <ul><li><code>/cross-research</code> returns the report text; nothing is saved.</li>
+      <li>The text, unchanged, is posted in the ticket under <code>## Research findings</code>, as <code>Part 1 of 2</code>, <code>Part 2 of 2</code> when it is over GitHub's 65,536 characters.</li>
+      <li>Then the answer comment, with the facts and a link to Part 1. No branch is ever made.</li></ul></div>
+  </div>
+  <p class="warn">Research stays switched off. This changes only what <code>research.md</code> says to do once it is on.</p>
+</section>
+
+<section class="slide" data-n="4">
+  <h2>3 · A second look at an errand's facts</h2>
+  <div class="cols">
+    <div class="box today"><h3>Today</h3>
+      <ul><li>"The errand is done when you have done all of it and <b>checked the result</b>."</li>
+      <li>The agent that found the fact checks itself.</li></ul></div>
+    <div class="box after"><h3>After</h3>
+      <ul><li>Each fact the agent found itself that a decision waits on is re-checked by a <b>fresh read-only <code>Explore</code> agent</b> (<code>principle-maker-never-has-the-last-word</code>).</li>
+      <li>It gets only the fact to check and where to see it: never the first result or the reasons.</li>
+      <li>They disagree → the errand stays open, and you see both results.</li>
+      <li>Facts you bring back yourself are yours: no re-check.</li></ul></div>
+  </div>
+  <table><tr><th>Example</th><th>First look</th><th>Re-check</th><th>Result</th></tr>
+    <tr><td>"How many recipes does the app hold?"</td><td>212 (from a stale export file)</td><td>240 (from the app's own list command)</td><td>Not done: both shown to you</td></tr>
+    <tr><td>Same, no stale file</td><td>240</td><td>240</td><td>Done; the answer records 240</td></tr></table>
+</section>
+
+<section class="slide" data-n="5">
+  <h2>4 · After the Map PR opens</h2>
+  <table>
+    <tr><th>What happens</th><th>What you see</th></tr>
+    <tr><td>You merge it on GitHub, no chat open</td><td>The next <code>/cross-map</code> chat starts: "Merged while you were away…", the branch is deleted, and its next words start a new PR</td></tr>
+    <tr><td>You close it without merging</td><td>"Keep it for later, or drop it?" Nothing is deleted until you answer; "keep" → the next chat reopens it and adds to it</td></tr>
+    <tr><td>You comment "call it Shared Link, not Share Link"</td><td>Reworded in the same PR, a reply with before and after, and one comment on the ticket that settled it</td></tr>
+    <tr><td>You comment "actually anyone should see shared recipes"</td><td>A reply: "This reopens <i>Grill: Who can see a shared recipe?</i>" The chat reopens it only on your yes</td></tr>
+    <tr><td>You say "merge it" in a map chat</td><td>Merged, only if the PR is open and unchanged since you said it</td></tr>
+    <tr><td>Main moves and takes a record's number</td><td>The PR takes in main, renumbers in one commit, and says so under Bad news</td></tr>
+    <tr><td>Another Job PR (tests, a fix) has news</td><td>One line naming it; it is left for its own skill</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-n="6">
+  <h2>5 · How other chats see words that wait in a Map PR</h2>
+  <div class="cols">
+    <div class="box after"><h3>Decisions</h3>
+      <ul><li>Always in full on the map's tickets, as today.</li>
+      <li>A plan written from a map ticket gets one line: "The map's decisions wait in <i>docs(map): Recipe sharing</i>; merge it before building this plan."</li></ul></div>
+    <div class="box after"><h3>Words and records</h3>
+      <ul><li><code>domain-modeling</code>, in <b>any</b> chat, reads the words and records waiting in every open Map PR before it saves one.</li>
+      <li>A clash (another meaning for "Share Link") → it asks you first.</li>
+      <li>Record numbers skip what main, every plan branch and every other Map PR hold.</li></ul></div>
+  </div>
+  <div class="flow"><span class="step">main: up to 0013</span><span class="arrow">+</span><span class="step">plan branches: none above</span><span class="arrow">+</span><span class="step">other Map PRs: none above</span><span class="arrow">→</span><span class="step"><b>this Map PR takes 0014</b></span><span class="arrow">→</span><span class="step">plan 3's build later takes 0014 and is merged first</span><span class="arrow">→</span><span class="step"><b>renumber: 0014 → 0015</b>, under Bad news</span></div>
+</section>
+
+<section class="slide" data-n="7">
+  <h2>6 · The hook, after (best effort, as today)</h2>
+  <table>
+    <tr><th>A map chat runs…</th><th></th></tr>
+    <tr><td>write <code>GLOSSARY.md</code>, <code>docs/adr/…</code>, <code>maps/</code>, <code>plan/</code>, <code>research/</code>, <code>prototypes/</code> (in the folder or a worktree)</td><td class="y">allowed (as today)</td></tr>
+    <tr><td>write <code>.git/info/exclude</code>, <code>.git/cross/job-pr-events.md</code>, <code>.cross-worktrees/scratch-cross-job-map-…/pr.md</code></td><td class="y">allowed (new)</td></tr>
+    <tr><td><code>git -C .cross-worktrees/cross-job-map-… commit</code> on <code>cross/job-map-…</code>; <code>git commit</code> on <code>prototype/x</code></td><td class="y">allowed</td></tr>
+    <tr><td><code>git push origin cross/job-map-2026-12-09-recipe-sharing</code>; <code>git push origin prototype/x</code></td><td class="y">allowed</td></tr>
+    <tr><td><code>git push origin --delete cross/job-map-2026-12-09-recipe-sharing</code></td><td class="y">allowed (new)</td></tr>
+    <tr><td><code>git merge origin/main</code> while on <code>cross/job-map-…</code>, when <code>origin/HEAD</code> is <code>main</code></td><td class="y">allowed (new)</td></tr>
+    <tr><td><code>gh pr create --head cross/job-map-… --base main …</code></td><td class="y">allowed (new)</td></tr>
+    <tr><td><code>gh pr merge 7 --merge</code> when #7's head starts with <code>cross/job-map-</code></td><td class="y">allowed (new)</td></tr>
+    <tr><td>write <code>app/recipes.py</code>, <code>skills/x/SKILL.md</code>, <code>.cross-worktrees/cross-job-map-…/app/recipes.py</code>, <code>.git/config</code></td><td class="n">refused</td></tr>
+    <tr><td><code>git commit</code> on <code>main</code>, <code>research/x</code>, <code>cross/plan-3</code> or <code>cross/job-verification-…</code></td><td class="n">refused (<code>research/</code> is new)</td></tr>
+    <tr><td><code>git push origin main</code>, <code>research/x</code>, <code>cross/plan-3</code>; <code>git push</code>; <code>push -f</code>; <code>--delete</code> of anything but <code>cross/job-map-…</code></td><td class="n">refused</td></tr>
+    <tr><td><code>git merge</code> of anything else, or on any other branch; <code>rebase</code>, <code>pull</code>, <code>reset</code>, <code>restore</code>…</td><td class="n">refused</td></tr>
+    <tr><td><code>gh pr create</code> without <code>--head cross/job-map-…</code>; <code>gh pr merge</code> of any other PR, with no number, or with <code>--squash</code> / <code>--rebase</code> / <code>--admin</code></td><td class="n">refused</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-n="8">
+  <h2>7 · <code>wayfinder</code> is gone</h2>
+  <div class="cols">
+    <div class="box today"><h3>Today</h3>
+      <ul><li><code>skills/third-party/matt_pocock/wayfinder/</code> and the link <code>~/.claude/skills/wayfinder</code>.</li>
+      <li>Listed as a part in <code>rules/cross-doors.md</code>.</li>
+      <li>Typing <code>/wayfinder</code> starts it.</li></ul></div>
+    <div class="box after"><h3>After</h3>
+      <ul><li>Folder and link deleted; the list no longer names it.</li>
+      <li>Typing <code>/wayfinder</code> starts nothing.</li>
+      <li>The skill guide still says <code>/cross-map</code> is "Adapted from <a href="https://github.com/mattpocock/skills">Matt Pocock's Wayfinder</a>", now with a link; the licence file stays.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" data-n="9">
+  <h2>What done looks like</h2>
+  <ul class="done">
+    <li>Two grill chats on one map → one PR with both chats' words and records, each row linking its ticket; a "no" changes nothing.</li>
+    <li>Merged on GitHub → the next chat says so, cleans up, and starts a new PR.</li>
+    <li>No record number is ever shared; a renumber is announced under Bad news.</li>
+    <li>Nothing from your folder ever gets into a Map PR, and your folder never changes.</li>
+    <li>No <code>research/…</code> branch exists; research lives in the ticket.</li>
+    <li>An errand's planted wrong fact is caught by the fresh re-check.</li>
+    <li>Every row of the hook table is a passing test; app files and main stay refused.</li>
+    <li><code>/wayfinder</code> starts nothing; the guide still credits it.</li>
+  </ul>
+</section>
+
+<div class="nav">← → to move</div>
+<div class="num" id="num"></div>
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+let i = 0;
+function go(n) { i = Math.max(0, Math.min(slides.length - 1, n)); slides.forEach((s, k) => s.classList.toggle('on', k === i)); document.getElementById('num').textContent = (i + 1) + ' / ' + slides.length; }
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+go(0);
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 import re
 import unittest
 
-from test.helpers.base import path, read, section
+from test.helpers.base import path, read, run_scoped, section
 from test.plan_28 import SKILL, Plan28Check, other_specs, prose
 
 STEP_HEADING = re.compile(r"^(##|###)\s+(\d)(?:\.(\d))?\.?\s")
@@ -11,6 +11,7 @@ STEP_HEADING = re.compile(r"^(##|###)\s+(\d)(?:\.(\d))?\.?\s")
 class DesignFirst(Plan28Check):
     GROUP = "task-3"
 
+    @run_scoped
     def test_changed_passages_match_other_specs_word_for_word(self):
         self.assertPassagesWordForWord(other_specs(3) + prose(3))
 
@@ -35,8 +36,7 @@ class DesignFirst(Plan28Check):
         self.assertLess(after.find("step 3.0"), after.find("\n1. "))
 
     def test_waits_on_plan_25_cross_design_and_its_agent_playbook_exist(self):
-        """WAITS ON PLAN 25: step 3.0 opens `../cross-design/SKILL.md` and its `playbooks/when-an-agent-asks.md`,
-        which plan 25 writes. Red until it lands."""
+        """WAITS ON PLAN 25: step 3.0 opens files plan 25 writes."""
         missing = [rel for rel in ("skills/cross-design/SKILL.md", "skills/cross-design/playbooks/when-an-agent-asks.md")
                    if not (read(rel) or "").strip()]
         self.note("missing: %r (looked under %s)" % (missing, path("skills")))

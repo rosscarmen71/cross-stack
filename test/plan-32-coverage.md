@@ -8,8 +8,11 @@
   * Task 32.1: `python3 -m unittest test.plan_32.test_task_1_checker`
   * Task 32.2: `python3 -m unittest test.plan_32.test_task_2_one_set`
   * Task 32.3: `python3 -m unittest test.plan_32.test_task_3_readers`
+  * Plan level: `python3 -m unittest test.plan_32.test_plan_level` (reads the committed practice-run evidence in `plan/plan-32/evidence/`)
 * **Sample layers:** `test/fixtures/plan-32/layers/<name>/`, each a small project root with `checks.txt` (what its `List all`, `cat checks.txt`, prints) and `test/coverage/`. Every sample but `booking` is `booking` with one thing broken. A Check copies `booking` into a scratch git repo on `main`, branches off and lays the sample over it, so the history rule compares with a real merge-base.
 * **Skill text:** `/cross-verification` is Markdown an agent follows, so Task 32.2's Checks assert the instruction text an agent reads. The live behavior is proven by the practice runs (plan level).
+* **Baseline:** `test/fixtures/plan-32/baseline/` holds every file this plan may change as committed at `6c679c3`, before the build (Must-have 5).
+* **Practice runs:** `test/plan_32/practice_run.py` builds the test home from the README, the throwaway projects in `test/fixtures/plan-32/practice/`, and collects what each run left into `plan/plan-32/evidence/`. The test home cannot sign in, so the model part ran as sub-agents of the building chat; see `plan/plan-32/evidence/README.md`.
 * **Verify skill:** `.claude/skills/verify-cross-skills/SKILL.md`. No Check of this plan is visual: the checker's surface is its terminal output, which the Checks read whole.
 * **Evidence:** `test/evidence/plan-32/<task-n or plan>/<check>/` (git-ignored): `log.txt` with every command and its output, `output.txt` with the checker's last output.
 
@@ -64,6 +67,22 @@ Statuses: `new` (red now), `guard` (true now, must stay true), `altered` (an exi
 | Demo 01 paths 10 and 11: dropped plan, keep or take out with a recommendation; Tasks not in main | `Execute.test_paths_10_and_11_dropped_plan_asks_keep_or_take_out_with_a_recommendation` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new |
 | Demo 01 path 12: a paused plan changes nothing | `Execute.test_path_12_paused_plan_changes_nothing_and_asks_nothing` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new |
 | Builders never open the one set | `Execute.test_builders_never_open_the_one_set` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new |
-| Every guide names the one set | `Guides.test_every_guide_names_the_one_set` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new |
+| Every guide names the one set | `Guides.test_every_guide_names_the_one_set` | `python3 -m unittest test.plan_32.test_task_3_readers` | `test/evidence/plan-32/task-3/<check>/` | new; `docs/plan-files.md` uncovered: held back, see the plan's road map evolution |
 | Demo 01 path 8 (a `<skill> · <date>` label is kept, its `added` row carries the PR link) | `test_task_2_one_set.OneSetPlaybook.test_rules_history_only_added_labels_and_skill_labels_kept`, and practice run 3 | see Task 32.2 | see Task 32.2 | existing-cited |
 | Practice run 3, and two judges | see Plan level | see Plan level | `plan/plan-32/evidence/` | new |
+
+## Plan
+
+| item | check | run command | evidence | status |
+|---|---|---|---|---|
+| Must-have 5: lines no rule touches stay word for word | `PlanLevel.test_must_have_5_lines_no_rule_touches_stay_word_for_word` | `python3 -m unittest test.plan_32.test_plan_level` | `test/evidence/plan-32/plan/<check>/` | guard |
+| Run 1, first plan: `layer.md`, Area maps, every Check `added` | `PracticeRuns.test_run_1_first_plan_builds_the_layer_file_and_area_maps_all_added` | `python3 -m unittest test.plan_32.test_plan_level` | `test/evidence/plan-32/plan/<check>/` | new |
+| Run 1, second plan: reused, changed, removed, sorted in, run-only labelled, checker passes | `PracticeRuns.test_run_1_second_plan_reuses_changes_removes_sorts_in_and_labels_run_only` | `python3 -m unittest test.plan_32.test_plan_level` | `test/evidence/plan-32/plan/<check>/` | new |
+| Must-have 1: no Check disappears without a trace (runs 1 and 3) | `PracticeRuns.test_must_have_1_no_check_disappears_without_a_trace` | `python3 -m unittest test.plan_32.test_plan_level` | `test/evidence/plan-32/plan/<check>/` | new |
+| Must-have 3: an old project is never half moved (run 2) | `PracticeRuns.test_must_have_3_an_old_project_is_never_half_moved` | `python3 -m unittest test.plan_32.test_plan_level` | `test/evidence/plan-32/plan/<check>/` | new |
+| Both layouts: stop before writing, name the files | `PracticeRuns.test_half_moved_project_stops_before_writing_and_names_the_files` | `python3 -m unittest test.plan_32.test_plan_level` | `test/evidence/plan-32/plan/<check>/` | new |
+| Must-have 4: the checker passes on the layers runs 1 and 3 left (the sample-layer failures are Task 32.1's) | `PracticeRuns.test_must_have_4_the_checker_passes_on_the_layers_runs_1_and_3_left` | `python3 -m unittest test.plan_32.test_plan_level` | `test/evidence/plan-32/plan/<check>/` | new |
+| Run 3: `kept after drop`, `last result`, Task 3.2's Check gone, the `cross-mode` Check untouched | `PracticeRuns.test_run_3_kept_after_drop_last_result_and_the_cross_mode_check_untouched` | `python3 -m unittest test.plan_32.test_plan_level` | `test/evidence/plan-32/plan/<check>/` | new |
+| Two judges on different models score the runs against demo 01 | `PracticeRuns.test_two_judges_on_different_models_scored_the_runs` | `python3 -m unittest test.plan_32.test_plan_level` | `test/evidence/plan-32/plan/<check>/` | new |
+| Must-have 6: runs never touch the real setup | `PracticeRuns.test_must_have_6_runs_never_touched_the_real_setup` | `python3 -m unittest test.plan_32.test_plan_level` | `test/evidence/plan-32/plan/<check>/` | new |
+| Demo 01 paths 5, 6, 11 and 12 in a live run | none | none | none | uncovered: no practice run reached them; their rules are checked in the skill text (Tasks 32.2 and 32.3) |

@@ -409,7 +409,7 @@ def pick():
     d.n("q3", 2, 0, "judge", "Just thinking: what is unclear?")
     d.n("x", 0, 1, "cmd", "/cross-execute plan 7", w=176).n("p", 1, 1, "cmd", "/cross-plan")
     d.n("g1", 3, 0, "cmd", "/grill-what\nwhat I want").n("g2", 3, 1, "cmd", "/grill-how\nhow to build it")
-    d.n("g3", 3, 2, "cmd", "/grill-non-negotiables\nwhat must hold").n("g4", 3, 3, "cmd", "/grill-with-docs\nall of it, with docs")
+    d.n("g3", 3, 2, "cmd", "/grill-non-negotiables\nwhat must hold")
     d.n("n1", 0, 2, "muted", "Only want a plan's Checks written").n("v", 1, 2, "cmd", "/cross-verification")
     d.n("n2", 0, 3, "muted", "No scripted way to drive the app").n("c", 1, 3, "cmd", "/create-verification-skill", w=196)
     d.n("q4", 4, 0, "judge", "Need findings with sources?").n("r", 4, 1, "cmd", "/cross-research")
@@ -418,7 +418,7 @@ def pick():
     d.e("q1", "x", "yes", route="vxa").e("q2", "p", "yes").e("q4", "r", "yes")
     d.e("q4", "q5", "no").e("q5", "t", "yes")
     d.e("q3", "g1").e("q3", "g2", route="hvh")
-    d.e("q3", "g3", route="hvh").e("q3", "g4", route="hvh")
+    d.e("q3", "g3", route="hvh")
     d.e("n1", "v").e("n2", "c")
     return d
 
@@ -426,7 +426,7 @@ def pick():
 def calls():
     d = Diagram("calls", cw=152, ch=52, nw=138, nh=38, size=11.5)
     d.n("cp", 0, 1.5, "cmd", "/cross-plan")
-    for i, t in enumerate(["grill-what\nstep 1", "grill-how-with-docs\nstep 3", "grill-non-negotiables\nstep 3", "grill-how\nsteps 4 and 5"]):
+    for i, t in enumerate(["grill-what\nstep 1", "grill-how\nstep 3", "grill-non-negotiables\nstep 3", "grill-how\nsteps 4 and 5"]):
         d.n(f"a{i}", 1, i, "you", t)
         d.e("cp", f"a{i}", route="hvh")
     d.n("ce", 2.15, 1.5, "cmd", "/cross-execute")
@@ -646,15 +646,16 @@ def p_get_measurable():
 
 
 def p_clarify_first():
-    d = Diagram("principle-clarify-first", cw=164, ch=78, nw=142, nh=56, size=11.5)
-    d.n("t", 0, 0.5, "you", "explain · elaborate · options · get in the weeds · a direct question · “I don’t understand” · not sharp yet", w=150, h=104)
-    d.n("f", 1, 0.5, "step", "Ask the follow-up rather than guess")
-    d.n("o", 2, 0.5, "step", "Offer research: “Want me to research X? (yes/no)”")
-    d.n("q", 3, 0.5, "judge", "The user says")
-    d.n("y", 4, 0, "step", "Yes: research runs, then recommend")
-    d.n("n", 4, 1, "step", "No, or no answer: answer from what you know, and say so")
-    d.e("t", "f").e("f", "o").e("o", "q")
-    d.e("q", "y", route="hvh").e("q", "n", route="hvh")
+    d = Diagram("principle-clarify-first", cw=176, ch=84, nw=154, nh=60, size=11.5)
+    d.n("t", 0, 0.5, "you", "not sharp · too broad · lacks background · doesn’t understand · a guess", w=150, h=104)
+    d.n("f", 1, 0, "step", "Ask the follow-up; split a broad question in the next round")
+    d.n("e", 1, 1, "step", "Explain with a picture, then ask the same question again")
+    d.n("s", 2, 1, "step", "Lost again: explain another way, offer an outside explanation")
+    d.n("q", 2, 0, "judge", "Outside facts needed, or the pick a guess?")
+    d.n("y", 3, 0, "step", "Say so; read 1–2 trusted pages; a bigger search only on yes")
+    d.n("n", 3, 1, "end", "No research offer: answer from what you know")
+    d.e("t", "f", route="hvh").e("t", "e", route="hvh").e("f", "q").e("e", "s")
+    d.e("q", "y", "yes").e("q", "n", "no", route="hvh")
     return d
 
 
@@ -780,10 +781,23 @@ def p_shaping_or_settled_work():
     return d
 
 
+def p_ask_only_real_choices():
+    d = Diagram("principle-ask-only-real-choices", cw=184, ch=78, nw=160, nh=58, size=11.5)
+    d.n("c", 0, 0.5, "judge", "A choice comes up: would the user notice it?")
+    d.n("u", 1, 0, "you", "Yes: ask, with 2 to 4 good options, one recommended")
+    d.n("a", 1, 1, "step", "No: the agent decides it")
+    d.n("r", 2, 0.5, "end", "Read-back: “I decided these”, ⚠ hard to undo first")
+    d.n("x", 1, 2, "stop", "Never: 7 near-copy options, or asking about a field name")
+    d.e("c", "u", route="hvh").e("c", "a", route="hvh")
+    d.e("u", "r", route="hvh").e("a", "r", route="hvh")
+    d.e("c", "x", route="hvh", dash=True)
+    return d
+
+
 PRINCIPLES = (p_get_specific, p_get_sharp, p_get_measurable, p_clarify_first, p_prefer_visual_explanation,
               p_demonstrate_understanding, p_exhaust_the_design_space, p_experience_first,
               p_prefer_visual_verification, p_test_behavior_not_implementation, p_decompose_tasks,
-              p_shaping_or_settled_work,
+              p_shaping_or_settled_work, p_ask_only_real_choices,
               p_work_like_a_professional)
 
 

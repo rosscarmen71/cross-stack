@@ -23,7 +23,7 @@ your-project/
 │       ├── verification-layer-paths.txt  where the Checks are, for the hook
 │       └── file-scopes/                  which files each running entry may edit, for the hook
 ├── test/  (or wherever the project keeps tests)
-│   ├── coverage/                         the Layer File and one Coverage Map per Area: what each Check requires today, and its history
+│   ├── plan-7-coverage.md                the Coverage Map: which Check proves which requirement
 │   ├── ...the Checks...
 │   └── evidence/                         the output of the latest run of each Check  ☆ read when stuck
 └── .cross-worktrees/                     one private copy of the project per running Task
@@ -33,18 +33,16 @@ your-project/
 
 `.cross-worktrees/` and the evidence folder are hidden from git. The plan files, the verdicts and the Checks are committed on the Plan Branch and arrive in the pull request. The queue file and `file-scopes/` are never committed.
 
-The Checks are **one set** that describes how the project works today, grouped by Area. A later plan reuses, changes or deletes a Check only as its What Changes From Before says, and every change adds a row to its Area's history, which is never edited. `check-coverage-maps` fails when a map and the real Checks drift apart. A project started before this, filed by plan with one `plan-<id>-coverage.md` per plan, keeps that layout until it is moved.
-
 ## Who writes what
 
 | Written by | Files | Built from |
 |---|---|---|
 | `/cross-plan`, with you | The plan, the Sub-plans, the demos and their spec files | Your answers |
-| A Verification Handler, at the start of a run | The Checks, the Coverage Maps, the evidence | The plan, the Sub-plans and the demos. Never the code |
+| A Verification Handler, at the start of a run | The Checks, the Coverage Map, the evidence | The plan, the Sub-plans and the demos. Never the code |
 | The Execution Agent, during a run | The queue, the verdicts, the two files for the hook, and the statuses and log inside the plan | The plan and what the other agents report |
 | Execution Sub-agents, one per Task | Your product code, on a Task Branch | The Sub-plan and the Judges' verdicts. Never the Checks |
 
-The Checks exist, and fail, before any product code is written. The agent writing the code never opens the Checks, the Coverage Maps or the evidence.
+The Checks exist, and fail, before any product code is written. The agent writing the code never opens the Checks, the Coverage Map or the evidence.
 
 ## How one requirement travels
 
@@ -52,7 +50,7 @@ Take one thing you asked for during planning: *"an empty week shows the message 
 
 ![How one requirement travels from the interview to a Check, a Judge and the pull request](images/requirement.svg)
 
-If a requirement has no Check, the Verification Handler says so with a reason, and the run reports it.
+If a requirement has no Check, the Coverage Map says so with a reason, and the run reports it.
 
 ## Reading the plan file
 
@@ -64,6 +62,7 @@ If a requirement has no Check, the Verification Handler says so with a reason, a
 | Permissions | Hard rules about how the code may be edited, in your words | Step 5 |
 | Final State | A description of the finished result | Step 1 |
 | Final Verification | Every demo, rule and spec that must hold | Steps 1 and 3 |
+| Skill Runs | How many skill runs and judge answers testing the plan needs, a table or `none` | Steps 1, 3 and 6 |
 | Current Delta | The gap between the code today and the final state | Step 2 |
 | What Changes From Before | Every way the project will work differently from today, surprises first | Step 2 |
 | How | The directions you gave for building it | Step 3 |
@@ -72,6 +71,8 @@ If a requirement has no Check, the Verification Handler says so with a reason, a
 | Road map evolution | A dated log of what a run did and changed | During execution |
 
 A Sub-plan has the same sections for one Task, except the Road Map. A Task's file scope is written only in the plan's Road Map.
+
+`Skill Runs` shows what testing the plan costs, before you approve it. A Final Verification item that can only be checked by running a skill or agent ends with `(skill run: /<name>)`. Each such skill runs 3 requests (normal, hard, hold back) after the build, 3 more before it if the skill exists today, and 1 more per Non-negotiable its runs check. Two judges answer each run, so judge answers are twice the runs. A plan with no such item says `none`. The final approval question repeats the totals.
 
 ## Reading the Execution Queue
 
@@ -108,6 +109,7 @@ Every Judge replies in the same form, saved under `verdicts/`:
 - **Checks that contradict the plan:** none
 - **Breaks:** one line each: the Non-negotiable, the break tried, and the Checks that failed on it
 - **Needs your eye:** one line each: the Check, its item, the path to its picture and the path to its demo
+  and one line per skill with new results since your last yes, such as /tidy-notes · 3 new · 2 pass · 1 needs your eye · test/evidence/skill-runs/tidy-notes/results.html
 - **Result:** pass | pass with expected failures | problem
 ```
 
