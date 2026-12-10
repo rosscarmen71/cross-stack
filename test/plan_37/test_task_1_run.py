@@ -841,7 +841,14 @@ class StandardLibraryOnly(Plan37Check):
 
 REAL_CLAUDE = os.path.expanduser("~/.claude")
 SESSION_WRITTEN = ("projects", "todos", "shell-snapshots", "statsig", "logs", "debug", "ide", "session-env",
-                   "file-history", "history.jsonl", "plugins/marketplaces", "telemetry", "cache", ".DS_Store")
+                   "file-history", "history.jsonl", "plugins/marketplaces", "telemetry", "cache", ".DS_Store",
+                   # Claude Code's own state, written by any session running on this machine (not the user's setup):
+                   # session registry and keys, ~/.claude.json backups, housekeeping stamps, the daemon, background
+                   # jobs, and the plugin directory's caches and sync state. skills/, agents/, hooks/, rules/,
+                   # settings*.json, CLAUDE.md and installed plugins are still hashed.
+                   "sessions", "backups", ".last-cleanup", ".last-update-result.json", "daemon", "daemon.log", "jobs",
+                   "plugins/known_marketplaces.json", "plugins/store", "plugins/synced", "plugins/.last_inuse_sweep",
+                   "plugins/plugin-directory-cache-v2.json")
 
 
 def setup_fingerprint():
