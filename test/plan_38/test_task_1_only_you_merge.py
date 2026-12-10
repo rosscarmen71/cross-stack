@@ -419,6 +419,20 @@ class TheEnd(Task1Check):
         problems += self.expect_not(step4, [r"Ask for approval", r"whether (they|you) approve", r"approved it or not",
                                             r"\bApproved:", r"Not approved:", r"ask them to answer before they merge"],
                                     "%s step 4" % SKILL)
+        # However it is worded, no sentence of step 4 may, with no negation before it, have the run ask the user to
+        # approve ("ask them", "ask the user", "asks you", or an "Ask" that opens the sentence, up to the next `.`,
+        # `?`, `;` or `:`), hold a quoted question about approving, or wait for the user's yes. "Ask no approval
+        # question", "If the user asks how to approve, ..." and "Ask only about the demos; ... their approval" pass.
+        approve = r"\b(approv\w*|accept\w*|happy\b|satisfied|sign[- ]?off|go[- ]ahead|good to go)"
+        for what, pattern in (
+                ("asks the user to approve", r"(\bask(s|ing)?\s+(them|the user|you)\b|^\W*((then|and|now|first),?\s+)?ask\b)"
+                                             r"(?!\s+(no|not|never|nothing|none)\b)[^.?;:]{0,80}?" + approve),
+                ("holds a quoted question about approving", r"\"[^\"]{0,160}" + approve + r"[^\"]{0,160}\?\""),
+                ("waits for the user's yes", r"\bwait(s|ing)?\s+for\s+(their|the user's|your)\s+(approval|yes|"
+                                             r"go[- ]ahead|sign[- ]?off|ok(ay)?)\b")):
+            hits = [u for u in units(step4) if asserted(pattern, u)]
+            self.note("%s step 4, %s: %r" % (SKILL, what, hits))
+            problems += ["%s step 4: expected no sentence that %s, found %r" % (SKILL, what, h[:200]) for h in hits]
         self.done(problems, "the run's report to end with rule 6's line and the chat to ask no approval question")
 
     def test_merge_it_merges_the_plan_pr_only_while_open_and_unchanged(self):
@@ -472,6 +486,17 @@ class FromMain(Task1Check):
                                    r"local default branch")
         problems += self.some_unit(steps, "the folder is never switched, pulled or reset", r"switch", r"pull",
                                    r"reset", r"never|not")
+        # No sentence may, with no negation before it in its clause, order a pull of the folder: "Run `git ... pull`",
+        # "keep it current with `git pull`", "`git pull` first", "pull it first" or "pull ... so it is up to date".
+        # Naming `git pull` to forbid it passes: "Unlike `git pull`, `git fetch origin` leaves the user's folder
+        # alone.", "`git pull` is never run in the user's folder."
+        for pattern in (r"\b(run|use|do|call|start with)\b[^.;,]{0,30}`git\b[^`]*\bpull\b",
+                        r"\b(with|using|via|by running)\s+`git\b[^`]*\bpull\b",
+                        r"\bpull(s|ing)?\b(?!\s+requests?\b)[^.;,]{0,40}\b(first|before|up to date)\b"):
+            pulls = [u for u in units(steps) if asserted(pattern, u)]
+            self.note("%s: sentences ordering a pull (%s): %r" % (where, pattern, pulls))
+            problems += ["%s: expected no sentence ordering a pull of the folder, found %r" % (where, u[:200])
+                         for u in pulls]
         problems += self.expect_not(steps, [r"from the branch the user is on", r"<the branch the user is on>",
                                             r"uncommitted[^.]{0,120}stop and report"], where)
         step1 = flat(self.section(SKILL, r"^1\. Identify The Plan"))
