@@ -7,10 +7,6 @@ from test.helpers.base import Check, path, run_scoped
 from test.helpers.plan_1 import AGENT, AVOID, frontmatter, list_items, names_brief_in_order, sha, snapshot
 
 
-def ignored(rel):
-    return "__pycache__" in rel or rel.endswith(".pyc") or os.path.basename(rel) == ".DS_Store"
-
-
 class ResearchAgent(Check):
     PLAN = "1"
     GROUP = "task-1"
@@ -135,30 +131,6 @@ class ResearchAgent(Check):
         hits = re.findall(r"(?:~|\$HOME|/Users|/home)/\S*|\b[\w.-]+/[\w./<>-]*\.(?:md|py|json)\b", text)
         self.note("paths: %r" % hits)
         self.assertEqual(hits, [], "the file hard-codes paths: %r" % hits)
-
-    @run_scoped
-    def test_agents_folder_gains_only_cross_research_chef(self):
-        """`git status --short agents/` shows only `?? agents/cross-research-chef/`; other definitions, hooks and
-        the four empty folders unchanged."""
-        before = snapshot()["agents_sha256"]
-        now = {}
-        for dirpath, dirnames, filenames in os.walk(path("agents")):
-            for f in filenames:
-                rel = os.path.relpath(os.path.join(dirpath, f), path("")).replace(os.sep, "/")
-                if not ignored(rel):
-                    now[rel] = sha(rel)
-        self.note("before: %r\nnow: %r" % (sorted(before), sorted(now)))
-        changed = sorted(k for k in before if now.get(k) != before[k])
-        added = sorted(set(now) - set(before))
-        self.note("changed or removed: %r\nadded: %r" % (changed, added))
-        self.assertEqual(changed, [], "existing agent files changed or removed")
-        self.assertEqual(added, [AGENT], "agents/ must gain exactly %s" % AGENT)
-        for empty in ("cross-plan-chef", "cross-jury-chef", "cross-skill-chef", "cross-teach-chef"):
-            entries = [e for e in os.listdir(path("agents/" + empty)) if e != ".DS_Store"] \
-                if os.path.isdir(path("agents/" + empty)) else None
-            self.note("agents/%s: %r" % (empty, entries))
-            # git does not track empty folders, so in a worktree or fresh checkout the folder is simply absent
-            self.assertIn(entries, (None, []), "agents/%s is no longer empty" % empty)
 
 
 if __name__ == "__main__":

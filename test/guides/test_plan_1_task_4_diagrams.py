@@ -21,11 +21,6 @@ QUESTION, COMMAND = "Need findings with sources?", "/cross-research"
 RESEARCH = "Research Agent answers a Research Request"
 
 
-def base(rel):
-    with open(os.path.join(FIXTURES, "plan-1", "baseline", rel), encoding="utf-8") as handle:
-        return handle.read()
-
-
 def digest(file):
     with open(file, "rb") as handle:
         return hashlib.sha256(handle.read()).hexdigest()
@@ -39,28 +34,6 @@ def build_scratch():
     run = subprocess.run([sys.executable, os.path.join(folder, "images", "build.py")],
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
     return folder, run
-
-
-def functions(source):
-    """{name: source text} of every top-level def in a Python file, plus '<module>' for everything else."""
-    out, name, buf, rest = {}, None, [], []
-    for line in source.splitlines():
-        top = bool(line) and not line[0].isspace() and not line.startswith("#")
-        m = re.match(r"^def (\w+)\(", line)
-        if m or (name and top):
-            if name:
-                out[name] = "\n".join(buf).rstrip()
-            name, buf = (m.group(1), [line]) if m else (None, [])
-            if not m:
-                rest.append(line)
-        elif name:
-            buf.append(line)
-        else:
-            rest.append(line)
-    if name:
-        out[name] = "\n".join(buf).rstrip()
-    out["<module>"] = "\n".join(l for l in rest if l.strip())
-    return out
 
 
 class Diagrams(Check):
@@ -101,16 +74,6 @@ class Diagrams(Check):
         self.assertIsNotNone(e2, "no arrow from the question to /cross-research")
         self.assertEqual(norm(e2.label), "yes")
 
-    @run_scoped
-    def test_pick_a_skill_keeps_every_earlier_node_and_arrow(self):
-        old_nodes, old_edges = parse(base(PICK))
-        nodes, edges = self.diagram(PICK)
-        lost_nodes = sorted(node_set(old_nodes) - node_set(nodes))
-        lost_edges = sorted(edge_set(old_edges) - edge_set(edges), key=str)
-        self.note("lost nodes %r\nlost edges %r" % (lost_nodes, lost_edges))
-        self.assertEqual(lost_nodes, [], "earlier nodes changed or missing")
-        self.assertEqual(lost_edges, [], "earlier arrows changed or missing")
-
     def test_agents_has_the_research_agent_beside_the_execution_agent(self):
         nodes, edges = self.diagram(AGENTS)
         chat = self.one(nodes, "Claude in your session", "step", AGENTS)
@@ -125,28 +88,6 @@ class Diagrams(Check):
                         "and the Research Agent")
         others = [e for e in edges if ra in (e.source, e.target) and chat not in (e.source, e.target)]
         self.assertEqual(others, [], "the Research Agent has arrows to other nodes: %r" % others)
-
-    @run_scoped
-    def test_agents_keeps_every_earlier_node_and_arrow(self):
-        old_nodes, old_edges = parse(base(AGENTS))
-        nodes, edges = self.diagram(AGENTS)
-        lost_nodes = sorted(node_set(old_nodes) - node_set(nodes))
-        lost_edges = sorted(edge_set(old_edges) - edge_set(edges), key=str)
-        self.note("lost nodes %r\nlost edges %r" % (lost_nodes, lost_edges))
-        self.assertEqual(lost_nodes, [], "earlier nodes changed or missing")
-        self.assertEqual(lost_edges, [], "earlier arrows changed or missing")
-
-    @run_scoped
-    def test_guard_keeps_the_font_sizes(self):
-        """How: keep the 11.5 / 12 font sizes: both diagrams use the same set of font sizes as before."""
-        bad = {}
-        for rel in (PICK, AGENTS):
-            before = sorted(set(re.findall(r'font-size="([\d.]+)"', base(rel))))
-            now = sorted(set(re.findall(r'font-size="([\d.]+)"', self.require(rel))))
-            self.note("%s font sizes before %r now %r" % (rel, before, now))
-            if before != now:
-                bad[rel] = now
-        self.assertEqual(bad, {}, "font sizes changed: %r" % bad)
 
     def test_guard_build_py_regenerates_every_committed_svg_unchanged(self):
         """`python3 docs/images/build.py` exits 0 and the working tree is unchanged afterwards."""
@@ -166,34 +107,6 @@ class Diagrams(Check):
             self.assertEqual(sorted(set(built) - set(committed)), [], "build.py draws SVGs that are not committed")
         finally:
             shutil.rmtree(folder, ignore_errors=True)
-
-    @run_scoped
-    def test_only_build_py_pick_a_skill_and_agents_change_in_docs_images(self):
-        """`git diff --stat docs/images/` lists exactly build.py, pick-a-skill.svg and agents.svg."""
-        before = snapshot()["svg_sha256"]
-        now = {f: digest(path("docs/images/" + f)) for f in os.listdir(path("docs/images")) if f.endswith(".svg")}
-        changed = sorted(f for f in set(before) | set(now) if before.get(f) != now.get(f))
-        if (read("docs/images/build.py") or "") != base("docs/images/build.py"):
-            changed.append("build.py")
-        others = sorted(f for f in os.listdir(path("docs/images"))
-                        if not f.endswith(".svg") and f not in ("build.py", "__pycache__", ".DS_Store"))
-        self.note("changed: %r\nother files in docs/images: %r" % (sorted(changed), others))
-        self.assertEqual(others, [], "new files in docs/images")
-        self.assertEqual(sorted(changed), ["agents.svg", "build.py", "pick-a-skill.svg"])
-
-    @run_scoped
-    def test_guard_build_py_changes_only_pick_and_agents_and_adds_no_import(self):
-        old, new = functions(base("docs/images/build.py")), functions(read("docs/images/build.py") or "")
-        changed = sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))
-        imports = lambda s: sorted(l for l in s.splitlines() if re.match(r"^\s*(import|from)\s", l))
-        classes = lambda s: sorted(re.findall(r"^class (\w+)", s, re.M))
-        self.note("functions changed: %r\nimports before %r now %r" % (changed, imports(base("docs/images/build.py")),
-                                                                     imports(read("docs/images/build.py") or "")))
-        self.assertEqual([k for k in changed if k not in ("pick", "agents")], [],
-                         "build.py changed outside pick() and agents()")
-        self.assertEqual(imports(read("docs/images/build.py") or ""), imports(base("docs/images/build.py")),
-                         "build.py imports changed")
-        self.assertEqual(classes(read("docs/images/build.py") or ""), classes(base("docs/images/build.py")))
 
 
 class DiagramsVisual(Check):

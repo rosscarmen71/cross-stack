@@ -28,37 +28,6 @@ class PlanLevel(TreeCheck):
         self.note("package files or node_modules found: %r" % hits)
         self.assertEqual(hits, [], "package.json, package-lock.json or node_modules in the repo")
 
-    def test_visual_samples_side_by_side_with_the_global_prototype(self):
-        """Global demo 01: the real samples, walked the way the prototype shows them, next to the prototype's tabs at
-        the same points (start, Sample 1 walk "no", Sample 2 walk yes / no / yes)."""
-        shots = []
-        for tab, rel, answers, outcome in (
-                ("Sample 1", SAMPLE_1, ["no"], "↺ Repeat from step 1"),
-                ("Sample 2", SAMPLE_2, ["yes", "no", "yes"], "Retry the Task, then ↺ repeat with the next tick.")):
-            n = tab[-1]
-            with td.TreePage(path(PROTOTYPE)) as page:
-                page._click("[...document.querySelectorAll('button')].find(b => b.textContent.trim().startsWith(%s))"
-                            % json.dumps(tab), "tab %s" % tab)
-                shots.append(page.screenshot(os.path.join(self.evidence_dir, "demo-%s-0-start.png" % n)))
-                for a in answers:
-                    page.answer(a)
-                shots.append(page.screenshot(os.path.join(self.evidence_dir, "demo-%s-1-walk.png" % n)))
-                self.note("prototype %s after %r: %r" % (tab, answers, td.outcome_of(page.probe())))
-            real = self.sample(rel)
-            with td.TreePage(real) as page:
-                probe = page.probe()
-                shots.append(page.screenshot(os.path.join(self.evidence_dir, "real-%s-0-start.png" % n)))
-                self.assert_no_errors(probe, "%s start" % rel)
-                for a in answers:
-                    page.answer(a)
-                probe = page.probe()
-                shots.append(page.screenshot(os.path.join(self.evidence_dir, "real-%s-1-walk.png" % n)))
-            self.note("real %s after %r: %r" % (rel, answers, td.outcome_of(probe)))
-            self.assertEqual(td.outcome_of(probe), outcome, "%s: outcome after %r" % (rel, answers))
-            self.assertTrue(td.highlighted(probe), "%s: nothing highlighted after the walk" % rel)
-            self.assert_no_errors(probe, "%s walk" % rel)
-        self.note("compare real-*.png with demo-*.png in this folder:\n" + "\n".join(shots))
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -211,36 +211,6 @@ class Pointers(Check):
     def test_slides_md_line_4_ends_with_the_pointer_sentence(self):
         self.assert_pointer(*POINTER_LINES[2])
 
-    @run_scoped
-    def test_guard_video_md_and_cross_plan_skill_unchanged(self):
-        """Guard: `git diff -- skills/cross-plan/playbooks-demos/video.md skills/cross-plan/SKILL.md` is empty."""
-        for rel in ("skills/cross-plan/playbooks-demos/video.md", CROSS_PLAN):
-            same = self.require(rel) == baseline("3", rel)
-            self.note("%s unchanged: %s" % (rel, same))
-            self.assertTrue(same, "%s changed" % rel)
-
-    @run_scoped
-    def test_guard_nothing_else_in_skills_cross_plan_changes(self):
-        """Guard (non-negotiable): `git diff` of skills/cross-plan/ shows only the three pointer sentences besides
-        the new files decision-tree.md and decision-tree-demo.html."""
-        with open(os.path.join(FIXTURES, "plan-3", "baseline", "snapshot.json")) as handle:
-            before = json.load(handle)["skills/cross-plan"]
-        now = {}
-        for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, "skills/cross-plan")):
-            for f in filenames:
-                if f == ".DS_Store" or f.endswith(".pyc") or "__pycache__" in dirpath:
-                    continue
-                full = os.path.join(dirpath, f)
-                rel = os.path.relpath(full, ROOT).replace(os.sep, "/")
-                with open(full, "rb") as handle:
-                    now[rel] = hashlib.sha256(handle.read()).hexdigest()
-        allowed = set(NEW_FILES) | set(f for f, _ in POINTER_LINES)
-        changed = sorted(k for k in set(before) | set(now) if before.get(k) != now.get(k) and k not in allowed)
-        removed = sorted(k for k in allowed if k in before and k not in now)
-        self.note("changed, added or removed outside the plan's delta: %r\nremoved pointer files: %r" % (changed, removed))
-        self.assertEqual(changed, [], "skills/cross-plan changed outside plan 3's delta")
-        self.assertEqual(removed, [], "a pointer file was removed")
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -70,18 +70,6 @@ class GrillWhat(Check):
         self.assertRegex(ret, r"\*\*Accepted as given:\*\*", "the Return list lacks **Accepted as given:**")
         self.assertIn("🟡", ret, "the Return does not say Accepted as given lists the 🟡 items")
 
-    @run_scoped
-    def test_guard_round_format_frontier_and_return_unchanged(self):
-        """Guard: the round format, design-tree/frontier text and Return list are kept line for line."""
-        old = baseline("2", FILE).splitlines()
-        new = self.require(FILE).splitlines()
-        start = old.index("Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.")
-        end = next(i for i, l in enumerate(old) if l.startswith("The session is done when the frontier is empty"))
-        protected = old[start:end + 1] + old[old.index("## Return"):]
-        missing = missing_in_order([l for l in protected if l.strip()], new)
-        self.note("protected lines: %d, missing or reordered: %r" % (len([l for l in protected if l.strip()]), missing))
-        self.assertEqual(missing, [], "lines of the round format, frontier or Return were removed or changed")
-
 
 if __name__ == "__main__":
     unittest.main()

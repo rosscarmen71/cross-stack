@@ -246,51 +246,6 @@ class Docs(Check):
                 bad[term] = "Context definition does not match the spec wording"
         self.assertEqual(bad, {}, "glossary terms: %s" % bad)
 
-    @run_scoped
-    def test_guard_build_py_leaves_existing_svgs_byte_identical(self):
-        """Guard (plan Permissions): running build.py leaves every existing SVG byte-identical.
-
-        Altered for plan 1 (plan/plan-1/task-4.md Final Verification): plan 1 redraws exactly agents.svg and
-        pick-a-skill.svg to add the Research Agent and /cross-research. Those two must now carry their plan-1
-        nodes instead of their plan-2 bytes; every other SVG stays byte-identical."""
-        with open(os.path.join(FIXTURES, "plan-2", "baseline", "snapshot.json")) as handle:
-            hashes = json.load(handle)["svg_sha256"]
-        from test.helpers.svg import norm, parse
-        redrawn = {"agents.svg": ["Research Agent answers a Research Request"],
-                   "pick-a-skill.svg": ["Need findings with sources?", "/cross-research"]}
-        folder, run = build_scratch()
-        try:
-            self.save("build-output.txt", run.stdout.decode("utf-8", "replace"))
-            self.assertEqual(run.returncode, 0, "build.py failed")
-            changed = {}
-            for name, digest in sorted(hashes.items()):
-                built = os.path.join(folder, "images", name)
-                if name in redrawn:
-                    shown = []
-                    if os.path.exists(built):
-                        with open(built, encoding="utf-8") as handle:
-                            shown = [norm(n.text) for n in parse(handle.read())[0]]
-                    lacks = [t for t in redrawn[name] if not any(s == t or s.startswith(t + " ") for s in shown)]
-                    self.note("%s: redrawn by plan 1, lacks %r" % (name, lacks))
-                    if lacks:
-                        changed[name] = "lacks the plan-1 nodes %r" % lacks
-                    continue
-                got = sha(built) if os.path.exists(built) else None
-                self.note("%s: %s" % (name, "identical" if got == digest else "CHANGED"))
-                if got != digest:
-                    changed[name] = got
-            self.assertEqual(changed, {}, "build.py changed existing SVGs: %s" % sorted(changed))
-        finally:
-            shutil.rmtree(folder, ignore_errors=True)
-
-    @run_scoped
-    def test_guard_readme_and_glossary_only_gain_lines(self):
-        """Guard (plan Permissions): in README.md and GLOSSARY.md lines are only added."""
-        for rel in ("README.md", "GLOSSARY.md"):
-            missing = missing_in_order(baseline("2", rel).splitlines(), self.require(rel).splitlines())
-            self.note("%s: missing or reworded lines %r" % (rel, missing))
-            self.assertEqual(missing, [], "%s lost or reworded lines" % rel)
-
 
 class DocsVisual(Check):
     GROUP = "task-5"

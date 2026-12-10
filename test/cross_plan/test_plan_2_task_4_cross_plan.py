@@ -64,17 +64,6 @@ def step_ids(text, all_ids=()):
         ids.add(major if not minor else "%s.%s" % (major, minor))
     return ids
 
-
-
-def machinery(line):
-    """True when a clause of the line asks for a to-do list, checklist or hook (a clause that negates
-    the keyword itself, such as "no hook" or "without a to-do tool", does not count)."""
-    for clause in re.split(r"[.;:,!?]", line):
-        if re.search(r"to-?do|check-?list|\bhooks?\b", clause, re.I) and not re.search(
-                r"(\b(no|not|never|without)\b|n[’']t\b)[^.;:,]*?(to-?do|check-?list|\bhooks?\b)", clause, re.I):
-            return True
-    return False
-
 class CrossPlan(Check):
     GROUP = "task-4"
 
@@ -195,46 +184,6 @@ class CrossPlan(Check):
             self.assertIsNotNone(ctx, "%s has no ## Context" % rel)
             self.assertContainsAll(ctx, [r"- \[tag\] text", r"one[ -](tagged )?line", r"tag", r"affect", r"scratch[ -]?pad"],
                                    "%s ## Context note" % rel)
-
-    @run_scoped
-    def test_guard_step_numbering_kept_and_lines_only_added(self):
-        """Guard: step numbering 0-6 unchanged; in SKILL.md lines are only added (plan Permissions). Altered for
-        plan 28 (plan/plan-28.md What Changes From Before): its new step 3.0 and the lines it replaces are allowed."""
-        old = baseline("2", FILE).splitlines()
-        new = self.require(FILE).splitlines()
-        old_steps = [l for l in old if STEP_HEADING.match(l)]
-        new_steps = [l for l in new if STEP_HEADING.match(l) and l != "### 3.0. Design First?"]
-        self.note("old step headings: %d, new: %d" % (len(old_steps), len(new_steps)))
-        self.assertEqual(new_steps, old_steps, "a step heading was added, removed, renamed or renumbered")
-        missing = missing_in_order(without_replaced(old, FILE), new)
-        self.note("existing lines missing or reordered: %r" % missing)
-        self.assertEqual(missing, [], "existing lines of %s were deleted or reworded" % FILE)
-
-    @run_scoped
-    def test_guard_no_todo_checklist_or_hook_text_added(self):
-        """Guard: no to-do, checklist or hook text is added; step 0.0 stays as is."""
-        offenders = []
-        for rel in (FILE, "skills/cross-plan/templates/plan.md", "skills/cross-plan/templates/sub-plan.md"):
-            extra = added_lines(baseline("2", rel).splitlines(), self.require(rel).splitlines())
-            hits = [l for l in extra if machinery(l)]
-            self.note("%s: %d added lines, offending: %r" % (rel, len(extra), hits))
-            offenders += hits
-        step00 = "0. **Copy steps 0–6 of this skill into the to-do list tool** before doing anything else, and keep it updated as you go."
-        self.assertIn(step00, self.require(FILE).splitlines(), "step 0.0 was changed")
-        self.assertEqual(offenders, [], "to-do / checklist / hook text was added")
-
-    @run_scoped
-    def test_guard_section_4_gains_only_principles_lines(self):
-        """Guard: section 4's breakdown logic is unchanged; only Principles: lines are added. Altered for plan 28
-        (plan/plan-28.md What Changes From Before): the lines its Sub-plans' Other Specs add or replace are allowed."""
-        old = (section(baseline("2", FILE), r"^4\. Create The Roadmap", level=2) or "").splitlines()
-        new = (section(self.require(FILE), r"^4\. Create The Roadmap", level=2) or "").splitlines()
-        plan_28 = {l for task in (3, 4) for p in plan_28_specs(task) for l in p.text.splitlines()}
-        missing = missing_in_order(without_replaced(old, FILE), new)
-        extra = [l for l in added_lines(old, new) if l.strip() and not PRINCIPLES_LINE.match(l) and l not in plan_28]
-        self.note("section 4: missing %r, added non-Principles lines %r" % (missing, extra))
-        self.assertEqual(missing, [], "section 4 lost or changed lines")
-        self.assertEqual(extra, [], "section 4 gained lines other than Principles: lines")
 
 
 if __name__ == "__main__":

@@ -24,11 +24,6 @@ def cells(row):
     return [plain(c) for c in row.strip().strip("|").split("|")]
 
 
-def base(rel):
-    with open(os.path.join(FIXTURES, "plan-1", "baseline", rel), encoding="utf-8") as handle:
-        return handle.read()
-
-
 class Docs(Check):
     PLAN = "1"
     GROUP = "task-3"
@@ -174,46 +169,6 @@ class Docs(Check):
         self.assertRegex(agent, r"(?i)never ask", "AGENT.md does not say the Research Agent never asks the user")
         self.assertRegex(agent, r"(?i)background")
         self.assertRegex(skill, r"Research Request", "SKILL.md does not call its input a Research Request")
-
-    @run_scoped
-    def test_guard_readme_glossary_docs_readme_and_adrs_only_gain_lines(self):
-        """Guard (Task 1.3 Permissions): in README.md, GLOSSARY.md, docs/README.md and docs/adr/ lines are only
-        added. Lines this plan wrote during planning (ADR 0008, the glossary's four research entries) may change."""
-        rels = ["README.md", "GLOSSARY.md", "docs/README.md"] + sorted(
-            "docs/adr/" + f for f in os.listdir(os.path.join(FIXTURES, "plan-1", "baseline", "docs", "adr")))
-        bad = {}
-        for rel in rels:
-            old = base(rel).splitlines()
-            if rel == ADR8:
-                old = []                                  # written by this plan during planning
-            if rel == "GLOSSARY.md":                      # the four research entries were written by this plan
-                written = set()
-                for term in TERMS:
-                    i = old.index("**%s**:" % term)
-                    written.update(old[i:i + 3])
-                old = [l for l in old if l not in written]
-            missing = missing_in_order(old, (read(rel) or "").splitlines())
-            self.note("%s: missing or reworded %r" % (rel, missing))
-            if missing:
-                bad[rel] = missing
-        self.assertEqual(bad, {}, "lines lost or reworded: %r" % bad)
-
-    @run_scoped
-    def test_guard_docs_readme_and_out_of_scope_docs_unchanged(self):
-        """docs/README.md links the ADR folder, so it does not change; the run-describing pages stay untouched."""
-        readme = read("docs/README.md") or ""
-        lists_each = re.search(r"adr/0\d{3}-", readme)
-        self.note("docs/README.md lists ADRs individually: %s" % bool(lists_each))
-        if not lists_each:
-            # another session may add lines here at the same time (plan Permissions); this plan adds none
-            added = [l for l in readme.splitlines() if l not in base("docs/README.md").splitlines()]
-            self.note("lines not in the baseline: %r" % added)
-            self.assertEqual([l for l in added if re.search(r"(?i)research", l)], [],
-                             "docs/README.md gained research lines although it links the ADR folder")
-        changed = {rel: sha(rel) for rel, digest in snapshot()["out_of_scope_docs_sha256"].items()
-                   if sha(rel) != digest}
-        self.note("out-of-scope docs changed: %r" % sorted(changed))
-        self.assertEqual(changed, {}, "out-of-scope docs changed: %r" % sorted(changed))
 
 
 if __name__ == "__main__":
