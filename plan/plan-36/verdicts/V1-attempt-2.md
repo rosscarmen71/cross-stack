@@ -1,0 +1,11 @@
+- **Verified:** cross/plan-36-task-1 at 0a69e51, in .cross-worktrees/cross-plan-36-task-1
+- **Baseline:** V1-attempt-1.md (0d8865f) for plan 36's Checks; baseline.md (ece810d) for the rest
+- **Checks:** 14 Task 36.1 text Checks · Target · pass. PreparedPRs guard · Target · pass. Must-have 5 · Target · fail. Plan 36 guards · Baseline · pass. Whole layer (python3.10 pytest): 900 passed, 70 failed, 50 skipped (excused). All 70 failures are Baseline fails (66 plan 3, 1 plan 2, 2 plan 34, 1 plan 35). None flaky.
+- **Builder Tests:** python3.10 -m pytest builder-tests -q · 0 passed, 0 failed · 0 new, 0 fail without the work
+- **Failures:**
+  - Must-have 5 · 36.1 · problem · attempt-2 replies: jargon (5, 2) pass; good ok pass; unclear-in-a-minute (1) pass, fixed; not-asked-for (2, 3) pass; no-proof (3, 4, 5) fail; no-before-after (4, 3, 5) fail (three or more rules). Cause: rule 5 applied inconsistently to a bare command the user is told to run (`python3 agenda.py`), flagged in no-proof and no-before-after but not in good, which has the same command; rule 5 does not say whether such a command, shown with what it prints, is "a code name" (templates/pr.md L203, cross-judge-chef AGENT.md L69); AGENT.md L70 "When in doubt, the rule is broken" tips it over. Fixtures must not change.
+- **Breaks:** none tried
+- **Checks that contradict the plan:** none
+- **Needs your eye:** none
+- **Tests in plain words:** filled by the judge (in the run log)
+- **Result:** problem
