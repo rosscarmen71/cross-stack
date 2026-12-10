@@ -16,7 +16,7 @@ What `/cross-research` returns: the Research Agent's final message (Markdown in 
 ## Driving it
 
 ```
-python3 -m test.plan_5.research_run all ex3      # real headless run of example 3, then a fresh judge
+python3 -m test.cross_research.plan_5_research_run all ex3      # real headless run of example 3, then a fresh judge
 python3 - <<'PY'
 from test.helpers import research_report as rr
 r = rr.Report(open("test/evidence/plan-5/plan/research-run/ex3/report.md").read())
