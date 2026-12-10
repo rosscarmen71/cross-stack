@@ -7,3 +7,9 @@
 **Evidence:** <evidence folder>/
 **Builder tests:** <folder or glob>
 **Run builder tests:** <command>
+
+## Areas
+
+| Area | What it is | Uses |
+|---|---|---|
+| <the Coverage Map's file name without .md> | <one plain line> | <other Areas, comma separated, each `<area>: <a few words>`, or `—` for none> |

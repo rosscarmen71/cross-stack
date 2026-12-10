@@ -10,6 +10,12 @@
 |---|---|---|---|---|
 | <path>::<test name> | <what this Check requires today, in one line> | <command that runs only this Check> | <evidence folder>/<area>/<check>/ | <plan <id> · <task id>, plan <id>, by hand, <skill> · <date> or run-only · plan <id>, separated by `; `> |
 
+## Not tested
+
+| Requires today | Why not | Labels |
+|---|---|---|
+| <what was approved, in one line> | <why no Check covers it, in plain words> | <labels, as in Checks> |
+
 ## History
 
 | Date | Check | What happened | By | Why |
