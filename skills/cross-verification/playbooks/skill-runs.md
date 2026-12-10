@@ -12,7 +12,7 @@ GOALS:
 STEPS:
 1. List every such item with the skill or agent it runs. Group the items by skill.
 2. **Research skills.** While research is switched off, an item about `/cross-research`, `find-best-practice`, `research-options` or `cross-research-chef` gets no case, no folder and no Check. Put it on the list as `uncovered: waits until research is ready`.
-3. Give each other skill one folder, `skill-runs/<skill>/`, in the folder where that skill's items have their Checks: their Area folder in a one-set project, or the plan's Checks folder, such as `test/plan_<id>/`, in a project filed by plan. The folder name is the skill's name without `/`.
+3. Make one folder for each skill except the research skills, `skill-runs/<skill>/`, where that skill's Checks live: their Area folder in a one-set project, or the plan's Checks folder, such as `test/plan_<id>/`, in a project filed by plan. The folder name is the skill's name without `/`.
 
 The skill folder is part of the Verification Layer, so the builder never sees it. Its Saved Results, verdicts and Results Page are Evidence, in `<evidence folder>/skill-runs/<skill>/` of the project's main checkout, and are never committed.
 
@@ -48,9 +48,9 @@ STEPS:
    * **hard:** the same job made harder in a way the plan names, such as vague words, more parts or an edge case.
    * **hold back:** a request where the plan says the skill should do less: confirm, decline, or stop early.
 2. When the plan names its own request for a kind, use it word for word.
-3. Write each request as the user would type it, starting with `/<skill>` when they would. Nothing in the request, the Stand-in User's script or the sample project says it is a test.
+3. Each request is typed as the user would type it, starting with `/<skill>` when they would. Nothing in the request, the Stand-in User's script or the sample project says it is a test.
 4. The Stand-in User's script says who they are and what they answer to the questions the skill is likely to ask. Otherwise they accept the recommendation.
-5. The sample project holds only the pieces the plan names, or the project itself at the commit being tested (`principle-shaping-or-settled-work`).
+5. In all 3 cases, the sample project holds only the pieces the plan names, or the project itself at the commit being tested (`principle-shaping-or-settled-work`).
 
 ### 4. Write The Script Checks
 
@@ -67,8 +67,8 @@ GOALS:
 * Each item has one Check, and every Check of a skill reads the same 3 Saved Results.
 
 STEPS:
-1. Write one Check per item, in the project's framework. It calls `<path to cross-verification>/tools/skill-runs check <skill folder> --lines <the item's line numbers>` and writes the output to its Evidence location. This Check is the item's `person` Check.
-2. The Check passes on exit 0, fails on exit 1 with the tool's "expected …, found …" lines, and is `needs-human` on exit 3, as plan 34 defines them. A skill Check has no status of its own.
+1. Write one Check per item, in the project's framework. It calls `skill-runs check <skill folder> --lines <n,…>` with the item's line numbers and writes the output to its Evidence location. The tool is `<path to cross-verification>/tools/skill-runs`. This Check is the item's `person` Check.
+2. The Check passes on exit 0, fails on exit 1 with the tool's "expected …, found …" lines, and is `needs-human` on exit 3, as plan 34 defines them. A skill Check adds no new kind of Check status.
 3. Every Check of the skill reads the same 3 Saved Results, and none starts a run of its own. The tool runs a request again only when something in its fingerprint changed, and Checks that start together wait for that one run.
 4. Two judges on different models decide every line a script does not, each with a quote from the result as proof. A line they cannot settle is `needs-human`, for the user to decide (`principle-maker-never-has-the-last-word`).
 5. Put each Check on the Check list of the playbook that sent you here, with its item, its Task, the kind `automated` and its Evidence location, and each research item as `uncovered`.
@@ -87,8 +87,8 @@ GOALS:
 * Each skill Check fails now for the right reason, or the lines already true are known.
 
 STEPS:
-1. **A skill that does not exist yet.** Its Checks fail with `FAIL /<name> does not exist yet`, with no run. That is red for the right reason.
-2. **A skill that exists today.** Run its Checks with `SKILL_RUNS_STAGE=before-build`, so its 3 requests run and are judged before the build. Report each line that already passes as `already true` in the red-first result. Never change a line or a case to make it fail. A failure at this stage never starts the rule of 3 passes in a row.
+1. A skill that does not exist yet is red for the right reason, with no run. Its Checks fail with `FAIL /<name> does not exist yet`.
+2. A skill that exists today runs its 3 requests before the build, with `SKILL_RUNS_STAGE=before-build` set when its Checks run, and the judges decide every line. Report each line that already passes as `already true` in the red-first result. Never change a line or a case to make it fail. A failure at this stage never starts the rule of 3 passes in a row.
 
 ### Breaking A Skill Non-negotiable
 
