@@ -29,7 +29,7 @@ Two Tasks that ran at the same time may both have added Checks to the same Cover
 1. **Start a Verification Handler** (`cross-verification-chef`), a fresh one. Its brief holds the goal, your worktree, where the merge is in progress, the conflicted Verification Layer files by name, and that it resolves a conflict while taking in the Plan Branch.
 2. **The Handler** keeps every row from both sides, history rows in date order. When the conflict is only in Verification Layer files, it concludes the merge with `git commit`. Otherwise it stages only the files it resolved. It replies with only its commit and `done` or `stopped`. Its commit is `none` when it did not conclude the merge.
 3. **On `stopped`,** run `git merge --abort` and report `needs-human` with the conflicted files.
-4. **A conflict in a layer file and in product code:** the Handler resolves the layer part and the builder the rest, in that order. You resolve the rest as "When Taking In The Plan Branch Conflicts" says. Then conclude the merge with `git commit`.
+4. **A conflict in a layer file and in product code:** the Verification Handler resolves the layer part and the builder the rest, in that order. You resolve the rest as "When Taking In The Plan Branch Conflicts" says. Then conclude the merge with `git commit`.
 
 Your entry's own verification (`./handle-task.md` step 5.2) runs on the merged commit, as for any other conflict.
 
