@@ -1,6 +1,6 @@
 # Plan: /cross-mode: long jobs
 
-**id:** 47  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 47  ·  **Date:** 2026-12-09  ·  **Status:** queued
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -202,6 +202,7 @@ Typed with a long job, `/cross-mode` sends it where `## Where Each Request Goes`
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-10: queued until plans 37, 38, 43 and 46 are done in main.
 
 
 
