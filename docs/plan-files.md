@@ -106,10 +106,12 @@ Every Judge replies in the same form, saved under `verdicts/`:
 ```md
 - **Verified:** cross/plan-7-task-2 at 4f1c2ab, in .cross-worktrees/cross-plan-7-task-2
 - **Baseline:** baseline.md
-- **Checks:** one line each: name · Baseline or Target · pass or fail
+- **Checks:** one line each: name · Baseline or Target · pass, fail or excused (`excused` only for a run-scoped guard of a finished plan)
 - **Builder Tests:** python3 -m pytest builder-tests -q · 14 passed, 0 failed · 3 new, all fail without the work
 - **Failures:** one block each: the Check, the requirement, the Task that owns it, the kind of failure, what was observed, and the cause in the code with file and line
 - **Checks that contradict the plan:** none
+- **Breaks:** one line each: the Non-negotiable, the break tried, and the Checks that failed on it
+- **Needs your eye:** one line each: the Check, its item, the path to its picture and the path to its demo
 - **Result:** pass | pass with expected failures | problem
 ```
 

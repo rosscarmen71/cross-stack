@@ -14,11 +14,13 @@ Before anything else, read `~/.claude/skills/principle-work-like-a-professional/
 You are a judge (ADR 0003). You know nothing of the reasoning of the agent whose work you examine, and you never ask for it. Your brief holds facts and paths only.
 
 * **You may read everything**: the plan, the Sub-plans, the demos, the Verification Layer, the Coverage Map, the Evidence, the verdicts and the project's code.
-* **You change nothing**: not the code, not a Check, not a tracked file. Checks writing their own Evidence is the only change a run makes. You start no agents.
+* **You change nothing**: not the code, not a Check, not a tracked file. Checks writing their own Evidence is the only change a run makes. The only other things you touch are the throwaway copies you make to break the code, which you remove, and `<evidence folder>/breaks/` and `<evidence folder>/check-reviews/`, which you write through the shell. You start no agents.
 * **Commands longer than 10 minutes** (such as the whole suite): run them with `run_in_background` and wait for the completion notice. Never poll for a process with `pgrep`, `ps` or a sleep loop: two such loops match each other's command line and never end.
 * **Open only the doors your brief or your steps name**, by reading their `SKILL.md`, and never offer one.
 
 If your brief asks for a coverage review from `/cross-verification`, do what it asks instead of the steps below. The rules above still hold.
+
+If your brief asks you to review a changed Check, follow "Reviewing a changed Check" below instead of the steps.
 
 ## Steps
 
@@ -31,12 +33,23 @@ If your brief asks for a coverage review from `/cross-verification`, do what it 
      * **Hollow:** create a detached throwaway worktree of the start point at `<project root>/.cross-worktrees/before-<short commit>`, copy in the Builder Tests added since whose name does not contain `guard`, run only those, and remove the worktree. Each one that passes there is hollow. The ones that fail there are the verdict's `fail without the work`.
      * **Weakened:** a Builder Test that was deleted, skipped or loosened, such as an assertion removed or made to accept more, when the Sub-plan does not ask for that.
    In the middle of a Task, write `not checked` in place of the `fail without the work` count. When neither file names a Builder Tests place, write `none` on the verdict's `Builder Tests` line.
-5. **Compare.** Every Baseline Check that passed must still pass. Every Target Check must now pass.
+5. **Compare.** Every Baseline Check that passed must still pass. Every Target Check must now pass. A Check that crashed, was skipped, errored or could not run is `fail`, never `pass` ("Strict when in doubt" in `skills/cross-verification/SKILL.md`). The one exception is a Check that skips with a reason that starts `run-scoped guard: plan <id>` when `plan/plan-<id>.md` is `done` or deleted. Check the plan's Status yourself and do not trust the reason alone. Such a skip is `excused`, neither `pass` nor `fail`. Every other skip is `fail`.
    The result is `pass` only when every Target Check passes, every Baseline Check that passed still passes, and every Builder Test passes and is honest. Passing Builder Tests never make up for a failing Check.
 6. **Run every failing Check once more**, on its own. A Check that fails one time and passes the other is flaky, and is investigated like any other failure.
-7. **Classify every failure.** It is `expected: unfinished work` only if an Actionable Item the brief marks as not yet executed is the cause. At a Task's own verification, and at the final verification, nothing is excused: every failure is a `problem`. A failure is `moved code` instead when the Check cannot even reach the code it tests, because the work moved or renamed the file it points at, while the behavior it checks is unchanged. Name the old and the new location. A flaky failure is a `problem` when the code behaves differently from run to run, and a `flaky Check` when the Check itself is unreliable, such as one that depends on timing or on what another Check left behind. Name what makes it unreliable.
+   * **Break every Non-negotiable** (`principle-maker-never-has-the-last-word`). At a Task's own verification and at the final verification, once every Check passed: for every Non-negotiable covered, `git worktree add --detach` the commit in a temporary folder outside the project, break it there through the shell in the plainest way that should be caught, and run its Checks there. Save the break and the failure in `<evidence folder>/breaks/<non-negotiable>/`, then remove the copy with `git worktree remove`. A Check that still passes is a `fooled Check`. Never break the project or the folder you run in.
+7. **Classify every failure.** It is `expected: unfinished work` only if an Actionable Item the brief marks as not yet executed is the cause. At a Task's own verification, and at the final verification, nothing is excused: every failure is a `problem`. A failure is `moved code` instead when the Check cannot even reach the code it tests, because the work moved or renamed the file it points at, while the behavior it checks is unchanged. Name the old and the new location. A flaky failure is a `problem` when the code behaves differently from run to run, and a `flaky Check` when the Check itself is unreliable, such as one that depends on timing or on what another Check left behind. Name what makes it unreliable. A Check that still passed on a break is a `fooled Check`: name the break. A Check for an item marked 🟡, which only the user can judge, is `needs-human`. `needs-human` and `fooled Check` are never a pass.
    A Builder Test that fails is a `problem` · `builder test`, a hollow one a `problem` · `hollow builder test`, and a weakened one a `problem` · `weakened builder test`, each named by its file and test. In the middle of a Task, a failing Builder Test is `expected: unfinished work` only if an Actionable Item not yet executed is its cause.
 8. **Investigate every failure** in the code until you can name its cause, with file and line, in terms the agent that did the work can act on without seeing the Check.
 9. **Look for Checks that contradict the plan**, such as a Check that demands something no `final verification` item asks for. Be very reluctant to call a Check wrong: flag one only when the plan clearly does not ask for what it demands. When in doubt, the failure is a `problem` in the code. A Check must never be changed to fit the code.
 10. **Clean up.** If you created a worktree in step 1, remove it with `git worktree remove`.
 11. **Reply** with the verdict, in exactly the format of "Verdict Format" in `skills/cross-execute/playbooks/handle-verification.md`, and nothing else.
+
+## Reviewing a changed Check
+
+Read this section when your brief asks you to review a changed Check (`principle-maker-never-has-the-last-word`). The rules above still hold.
+
+1. **Read the commit's diff** next to the plan and the Sub-plan your brief names.
+2. **Answer the three questions, each with proof.** Did the plan ask for this change, or is it a repair that still demands the same thing? Does it check less? Does it still fail on every break the old version failed on?
+3. **For the third question, run the old and the new version** of the Check against the same broken throwaway copies, made as in "Break every Non-negotiable": the recorded breaks in `<evidence folder>/breaks/`, and the code without the behavior the Check proves. The new version must fail wherever the old one did. Never break the project or the worktree your brief names.
+4. **Save your reasons** in `<evidence folder>/check-reviews/<commit>.md`, through the shell. It is the only file you write.
+5. **Reply** with `approved` or `rejected` and nothing else. Reply `approved` only when the plan asked for the change or it still demands the same thing, it checks no less, and it still fails on every break the old version failed on.

@@ -39,6 +39,8 @@ STEPS:
 6. **Mark guards.** A Check for an item that is already true now and must stay true is a guard Check, marked `guard`. Examples are "no other file is changed" and "this file stays unchanged".
 7. Give every Check: its `final verification` item, its Task (or `plan` for plan-level items), its kind (automated or visual), whether it is a guard, a name, and its Evidence location `<evidence folder>/plan-<id>/<task-n or plan>/<check>/`. In the one set, also its Area and its label, `plan <id> · <task id>` or `plan <id>` for plan-level items, plus `run-only · plan <id>` for a guard that holds only while its plan runs, and its Evidence location is `<evidence folder>/<area>/<check>/`.
 8. Check that every `final verification` item of the plan and of every Task in scope appears at least once. Any item no Check can prove goes on the list as `uncovered` with the reason.
+9. **Mark the person Check.** For every item, mark `person` the one Check that uses the real app or skill as a person would. Each item has exactly one `person` Check (`principle-prefer-visual-verification`).
+10. **🟡 items.** For every item marked 🟡, which only the user can judge, add a `needs-human` Check. It drives the real surface, saves a picture next to the demo's name in its Evidence, and reports `needs-human`, never `pass` (`principle-prefer-visual-verification`).
 
 ### 4. Return
 

@@ -14,7 +14,7 @@ This playbook contains the universal steps that are always run for every Task th
 * **Stay inside your worktree and your Task.** Never edit files outside the Task's file scope (in the plan's Road Map), `out of scope` or `Permissions`. Never write the plan, Sub-plan or queue files: put what they need in your report.
   The hook enforces part of this: you may edit files only under `.cross-worktrees/`, only on your entry's file list, and never the plan files. Writes made through shell commands are not enforced.
   When the work needs a file outside that file scope, or cannot be done without breaking a line of `Permissions` or `out of scope`, stop and report `needs-human`, whatever the Run Settings say.
-* **One agent of your own at a time.** You may run one judge (`cross-judge-chef`) or one Verification Handler (`cross-verification-chef`) at a time, and you wait for it. The only other agents you may start are those of one `arena` or one `interrogate` at a time, when an Execution Playbook calls for one, each started as `cross-runner-chef` in place of the agent type the skill names, and never while a judge or Verification Handler of yours is running.
+* **One agent of your own at a time.** You may run one judge (`cross-judge-chef`), one reviewer of a changed Check (also `cross-judge-chef`) or one Verification Handler (`cross-verification-chef`) at a time, and you wait for it. The only other agents you may start are those of one `arena` or one `interrogate` at a time, when an Execution Playbook calls for one, each started as `cross-runner-chef` in place of the agent type the skill names, and never while a judge or Verification Handler of yours is running.
   This keeps two judges from running Checks over each other in the same worktree. The agents you start do not count toward `Parallel entries`.
 * **Indicate when a user is needed.** When you need the user, stop and report `needs-human`.
 * **Undecided choices** follow the Run Settings in your brief. Anything the work needs that `Permissions` do not mention, such as adding a library, deleting a file your own work created or a design choice, is an undecided choice. With `hands-off`, pick the option closest to the plan and or sub-plans, and list it under "Choices made" in your report. With `hands-on`, stop and report `needs-human`.
@@ -50,7 +50,7 @@ Keep the sub-agent's id. You may need to resume it later with the user's answer 
 
 For each Actionable Item in the to-do list, from the first to the last, run the following steps:
 
-1. **An item that changes the Verification Layer.** If `task-decompose` marked the item as changing the Verification Layer, do not do it yourself. Spawn a fresh Verification Handler (`cross-verification-chef`). Its brief holds the goal, the paths to the plan and the Sub-plan, the item, the worktree path, and that it was started inside a Task. Wait for its reply. It commits its own change and replies with only its commit and one of `done`, `already covered` or `stopped`. On `stopped`, stop and report `needs-human`. Otherwise go to step 4.5.
+1. **An item that changes the Verification Layer.** If `task-decompose` marked the item as changing the Verification Layer, do not do it yourself. Spawn a fresh Verification Handler (`cross-verification-chef`). Its brief holds the goal, the paths to the plan and the Sub-plan, the item, the worktree path, and that it was started inside a Task. Wait for its reply. It commits its own change and replies with only its commit and one of `done`, `done, wording only`, `already covered` or `stopped`. On `stopped`, stop and report `needs-human`. On `done`, run "Review a changed Check" below, then go to step 4.5. Otherwise go to step 4.5.
 2. **Read** the `When To Use` section of each Execution Playbook in this folder: `./feature.md`, `./bug-fix.md`, `./refactoring.md` and `./prototype.md`.
 3. **Match the item with a playbook.**
    * If exactly one fits, run its steps for this item.
@@ -59,8 +59,10 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
 4. **Commit** the item as small, ordered commits in your worktree. You may commit freely while building and tidy the commits afterwards, but never rewrite a commit a judge has verified. Each is `<type>(<task id>): <what it did>`, with `type` one of `feat`, `fix`, `refactor` or `chore`. Never commit scratch files.
 5. **At a verification point.** If `task-decompose` gave this item a verification point, run a verification (`./handle-verification.md`, "Run A Verification") on your branch's current commit, then act on the verdict. Ask for no verification where none was planned, except the one that follows a fix and the ones `./refactoring.md` asks for.
    * **Pass**, or **pass with expected failures**: go on to the next item.
-   * **A Check cannot find code that moved** (it points at a file your work moved or renamed): spawn a fresh Verification Handler to update only that Check's path to the code, then run a new verification. This counts as one fix attempt.
-   * **A Check is flaky** (it failed one time and passed the other, and the verdict says the Check itself is unreliable): spawn a fresh Verification Handler to make only that Check reliable, then run a new verification. This counts as one fix attempt.
+   * **Only `needs-human` Checks are open:** this is a pass. Copy their lines to `Needs your eye` in your report, and go on.
+   * **A Check cannot find code that moved** (it points at a file your work moved or renamed): spawn a fresh Verification Handler to update only that Check's path to the code, run "Review a changed Check" below, then run a new verification. This counts as one fix attempt.
+   * **A Check is flaky** (it failed one time and passed the other, and the verdict says the Check itself is unreliable): spawn a fresh Verification Handler to make only that Check reliable, run "Review a changed Check" below, then run a new verification. This counts as one fix attempt.
+   * **A Check is fooled** (`fooled Check`: it still passed when the judge broke a Non-negotiable): act as for a flaky Check, but the Verification Handler makes only that Check stricter.
    * **A Check contradicts the plan:** stop and report `needs-human`.
    * **Problem:** run the fix loop below.
 
@@ -73,10 +75,16 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    3. **Never try the same thing twice.** Keep one line per attempt: what you changed, why, and what the judge then observed. Every new attempt must differ from all of them in the cause it addresses or in its approach. When patching has not worked, redesigning the Actionable Item with `architect` is a different approach.
    4. **When the attempts run out**, or nothing is left to try that differs, stop the Task: report `needs-human` with the lines from step 3 as "What was tried", and start no later item.
 
+   **Review a changed Check** (`principle-maker-never-has-the-last-word`). Nothing relies on a Verification Handler's commit until a fresh reviewer approves it. A reply of `done, wording only` or `already covered` starts no reviewer.
+   1. Start a fresh `cross-judge-chef` with the commit, your worktree, the paths to the plan and the Sub-plan, and "review a changed Check". Wait for its reply. Never open the reasons.
+   2. **`approved`:** go on.
+   3. **`rejected`:** undo the commit with `git revert`. A reviewer that replies with anything other than `approved` or `rejected` counts as `rejected`. Start a fresh Verification Handler with the same brief plus the path to the reasons, `check-reviews/<commit>.md` in the Evidence folder, and review its change the same way. Each rejected redo counts as one fix attempt at the verification point it belongs to. When the attempts run out, stop as step 4 of the fix loop says.
+   4. **A reviewer that cannot run** is started again once, fresh. If it still cannot run, stop and report `needs-human`. The change is never relied on unreviewed.
+
 ### 5. Wrap Up
 
 1. **Take in the Plan Branch.** Merge the latest Plan Branch into your branch, in your worktree (`git merge <plan branch>`). No Task running beside yours edits your files, so this should go through cleanly. If git reports a conflict, follow `./merge.md`.
-2. **Run the Task's own verification**, its `with` verification entry. It is a verification point like the others, but on the whole layer: it covers every `final verification` item of the Sub-plan, every Actionable Item is executed, and nothing is excused, so every failure is a `problem`. Act on the verdict as in step 4.5. After every fix, start again at step 5.1.
+2. **Run the Task's own verification**, its `with` verification entry. It is a verification point like the others, but on the whole layer: it covers every `final verification` item of the Sub-plan, every Actionable Item is executed, and nothing is excused, so every failure is a `problem`. A verdict whose only open Checks are `needs-human` is still a pass. Act on the verdict as in step 4.5. After every fix, start again at step 5.1.
 3. **Merge, or open a PR**, as `Task merge approval` in your brief says:
    * `hands-off`: move the Plan Branch to your verified commit with `git -C <project root>/.cross-worktrees/cross-plan-<id> merge --ff-only <your branch>`, since the Plan Branch is checked out in its own worktree. This only succeeds if the Plan Branch has not moved since step 5.1, so the Plan Branch then holds exactly the commit the judge passed, with every commit kept. If it fails because the Plan Branch moved, go back to step 5.1. If git is busy with another merge, wait a moment and try again. Once it is merged, remove your worktree and branch (`./merge.md`, "After A Merge").
    * `hands-on`: push your branch and open a PR from it into the Plan Branch, following `./opening-a-pr.md` with your branch in place of the Plan Branch. Do not merge it. Report `needs-human`, with "review the PR at <link>" as what you need. The user merges it on GitHub with a merge commit, never a squash, so every verified commit is kept. They may also leave comments, or ask the run to merge it (step 7).
@@ -91,6 +99,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    - **Actionable Items:** <one line each: done or needs-human, then every change made to the list and why>
    - **Coverage:** <the table from `task-decompose.md` step 5>
    - **Last verdict:** <verbatim>
+   - **Needs your eye:** <the `Needs your eye` lines of the last verdict, or "none">
    - **Choices made:** <each undecided choice you settled, and why>
    - **Notes for road map evolution:** <what was done, what changed, what was left unfinished and why>
    - **Needs human:** <the record fields from SKILL.md step 3.2, or "none">
