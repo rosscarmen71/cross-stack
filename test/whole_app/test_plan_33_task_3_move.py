@@ -188,7 +188,8 @@ class TheMove(MoveCheck):
         self.assertTrue(inits)
         self.assertEqual(problems, [])
         users = subprocess.run(["git", "grep", "-l", "-E", r"from test\.plan_[0-9]+ import|import test\.plan_[0-9]+",
-                                "--", "test"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+                                "--", "test", ":!test/whole_app/test_plan_33_task_3_move.py"],  # its docstring quotes one
+                               cwd=ROOT, capture_output=True, text=True).stdout.split()
         self.assertEqual([u for u in users if not u.startswith("test/fixtures/")], [], "imports of old plan packages")
 
     @run_scoped
