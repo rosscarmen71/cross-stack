@@ -8,7 +8,7 @@
 | [`cross-map`](../skills/cross-map/SKILL.md) | Charts an effort with too much undecided for one chat as a map of decision tickets, and settles them with you one per chat. Never writes product code. Adapted from Matt Pocock's Wayfinder. |
 | [`cross-plan`](../skills/cross-plan/SKILL.md) | Turns a request into an approved, verifiable plan with demos and Tasks. Never executes. |
 | [`cross-verification`](../skills/cross-verification/SKILL.md) | Creates or extends a project's Verification Layer so it passes only when the plan's final state is reached. It keeps one set of Checks grouped by Area, with a Coverage Map per Area whose history is only added to. |
-| [`cross-execute`](../skills/cross-execute/SKILL.md) | Executes a plan or selected Tasks with the cross agents. |
+| [`cross-execute`](../skills/cross-execute/SKILL.md) | Executes a plan or selected Tasks with the cross agents. Checks are written Task by Task, just before each Task, and builders write Builder Tests of their own. |
 | [`cross-research`](../skills/cross-research/SKILL.md) | Answers a Research Request with sourced findings of six kinds: answer, options, best-practice, principles, explanation, examples. Runs in a background Research Agent. |
 | [`find-best-practice`](../skills/find-best-practice/SKILL.md) | Finds how a thing is usually done, with sources: the camps, how common each is, how good its reasons are, and which to follow. Official rules are kept apart. Gives the same report as `cross-research`. |
 | [`research-options`](../skills/research-options/SKILL.md) | Finds the 2 to 4 strongest, really different ways to do one thing, with sources, and picks one. Gives the same report as `cross-research`. |

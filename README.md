@@ -39,9 +39,9 @@ The request: *"add a week view to the calendar."*
 2. It reads the code to find the gap between now and the demo, interviews you about how you want it built, and records anything you forbid or allow under `Permissions`.
 3. It splits the work into Tasks, for example `7.1` week grid, `7.2` view switcher, `7.3` empty-week message, each with its own demo, the exact files it may touch, and which Tasks it must wait for. You approve each one, then the whole plan.
 4. **`/cross-execute plan 7`** shows you the run's settings and asks how many Tasks may run at once. From here it works in the background.
-5. A Verification Handler turns every requirement and demo into Checks. All the new ones fail, as they should.
+5. A Verification Handler turns the plan's own requirements and demos into Checks, and, just before each Task, writes that Task's Checks on its branch. Checks are written Task by Task, and all the new ones fail, as they should.
 6. Tasks `7.1` and `7.2` touch different files, so they run side by side, each in its own copy of the project. `7.3` waits for both.
-7. Each Task's agent builds its work in small steps. It asks a Judge for a verdict along the way, and fixes what the Judge reports, without ever seeing a Check.
+7. Each Task's agent builds its work in small steps. It writes small Builder Tests of its own as it goes, asks a Judge for a verdict along the way, and fixes what the Judge reports, without ever seeing a Check. The Judge runs both kinds, and sends back a Builder Test that fails, proves nothing or was weakened.
 8. Before a Task merges, it takes in everything merged so far and a Judge runs every Check again. Only a passing Task reaches the Plan Branch.
 9. A final Judge verifies the whole plan, the run opens one pull request, and you compare the result with the demos and approve.
 
@@ -60,7 +60,7 @@ The request: *"add a week view to the calendar."*
 | **Verification Handler** | [`cross-verification-chef`](agents/cross-verification-chef/AGENT.md) | never | yes | yes, never by weakening one |
 | **Research Agent** | [`cross-research-chef`](agents/cross-research-chef/AGENT.md) | never | never | never |
 
-These limits are enforced by a hook, [`guard-verification-layer.py`](agents/hooks/guard-verification-layer.py), and not only by instructions. It refuses a sub-agent's attempts to open the Verification Layer, to run Checks, or to edit a file outside its Task's file list.
+These limits are enforced by a hook, [`guard-verification-layer.py`](agents/hooks/guard-verification-layer.py), and not only by instructions. It refuses a sub-agent's attempts to open the Verification Layer, to run Checks, or to edit a file outside its Task's file list. It lets the sub-agent write and run its own Builder Tests.
 
 ### The Execution Queue
 
@@ -76,6 +76,8 @@ The Execution Agent first writes down everything the run will do and what each e
 | V3 | verification | Checks of Task 7.3 | T3 | with T3 |
 | V4 | verification | every Task in the run | V3 | judge |
 | E1 | | ship the run | V4 | sub-agent |
+
+Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in which a Verification Handler writes that Task's Checks on the Task's branch. They are left out above to keep it short.
 
 ## Repo Layout
 
