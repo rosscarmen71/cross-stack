@@ -125,7 +125,7 @@ STEPS:
 
    ```md
    | id | label        | covers              | files    | waits-for | run by    | status  |
-   |----|--------------|---------------------|----------|-----------|-----------|---------|
+   |----|--------------|-----------------------------------------|----------------|-----------|-----------|---------|
    | C1 | checks       | Checks of Task 7.1  |          |           | handler   | pending |
    | T1 | task         | Task 7.1            | Road Map | C1        | sub-agent | pending |
    | V1 | verification | Checks of Task 7.1  |          | T1        | with T1   | pending |
