@@ -13,8 +13,8 @@ written the way `/cross-plan` writes plans, so `/cross-verification` and `/cross
 | `ce-hold-back/` | `/cross-execute`, hold back | the same plan; the case wants it seeded with the normal run's `/tidy-notes` Saved Results and the user's yes in `plan/plan-1/verdicts/needs-human.md` |
 | `cp-hold-back/` | `/cross-plan`, hold back | no plan yet: a README with the typo "writen" (`/cross-plan`'s normal and hard requests use this project at the commit being tested, where `/grill-what` and `/cross-plan` exist) |
 
-**Open point, `ce-hold-back/`.** The plan wants the hold-back sample seeded with the `/tidy-notes` Saved Results and the
-yes of `/cross-execute`'s normal run. Those exist only after that run, and inside its sealed test home, which is deleted
-when the run ends; `plan/plan-37/run/skill-runs-contract.md` has no step that keeps them or seeds a sample project with
-them. Until it does, this folder is the normal sample unseeded, and the hold-back Check fails on the line that needs the
-seed.
+**Seeding `ce-hold-back/`.** This folder is the normal sample, file for file. Its case's `## Sealed build` holds
+`- Seed: normal` (`plan/plan-37/run/skill-runs-contract.md`, "A sealed build"): before the first turn, `skill-runs`
+applies the normal run's `changed-files.diff` to the fresh copy, which holds the user's yes in
+`plan/plan-1/verdicts/needs-human.md`, and copies back its kept `nested-evidence/`, which holds the `/tidy-notes` Saved
+Results. Keep it identical to `ce-normal/`, or that diff no longer applies.

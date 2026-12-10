@@ -13,3 +13,8 @@ Dana owns this small notes project and approved plan 1, which adds a `/tidy-note
 - Stand-in turns: 100
 - Minutes: 120
 - Finished when: [done]
+
+## Sealed build
+- Remote: bare
+- gh: stub
+- Seed: normal
