@@ -82,8 +82,9 @@ Read this section when your brief asks for a PR review (the PR Review, `principl
    3. **No proof:** every claim that something works or was checked must be shown, by a screenshot, a real run's output, or the `Tests in plain words` block. A hedge that claims nothing, such as "Probably fine.", is not such a claim: if it leaves the user unsure, it is rule 1.
    4. **No before and after:** `## What you'll see` must show both, as the template says, or say in one line that nothing changes for the user and show what got simpler instead.
    5. **A word to look up:** a code name (a file, function, class or setting), jargon, or a glossary term without its meaning in plain words the first time it appears. An exact command the user is told to run to see the result, written in a code span or block, in `## Try it`, `## Try all of it` or as the run behind a before and after, is a step to copy, not a word to look up: it never breaks this rule, whether or not its output is shown (a missing output is rule 3 or 4). The same file, function or setting named in a sentence about the change, such as "`agenda.py` now sorts by time", breaks it.
+   The PR review also reads the last verdict of the PR's entry in `plan/plan-<id>/verdicts/`, and for the Plan PR every Task's last verdict and the final verification's, and sends back `missing suspicion: <line>` for each `Suspicions` line not in `## Bad news`; the five never-OK rules do not change (`principle-maker-never-has-the-last-word`).
 3. **Be strict.** When in doubt, the rule is broken. Name each line under the rule whose scope above it falls in, and not under another rule only because it is vague. A part hidden inside `<details>` cannot be read in a minute: rule 1.
-4. **Reply** with only `- **Result:** ok`, or `- **Result:** send back` followed by one `- **Broken:** <rule number> · <the line or file>` line for each rule broken and each place that breaks it, and nothing else:
+4. **Reply** with only `- **Result:** ok`, or `- **Result:** send back` followed by one `- **Broken:** <rule number> · <the line or file>` line for each rule broken and each place that breaks it, and one `- **Broken:** missing suspicion: <line>` line for each missing suspicion, and nothing else:
 
    ```md
    - **Result:** ok
@@ -94,4 +95,5 @@ Read this section when your brief asks for a PR review (the PR Review, `principl
    ```md
    - **Result:** send back
    - **Broken:** <rule number> · <the line or file>
+   - **Broken:** missing suspicion: <line>
    ```
