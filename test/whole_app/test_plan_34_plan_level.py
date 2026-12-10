@@ -8,6 +8,7 @@ import re
 import unittest
 
 from test.helpers.base import baseline, read, run_scoped
+from test.helpers.plan_33_edits import undo_plan_33
 from test.helpers.plan_34 import (CATALOGUE, EXECUTE, EXISTING, HANDLE_TASK, HANDLE_VERIFICATION, HANDLER, HOOK, JUDGE,
                           JUDGE_PAGE, NEVER_WEAKEN, PLAN_FILES, SCRATCH, SKILL, Plan34Check, kept_in_order)
 
@@ -116,12 +117,14 @@ class WordForWord(Plan34Check):
 
     @run_scoped
     def test_guard_every_line_no_rule_names_is_kept_in_order(self):
+        """Altered for plan 33 (plan/plan-33.md, road map evolution 2026-12-10, decision 1: "Update them."): plan 33's
+        edits to the files (test/helpers/plan_33_edits.py) are undone in the new text first; every other line counts."""
         problems = {}
         for rel in self.FILES:
             old = baseline("34", rel).splitlines()
             named = named_lines(rel, old)
             protected = [l for i, l in enumerate(old) if i not in named and l.strip()]
-            new = (read(rel) or "").splitlines()
+            new = undo_plan_33(rel, read(rel) or "").splitlines()
             missing = kept_in_order(protected, new)
             self.note("%s: %d lines protected, %d named, missing %r" % (rel, len(protected), len(named), missing))
             if missing:
