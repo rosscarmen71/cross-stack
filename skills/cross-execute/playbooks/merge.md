@@ -2,6 +2,7 @@
 
 ## When To Use
 Called by `./handle-task.md` step 5, whenever a branch of the run takes in the Plan Branch or is merged into it.
+Its "Record Numbers" section is also run by `./shipping.md` before the Plan PR is opened, and whenever the Plan Branch takes in the branch the run started from.
 
 ## Description
 The conflict rules are adapted from pstack (`babysit.md` step 5, `autopilot-full.md` steps 4 and 5). pstack reports a conflict to the owner of the branch, who rebases, and gives the result one verifier. Here the Execution Sub-agent owns its branch, so it resolves the conflict itself. It merges instead of rebasing, so the commits a judge verified are kept. Its entry's own verification is the verifier.
@@ -32,6 +33,16 @@ Two Tasks that ran at the same time may both have added Checks to the same Cover
 4. **A conflict in a layer file and in product code:** the Verification Handler resolves the layer part and the builder the rest, in that order. You resolve the rest as "When Taking In The Plan Branch Conflicts" says. Then conclude the merge with `git commit`.
 
 Your entry's own verification (`./handle-task.md` step 5.2) runs on the merged commit, as for any other conflict.
+
+## Record Numbers
+
+A decision record of this plan can lose its number after the words entry wrote it (`../SKILL.md` step 3.1 item 5): another plan that numbered at the same moment took the same number and was merged first. Run this check before the Plan PR is opened (`./shipping.md` step 1), and whenever the Plan Branch takes in the branch the run started from. Work in the Plan Branch's worktree.
+
+1. **Find this plan's records.** They are the files the words entry's commit (`docs(<plan id>): new words and decisions`) added to `docs/adr/`, under their latest names after any earlier renumber commit. A plan with no words entry has none: stop here.
+2. **Look at the branch the run started from**, freshly fetched (`git fetch`, then `git ls-tree --name-only origin/<start branch> docs/adr/`). Without a remote, read the local branch. A number of this plan's records clashes when a different record there has the same number.
+3. **Move each clashing record** to the next free number, counted as the words entry counts it: after the highest number in `docs/adr/` of the branch the run started from and of every other Plan Branch. Rename the file with `git mv`, change the number in its title, and update every link to it in the project (search for the old file name and for `ADR <old>`).
+4. **Commit each move on its own**, as `docs(<plan id>): renumber decision record <old> to <new>`, and push the Plan Branch when there is a remote.
+5. **Tell the user.** The Plan PR's `## Changed since you approved` says that record `<old>` is now `<new>`, and why. If the Plan PR is already open, update its description, run the PR Review again (`./opening-a-pr.md`), and update the PR only after `ok`.
 
 ## After A Merge
 
