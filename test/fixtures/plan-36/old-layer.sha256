@@ -1,4 +1,4 @@
-# sha256 and path of every committed file under test/ (evidence left out) outside plan 36's file scopes, at 351094d (before the build).
+# sha256 and path of every committed file under test/ (evidence left out) outside plan 36's file scopes, at 84e0d15 (the Plan Branch before the build, with plan 35's follow-up in).
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  test/__init__.py
 0bb91945a9818ab413967f4d81db2f5ba77868489cf2d266b60821ddb0f5a4cc  test/fixtures/plan-1/baseline/GLOSSARY.md
 ace4b538deb6b52036513a5ef08e0e176c1d03222edfa1e2fd0a41a288006723  test/fixtures/plan-1/baseline/README.md
@@ -420,6 +420,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  test/fixtures/
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  test/helpers/__init__.py
 c5fc66ee0a8981d2ae8d323338fc1a2edf52a85442412053aecda025432f41d9  test/helpers/base.py
 d6d739a6eaf91c10267160e0a2205559827a520d4e49f5b68f5100423aa6e327  test/helpers/cdp.py
+8afb864d3abbca4c6ee429eb0f3bfec6109edc32ff6c467a62bc53b7107c4ee3  test/helpers/plan_35_edits.py
 0c7b97f496c492c55f4cfba7c69113cb09c1bb94cabc3d01df52828161beb3a4  test/helpers/plan_view.py
 90719f3b374127b2084433c695471fd49680cb25fb01269cfbfa94ddbcfe610f  test/helpers/research_report.py
 6b3fa7d5a34986c335d9e11616e9ee473e4724a4fcb3ab7bf8a8283d8f5ae705  test/helpers/svg.py
@@ -433,7 +434,7 @@ a4d97598e59b40bbcb22390887ceab97551a022e29d9a268d923d76ec08f5ef1  test/plan-1-co
 f2be467443b2ed9bd46f9b3705e5dc36b6889c44a9f3c5c475030d7b65046ab0  test/plan-3-coverage.md
 988f7395ee66443d92424a4cb6cc67963be2c7a158226489f369b889112bbe20  test/plan-32-coverage.md
 18fa5cd91e761027002a46255418eec77b143186d36f7e9a67d969ba8e49d732  test/plan-34-coverage.md
-a8a43a5b56c2c239122c7b9e3a7836cf486e4318b593aba0e595645b6633a891  test/plan-35-coverage.md
+f194a864f7d5a22c0c708c4d78782e0d1b764a1abdc954a08e7e06e39548f4ac  test/plan-35-coverage.md
 34a147cb196a313c6a968053854b5b009b64cb0dcaf073f43eb20bdf4283f9af  test/plan-5-coverage.md
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  test/plan_20/__init__.py
 5a787f1081121cc4e4c04f7cb0edad008b85d99d5afbe325c798e90b154f8e48  test/plan_20/fake_gh.py
@@ -451,7 +452,7 @@ daeb4bc8ed50fd523d287043fd009f48b83c3823b12796bc29d014db1d49b69c  test/plan_27/t
 26d12e01dcf70430d3679c943fa2a5b38c13d54e8f2817c44d915890c4462449  test/plan_27/test_task_5_guides.py
 a9535b30ff48780b64966807f95fe2fd8d15a5fb630087603d4e9664b177dd7c  test/plan_28/__init__.py
 640066b8109e3ff19073e1e25c23f17a4e74a4d2443f88b63e5bd708a743d894  test/plan_28/practice_run.py
-fbf943e346151671456832da432dfb85b2d98e1e910d79547f64750344eea841  test/plan_28/test_plan_level.py
+84cc118b290cfb6f7abb84fba83be83ce846ae35b137ffa70474c10ae8466d28  test/plan_28/test_plan_level.py
 ef04c59c09e544f06b6c8c60f69bd5bbad27f9cf56790d5bf897608a6073d360  test/plan_28/test_task_1_demo_menu.py
 bf7824b37fc31815148cfe3cc4f2c19515a01f40c0cd74de6ec59ed2dc4960be  test/plan_28/test_task_2_nothing_undecided.py
 2d460791d7e006fa0c22343540b178379d6f82777dc6c405c209989d6171102f  test/plan_28/test_task_3_design_first.py
@@ -470,7 +471,7 @@ a6289ba7ea71a0d2b09a3102e9f67e663aef8c31ff8c633d5f77bdf7988cebad  test/plan_30/t
 114c3038f3f47a8ba5fbc2dab650fc501a015480dc63850121c0ca3fef6f4195  test/plan_31/__init__.py
 c0b1488645c1f9b14b9291b85ccd2649ee128fa5a5ea265e5b47508d9e97d2f2  test/plan_31/test_task_1_checker.py
 09eb8c6020cb382ccb112d696d5b68914ba4d6354e145e72a7c95d67a92bdbca  test/plan_31/test_task_2_cross_plan.py
-76fa2872d49975c3a32a0c5916713c3bffac665470921d144538ab998252baf7  test/plan_31/test_task_3_cross_execute.py
+02905ee040c3734b3f536d03c181fae79a71b500e33dc9a8d1301ebac2b126fd  test/plan_31/test_task_3_cross_execute.py
 a98607f8cda9be682994187201047ff5039b5754525d85847b8849f40fcd692b  test/plan_5/__init__.py
 17ae15d1aaacd1a5808b4d54c106c0178003c3490040d0ad2ceede921d4dc79b  test/plan_5/research_run.py
 926a8bc6621c0c5a8896a5e8a831e359acd7edae4631ab6ea8c1f19030cba102  test/plan_5/research_run_checks.py
