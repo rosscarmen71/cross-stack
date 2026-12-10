@@ -1,6 +1,6 @@
 # Sub-plan: The tour, with your new words
 
-**plan-id:** 36  ·  **task-id:** 36.3  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 36  ·  **task-id:** 36.3  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 **depends-on:** 36.2
 

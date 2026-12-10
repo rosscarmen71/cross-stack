@@ -1,6 +1,6 @@
 # Sub-plan: Every Task opens its own PR
 
-**plan-id:** 36  ·  **task-id:** 36.2  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 36  ·  **task-id:** 36.2  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 **depends-on:** 36.1
 
