@@ -37,7 +37,7 @@ Keep the sub-agent's id. You may need to resume it later with the user's answer 
 ### 2. Set Up
 
 1. Read the Sub-plan and its parent plan in full: `Goal`, `Why`, `Out of scope`, `Permissions`, `Final Verification`, `Current Delta`, `How` and `Other Specs`. Open the demos they list. Never open the Verification Layer.
-2. Run `./new-branch.md` to create your branch from the tip of the plan branch, in its own worktree, only when the branch does not exist yet. When it exists, the Task's `checks` entry made it, with the Task's Checks as its first commit: work in its worktree and make no new branch. Do all of your work in that worktree.
+2. Run `./new-branch.md` to create your branch from the tip of the plan branch, in its own worktree, only when your branch does not exist yet. When it exists, the Task's `checks` entry made it, with the Task's Checks as its first commit: work in its worktree and make no new branch. Do all of your work in that worktree.
 
 ### 3. Create Actionable Items
 
