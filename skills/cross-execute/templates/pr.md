@@ -41,7 +41,7 @@ For the calendar example, the titles of its Task PR, its Plan PR and its fix PR:
 
 ## Task PR
 
-One per Task, from `cross/plan-<id>-task-<n>` into the Plan Branch. These `##` parts, in this order:
+One per Task, from `cross/plan-<id>-task-<n>` into the Plan Branch. These `##` parts, in this order. Every part is open, never inside `<details>`, and a part with nothing to say is left out:
 
 | Part | What it holds |
 |---|---|
