@@ -293,7 +293,7 @@ class TheJudge(Task1Check):
             r"description",
             r"git diff <base>\.\.\.<branch>",
             r"Sub-plan", r"demos",
-            r"(five|5) (never-OK )?rules|Never OK",
+            r"\bapply (the |all )?(five|5) (never-OK )?rules\b[^.]{0,60}Never OK",
             r"templates/pr\.md",
             r"goal[^.]{0,80}scope[^.]{0,80}`?How`?",
             r"`- \*\*Result:\*\* ok`",
