@@ -54,6 +54,21 @@ One per Task, from `cross/plan-<id>-task-<n>` into the Plan Branch. These `##` p
 | `## Tests` | The judge's `Tests in plain words` block, word for word |
 | `## Not included` | What was left out, such as the part a split moved to `<task id>b` |
 | `## Choices made for you` | Each undecided choice from the builder's report, and why |
+| `## Changed since it was opened` | Each push after the PR was opened, such as a fix asked for in a comment or the catch-up after the PR below was merged, with what changed. Left out when there is none |
+
+**First lines.** Above `## Bad news`, a Task PR or the Plan PR starts with one of these lines, only while it is true, and loses it once it is not:
+
+* `> **Merge <task id> first.** This PR is built on the PR for <task id>.` A Task PR that goes into the branch of a Task PR still waiting, such as `> **Merge 7.2 first.** This PR is built on the PR for 7.2.`
+* `> **Waiting:** <task id> is being changed.` A PR on top while the PR below gets a change, such as `> **Waiting:** 7.2 is being changed.` The PR is a draft meanwhile.
+* `> **Being updated** with the latest main. Wait for this line to go before you merge.` The Plan PR while it takes in main. The PR is a draft meanwhile.
+
+Example of `## Changed since it was opened`:
+
+````md
+## Changed since it was opened
+- The color is darker, as you asked in your comment. Before: `#9ec5fe`. After: `#3d8bfd`.
+- Took in the Plan Branch once 7.2 was merged. Checked again: every test still passes.
+````
 
 Title: `7.2 feat(calendar): give events a time and a color`. Body:
 
