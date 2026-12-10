@@ -210,13 +210,14 @@ When a record is about a file outside the entry's file scope, look for that file
 ## 4. Wrap Up
 
 GOALS:
-* The user knows exactly what the run did and did not do, and has approved it or not.
+* The user knows exactly what the run did and did not do, and that merging the Plan PR is their yes.
 * The status of the plan and every Task in the run is true.
 
 STEPS, for the Execution Agent:
 1. **Check the queue.** No entry is `pending` or `running`. Every entry that is not `done` has a reason in the queue file: a `needs-human` record, or a note in `road map evolution`.
 2. **Check that the run shipped.** If the ship entry is not `done`, nothing was shipped. Do not ship from here. Say so in the report, and leave the worktrees under `.cross-worktrees/` in place so the user can inspect them.
-3. **Write the closing line** in `road map evolution`, unless you wrote it before the ship entry: the date, the entries done, and the entries not done with their reason.
+3. **Write the closing line** in `road map evolution`: the date, the entries done, and the entries not done with their reason.
+   If you already wrote it before the ship entry, do not write it again.
 4. **Report to the main agent** and end. The report opens with the goal, then lists:
    * the Tasks completed, and the Tasks added to the run because others depended on them;
    * every entry not `done`, with its reason, and every open `needs-human` record;
