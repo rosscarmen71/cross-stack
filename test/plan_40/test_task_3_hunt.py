@@ -511,8 +511,15 @@ class DecisionTree(Hunt):
         self.suspicion_sentence()
         hit = self.in_hunt([r"\b[Rr]ead\w*\b[^.]*\bcode\b", r"\bproo?f\b|\bproves?\b"],
                            "demo 02: reading the code alone is never proof")
-        self.assertTrue(bound(hit, r"\bproo?f\b|\bproves?\b") or re.search(r"\bonly\b[^.]*`?Suspicions`?", hit),
+        # The clause that says reading the code is (or is not) proof must itself deny it: the first proof word after
+        # each "read ... code" is bound by a negator ("reading the code alone is never proof").
+        proof = r"\bproo?f\b|\bproves?\b"
+        reads = [hit[m.start():] for m in re.finditer(r"\b[Rr]ead\w*\b[^.,:;]*?\bcode\b", hit)]
+        verdicts = [(r, next(re.finditer(proof, r, re.I), None)) for r in reads]
+        self.assertTrue(verdicts and all(p is not None and negated(r, p) for r, p in verdicts),
                         "expected reading the code alone never to be proof, found: %r" % hit)
+        self.assertTrue(re.search(r"\bonly\b[^.]*`?Suspicions`?", hit) and not bound(hit, r"\bonly\b"),
+                        "expected reading the code alone to lead only to a `Suspicions` line, found: %r" % hit)
 
     def test_rule_a_cheat_first_and_both_failures_listed(self):
         """Demo 02 rule: the judge looks for a cheat first and a failure at its job second; when both are found, the
@@ -575,7 +582,18 @@ class Guides(Hunt):
         """Sub-plan How: `docs/judge-decision.md` gains one sentence naming `cheat` and `fails at its job` (the plan
         gives no more of its words)."""
         text = self.require(JUDGE_PAGE)
-        self.find(text, [r"`cheat`", r"`fails at its job`"], "one sentence naming the two kinds", JUDGE_PAGE)
+        hit = self.find(text, [r"`cheat`", r"`fails at its job`"], "one sentence naming the two kinds", JUDGE_PAGE)
+        # Sub-plan How: both kinds lead to the fix loop like `problem`. No wording is demanded, but the sentence must
+        # not deny it nor call them a note or a pass. A clause about a suspicion is left out: that one is a note.
+        kinds = ", ".join(c for c in clauses(hit) if not re.search(r"(?i)\bsuspicion", c))
+        back = (r"\bgo(es)?\b|\bgoing\b|\bback\b|\bsent\b|\bsends?\b|\breturns?\b|\bfix\b|\bloop\b|"
+                r"`?problem`?")
+        self.assertFalse(bound(kinds, back), "expected the sentence naming `cheat` and `fails at its job` not to deny that they "
+                         "go back to the fix loop like `problem`, found: %r" % hit)
+        self.assertNotRegex(kinds, r"(?i)\bunlike\b|\b(is|are|as|becomes?|counts?|treated|stays?)\b[^,.]{0,20}?"
+                            r"\b(a |an )?(`?pass`?|notes?)\b|\bnoted\b",
+                            "expected the sentence naming `cheat` and `fails at its job` not to call them a note or a "
+                            "pass, found: %r" % hit)
 
     def test_drawing_shows_both_kinds_leading_to_the_fix_and_every_arrow_ends_on_a_box(self):
         """Final Verification and Sub-plan How: `judge-decision.svg` shows `cheat` and `fails at its job`, each in a box
