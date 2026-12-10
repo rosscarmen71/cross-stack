@@ -44,6 +44,16 @@ A decision record of this plan can lose its number after the words entry wrote i
 4. **Commit the move in one commit**, with every link to it updated in that commit, as `docs(<plan id>): renumber decision record <old> to <new>`, and push the Plan Branch when there is a remote.
 5. **Tell the user.** The Plan PR's `## Changed since you approved` says that record `<old>` is now `<new>`, and why. If the Plan PR is already open, update its description, run the PR Review again (`./opening-a-pr.md`), and update the PR only after `ok`.
 
+## While The Plan PR Waits
+
+When the branch the run started from moves on GitHub while the Plan PR is open (`./pr-events.md`, "Main Moves While The Plan PR Waits"). Work in the Plan Branch's worktree.
+
+1. **Take it in:** `git fetch origin`, then `git merge origin/<start branch>`. A conflict follows the rules above: resolved when the fix is clear, otherwise asked.
+2. **Run "Record Numbers"** above.
+3. **Push the Plan Branch** and ask the Execution Agent for a new final verification. The Plan PR stays a draft until it passes.
+
 ## After A Merge
+
+A branch with a PR of its own is deleted as `./pr-events.md`, "Deleting A Branch", says: on GitHub and locally, and only when nothing on it would be lost. A branch with no PR, such as a `plan` or unlabeled entry's, is deleted as follows.
 
 Once the work of a branch is in the Plan Branch, remove its worktree and delete the branch, from the Plan Branch's worktree, so `-d` checks against the Plan Branch: `git -C <project root>/.cross-worktrees/cross-plan-<id> worktree remove <worktree>`, then `git -C <project root>/.cross-worktrees/cross-plan-<id> branch -d <branch>`. `-d` refuses a branch that is not merged. Never force it. The worktree and branch of an entry that is not `done` stay in place for the user.

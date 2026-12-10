@@ -62,6 +62,67 @@ NAMED = {
     "README.md": [PR_WORDS],
 }
 
+# Altered for plan 40 (Task 40.1): plan 40's Permissions let this guard allow the old lines that plan/plan-40/task-1.md
+# (Current Delta and How) replaces, and nothing else, so it holds every other line as before. Found by what they say.
+PLAN_40_TASK_1 = {
+    "README.md": [r"^\| An `arena` or `interrogate` agent a Sub-agent starts",           # the "Who does what" row
+                  r"cross-runner-chef/\s+arena and interrogate agents",                 # the folder line
+                  r"^- Claude Code does not apply a sub-agent's hook"],                 # the Status line
+    "agents/cross-execute-chef/AGENT.md": [r"^\| Parallel entries \|"],                 # adds "its helpers"
+    "skills/cross-execute/SKILL.md": [r"^\* \*\*Parallel entries\.\*\*"],               # step 3.2 adds "its helpers"
+}
+for _rel, _rules in PLAN_40_TASK_1.items():
+    NAMED[_rel] = NAMED[_rel] + _rules
+
+# Altered for plan 40 (Task 40.2): plan 40's Permissions let this guard allow the old lines plan/plan-40/task-2.md
+# changes that it holds, and nothing else. Each is the one old line at the place its regex first matches, set aside by
+# that place, never by its text, so a line elsewhere with the same text stays held: step 4.5's pass bullet ("Running
+# out of room."), step 1.4 (the main agent on a `handover` report) and step 3.2 item 3 (on `handover`). Step 5.4's
+# `Entries` line is already inside a named block above.
+PLAN_40_TASK_2 = {
+    "skills/cross-execute/playbooks/handle-task.md": [r"^   \* \*\*Pass\*\*, or \*\*pass with expected failures\*\*"],
+    "skills/cross-execute/SKILL.md": [r"^4\. Hand over to the Execution Agent\.", r"^3\. \*\*Record every report\.\*\*"],
+}
+
+# Altered for plan 40 (Task 40.3): plan 40's Permissions let this guard allow the old lines plan/plan-40/task-3.md
+# changes that it holds, and nothing else, each the one old line at the place its regex first matches, never by its
+# text: the judge's "You change nothing" bullet (adds `<evidence folder>/beyond/`), and the `Failures` line of the
+# Verdict Format and of the verdict example in docs/plan-files.md (the kinds `cheat` and `fails at its job`). The judge's
+# new step "Look beyond the Checks" is inserted in its `## Steps`, so step numbers are set aside there and only there.
+PLAN_40_TASK_3 = {
+    "agents/cross-judge-chef/AGENT.md": [r"^\* \*\*You change nothing\*\*"],
+    "skills/cross-execute/playbooks/handle-verification.md": [r"^- \*\*Failures:\*\* <one block each"],
+    "docs/plan-files.md": [r"^- \*\*Failures:\*\* one block each"],
+}
+RENUMBERED_IN = {"agents/cross-judge-chef/AGENT.md": (r"^## Steps$", r"^## ")}
+
+# Altered for plan 40 (Task 40.4): plan 40's Permissions let this guard allow the one old line plan/plan-40/task-4.md
+# changes that it holds, and nothing else, at the place its regex first matches, never by its text: the final-report
+# line of docs/when-it-asks-you.md, which only gains one sentence on where suspicions appear, so its old text must stay
+# whole inside a line of the new file (as plan 40's own guard holds it), never reworded or deleted. Task 40.4's other
+# lines are in files or parts this guard does not hold (the PR template and "Reviewing A PR" are new with plan 36, and
+# step 4.4's PR-link bullet and step 1 of shipping.md are already named above).
+PLAN_40_TASK_4 = {
+    "docs/when-it-asks-you.md": [r"^You receive the final report"],
+}
+
+
+def renumbered_in(lines, span):
+    """`lines` with step numbers set aside only from the line matching `span[0]` up to the next matching `span[1]`."""
+    out, inside = [], False
+    for line in lines:
+        if inside and re.search(span[1], line):
+            inside = False
+        if not inside and re.search(span[0], line):
+            inside = True
+        out.append(numberless([line])[0] if inside else line)
+    return out
+
+
+def first_index(lines, regex):
+    """The index of the first line matching regex, or None."""
+    return next((i for i, l in enumerate(lines) if re.search(regex, l)), None)
+
 # Files where the plan may insert numbered steps: a step's number may change, its words may not.
 RENUMBERED = {"skills/cross-execute/playbooks/handle-task.md", "skills/cross-execute/playbooks/shipping.md"}
 
@@ -83,20 +144,24 @@ def lines_between(lines, first, last):
     return out
 
 
-def lost_in_order(held, new):
+def lost_in_order(held, new, grows=frozenset()):
     """The lines of `held` that are not kept, in order, in `new`, using a longest common subsequence. Chose this over
     the greedy missing_in_order over the whole old file, and over difflib, because the greedy match lets a shortened
     named block's blank lines jump past untouched lines further down and report them gone, and difflib's matcher is
-    not a true longest match. An empty result means every held line is still there, in the same order."""
+    not a true longest match. A held line whose index is in `grows` (plan 40 Task 4's line that gains a sentence) is
+    kept by a new line that holds it whole. An empty result means every held line is still there, in the same order."""
+    def same(i, line):
+        return held[i] == line or (i in grows and held[i].strip() in line)
+
     rows, cols = len(held), len(new)
     best = [[0] * (cols + 1) for _ in range(rows + 1)]
     for i in range(rows - 1, -1, -1):
         for j in range(cols - 1, -1, -1):
-            best[i][j] = (best[i + 1][j + 1] + 1 if held[i] == new[j]
+            best[i][j] = (best[i + 1][j + 1] + 1 if same(i, new[j])
                           else max(best[i + 1][j], best[i][j + 1]))
     lost, i, j = [], 0, 0
     while i < rows:
-        if j < cols and held[i] == new[j]:
+        if j < cols and same(i, new[j]) and best[i][j] == best[i + 1][j + 1] + 1:
             i, j = i + 1, j + 1
         elif j < cols and best[i][j + 1] >= best[i + 1][j]:
             j += 1
@@ -130,11 +195,25 @@ class PlanLevel(Plan36Check):
                 allowed |= set(hits)
             listing.append("## %s\n%s\n" % (rel, "\n".join(l for l in old if l in allowed) or "(none)"))
             new = self.require(rel).splitlines()
+            at = {first_index(old, r) for r in PLAN_40_TASK_2.get(rel, [])}
+            if None in at:
+                unknown.append("%s: a line of plan 40 Task 2" % rel)
+            at3 = {first_index(old, r) for r in PLAN_40_TASK_3.get(rel, [])}
+            if None in at3:
+                unknown.append("%s: a line of plan 40 Task 3" % rel)
+            at4 = {first_index(old, r) for r in PLAN_40_TASK_4.get(rel, [])}
+            if None in at4:
+                unknown.append("%s: a line of plan 40 Task 4" % rel)
+            at |= at3
+            if rel in RENUMBERED_IN:
+                allowed = allowed | set(numberless(sorted(allowed)))
+                old, new = renumbered_in(old, RENUMBERED_IN[rel]), renumbered_in(new, RENUMBERED_IN[rel])
             if rel in RENUMBERED:
                 allowed = set(numberless(sorted(allowed)))
                 old, new = numberless(old), numberless(new)
-            held = [l for l in old if l.strip() and l not in allowed]
-            unnamed = lost_in_order(held, new)
+            kept = [i for i, l in enumerate(old) if l.strip() and l not in allowed and i not in at]
+            held = [old[i] for i in kept]
+            unnamed = lost_in_order(held, new, {n for n, i in enumerate(kept) if i in at4})
             self.note("%s: %d old lines held, %d of them gone, changed or out of order%s" % (
                 rel, len(held), len(unnamed), "".join("\n    " + l for l in unnamed)))
             if unnamed:

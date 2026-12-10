@@ -262,13 +262,13 @@ def agents():
     d.n("s2", 2.8, 1, "step", "Execution Sub-agent\nbuilds Task 7.2")
     d.n("fj", 4, 1, "judge", "Judge\nfinal verification")
     d.n("j1", 0.75, 2, "judge", "Judge\nverifies Task 7.1")
-    d.n("rn", 1.75, 2, "muted", "Runner\none arena attempt")
+    d.n("hp", 1.75, 2, "muted", "Helpers\nparts, lookups, arena")
     d.n("j2", 2.8, 2, "judge", "Judge\nverifies Task 7.2")
     d.e("you", "chat", both=True).e("chat", "ea", both=True).e("chat", "ra", route="over", both=True)
     for k in ("vh", "s1", "fj"):
         d.e("ea", k, route="vhv")
     d.e("ea", "s2", route="v")
-    d.e("s1", "j1", route="vhv").e("s1", "rn", route="vhv").e("s2", "j2", route="v")
+    d.e("s1", "j1", route="vhv").e("s1", "hp", route="vhv").e("s2", "j2", route="v")
     return d
 
 
@@ -279,7 +279,7 @@ def journey():
     d.n("y2", 2, 0, "you", "Approve the demos, the Tasks, the plan")
     d.n("y3", 3, 0, "you", "Type /cross-execute, choose settings")
     d.n("y4", 4, 0, "you", "Answer, only if it gets stuck")
-    d.n("y5", 5, 0, "you", "Compare with the demos, approve, merge")
+    d.n("y5", 5, 0, "you", "Compare with the demos, merge the Plan PR")
     d.n("s1", 1, 1, "step", "Builds demos of the finished result")
     d.n("s2", 2, 1, "file", "plan/plan-7.md approved")
     d.n("s3", 3, 1, "step", "Works in the background: Plan Branch, Checks, Tasks, final verification", w=244)
@@ -311,7 +311,7 @@ def plan_status():
     d.n("w", 0, 0, "muted", "writing in progress").n("d", 1, 0, "muted", "draft").n("a", 2, 0, "you", "approved")
     d.n("i", 3, 0, "step", "in progress").n("done", 4, 0, "end", "done")
     d.n("p", 3, 1, "stop", "paused").n("x", 1, 1, "muted", "discarded")
-    d.e("w", "d").e("d", "a", "approve").e("a", "i", "execute").e("i", "done", "approve")
+    d.e("w", "d").e("d", "a", "approve").e("a", "i", "execute").e("i", "done", "you merge")
     d.e("i", "p", "you stop it / you run it again", both=True)
     d.e("d", "x", "no longer wanted", dash=True)
     return d
@@ -338,9 +338,9 @@ def run():
 
 def asks_when():
     d = Diagram("asks-when", cw=250, ch=120, nw=228, nh=104, size=11.5)
-    d.n("b", 0, 0, "you", "Before the run\nHow many Tasks at once? Change other settings? Right plan and Tasks? Uncommitted changes: commit, stash or cancel?")
+    d.n("b", 0, 0, "you", "Before the run\nHow many Tasks at once? Change other settings? Right plan and Tasks?")
     d.n("d", 1, 0, "step", "During the run\nNothing, unless it is stuck. Then one message lists every open question, while the other Tasks keep running.")
-    d.n("a", 2, 0, "you", "After the run\nDo you approve the result? Then merge the pull request.")
+    d.n("a", 2, 0, "you", "After the run\nNothing. Merge the Plan PR when you are happy with it: merging it is your yes.")
     for nd in d.nodes.values():
         nd.kind = "step" if nd.kind == "step" else "you"
     d.e("b", "d").e("d", "a")
@@ -368,13 +368,15 @@ def task_pr():
     d = Diagram("task-pr", cw=190, ch=58, nw=174, nh=42, size=11.5)
     d.n("pr", 0, 1, "you", "A Task's pull request waits for you")
     d.n("m", 1, 0, "you", "You merge it").n("c", 1, 1, "you", "You leave comments").n("a", 1, 2, "you", "You ask the run to merge it")
-    d.n("m2", 2, 0, "end", "Tasks that waited for it start")
-    d.n("c2", 2, 1, "step", "A Sub-agent works through them")
-    d.n("c3", 3, 1, "judge", "A Judge verifies, the PR is updated")
+    d.n("m2", 2, 0, "end", "Noticed within a minute, PRs on top catch up")
+    d.n("c2", 2, 1, "step", "Noticed, a Sub-agent works through them")
+    d.n("c3", 3, 1, "judge", "Verified, a reply below each comment")
     d.n("a2", 2, 2, "judge", "Verified again if the Plan Branch moved")
     d.n("a3", 3, 2, "end", "Merged by the run")
+    d.n("b", 0, 2, "step", "Tasks that need it are built on top")
     d.e("pr", "m", route="hvh").e("pr", "c").e("pr", "a", route="hvh")
     d.e("m", "m2").e("c", "c2").e("c2", "c3").e("a", "a2").e("a2", "a3")
+    d.e("pr", "b")
     d.e("c3", "pr", "waits for you again", route="over", off=74, lpos=0.5)
     return d
 
@@ -458,8 +460,8 @@ def task_life():
     d.n("q", 3, 1, "judge", "Completes a requirement?").n("j", 2, 1, "judge", "Judge runs every Check")
     d.n("m", 1, 1, "judge", "More items?")
     d.n("t", 1, 2, "step", "Take in the latest Plan Branch").n("fj", 2, 2, "judge", "Judge runs every Check, nothing excused")
-    d.n("s", 3, 2, "judge", "Task merge approval")
-    d.n("off", 4, 2, "end", "hands-off: fast-forward the Plan Branch").n("on", 4, 1, "you", "hands-on: a pull request for you")
+    d.n("s", 3, 2, "judge", "Mode")
+    d.n("off", 4, 2, "end", "Hands-off: fast-forward the Plan Branch").n("on", 4, 1, "you", "Hands-on: a pull request for you")
     d.e("a", "b").e("b", "c").e("c", "d").e("d", "q")
     d.e("q", "j", "yes").e("j", "m").e("q", "m", "no", route="under", off=12, dxa=-20, dxb=-24)
     d.e("m", "d", "yes", route="vhv", dxa=0, dxb=-24, lpos=0.3).e("m", "t", "no", dxa=24, dxb=24)
@@ -506,14 +508,17 @@ def verdict():
         out.append(f'<polygon points="{pts}" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>')
         text(x + 138 / 2, cy + 4, t)
 
-    rows = {"pass": 29, "moved": 87, "flaky": 145, "fooled": 203, "nh": 261, "contra": 319, "problem": 377}
+    rows = {"pass": 29, "moved": 87, "flaky": 145, "fooled": 203, "nh": 261, "contra": 319, "problem": 377,
+            "cheat": 435, "fails": 493}
     for y in rows.values():
-        path(f"M149.0,203 L160.0,203 L160.0,{y} L171.0,{y}")
+        path(f"M149.0,261 L160.0,261 L160.0,{y} L171.0,{y}")
     path("M309.0,29.0 L331.0,29.0")
     for k in ("moved", "flaky", "fooled"):
         path(f"M309.0,{rows[k]} L320.0,{rows[k]} L320.0,145.0 L331.0,145.0")
     for k in ("nh", "contra", "problem"):
         path(f"M309.0,{rows[k]} L331.0,{rows[k]}")
+    for k in ("cheat", "fails"):
+        path(f"M309.0,{rows[k]} L320.0,{rows[k]} L320.0,377.0 L331.0,377.0")
     path("M469.0,145.0 L520.0,145.0")
     path("M589.0,124.0 L589.0,82.0 L400.0,82.0 L400.0,119.0")
     label(494.5, 61, "rejected: undone, a fresh")
@@ -528,7 +533,7 @@ def verdict():
     path("M690.0,261.0 L560.0,261.0 L560.0,319.0 L469.0,319.0", dash=True)
     label(514.5, 313, "out of attempts")
 
-    hexa(11, 203, "A Judge&#x27;s verdict")
+    hexa(11, 261, "A Judge&#x27;s verdict")
     box(171, 29, ["pass"], "end")
     box(171, 87, ["*moved code", "file was renamed"], "kind")
     box(171, 145, ["*flaky Check", "fails, then passes"], "kind")
@@ -536,6 +541,8 @@ def verdict():
     box(171, 261, ["*needs-human", "only you can judge"], "kind")
     box(171, 319, ["a Check contradicts", "the plan"], "kind")
     box(171, 377, ["*problem", "in the code"], "kind")
+    box(171, 435, ["*cheat", "proven by a run"], "kind")
+    box(171, 493, ["*fails at its job", "shown by a run"], "kind")
     box(331, 29, ["Carry on"], "end")
     out.append('<path d="M331,119 H458 L469,130 V171 H331 Z" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" '
                'stroke-linejoin="round"/><path d="M458,119 V130 H469" fill="none" stroke="#16a34a" stroke-width="1.2"/>')
@@ -552,9 +559,9 @@ def verdict():
                                   (88.0, "#ede9fe", "#7c3aed", "a Judge or a question"),
                                   (228.0, "#dcfce7", "#16a34a", "a file or the Checks"),
                                   (362.0, "#fee2e2", "#dc2626", "stops and asks you")):
-        out.append(f'<rect x="{x}" y="418" width="14" height="10" rx="3" fill="{fill}" stroke="{stroke}"/>'
-                   f'<text x="{x + 19}" y="427" font-size="9.5" font-family="{FONT}" fill="#4b5563">{name}</text>')
-    d.raw("".join(out), [(11, 8), (849, 426)])
+        out.append(f'<rect x="{x}" y="534" width="14" height="10" rx="3" fill="{fill}" stroke="{stroke}"/>'
+                   f'<text x="{x + 19}" y="543" font-size="9.5" font-family="{FONT}" fill="#4b5563">{name}</text>')
+    d.raw("".join(out), [(11, 8), (849, 542)])
     return d
 
 

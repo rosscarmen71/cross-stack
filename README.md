@@ -56,12 +56,14 @@ The request: *"add a week view to the calendar."*
 |---|---|---|---|---|
 | **Execution Agent** | [`cross-execute-chef`](agents/cross-execute-chef/AGENT.md) | never | never | never |
 | **Execution Sub-agent** | [`cross-execute-sub-chef`](agents/cross-execute-sub-chef/AGENT.md) | yes, in its own files only | never, and never reads them | never |
-| An `arena` or `interrogate` agent a Sub-agent starts | [`cross-runner-chef`](agents/cross-runner-chef/AGENT.md) | only in a scratch folder | never, and never reads them | never |
+| A helper a Sub-agent starts: part of its Task, a lookup, or an `arena` or `interrogate` agent | [`cross-runner-chef`](agents/cross-runner-chef/AGENT.md) | only in its own worktree or scratch folder, on the Task's files | never, and never reads them | never |
 | **Judge** | [`cross-judge-chef`](agents/cross-judge-chef/AGENT.md) | never | yes | never |
 | **Verification Handler** | [`cross-verification-chef`](agents/cross-verification-chef/AGENT.md) | never | yes | yes, never by weakening one |
 | **Research Agent** | [`cross-research-chef`](agents/cross-research-chef/AGENT.md) | never | never | never |
 
 These limits are enforced by a hook, [`guard-verification-layer.py`](agents/hooks/guard-verification-layer.py), and not only by instructions. It refuses a sub-agent's attempts to open the Verification Layer, to run Checks, or to edit a file outside its Task's file list. It lets the sub-agent write and run its own Builder Tests.
+
+A second hook, [`guard-main.py`](agents/hooks/guard-main.py), stops the Execution Agent, its sub-agents and their `arena` and `interrogate` agents from merging into main: it refuses `gh pr merge` and any push to main, so only you bring a plan into main.
 
 ### The Execution Queue
 
@@ -90,7 +92,7 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
 ├── agents/
 │   ├── cross-execute-chef/         Execution Agent, and the default Run Settings
 │   ├── cross-execute-sub-chef/     Execution Sub-agent
-│   ├── cross-runner-chef/          arena and interrogate agents a Sub-agent starts
+│   ├── cross-runner-chef/          helpers a Sub-agent starts: parts, lookups, arena, interrogate
 │   ├── cross-judge-chef/           Judge
 │   ├── cross-verification-chef/    Verification Handler
 │   ├── cross-research-chef/        Research Agent
@@ -101,6 +103,7 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
 │   └── adr/                        six decision records: why it works this way
 ├── tools/
 │   ├── show-layer                  terminal command: all your tests on one page
+│   ├── pr-watch                    what happened to a run's pull requests on GitHub, for /cross-execute
 │   ├── show-plan                   terminal command: a plan, its Sub-plans and all demos on one page
 │   └── show-prototype              terminal command: list saved prototypes and open one
 └── skills/
@@ -160,6 +163,7 @@ done
 ln -sf "$PWD/agents/comment-sicko/AGENT.md" ~/.claude/agents/comment-sicko.md
 ln -sf "$PWD/agents/hooks/guard-verification-layer.py" ~/.claude/hooks/cross-guard-verification-layer.py
 ln -sf "$PWD/agents/hooks/guard-cross-map.py" ~/.claude/hooks/cross-guard-map.py
+ln -sf "$PWD/agents/hooks/guard-main.py" ~/.claude/hooks/cross-guard-main.py
 ```
 
 The hooks only work in Claude Code, and only in a project folder you have trusted. In other tools the written rules are the only guard. Link `cross-guard-map.py` before you use `/cross-map`: without it, Claude Code refuses every edit and command in that chat.
@@ -249,7 +253,7 @@ show-layer --plan 12  # show only what plan 12 asked for
 This is a work in progress.
 
 - `/cross-execute` has not yet been run end to end on a real plan. The hook has been tested with sample calls only.
-- Claude Code does not apply a sub-agent's hook to the agents that sub-agent starts (tested on 2.1.197), so `arena` and `interrogate` agents are started as `cross-runner-chef`, which carries the hook itself. Agents starting agents three levels deep, the frontmatter hooks and the hook's `agent_type` input were confirmed by the same test.
+- Claude Code does not apply a sub-agent's hook to the agents that sub-agent starts (tested on 2.1.197), so a Sub-agent's helpers, lookups and `arena` and `interrogate` agents are started as `cross-runner-chef`, which carries the hook itself. Agents starting agents three levels deep, the frontmatter hooks and the hook's `agent_type` input were confirmed by the same test.
 - `/cross-map` has not yet been used on a real effort. Its research tickets are switched off until `/cross-research` is ready (the note at the top of [`research.md`](skills/cross-map/playbooks/research.md)). Its hook does not reach agents started from the chat (tested on 2.1.197), so those are held by instructions only.
 - [`merge.md`](skills/cross-execute/playbooks/merge.md) is a first adaptation of pstack's merge-conflict rules and has not been reviewed.
 - The skills adapted from pstack follow pstack 0.15.36. [`ADAPTED.md`](skills/third-party/pstack/ADAPTED.md) lists each one, who can start it, and how it differs from pstack.

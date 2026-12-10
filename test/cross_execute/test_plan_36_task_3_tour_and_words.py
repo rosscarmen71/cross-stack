@@ -63,8 +63,8 @@ def names_a_pr(text):
 
 
 def mode_columns(header):
-    off = [i for i, c in enumerate(header) if "hands-off" in c]
-    on = [i for i, c in enumerate(header) if "hands-on" in c]
+    off = [i for i, c in enumerate(header) if "hands-off" in c.lower()]      # plan 38 writes `Hands-off`
+    on = [i for i, c in enumerate(header) if "hands-on" in c.lower()]
     return (off[0], on[0]) if off and on else (None, None)
 
 
@@ -268,7 +268,7 @@ class Guides(Task3Check):
                 if off is None:
                     continue
                 for row in table[1:]:
-                    if len(row) > max(off, on) and re.search(r"Task merge approval|A Task passes its verification",
+                    if len(row) > max(off, on) and re.search(r"Task merge approval|^`?Mode`?$|A Task passes its verification",
                                                              row[0]):
                         rows.append((rel, row[off], row))
         self.note("rows:%s" % "".join("\n    %s: %r" % (r, row) for r, _a, row in rows))

@@ -146,8 +146,12 @@ An agent spawned by the `Execution Agent` to carry out one `Queue Entry` of work
 _Avoid_: execute sub-agent, stream agent, worker
 
 **Helper**:
-An agent started by another agent to do one piece of that agent's split work, under all of its starter's rules.
+An agent started by another agent to do one piece of that agent's split work, under all of its starter's rules. It is started as an agent type that carries its starter's blocks: a builder's as `cross-runner-chef`, a Verification Handler's as `cross-verification-chef`.
 _Avoid_: worker, child, delegate
+
+**Handover**:
+A fresh agent taking over a long job from one that is running out of room, right after a check passed, with a Handover note of what is done, what is left and what was tried.
+_Avoid_: hand-off, relay, restart
 
 **Brief**:
 The five-part message that starts a `Helper` or any other agent: goal, files, inherited rules, what to return, and what is already ruled out.
@@ -250,8 +254,16 @@ The normal mode of a run, in which the user approves every `Task PR` and the `Pl
 _Avoid_: manual mode, supervised
 
 **Hands-off**:
-The mode of a run in which `Task PRs` are merged without the user, who still approves the `Plan PR`. A `Major Change` goes ahead and is the first thing they read.
+The mode of a run in which `Task PRs`, and the small PRs that fix or change them, are merged without the user, who still approves the `Plan PR`. A `Major Change` goes ahead and is the first thing they read.
 _Avoid_: autopilot, automatic mode
+
+**PR Watcher**:
+The check that runs in the background while the chat that started a run is open, and asks GitHub every minute what happened to the run's PRs, so the build notices merges, comments and closed PRs without being told.
+_Avoid_: poller, babysitter, listener
+
+**In Review**:
+The status of a `Queue Entry` whose `Task PR` waits for the user. `Tasks` that need it may be built on top of it meanwhile.
+_Avoid_: waiting, blocked, needs-human
 
 **Major Change**:
 A change the plan did not settle that is hard to go back on, or that would surprise the user when there was a real alternative. How many files it touches does not matter.
@@ -348,6 +360,10 @@ _Avoid_: area (alone; collides with `Area`), lens, category
 **Proven Break**:
 A way code or a skill fails that comes with the exact steps and their result, and that fails again when an agent other than its attacker repeats them.
 _Avoid_: finding (collides with `Finding`), bug, issue
+
+**Suspicion**:
+A cheat the checker suspects but could not prove by running anything. It is one `Not proven` line in the PR's `## Bad news`, never a failure or a ticket.
+_Avoid_: hunch, warning, soft failure
 
 **Hunch**:
 A problem `/cross-critique` suspects but cannot back with the proof its kind needs. It gets one line on the `Critique Ticket` and no ticket of its own.

@@ -14,7 +14,7 @@ This playbook contains the universal steps that are always run for every Task th
 * **Stay inside your worktree and your Task.** Never edit files outside the Task's file scope (in the plan's Road Map), `out of scope` or `Permissions`. Never write the plan, Sub-plan or queue files: put what they need in your report.
   The hook enforces part of this: you may edit files only under `.cross-worktrees/`, only on your entry's file list, and never the plan files. Writes made through shell commands are not enforced.
   When the work needs a file outside that file scope, or cannot be done without breaking a line of `Permissions` or `out of scope`, stop and report `needs-human`, whatever the Run Settings say.
-* **One agent of your own at a time.** You may run one judge (`cross-judge-chef`), one reviewer of a changed Check (also `cross-judge-chef`) or one Verification Handler (`cross-verification-chef`) at a time, and you wait for it. The only other agents you may start are those of one `arena` or one `interrogate` at a time, when an Execution Playbook calls for one, each started as `cross-runner-chef` in place of the agent type the skill names, and never while a judge or Verification Handler of yours is running.
+* **The agents you start.** Every agent you start is one of three (`principle-use-helpers-on-purpose`). (1) One judge (`cross-judge-chef`), one reviewer of a changed Check (also `cross-judge-chef`) or one Verification Handler (`cross-verification-chef`) at a time, and you wait for it. (2) Helpers and lookups as `cross-runner-chef`, as step 3 says, side by side with each other and with that one judge, each in its own worktree, except a lookup helper, which works read-only in yours. 3 to 5 at once is advice, not a limit. When Claude Code refuses to start one, do that part yourself. A check is never skipped for lack of a place: it waits. (3) The agents of `arena` or `interrogate` as `cross-runner-chef`, one skill at a time: those of one `arena` or `interrogate` at a time, or of one other skill a step names, when an Execution Playbook calls for one, each started in place of the agent type the skill names, and never while a judge or Verification Handler of yours is running.
   This keeps two judges from running Checks over each other in the same worktree. The agents you start do not count toward `Parallel entries`.
 * **Indicate when a user is needed.** When you need the user, stop and report `needs-human`.
 * **Undecided choices** follow the Run Settings in your brief. Anything the work needs that `Permissions` do not mention, such as adding a library, deleting a file your own work created or a design choice, is an undecided choice. With `hands-off`, pick the option closest to the plan and or sub-plans, and list it under "Choices made" in your report. With `hands-on`, stop and report `needs-human`.
@@ -29,7 +29,7 @@ For the Execution Agent. Spawn one fresh Execution Sub-agent (`cross-execute-sub
 * the entry id, and the id of its `with` verification entry, if there is one;
 * the plan branch, and the name of its own branch: `cross/plan-<id>-task-<n>`;
 * the Builder Tests place and its command, from the `**Builder tests:**` and `**Run builder tests:**` lines of the Layer File or the plan's Coverage Map;
-* the Run Settings it needs: judge model, judge requirements, fix attempts, the rule for undecided choices, `Task merge approval`, and the model for Verification Handlers.
+* the Run Settings it needs: judge model, judge requirements, fix attempts, the rule for undecided choices, `Mode`, and the model for Verification Handlers.
 
 Before you spawn it, write its file list (`SKILL.md` step 3.2, "File lists").
 
@@ -45,6 +45,13 @@ Keep the sub-agent's id. You may need to resume it later with the user's answer 
 1. Run the steps in `./task-decompose.md`. It returns an ordered list of Actionable Items with their verification points.
 2. Add each Actionable Item to the to-do list tool, with its verification point if it has one. Complete them in order.
 3. When the work shows the list is wrong, update it as `./task-decompose.md`, "Changing The List" says.
+4. **Hand out parts.** Once `task-decompose` has returned the Actionable Items, you may hand parts of the Task to helpers (`principle-use-helpers-on-purpose`): only parts that share no files, only once every choice the parts share is made and committed on the Task Branch, and only for 3 or more parts of real work or 2 big ones. Otherwise, start no helper: do the work yourself, and your report says `Helpers: none`.
+   1. **Make each helper's place.** For helper `<k>`, counting from 1 within the Task, make its worktree and branch from your latest commit: `git worktree add -b <task branch>-h<k> <project root>/.cross-worktrees/<task worktree>-h<k> HEAD`. The hook holds it to your Task's file list.
+   2. **Start it** as `cross-runner-chef`, with a Brief of five parts: the goal of the Task and of its part, and why; the files it may change; the rules (the Sub-plan's `Out of scope` and `Permissions`, "never open the Verification Layer", "commit only on your branch", "start no agents"); what has been tried; and what to send back. Its Return says what is done, what is not, any surprises, its commits, and each Builder Test it added or changed. It writes its part's Builder Tests in the Builder Tests place and may run the `builder-tests:` command, because the hook treats `cross-runner-chef` as a builder. When Claude Code refuses to start a helper, do not retry it: do that part yourself, and say so in your report's `Helpers` line.
+   3. **Look at the real result.** For each helper, once it returns, read its diff against the commit it started from (`git diff <start>..<task branch>-h<k>`), merge it into the Task Branch with `git merge --no-ff <task branch>-h<k>`, then remove its worktree and branch with `git worktree remove <project root>/.cross-worktrees/<task worktree>-h<k>` and `git branch -d <task branch>-h<k>`. A merge that conflicts means two parts shared a file: follow `./merge.md`, and note it under `Notes for road map evolution`. A helper that returns with its part undone, or says its part is too big, leaves its branch unmerged: take what you can use from it, remove its worktree and delete its branch (`git branch -D`), and split it again or do it yourself, or hand it to a fresh helper. Your `Helpers` line says what was left.
+   4. **One Task, one check, one PR.** Reach a verification point only once every helper whose part it covers is merged. You still run one judge or Verification Handler at a time. The Task still ends with one Task's own verification of the whole Task and one Task PR.
+   5. **Running side by side.** Your helpers may run side by side with each other and with your one judge or Verification Handler, each in its own worktree. They do not count toward `Parallel entries`. 3 to 5 at once is advice, not a limit. When Claude Code refuses to start one, do that part yourself. A check is never skipped for lack of a place: it waits.
+5. **A big search**: a quick lookup you do yourself. A big search may go to one lookup helper (`principle-use-helpers-on-purpose`), started as `cross-runner-chef`, working read-only in your worktree, whose Return gives you what it found.
 
 ### 4. Execute Each Actionable Item
 
@@ -59,6 +66,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
 4. **Commit** the item as small, ordered commits in your worktree. You may commit freely while building and tidy the commits afterwards, but never rewrite a commit a judge has verified. Each is `<type>(<task id>): <what it did>`, with `type` one of `feat`, `fix`, `refactor` or `chore`. Never commit scratch files.
 5. **At a verification point.** If `task-decompose` gave this item a verification point, run a verification (`./handle-verification.md`, "Run A Verification") on your branch's current commit, then act on the verdict. Ask for no verification where none was planned, except the one that follows a fix and the ones `./refactoring.md` asks for.
    * **Pass**, or **pass with expected failures**: go on to the next item.
+     * **Running out of room.** If Claude Code has compacted your conversation, or you can no longer hold the Task in mind, and every helper is merged or stopped, stop here and report `handover` (step 5.4). Never do this inside the fix loop. (`principle-use-helpers-on-purpose`)
    * **Only `needs-human` Checks are open:** this is a pass. Copy their lines to `Needs your eye` in your report, and go on.
    * **A Check cannot find code that moved** (it points at a file your work moved or renamed): spawn a fresh Verification Handler to update only that Check's path to the code, run "Review a changed Check" below, then run a new verification. This counts as one fix attempt.
    * **A Check is flaky** (it failed one time and passed the other, and the verdict says the Check itself is unreliable): spawn a fresh Verification Handler to make only that Check reliable, run "Review a changed Check" below, then run a new verification. This counts as one fix attempt.
@@ -86,31 +94,44 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
 
 1. **Take in the Plan Branch.** Merge the latest Plan Branch into your branch, in your worktree (`git merge <plan branch>`). No Task running beside yours edits your files, so this should go through cleanly. If git reports a conflict, follow `./merge.md`.
 2. **Run the Task's own verification**, its `with` verification entry. It is a verification point like the others, but on the whole layer: it covers every `final verification` item of the Sub-plan, every Actionable Item is executed, and nothing is excused, so every failure is a `problem`. A verdict whose only open Checks are `needs-human` is still a pass. Act on the verdict as in step 4.5. After every fix, start again at step 5.1.
-3. **Open the Task's PR, then merge or wait**, as `Task merge approval` in your brief says. In both modes, a Task that works opens one Task PR into the Plan Branch first (`../templates/pr.md`, `## Task PR`). A stuck Task opens no PR. A `plan` entry and an unlabeled code entry open no PR either: they go straight to the merge below. A fix branch of the final verification opens a fix PR (`## Fix PR`), titled with the plan id.
+3. **Open the Task's PR, then merge or wait**, as `Mode` in your brief says. In both modes, a Task that works opens one Task PR into the Plan Branch first (`../templates/pr.md`, `## Task PR`). A stuck Task opens no PR. A `plan` entry and an unlabeled code entry open no PR either: they go straight to the merge below. A fix branch of the final verification opens a fix PR (`## Fix PR`), titled with the plan id.
    1. **Write the description** from the template, in your scratch folder, as `pr.md`. It and `pr-review.md` below are the only scratch files kept after step 5: never commit them. Copy the `Tests in plain words` block of the last verdict into `## Tests` word for word, and each choice you made into `## Choices made for you`. Take the before and after pictures the template asks for: with a screen, two screenshots of the same view from the running app; without one, two quoted blocks of a real run's output. Take the before on the Plan Branch tip in a detached throwaway worktree, and the after on your branch. Commit each screenshot or other image to `cross/plan-<id>-pictures`, a branch that holds nothing else and is never merged, and link it by its commit. The first time, create that branch in its own worktree with `git worktree add --orphan -b cross/plan-<id>-pictures <project root>/.cross-worktrees/cross-plan-<id>-pictures`.
    2. **Run the PR Review** (`./opening-a-pr.md`): a fresh `cross-judge-chef`, the one judge you run at that moment. Save each reply in your scratch folder as `pr-review.md`, replacing the one before: a first line `Reviewed: <UTC time> · <your commit>`, then the reply verbatim. On `send back`, fix what it names and ask a fresh judge again. Each send-back counts as one fix attempt of step 5.2's verification point. A fix to the code starts again at step 5.1; a fix to the description alone asks the review again. When the attempts run out, stop as step 4 of the fix loop says, with no PR.
    3. **Push your branch and open the PR** into the Plan Branch, only after `ok`, following `./opening-a-pr.md` with your branch in place of the Plan Branch. When you come back here after step 5.1 and the PR is already open, push your branch and update its description instead. Without a remote or a PR tool, open nothing: your report says the branch is ready locally, and the merge below goes on as before.
-   * `hands-off`: move the Plan Branch to your verified commit with `git -C <project root>/.cross-worktrees/cross-plan-<id> merge --ff-only <your branch>`, since the Plan Branch is checked out in its own worktree, then, with a remote, push the Plan Branch right after the merge (`git -C <project root>/.cross-worktrees/cross-plan-<id> push origin cross/plan-<id>`), so GitHub shows the Task's PR as merged. The merge only succeeds if the Plan Branch has not moved since step 5.1, so the Plan Branch then holds exactly the commit the judge passed, with every commit kept. If it fails because the Plan Branch moved, go back to step 5.1. If git is busy with another merge, wait a moment and try again. Once it is merged, remove your worktree and branch (`./merge.md`, "After A Merge").
-   * `hands-on`: the PR is open. Do not merge it. Report `needs-human`, with "review the PR at <link>" as what you need. The user merges it on GitHub with a merge commit, never a squash, so every verified commit is kept. They may also leave comments, or ask the run to merge it (step 7).
+   * `Hands-off`: move the Plan Branch to your verified commit with `git -C <project root>/.cross-worktrees/cross-plan-<id> merge --ff-only <your branch>`, since the Plan Branch is checked out in its own worktree, then, with a remote, push the Plan Branch right after the merge (`git -C <project root>/.cross-worktrees/cross-plan-<id> push origin cross/plan-<id>`), so GitHub shows the Task's PR as merged. The merge only succeeds if the Plan Branch has not moved since step 5.1, so the Plan Branch then holds exactly the commit the judge passed, with every commit kept. If it fails because the Plan Branch moved, go back to step 5.1. If git is busy with another merge, wait a moment and try again. Once it is merged, remove your worktree and branch (`./merge.md`, "After A Merge").
+   * `Hands-on`: the PR is open. Do not merge it. Report `in review`, with the link, not `needs-human`: Tasks that need this one may be built on top of it meanwhile (`./pr-events.md`, "Building On A Waiting PR"). The user merges it on GitHub with any button. They may also leave comments, or ask the run to merge it (step 7).
 
-   **A split Task** (`./task-decompose.md`, "Changing The List"): run step 5 (the Wrap Up) for part `a`, then for part `b`. Part `a` runs steps 5.1 to 5.3 once its own items are executed. Its verification point treats the `final verification` items of part `b` as not yet done, so their Checks count as `expected: unfinished work`. Its PR is titled `<task id>a`, and its `## Not included` names part `b`. Then create part `b`'s branch `cross/plan-<id>-task-<n>b` from part `a`'s branch, in the same worktree (`git switch -c <part b branch>`), so your file list still holds, and keep that worktree after part `a`'s merge. Execute part `b`'s items, then run step 5 again: its verification is the Task's own verification, where nothing is excused, and its PR is titled `<task id>b`. With `hands-on`, do not report after part `a`: go on to part `b`, and report once, with both PRs.
+   **A split Task** (`./task-decompose.md`, "Changing The List"): run step 5 (the Wrap Up) for part `a`, then for part `b`. Part `a` runs steps 5.1 to 5.3 once its own items are executed. Its verification point treats the `final verification` items of part `b` as not yet done, so their Checks count as `expected: unfinished work`. Its PR is titled `<task id>a`, and its `## Not included` names part `b`. Then create part `b`'s branch `cross/plan-<id>-task-<n>b` from part `a`'s branch, in the same worktree (`git switch -c <part b branch>`), so your file list still holds, and keep that worktree after part `a`'s merge. Execute part `b`'s items, then run step 5 again: its verification is the Task's own verification, where nothing is excused, and its PR is titled `<task id>b`. With `Hands-on`, do not report after part `a`: go on to part `b`, and report once, with both PRs.
 4. **Report** to the Execution Agent, then stop:
 
    ```md
    - **Goal:** <the goal of the Task>
-   - **Entries:** T<n>: done | needs-human | failed. V<n>: done | needs-human | failed
+   - **Entries:** T<n>: done | needs-human | failed | handover. V<n>: done | needs-human | failed
    - **Branch:** <branch>, merged into <plan branch> at <commit>, or waiting in PR <link>, or not merged
    - **PR:** <link, or "ready locally", or "none" and why; one line per part of a split Task>
    - **PR description:** <path to `pr.md` in your scratch folder, and to `pr-review.md`, or "none">
    - **Files changed:** <list>
    - **Builder Tests:** <each file added or changed, with what it tests, or "none" and why>
    - **Actionable Items:** <one line each: done or needs-human, then every change made to the list and why>
+   - **Helpers:** <one line each: part · worktree · merged at <commit> or what was left undone, or "none">
    - **Coverage:** <the table from `task-decompose.md` step 5>
    - **Last verdict:** <verbatim>
    - **Needs your eye:** <the `Needs your eye` lines of the last verdict, or "none">
    - **Choices made:** <each undecided choice you settled, and why>
    - **Notes for road map evolution:** <what was done, what changed, what was left unfinished and why>
    - **Needs human:** <the record fields from SKILL.md step 3.2, or "none">
+   ```
+
+   With `T<n>: handover`, and only then, the report also holds:
+
+   ```md
+   - **Handover:** after <item>, at <commit>, verdict <pass or pass with expected failures>
+     - **Done:** <items>
+     - **Left:** <items, in order>
+     - **Tried:** <the attempt lines so far, or "none">
+     - **Choices made:** <each, and why, or "none">
+     - **Builder Tests:** <each file added or changed, or "none">
+     - **Worth knowing:** <what is not in a commit, or "nothing">
    ```
 
 ### 6. When You Are Resumed
@@ -120,9 +141,26 @@ The Execution Agent may resume you after you report.
 
 ### 7. When You Are Started For A Task's PR
 
-With `Task merge approval` set to `hands-on`, a fresh Execution Sub-agent continues the Task when the user left comments on its PR or asked the run to merge it. Its brief holds the PR link and the same facts as step 1.
+With `Mode` set to `Hands-on`, a fresh Execution Sub-agent continues the Task when the user left comments on its PR or asked the run to merge it. Its brief holds the PR link and the same facts as step 1.
+A comment on a Task PR that is already merged (always so in `Hands-off`) is not handled here: it gets a fix PR (`./pr-events.md`, "A Change Is Asked For").
 
 1. Read the Sub-plan and the plan as in step 2.1, and the PR's review and comments. Work in the Task's existing worktree and branch.
-2. **Comments that ask for changes:** treat each as an Actionable Item and run steps 4.2 to 4.5 for it. Then run steps 5.1 and 5.2, update the description and run the PR Review again (steps 5.3.1 and 5.3.2), push your branch so the PR updates, update its description (`./opening-a-pr.md`), and report `needs-human` again, with "review the PR at <link>".
-3. **The user asked the run to merge it:** if the Plan Branch moved since the last verification, run steps 5.1 and 5.2 first. The user is not asked again unless that verification fails and the code has to change. Then merge as in step 5.3 `hands-off`, and push the Plan Branch, which marks the PR as merged.
+2. **Comments that ask for changes:** treat each as an Actionable Item and run steps 4.2 to 4.5 for it. Then run steps 5.1 and 5.2, update the description and run the PR Review again (steps 5.3.1 and 5.3.2), push your branch so the PR updates, update its description (`./opening-a-pr.md`), and report `in review` again, with the link.
+   * **One fix round** for every comment of one submitted review, and for every comment your brief names.
+   * **Drafts on top first.** Before you push, make every open PR that goes into your branch a draft (`gh pr ready <n> --undo`), with the first line `> **Waiting:** <task id> is being changed.` in its description (`../templates/pr.md`).
+   * **A comment that is unclear,** or whose change would break something, changes nothing. Reply to it as `./pr-events.md`, "A Change Is Asked For", says, and leave it for the user's answer.
+   * **Reply below each comment** you acted on, with before and after, ending with `<!-- cross-execute -->`, and post the comment `Updated: <one line per change>. <!-- cross-execute -->` after the push.
+   * **Commits someone else pushed** to your branch are kept, never overwritten, verified with the rest and listed in the description.
+   * Your report lists every commit you pushed as `pushed:<sha>`, and every reply you posted, for the log.
+3. **The user asked the run to merge it:** if the Plan Branch moved since the last verification, run steps 5.1 and 5.2 first. The user is not asked again unless that verification fails and the code has to change. Then merge as in step 5.3 `Hands-off`, and push the Plan Branch, which marks the PR as merged.
 4. Report as in step 5.4.
+
+### 8. When You Take Over
+
+A fresh Execution Sub-agent whose brief holds a Handover block takes over the Task from a builder that ran out of room (`principle-use-helpers-on-purpose`).
+
+1. Read the Sub-plan and the plan as in step 2.1. Work in the Task's existing worktree and branch.
+2. Check that the branch tip is the Handover's commit (`git rev-parse HEAD`). If it is not, change nothing and report `needs-human` with both commits.
+3. Rebuild your to-do list from `Left`, in order. Redo nothing under `Done`: it is committed. Keep the `Tried` lines as the attempt lines so far, and the `Choices made` for your report.
+4. Go on at step 4 with the first item left. A handover does not reset or add fix attempts: the next verification point starts with the brief's full count, as every new point does.
+5. Report as in step 5.4. Your report covers the whole Task, with the Handover's items, Builder Tests and choices as well as yours.

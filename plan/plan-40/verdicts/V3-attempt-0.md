@@ -1,0 +1,11 @@
+- **Verified:** cross/plan-40-task-3 at 790d3a4, in /Users/carmenross/Desktop/Cross_Skills/.claude/worktrees/plan-40/.cross-worktrees/cross-plan-40-task-3
+- **Baseline:** plan/plan-40/verdicts/checks-40.3.md (688c0b6), and plan/plan-40/verdicts/V2.md (fbc2e41)
+- **Checks:** 25 of 26 Checks of Task 40.3 · Target · pass; Guides.test_plan_files_shows_the_two_lines_and_the_two_kinds · Target · fail; plan 40 Must-have 8 and plan 36 guards (altered) pass; plan 35 guard fails as at Baseline; Tasks 40.1 and 40.2 Checks pass; every other failure as at Baseline. Whole suite at 790d3a4: 72 failed, 1003 passed, 50 skipped.
+- **Builder Tests:** `python3.10 -m pytest builder-tests -q` · 7 passed, 0 failed · 3 new, 1 fail without the work
+- **Failures:**
+  - Guides.test_plan_files_shows_the_two_lines_and_the_two_kinds · Sub-plan 40.3 Current Delta ("`docs/plan-files.md` (the verdict form) ... know[s] neither kind") and Final State ("the guides show the new lines and kinds") · Task 40.3 · `problem` · the "Reading a verdict" section of the plan-files guide does not name either new kind, `cheat` or `fails at its job`; the two new verdict lines are present · docs/plan-files.md L105–123: 847d420 added only the `Beyond the Checks` and `Suspicions` lines (L116–117); the example's Failures line (L114) still says only "the kind of failure". Name `cheat` and `fails at its job` among the kinds in that section, for example on the L114 Failures line.
+- **Breaks:** none (not run: a Target Check fails)
+- **Checks that contradict the plan:** none
+- **Needs your eye:** Guides.test_drawing_in_chrome_shows_both_kinds_with_no_overlap · judge-decision.svg shows both kinds leading to the fix, no overlap · test/evidence/plan-40/task-3/test_drawing_in_chrome_shows_both_kinds_with_no_overlap/judge-decision.png · plan/plan-40/demos/02-the-checker-when-every-check-passes.html
+- **Tests in plain words:** (abridged by the Execution Agent; see V3.md for the final block)
+- **Result:** problem
