@@ -9,7 +9,7 @@ import unittest
 
 from test.helpers import tree_demo as td
 from test.helpers.base import section
-from test.plan_3 import CROSS_PLAN, SAMPLE_1, SAMPLE_2, TEMPLATE, TreeCheck, spec_of
+from test.helpers.plan_3 import CROSS_PLAN, SAMPLE_1, SAMPLE_2, TEMPLATE, TreeCheck, spec_of
 
 CONTENTS_SPEC = "plan/plan-3/task-3-demos/03-sample-contents.spec.md"
 CONTROL = ("sequence", "fallback", "parallel", "repeat")
@@ -138,7 +138,7 @@ class SampleCheck(TreeCheck):
         return probe
 
     def run_colours(self):
-        from test.plan_3.test_task_1_template import check_colours
+        from test.cross_plan.test_plan_3_task_1_template import check_colours
         palette = td.docs_palette(self.require(td.DOCS_PALETTE))
         want = {"question": palette["you"], "condition": palette["you"], "action": palette["step"],
                 "outcome": palette["file"]}

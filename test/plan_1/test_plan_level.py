@@ -5,10 +5,10 @@ import subprocess
 import unittest
 
 from test.helpers.base import ROOT, Check, path, run_scoped
-from test.plan_1 import AGENT, PLAYBOOKS, sha, snapshot
-from test.plan_3 import CROSS_PLAN_DELTA, NEW_FILES as PLAN_3_NEW_FILES
-from test.plan_5 import NEW_CONTENT as PLAN_5_PLAYBOOKS
-from test.plan_28 import CROSS_PLAN_DELTA as PLAN_28_DELTA
+from test.helpers.plan_1 import AGENT, PLAYBOOKS, sha, snapshot
+from test.helpers.plan_3 import CROSS_PLAN_DELTA, NEW_FILES as PLAN_3_NEW_FILES
+from test.helpers.plan_5 import NEW_CONTENT as PLAN_5_PLAYBOOKS
+from test.helpers.plan_28 import CROSS_PLAN_DELTA as PLAN_28_DELTA
 
 PLAN_24_DELTA = ["skills/cross-plan/SKILL.md", "skills/grill-how/SKILL.md"]
 
