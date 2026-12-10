@@ -11,6 +11,7 @@ Run it anywhere inside a project. A plan's PRs are those whose head branch is `c
 `cross/plan-<id>-`, except its Pictures Branch `cross/plan-<id>-pictures`. An event is handled once its id
 starts a line of `plan/plan-<id>/pr-events.md`, which only the Execution Agent writes. What the build does for
 each event is in skills/cross-execute/playbooks/pr-events.md.
+`wait` keeps waiting while the plan has no PR yet.
 
 Exit codes. check: 0 nothing new, 1 events printed, 2 GitHub could not be read. wait: 0 events printed,
 2 GitHub could not be read, 3 nothing left to watch.

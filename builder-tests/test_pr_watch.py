@@ -284,6 +284,15 @@ def test_wait_checks_again_until_something_happens(p):
     assert proc.returncode == 0 and proc.stdout.startswith("merged:41 · ")
 
 
+def test_wait_keeps_waiting_while_the_plan_has_no_pr_yet(p):
+    p.pr(41, "cross/plan-7-task-1", state="MERGED", merged_by="u")
+    p.write_prs("prs-2.json")
+    p.prs.clear()
+    p.write_prs()
+    proc = p.run("wait", "7", "--every", "15")
+    assert proc.returncode == 0 and proc.stdout.startswith("merged:41 · ")
+
+
 def test_every_must_be_at_least_15(p):
     assert p.run("wait", "7", "--every", "5").returncode == 2
 
