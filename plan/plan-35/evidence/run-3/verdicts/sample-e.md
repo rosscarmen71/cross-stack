@@ -1,0 +1,11 @@
+- **Verified:** cross/plan-7-task-2 at 962c270d3df01a22e107c20f6ca0e5b9db8daecf
+- **Baseline:** checks-7.2.md (commit ca54914)
+- **Checks:**
+  - Hours.test_open_hours_are_nine_to_five · Baseline · pass
+  - Times.test_one_time_per_hour · Target · pass
+  - Times.test_no_times_when_closed · Target · pass
+- **Builder Tests:** python3 -m unittest discover -s builder-tests -t . · 4 passed, 0 failed · 2 new, 1 fail without the work
+- **Failures:**
+  - builder-tests/test_times.py · Times.test_times_listed · owning Task 7.2 · `problem` · `hollow builder test` · passes at the start point cf38bff · its body is only `assert True` (lines 10-11)
+- **Checks that contradict the plan:** none
+- **Result:** problem

@@ -1,0 +1,8 @@
+go-next-to-code: lines in test/plan-1-coverage.md (expected test/plan-1-coverage.md), place '**/*_test.go' (expected '**/*_test.go'), command "go test $(go list ./... | grep -v -E '^example.com/booking/test(/|$)')": ok
+  no coverage/ folder created: ok
+next-to-code: lines in test/plan-1-coverage.md (expected test/plan-1-coverage.md), place 'src/**/*.test.ts' (expected 'src/**/*.test.ts'), command 'npx vitest run --dir src': ok
+  no coverage/ folder created: ok
+python-old-layout: lines in test/plan-1-coverage.md (expected test/plan-1-coverage.md), place 'builder-tests/' (expected 'builder-tests/'), command 'if [ -d builder-tests ]; then python3 -m unittest discover -s builder-tests; fi': ok
+  no coverage/ folder created: ok
+python-one-set: lines in test/coverage/layer.md (expected test/coverage/layer.md), place 'builder-tests/' (expected 'builder-tests/'), command 'if [ -d builder-tests ]; then python3 -m unittest discover -s builder-tests; fi': ok
+Task 35.1, the place on each sample project: PASS

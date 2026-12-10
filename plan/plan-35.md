@@ -1,6 +1,6 @@
 # Plan: Tests one Task at a time
 
-**id:** 35  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 35  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -155,3 +155,10 @@ In a run of `/cross-execute`, the plan's own Checks are written at the start. Ea
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+
+- 2026-12-09: Run set-up. The Plan Branch is `worktree-plan-35` in `.claude/worktrees/plan-35`, stacked on `stack/base-28-31-32` (plans 28, 31 and 32 not yet in main). Task branches were worktrees under that folder's `.cross-worktrees/`. The layer was built at `470e0a8` under the rules before this plan, so it holds every Task's Checks. The Verification Handler altered one old Check, plan 32's `Templates.test_layer_template_has_exactly_the_fixed_shape`, to allow the two new Layer File lines.
+- 2026-12-09: Task 35.1 built (`268b6b0`). Open, `needs-human`: `skills/cross-verification/tools/check-coverage-maps` rejects a Layer File with the two new lines, and the file is in no Task's file scope. The branch was merged with this one item open so that 35.2 and 35.3 could build on it. Choices: a builder-tests command with anything chained to it gets no exception; one leading `cd <dir> &&` is allowed; bare names and folders that hold part of the layer are refused for the builder-tests door only.
+- 2026-12-09: Task 35.2 built (`8c7d03a`). New lines were added instead of rewording old ones, for Must-have 6 and the parallel plan 34. The queue example keeps its old separator row. The verdict format's `**Baseline:**` line is unchanged.
+- 2026-12-09: Task 35.3 built (`a25e40d`). `docs/principles.md` needed no change. ADR 0005 still says code-writing agents never write tests: it is outside every file scope and ADR 0036 records that it changes 0005. The builder's one `grep` reached about 15 lines of `test/plan-35-coverage.md` through a bad exclude pattern; it reported it and used none of it.
+- 2026-12-09: Proof. Practice run 3 (6 of 6 samples match slide 7), the rule 6 Baseline sample, the rule 7 conflict sample, the `place` sample (4 of 4) and Must-have 7 pass, each from fresh agents, in `plan/plan-35/evidence/`. Practice runs 1 and 2 and their two judges were not run: a full run nests deeper than this run's agents can, and needs a signed-in test home (`needs-human`).
+- 2026-12-09: Final verification `problem` (`verdicts/V4.md`): the checker item, the two practice runs not driven, and 5 old guards of plans 26, 28 and 31 that were red before this plan and now also flag its lines. Done: T2, V2, T3, V3. Not done: T1, V1 and P1 (`needs-human`), V4 (`problem`).
