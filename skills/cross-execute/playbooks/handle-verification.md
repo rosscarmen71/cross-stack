@@ -2,6 +2,7 @@
 
 ## When To Use
 This Handler Playbook is run for every `verification` entry whose `run by` is `judge`, by the Execution Agent.
+Its section "Steps, For A Checks Entry" is run for every `checks` entry, by the Execution Agent.
 
 ## Description
 Every verification is run by a fresh judge (ADR 0003). The agent that reaches the verification, called the caller here, only briefs the judge and reads its verdict. It never runs Checks and never reads them or their output.
@@ -53,6 +54,17 @@ The only such entry in the queue is the final verification: every other verifica
    1. Spawn a fresh Execution Sub-agent with `./handle-task.md`, the verdict, verbatim, as its instructions in place of a Sub-plan, the plan paths and a fix branch named `cross/plan-<id>-fix-<attempt>`. Write its file list from the files the verdict names. It fixes the problem with `./bug-fix.md`, and merges only after its own verification passed. It has no `with` entry: its own verification is `./handle-task.md` step 5.2, and it merges as `hands-off`, whatever `Task merge approval` says.
    2. When it reports that its fix is merged, run a new verification for the same entry.
    3. Repeat up to the fix attempts in the Run Settings. When they run out, mark the entry `needs-human` and write its record.
+
+## Steps, For A Checks Entry
+
+For the Execution Agent, for every `checks` entry (`SKILL.md` step 3.1.5). It writes one Task's Checks on that Task's own branch, just before the Task starts.
+
+1. **Start a fresh Verification Handler** (`cross-verification-chef`), on the model for Verification Handlers in the Run Settings. Its brief opens with the goal of the plan and the Task, then holds: that it is **A Task's Checks**; the project root; the paths to the plan and the Sub-plan; the Plan Branch and its worktree; the Task's branch `cross/plan-<id>-task-<n>` and its worktree `<project root>/.cross-worktrees/cross-plan-<id>-task-<n>`; the absolute path to `./new-branch.md`; and the judge model, judge requirements and fix attempts from the Run Settings.
+2. **The Handler** creates the Task's branch from the tip of the Plan Branch in its worktree, following `./new-branch.md`. It runs `/cross-verification` for that one Sub-plan in that worktree, judge included, and commits the Checks there as `test(<task id>): write the Task's Checks`. It returns the red-first result, its commit and the paths the layer now occupies.
+3. **Save the red-first result** as `plan/plan-<id>/verdicts/checks-<task id>.md`, with the first line `Commit: <the Handler's commit>`, then the table of `SKILL.md` step 2.4.
+4. **Rewrite `verification-layer-paths.txt`** from every path returned so far, by step 2 and by every `checks` entry that has finished, as `SKILL.md` step 2.3 says, before the Task starts.
+5. **Mark the entry `done`.** Its Task may now start. The builder works in the branch and worktree that already exist (`./handle-task.md` step 2.2).
+6. **The Handler stops**, such as when its judge dispute stays open: mark the entry `needs-human` and write its record (`SKILL.md` step 3.2.4), with the open dispute as what the judge observed. Its Task, and every entry that waits for it, stay `pending`. Every entry that does not wait for it goes on.
 
 ## After The User Merges Task PRs
 

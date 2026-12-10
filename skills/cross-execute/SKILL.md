@@ -158,11 +158,13 @@ RULES:
 * **Statuses.** An entry is `pending`, `running`, `needs-human`, `done`, `failed` or `skipped`. A `task` entry is `done` only once its branch is merged into the Plan Branch, so nothing that waits for it starts before its work is there. Tasks and the plan stay `in progress` throughout this step; `done` is set in step 4.
 * **Independent verification** (ADR 0003, ADR 0005). An agent that writes code never runs Checks and never opens the Verification Layer, the Coverage Map or the Evidence. It only receives a judge's verdict. The Execution Agent never writes code, never runs Checks and never edits the Verification Layer.
 * **Parallel entries.** Never have more entries of work running at once than `Parallel entries` in the Run Settings. Each running Execution Sub-agent is one entry of work. The agents it starts itself do not count: one judge or Verification Handler at a time, or one `arena` or `interrogate` at a time. You do not count, and neither do the judges, Verification Handlers and fix sub-agents you start yourself.
+* **A `checks` entry** counts toward `Parallel entries` together with its Task, as one entry of work. Two `checks` entries may run at the same time, because each works in its own Task's worktree.
 
 STEPS, for the Execution Agent:
 1. **Start what is ready.** An entry is ready when it is `pending` and every entry in its `waits-for` is `done`. Start ready entries in Road Map order, then queue order, as far as `Parallel entries` allows, and mark each `running`. Follow no order other than `waits-for`. A `with <id>` entry is marked `running` together with its entry.
 2. **Run each entry by its label and `run by`.**
    * A `task` entry: run the Handler Playbook `./playbooks/handle-task.md`.
+   * A `checks` entry: run `./playbooks/handle-verification.md`, *Steps, For A Checks Entry*.
    * A `plan` entry: run the Handler Playbook `./playbooks/handle-plan.md`.
    * A `verification` entry run by `judge`: run the Handler Playbook `./playbooks/handle-verification.md`.
    * An entry with no label: follow ["Handle An Unlabeled Entry"](#handle-an-unlabeled-entry) below.

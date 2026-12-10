@@ -1,7 +1,7 @@
 # New Branch
 
 ## When To Use
-Run by the Execution Sub-agent that creates the Plan Branch in `/cross-execute` step 2, and by `./handle-task.md` step 2.2 for every other branch of the run.
+Run by the Execution Sub-agent that creates the Plan Branch in `/cross-execute` step 2, by `./handle-task.md` step 2.2 for every other branch of the run that does not exist yet, and by the Verification Handler of a `checks` entry, which creates the Task's branch just before the Task (`./handle-verification.md`, "Steps, For A Checks Entry").
 
 ## Branch Names
 
