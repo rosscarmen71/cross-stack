@@ -649,6 +649,10 @@ class WordForWordCheck(Plan37Check):
     def named(self, rel, lines):
         raise NotImplementedError
 
+    def current(self, rel):
+        """The text of rel to compare; a guard may undo lines that a later plan was allowed to change."""
+        return read(rel) or ""
+
     def expect_word_for_word(self):
         from test.helpers.base import baseline
         problems, shown = {}, []
@@ -658,7 +662,7 @@ class WordForWordCheck(Plan37Check):
             if not named:
                 self.fail("expected the lines this Task names in %s to be found in its baseline, found none" % rel)
             protected = [l for i, l in enumerate(old) if i not in named and l.strip()]
-            missing = kept_in_order(protected, (read(rel) or "").splitlines())
+            missing = kept_in_order(protected, self.current(rel).splitlines())
             self.note("%s: %d lines protected, %d named, missing %r" % (rel, len(protected), len(named), missing))
             shown.append("%s\n%s" % (rel, "\n".join("  " + old[i] for i in sorted(named))))
             if missing:
