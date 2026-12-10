@@ -34,10 +34,13 @@ The judge replies with exactly this:
 - **Verified:** <branch> at <commit>, in <folder>
 - **Baseline:** <the verdict file used, or baseline.md>
 - **Checks:** <one line each: name · Baseline or Target · pass or fail>
+- **Builder Tests:** <command> · <n> passed, <n> failed · <n> new, <n> fail without the work
 - **Failures:** <one block each: Check · requirement · owning Task · `expected: unfinished work`, `problem`, `moved code` (with the old and new location) or `flaky Check` (with what makes it unreliable) · what the Check observed · the cause the judge found, with file and line>
 - **Checks that contradict the plan:** <each, with the plan text it contradicts, or "none">
 - **Result:** pass | pass with expected failures | problem
 ```
+
+A Builder Test that fails, is hollow or is weakened gets its own block in **Failures**: its file and test · `problem` · `builder test`, `hollow builder test` or `weakened builder test` · what the judge observed · the cause. In the middle of a Task, a failing Builder Test is `expected: unfinished work` instead only if an Actionable Item not yet executed is its cause. Passing Builder Tests never make up for a failing Check.
 
 ## Steps, For A Verification Entry Run By A Judge
 
