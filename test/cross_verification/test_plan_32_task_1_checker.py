@@ -53,8 +53,18 @@ class Templates(Plan32Check):
     GROUP = "task-1"
 
     def test_coverage_map_template_has_exactly_the_fixed_shape(self):
+        """Changed for plan 39 (plan/plan-39.md Permissions; task-1.md Final Verification 5): plan 39's `## Not tested`
+        table may stand between the Checks table and History, exactly as plan/plan-39/run/contract.md writes it.
+        Every other line is held exactly as before."""
         lines = [l for l in self.require(MAP_TEMPLATE).splitlines() if l.strip()]
         self.note("\n".join(lines))
+        if "## Not tested" in lines:
+            at = lines.index("## Not tested")
+            self.assertEqual(at, 7, "the Not tested table stands right after the Checks table")
+            self.assertEqual(lines[7:10], ["## Not tested", "| Requires today | Why not | Labels |", "|---|---|---|"])
+            self.assertEqual(lines[10], "| <what was approved, in one line> | <why no Check covers it, in plain words> | "
+                                        "<labels, as in Checks> |")
+            lines = lines[:7] + lines[11:]
         self.assertEqual(lines[:4], ["# Coverage Map: <Area name>", "**Area:** <one line: what part of the project "
                                      "this is>", "**Run:** `<command that runs every Check of this Area>`",
                                      "## Checks"])
@@ -70,10 +80,18 @@ class Templates(Plan32Check):
     def test_layer_template_has_exactly_the_fixed_shape(self):
         """Altered for plan 35 (plan/plan-35.md Permissions; plan/plan-35/task-1.md Final Verification): the template
         may end with plan 35's two lines, `**Builder tests:**` and `**Run builder tests:**`, after `**Evidence:**`.
-        Every other line is held exactly as before; test/plan_35 checks the two lines themselves."""
+        Every other line is held exactly as before; test/plan_35 checks the two lines themselves.
+        Changed for plan 39 (plan/plan-39.md Permissions): the bold lines may be followed by plan 39's `## Areas`
+        table, exactly as plan/plan-39/run/contract.md writes it."""
         lines = [l for l in self.require(LAYER_TEMPLATE).splitlines() if l.strip()]
         self.note("\n".join(lines))
-        self.assertEqual(lines[0], "# Verification Layer")
+        if "## Areas" in lines:
+            at = lines.index("## Areas")
+            self.assertEqual(lines[at:], ["## Areas", "| Area | What it is | Uses |", "|---|---|---|",
+                                          "| <the Coverage Map's file name without .md> | <one plain line> | <other "
+                                          "Areas, comma separated, each `<area>: <a few words>`, or `—` for none> |"],
+                             "only plan 39's Areas table may follow the bold lines")
+            lines = lines[:at]
         keys = [re.match(r"\*\*([^*]+):\*\*", l).group(1) for l in lines[1:]]
         self.assertIn(keys, (["Framework", "Run all", "List all", "Verify skill", "Evidence"],
                              ["Framework", "Run all", "List all", "Verify skill", "Evidence", "Builder tests",

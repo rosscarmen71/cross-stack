@@ -158,11 +158,16 @@ class StrictWhenInDoubt(Plan34Check):
 
     def test_guard_checks_are_still_broken_once_when_written(self):
         """Guard: step 5.4's guard-Check break stays word for word (task-1-demos spec: a guard Check is still broken
-        once on purpose, as today)."""
+        once on purpose, as today).
+        Changed for plan 39 (plan/plan-39.md Permissions; task-1.md Final Verification 7): step 5.4 may end with plan
+        39's one added line asking for `Catches:` and `Misses:`; the text before it is held word for word."""
         five = self.part(step(self.text_of(SKILL), r"^5\. Update The Verification Layer$"), "step 5", SKILL)
         old = numbered_item(step(baseline("34", SKILL), r"^5\. Update The Verification Layer$"), 4)
         now = numbered_item(five, 4)
         self.note("before the build:\n%s\nnow:\n%s" % (old, now))
+        head, _, added = (now or "").partition("\n")
+        if added and "\n" not in added.strip() and "`Catches:" in added and "`Misses:" in added:
+            now = head
         self.assertEqual(now, old, "expected step 5.4 word for word as before the build, found %r" % now)
 
 
