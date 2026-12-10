@@ -102,8 +102,15 @@ class ASealedRun(Task1):
         folder = self.saved("normal")
         conversation = self.file_text(os.path.join(folder, "conversation.md"))
         order = [REQUEST, "Which note do you want back?", "The kettle note.", "The blue kettle is on the left shelf."]
-        positions = [conversation.find(p) for p in order]
-        self.assertTrue(all(p >= 0 for p in positions) and positions == sorted(positions),
+        # Each part is searched for after the end of the one before it: turn 2's text is also inside the request.
+        positions, start = [], 0
+        for part in order:
+            at = conversation.find(part, start)
+            positions.append(at)
+            if at < 0:
+                break
+            start = at + len(part)
+        self.assertTrue(len(positions) == len(order) and all(p >= 0 for p in positions),
                         "expected the request, turn 1, the Stand-in answer and turn 2 in that order in conversation.md, "
                         "found positions %r in %r" % (positions, clip(conversation)))
         tool_lines = [l for l in conversation.splitlines() if re.search(r"\bRead\b", l) and "notes.md" in l]
