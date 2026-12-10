@@ -8,7 +8,7 @@ cross-execute-sub-chef  may not read, search or edit the Verification Layer, may
                         Checks, and may only edit files under .cross-worktrees/ that are
                         not plan files, except a plan file the entry's file list names. Inside
                         a worktree that has a file list, it may only edit the files on that list.
-cross-runner-chef       an agent an Execution Sub-agent starts for arena or interrogate.
+cross-runner-chef       every agent an Execution Sub-agent starts, other than its judge or Verification Handler.
                         Same rules as cross-execute-sub-chef. Claude Code does not apply
                         an agent's hook to the agents it starts, so these carry their own.
 cross-execute-chef      may not edit the Verification Layer and may not run Checks.
@@ -151,6 +151,9 @@ def own_tests_run(command, builder_tests, cwd):
 def load_file_list(root, worktree):
     """The entry's file list for a worktree folder, or None when it has none."""
     names = glob.glob(os.path.join(root, "plan", "*", "file-scopes", worktree + ".txt"))
+    helper = re.match(r"^(.+)-h\d+$", worktree)
+    if not names and helper:
+        names = glob.glob(os.path.join(root, "plan", "*", "file-scopes", helper.group(1) + ".txt"))
     if not names:
         return None
     entries = []

@@ -1,0 +1,95 @@
+# When it stops and asks you
+
+Planning is a conversation, so `/cross-plan` asks you things all the time. `/cross-execute` is the opposite: it asks a few things before it starts, then works in the background and comes back only when a decision is yours alone. This page lists every such moment and what your answer leads to.
+
+![What you are asked before, during and after a run](images/asks-when.svg)
+
+## Before the run starts
+
+| You are asked | Notes |
+|---|---|
+| How many entries may run at once? | Always asked. The default is 2. |
+| Change any other Run Setting? | Asked once. The settings are listed in [execution settings](execution-settings.md). |
+| Is this the right plan, with these Tasks? | If you picked only some Tasks, you are also told which unfinished Tasks will run because yours depend on them. That part is a notice, not a question. |
+| Commit, stash or cancel? | Only if the folder has uncommitted changes outside `plan/`. |
+
+## During the run
+
+The run stops for you only in the situations below. Entries that do not wait for the stuck one keep running, and you get all open questions in one message once nothing else can move.
+
+| Situation | Stops |
+|---|---|
+| The work needs a file outside the Task's file scope | always |
+| The work would break a line of the plan's `Permissions` or `Out of scope` | always |
+| A Check contradicts the plan | always |
+| The fix attempts for one verification ran out (3 by default) | always |
+| A merge conflict has no clear resolution, or touches a file outside the Task's file scope | always |
+| The Road Map contradicts itself, such as two Tasks waiting for each other | always |
+| A Task can no longer be built as written, because the code it names was removed or rewritten | always |
+| A change to a Check would weaken it | always |
+| The plan leaves a choice open, such as adding a library | only with `Undecided choices` set to `hands-on` |
+| A Task passed and you merge its pull request yourself | when `Task merge approval` is set to `hands-on` |
+
+One case is reported but not asked: an agent that cannot run at all is retried once with a fresh agent. If that fails too, its entry is marked `failed`, everything that waits for it is `skipped`, and the final report says so.
+
+### What you are shown
+
+```md
+### T2 · Task 7.2
+- **Actionable Item:** the item that is stuck
+- **Failed requirement:** the final verification item
+- **What the judge observed:** from the last verdict
+- **What was tried:** one line per attempt, with its result
+- **What the sub-agent thinks is wrong:** its diagnosis
+- **What it needs from the user:** the decision or information
+```
+
+### What your answer leads to
+
+You answer in your own words. No fixed options are offered. Your answer is treated as one of these:
+
+![What each kind of answer leads to](images/answers.svg)
+
+### When a Task's pull request waits for you
+
+Every Task that works opens its own pull request, in both modes. With `Task merge approval` set to `hands-off` it is merged right away and stays on GitHub for you to look back at. With `hands-on` it waits for you: the message says "review the PR at" with a link. On GitHub you can:
+
+![What happens when you merge, comment on, or ask the run to merge a Task's pull request](images/task-pr.svg)
+
+Merge with a merge commit, never a squash, so every verified commit is kept.
+
+### What the pull requests show you
+
+- **One per Task, in every mode.** Each has the same plain-words parts, with a before and after picture, and the test code folded shut. A Task that turns out to be two things gets two, and a stuck Task gets none: you get a message with a picture of where it is stuck.
+- **The PR Review.** Before you see any pull request, a fresh Judge reads it and sends it back if you could not tell what changed within a minute, if it holds something the plan did not ask for, if it claims something works without proof, if it has no before and after, or if it uses a word you would have to look up.
+- **The Pictures Branch.** The screenshots in the pull requests live on a branch of their own, `cross/plan-<id>-pictures`, which is never merged and is kept, so old pull requests keep their pictures.
+- **The Plan PR, a tour.** The last pull request walks through every Task, with its picture and a link to its own pull request, and lists the plan's new words and decisions.
+- **The Words Entry.** New words and decision records wait in the plan until you merge it. Just before the final check, one step of the run writes them into the glossary and the decision records, so they arrive in the Plan PR. Each record gets a number no other plan is using; if another plan is merged first with the same number, yours moves to the next free one and the Plan PR says so.
+
+## After the run
+
+You receive the final report and are asked whether you approve the result.
+
+- **Yes:** finished Tasks are set to `done`, and the plan too if every Task is. With the default settings you then merge the pull request yourself.
+- **No:** your reasons are logged in the plan and everything stays `in progress`.
+
+## Hands-off and hands-on
+
+Three Run Settings decide how often you are asked. You choose them before the run starts.
+
+| Setting | Default | With `hands-off` | With `hands-on` |
+|---|---|---|---|
+| Undecided choices | `hands-off` | The agent picks the option closest to the plan and lists the choice in its report | It stops and asks you |
+| Task merge approval | `hands-off` | A Task that passes its verification opens its pull request, which is merged into the Plan Branch right away | Each Task's pull request waits for you |
+| Plan merge approval | `hands-on` | The final pull request is merged once the final verification passes | You merge the final pull request |
+
+What a run looks like from your seat at each extreme:
+
+| Everything `hands-off` | The defaults | Everything `hands-on` |
+|---|---|---|
+| Start the run | Start the run | Start the run |
+| Answer only if it is truly stuck | Answer only if it is truly stuck | Decide every open choice |
+| Look back at one merged pull request per Task, if you like | Look back at one merged pull request per Task, if you like | Review and merge one pull request per Task |
+| Read the report. The pull request is already merged | Read the report, approve, merge one pull request | Read the report, approve, merge the final pull request |
+
+No setting lets a run edit a file outside a Task's file scope or break a line of `Permissions`. Those always stop for you.

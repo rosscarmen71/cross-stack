@@ -1,0 +1,13 @@
+- **Verified:** cross/plan-40-task-4 at cb40ced, in /Users/carmenross/Desktop/Cross_Skills/.claude/worktrees/plan-40/.cross-worktrees/cross-plan-40-task-4
+- **Baseline:** plan/plan-40/verdicts/checks-40.4.md (21db7ee), and through it V3.md (8c53463)
+- **Checks:** 18 of 20 Task 40.4 Checks pass; Template.test_task_pr_example_opens_with_bad_news_and_a_not_proven_bullet fails; Template.test_guard_the_five_never_ok_rules_do_not_change fails (passed at Baseline); plan 40 Must-have 8 guard fails (passed at Baseline); plan 36 guard passes; Tasks 40.1 to 40.3 Checks pass; every other failure as at Baseline. Whole suite at cb40ced: 74 failed, 1021 passed, 50 skipped.
+- **Builder Tests:** `python3.10 -m pytest builder-tests -q` · 7 passed, 0 failed · 0 new, 0 fail without the work
+- **Failures:**
+  - Template.test_task_pr_example_opens_with_bad_news_and_a_not_proven_bullet · Sub-plan How "the `## Bad news` row and block of the Task PR gain … `Not proven: …`", rule 24, slide 7 · Task 40.4 · `problem` · the Task PR's example still opens with `## Why` and the template still says the example has no `## Bad news` · skills/cross-execute/templates/pr.md L60 onward unchanged, L97 "This example has no `## Bad news`, so the part is left out."; the `Not proven` bullet was added as a separate snippet after the example (L99–104).
+  - Template.test_guard_the_five_never_ok_rules_do_not_change · Sub-plan How "The five never-OK rules do not change", rule 26 · Task 40.4 · `problem` · step 2 of "Reviewing A PR" has one extra line after rule 5 · agents/cross-judge-chef/AGENT.md L85: the new sentence sits inside step 2 (L79–85), the list of never-OK rules; it belongs outside step 2, e.g. at the end of step 1 (L78).
+  - plan 40 Must-have 8 guard · Final Verification "Lines no rule here touches stay word for word" · Task 40.4 · `problem` · agents/cross-judge-chef/AGENT.md "4. **Reply** with only … and nothing else:" changed in the middle · L87: ", and one `- **Broken:** missing suspicion: <line>` line for each missing suspicion" inserted before ", and nothing else:"; the old line must stay whole, with new text before or after it.
+- **Breaks:** none (not run: not every Check passed)
+- **Checks that contradict the plan:** none
+- **Needs your eye:** none
+- **Tests in plain words:** (abridged by the Execution Agent; see V4.md)
+- **Result:** problem

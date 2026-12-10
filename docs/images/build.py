@@ -262,13 +262,13 @@ def agents():
     d.n("s2", 2.8, 1, "step", "Execution Sub-agent\nbuilds Task 7.2")
     d.n("fj", 4, 1, "judge", "Judge\nfinal verification")
     d.n("j1", 0.75, 2, "judge", "Judge\nverifies Task 7.1")
-    d.n("rn", 1.75, 2, "muted", "Runner\none arena attempt")
+    d.n("hp", 1.75, 2, "muted", "Helpers\nparts, lookups, arena")
     d.n("j2", 2.8, 2, "judge", "Judge\nverifies Task 7.2")
     d.e("you", "chat", both=True).e("chat", "ea", both=True).e("chat", "ra", route="over", both=True)
     for k in ("vh", "s1", "fj"):
         d.e("ea", k, route="vhv")
     d.e("ea", "s2", route="v")
-    d.e("s1", "j1", route="vhv").e("s1", "rn", route="vhv").e("s2", "j2", route="v")
+    d.e("s1", "j1", route="vhv").e("s1", "hp", route="vhv").e("s2", "j2", route="v")
     return d
 
 
@@ -506,14 +506,17 @@ def verdict():
         out.append(f'<polygon points="{pts}" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>')
         text(x + 138 / 2, cy + 4, t)
 
-    rows = {"pass": 29, "moved": 87, "flaky": 145, "fooled": 203, "nh": 261, "contra": 319, "problem": 377}
+    rows = {"pass": 29, "moved": 87, "flaky": 145, "fooled": 203, "nh": 261, "contra": 319, "problem": 377,
+            "cheat": 435, "fails": 493}
     for y in rows.values():
-        path(f"M149.0,203 L160.0,203 L160.0,{y} L171.0,{y}")
+        path(f"M149.0,261 L160.0,261 L160.0,{y} L171.0,{y}")
     path("M309.0,29.0 L331.0,29.0")
     for k in ("moved", "flaky", "fooled"):
         path(f"M309.0,{rows[k]} L320.0,{rows[k]} L320.0,145.0 L331.0,145.0")
     for k in ("nh", "contra", "problem"):
         path(f"M309.0,{rows[k]} L331.0,{rows[k]}")
+    for k in ("cheat", "fails"):
+        path(f"M309.0,{rows[k]} L320.0,{rows[k]} L320.0,377.0 L331.0,377.0")
     path("M469.0,145.0 L520.0,145.0")
     path("M589.0,124.0 L589.0,82.0 L400.0,82.0 L400.0,119.0")
     label(494.5, 61, "rejected: undone, a fresh")
@@ -528,7 +531,7 @@ def verdict():
     path("M690.0,261.0 L560.0,261.0 L560.0,319.0 L469.0,319.0", dash=True)
     label(514.5, 313, "out of attempts")
 
-    hexa(11, 203, "A Judge&#x27;s verdict")
+    hexa(11, 261, "A Judge&#x27;s verdict")
     box(171, 29, ["pass"], "end")
     box(171, 87, ["*moved code", "file was renamed"], "kind")
     box(171, 145, ["*flaky Check", "fails, then passes"], "kind")
@@ -536,6 +539,8 @@ def verdict():
     box(171, 261, ["*needs-human", "only you can judge"], "kind")
     box(171, 319, ["a Check contradicts", "the plan"], "kind")
     box(171, 377, ["*problem", "in the code"], "kind")
+    box(171, 435, ["*cheat", "proven by a run"], "kind")
+    box(171, 493, ["*fails at its job", "shown by a run"], "kind")
     box(331, 29, ["Carry on"], "end")
     out.append('<path d="M331,119 H458 L469,130 V171 H331 Z" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" '
                'stroke-linejoin="round"/><path d="M458,119 V130 H469" fill="none" stroke="#16a34a" stroke-width="1.2"/>')
@@ -552,9 +557,9 @@ def verdict():
                                   (88.0, "#ede9fe", "#7c3aed", "a Judge or a question"),
                                   (228.0, "#dcfce7", "#16a34a", "a file or the Checks"),
                                   (362.0, "#fee2e2", "#dc2626", "stops and asks you")):
-        out.append(f'<rect x="{x}" y="418" width="14" height="10" rx="3" fill="{fill}" stroke="{stroke}"/>'
-                   f'<text x="{x + 19}" y="427" font-size="9.5" font-family="{FONT}" fill="#4b5563">{name}</text>')
-    d.raw("".join(out), [(11, 8), (849, 426)])
+        out.append(f'<rect x="{x}" y="534" width="14" height="10" rx="3" fill="{fill}" stroke="{stroke}"/>'
+                   f'<text x="{x + 19}" y="543" font-size="9.5" font-family="{FONT}" fill="#4b5563">{name}</text>')
+    d.raw("".join(out), [(11, 8), (849, 542)])
     return d
 
 

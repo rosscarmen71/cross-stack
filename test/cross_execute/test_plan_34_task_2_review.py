@@ -202,7 +202,10 @@ class TheBuilder(Plan34Check):
     def test_the_rules_list_the_reviewer_one_at_a_time(self):
         rules = self.part(section(self.text_of(HANDLE_TASK), r"^Rules For The Execution Sub-agent$", level=2),
                           "Rules", HANDLE_TASK)
-        bullet = self.part(item_named(rules, "One agent of your own at a time"), "the One agent rule", HANDLE_TASK)
+        # Altered for plan 40 (Task 40.1): plan/plan-40/task-1.md How renames the bullet "One agent of your own at a
+        # time" to "The agents you start.", so the bullet is found by either name; what it must say is unchanged.
+        bullet = self.part(item_named(rules, "One agent of your own at a time") or item_named(rules, "The agents you start."),
+                           "the One agent rule", HANDLE_TASK)
         self.expect(bullet, [r"review(er)?[^.]{0,80}`cross-judge-chef`|`cross-judge-chef`[^.]{0,120}review"],
                     "the One agent of your own at a time rule")
 

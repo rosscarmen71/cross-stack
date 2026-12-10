@@ -229,7 +229,9 @@ class SkillAndAgents(Task2Check):
         self.expect(row, [r"opens the Task's PR and merges it right away"],
                     "the `Task merge approval` row of %s" % EXEC_CHEF)
         self.expect_not(row, [r"with no PR"], "the `Task merge approval` row of %s" % EXEC_CHEF)
-        self.expect(flat(self.line(SUB_CHEF, r"only agents you may start")), [REVIEW],
+        # Altered for plan 40 (Task 40.1): plan/plan-40/task-1.md How turns "The only agents you may start are" into
+        # "The agents you may start are", so the line is found by either; it must still name the PR Review.
+        self.expect(flat(self.line(SUB_CHEF, r"(only )?agents you may start")), [REVIEW],
                     "the line of %s that lists the agents it may start" % SUB_CHEF)
         self.expect(flat(self.text_of(HANDLER)), [
             r"\.gitattributes", r"linguist-generated", r"Builder Tests",

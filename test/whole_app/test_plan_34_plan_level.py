@@ -90,21 +90,43 @@ def named_lines(rel, lines):
         five_item = item_head_span(lines, four, r"^5\. \*\*At a verification point\.\*\*")
         bullets = {i for i in range(min(five_item) + 1, four[1])
                    if lines[i].startswith("   * **")}
+        # Altered for plan 40 (Task 40.2): plan 40's Permissions allow the line plan/plan-40/task-2.md changes here
+        # that this guard holds, step 5.4's `Entries` line (it allows `T<n>: handover`), found by its place in step 5's
+        # report, and nothing else. Step 4.5's pass bullet is already named above; step 8 is only added.
+        entries = item_head_span(lines, wrap, r"^   - \*\*Entries:\*\* T<n>:")
         return (item_span(lines, rules, r"^\* \*\*One agent of your own at a time\.\*\*")
                 | item_span(lines, four, r"^1\. \*\*An item that changes the Verification Layer\.\*\*")
-                | five_item | bullets | item_span(lines, wrap, r"^2\. \*\*Run the Task's own verification\*\*"))
+                | five_item | bullets | item_span(lines, wrap, r"^2\. \*\*Run the Task's own verification\*\*")
+                | entries)
     if rel == HANDLE_VERIFICATION:
         steps = heading_span(lines, r"^Steps, For A Verification Entry Run By A Judge$", 2)
         return (whole(heading_span(lines, r"^Verdict Format$", 2))
                 | item_span(lines, steps, r"^3\. \*\*Pass:\*\*") | item_span(lines, steps, r"^5\. \*\*A Check is flaky"))
     if rel == EXECUTE:
-        return {i for i, l in enumerate(lines) if l.startswith("   * A Check is wrong:")}
+        # Altered for plan 40 (Task 40.1): plan 40's Permissions allow the line plan/plan-40/task-1.md replaces, the
+        # Parallel entries rule of step 3.2 (it adds "its helpers"), and nothing else.
+        # Altered for plan 40 (Task 40.2): plan 40's Permissions allow the two lines plan/plan-40/task-2.md changes,
+        # step 1.4 (the main agent on a `handover` report) and step 3.2 item 3 (on `handover`), each by its place in
+        # its own step, and nothing else.
+        handover = (item_head_span(lines, heading_span(lines, r"^1\. Identify The Plan or Task$", 2),
+                                   r"^4\. Hand over to the Execution Agent\.")
+                    | item_head_span(lines, heading_span(lines, r"^3\.2\. Run The Execution Queue$", 3),
+                                     r"^3\. \*\*Record every report\.\*\*"))
+        return {i for i, l in enumerate(lines) if l.startswith("   * A Check is wrong:")
+                or l.startswith("* **Parallel entries.**")} | handover
     if rel == PLAN_FILES:
         return whole(heading_span(lines, r"^Reading a verdict$", 2))
     if rel == JUDGE_PAGE:
         return set(range(len(lines)))
     if rel == HOOK:
-        return set()
+        # Altered for plan 40 (Task 40.1): plan 40's Permissions allow the lines plan/plan-40/task-1.md replaces, the
+        # docstring's three cross-runner-chef lines and `load_file_list` (one rule added), and nothing else.
+        runner = {i for i, l in enumerate(lines) if re.match(r"^cross-runner-chef\s+an agent an Execution Sub-agent "
+                                                             r"starts", l)}
+        runner |= {i + k for i in runner for k in (1, 2)}
+        start = next(i for i, l in enumerate(lines) if l.startswith("def load_file_list("))
+        end = next(i for i, l in enumerate(lines) if l.startswith("def on_file_list("))
+        return runner | set(range(start, end))
     raise AssertionError("no named lines for %s" % rel)
 
 
