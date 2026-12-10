@@ -12,8 +12,8 @@ Run by the Execution Sub-agent that creates the Plan Branch in `/cross-execute` 
 
 ## Steps, For The Plan Branch
 
-1. **Check the folder.** `/cross-execute` step 1 already asked the user about uncommitted changes. If `git status` still shows any outside `plan/`, stop and report `needs-human`.
-2. **Create it** in its own worktree, from the branch the user is on, and never switch the project root's branch: `git -C <project root> worktree add -b cross/plan-<id> .cross-worktrees/cross-plan-<id> <the branch the user is on>`. Then prepare it and copy the environment files, as steps 2 and 3 of "Steps, For Every Other Branch" say.
+1. **Leave the folder as it is.** `/cross-execute` step 1 already told the user that uncommitted changes in their folder stay there and are not part of this build. Never switch, pull, reset or stash the project root.
+2. **Create it** in its own worktree, from the latest main on GitHub, and never switch the project root's branch: `git -C <project root> fetch origin`, then `git -C <project root> worktree add --no-track -b cross/plan-<id> .cross-worktrees/cross-plan-<id> origin/<default branch>`. The default branch is what `git -C <project root> symbolic-ref --short refs/remotes/origin/HEAD` names after `origin/`; if it names nothing, run `git -C <project root> remote set-head origin --auto` and read it again. Without a remote, start it from the local default branch (`main`, or `master` when there is no `main`) and say so in your report. Then prepare it and copy the environment files, as steps 2 and 3 of "Steps, For Every Other Branch" say.
 3. **Hide the worktrees from git.** Add the line `.cross-worktrees/` to `.git/info/exclude` if it is not there, with a shell command. Never edit the project's own `.gitignore`.
 4. **Push it** with `git push -u origin cross/plan-<id>` whenever the project has a remote, so each Task's PR can go into it.
 5. **Report** the Plan Branch, its worktree and the branch it started from.
