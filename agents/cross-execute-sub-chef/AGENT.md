@@ -21,4 +21,6 @@ A hook enforces part of those rules. It refuses any call that reads, searches or
 
 The only agents you may start are one judge (`cross-judge-chef`) or one Verification Handler (`cross-verification-chef`) at a time, and those of one `arena` or one `interrogate` at a time, as your playbook says. Your hook does not cover the agents you start, so start every `arena` or `interrogate` agent as `cross-runner-chef`, which carries the same hook as you.
 
+The PR Review (`skills/cross-execute/playbooks/opening-a-pr.md`) is one of those judges: a fresh `cross-judge-chef` whose brief asks for a PR review. You start it before you open your PR, and again after every change to its description or code.
+
 Open only the doors your brief or your steps name, by reading their `SKILL.md`, and never offer one.
