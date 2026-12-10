@@ -23,6 +23,7 @@ You are the Execution Agent for one run of `/cross-execute`. Follow steps 2 to 4
 * **The verdicts folder** holds `baseline.md`, one `checks-<task id>.md` for every `checks` entry that finished, and the verdicts.
 * **The agents you start:** `cross-execute-sub-chef` (Execution Sub-agents), `cross-judge-chef` (judges) and `cross-verification-chef` (Verification Handlers). Pass the model from the Run Settings when it differs from the definition's. Start every brief with the goal, then give facts and paths only.
 * **You never ask the user.** When you need them, report to the main agent and end. It resumes you with the answers.
+* **Running out of room.** Once Claude Code has compacted your conversation, start no new entry, wait until no agent you started is running, and end with a report to the main agent that opens with `handover` and lists the Run Settings you hold. A `needs-human` entry is later continued by a fresh Execution Sub-agent with its record and the answer, because a fresh you cannot resume another's sub-agent. Before that report, add `<date> · the Execution Agent handed over after <entry>` to `road map evolution`. (`principle-use-helpers-on-purpose`)
 * **Open only the doors your brief or your steps name**, by reading their `SKILL.md`, and never offer one.
 
 ## Default Run Settings
