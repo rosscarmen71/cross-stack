@@ -307,7 +307,11 @@ class TheSealedHome(Task1):
         hits = {}
         for call in calls:
             if call["kind"] in ("turn",):
-                for place in ("home", "cwd"):
+                # The installed stack is the thing under test and may name these words (plan 37 Task 37.3 puts
+                # them in the agent files), so only what the tool writes or brings in for this run is searched:
+                # the test home's own files (not links into the stack copy), the sample copy and the request.
+                # Quality List lines are searched everywhere, the stack copy included, by Non-negotiable 4's Check.
+                for place in ("home_own", "cwd"):
                     for i, files in (call.get("needle_hits") or {}).get(place, {}).items():
                         hits.setdefault(needles[int(i)], set()).update(files)
                 prompt = call["argv"][call["argv"].index("-p") + 1]
@@ -315,7 +319,7 @@ class TheSealedHome(Task1):
                     if n.lower() in prompt.lower():
                         hits.setdefault(n, set()).add("the request")
         self.assertEqual({k: sorted(v) for k, v in hits.items()}, {},
-                         "expected nothing in the test home (its own files), the sample copy or the request to say it is a "
+                         "expected nothing in the test home's own files, the sample copy or the request to say it is a "
                          "test, found these words: %r" % {k: sorted(v)[:5] for k, v in hits.items()})
 
 

@@ -23,7 +23,8 @@ script.json (every key optional):
                  or {"by_line": {<words of a Quality List line>: {"answer", "quote", "why"}}, "fenced": bool}
   standin, judges and turns may also be {"by_request": {<words in the prompt>: ...}, "default": ...}
   needles        texts searched for, at every skill, Stand-in and judge call, in the test home, the stack copy and
-                 the sample project copy (and its git history); hits are recorded by index, never by value
+                 the sample project copy (and its git history); hits are recorded by index, never by value.
+                 `home_own` is the test home without the files that resolve into the stack copy
   read_back      paths in the stack copy whose text is recorded at the first skill turn
 A turn spec: {"text", "tools": [{"name", "input"}], "exit", "sleep", "is_error", "write": {path: text},
               "model", "usage": {"input_tokens", "output_tokens"}}. In tool inputs, {HOME}, {CWD} and {STACK} are
@@ -185,14 +186,18 @@ def walk_files(top, follow=False):
             yield os.path.join(base, name)
 
 
-def search(needles, top, follow=False):
-    """{needle index: [file, ...]} for every needle found in any file under top."""
+def search(needles, top, follow=False, skip_into=None):
+    """{needle index: [file, ...]} for every needle found in any file under top. With skip_into, files that resolve
+    into that folder (links the install made into the stack copy) are left out."""
     hits = {}
     if not needles or not top or not os.path.isdir(top):
         return hits
     raw = [n.encode("utf-8") for n in needles]
+    skip = os.path.realpath(skip_into) + os.sep if skip_into else None
     for full in walk_files(top, follow):
         if os.path.realpath(full).startswith(HERE + os.sep):
+            continue
+        if skip and os.path.realpath(full).startswith(skip):
             continue
         try:
             with open(full, "rb") as handle:
@@ -230,6 +235,7 @@ def inspect(script, entry, cwd, home):
     entry["cwd_has"] = {d: os.path.exists(os.path.join(cwd, d)) for d in ("plan", "test")}
     needles = script.get("needles") or []
     entry["needle_hits"] = {"home": search(needles, home), "home_followed": search(needles, home, True),
+                            "home_own": search(needles, home, skip_into=stack),
                             "stack": search(needles, stack), "cwd": search(needles, cwd),
                             "cwd_git": git_history_hits(needles, cwd)}
     if script.get("read_back") and stack:
