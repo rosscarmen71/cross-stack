@@ -16,6 +16,7 @@ import subprocess
 import unittest
 
 from test.helpers.base import ROOT, read, run_scoped, section
+from test.helpers.plan_33_edits import undo_plan_33_restores
 from test.helpers.plan_37 import (SKILL_FOLDERS, TOOL, LiveSkillRunCheck, LiveTranscriptCheck, Plan37Check, WordForWordCheck,
                           clip, heading_span, live_env, one_space)
 
@@ -207,8 +208,14 @@ class WordForWord(WordForWordCheck):
                     | span(r"^Reading a verdict$", 2))
         raise AssertionError("no named lines for %s" % rel)
 
+    def current(self, rel):
+        return undo_plan_33_restores(rel, super().current(rel))
+
     @run_scoped
     def test_guard_every_line_task_4_does_not_name_is_kept_in_order(self):
+        """Altered for plan 33 (plan/plan-33.md, road map evolution 2026-12-10, decision 2b): the lines plan 33 restored in
+        docs/plan-files.md, plan 32's that plan 37's merge had undone (test/helpers/plan_33_edits.py), are undone first;
+        every other line still counts."""
         self.expect_word_for_word()
 
 

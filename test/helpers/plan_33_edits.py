@@ -52,3 +52,70 @@ def undo_plan_33(rel, text):
         if text.count(after) == 1:
             text = text.replace(after, "".join(l + "\n" for l in old))
     return text
+
+
+PLAN_33_RESTORES = {
+    # generated from `git diff c303ea6 04f5d2a -- docs/plan-files.md`, one unchanged line around each block
+    'docs/plan-files.md': [
+        ((
+            '├── test/  (or wherever the project keeps tests)',
+            '│   ├── plan-7-coverage.md                the Coverage Map: which Check proves which requirement',
+            '│   ├── ...the Checks...',
+        ), (
+            '├── test/  (or wherever the project keeps tests)',
+            '│   ├── coverage/                         the Layer File and one Coverage Map per Area: what each Check requires today, and its history',
+            '│   ├── ...the Checks...',
+        )),
+        ((
+            '',
+            '## Who writes what',
+        ), (
+            '',
+            "The Checks are **one set** that describes how the project works today, grouped by Area. A later plan reuses, changes or deletes a Check only as its What Changes From Before says, and every change adds a row to its Area's history, which is never edited. `check-coverage-maps` fails when a map and the real Checks drift apart. A project started before this, filed by plan with one `plan-<id>-coverage.md` per plan, keeps that layout until it is moved.",
+            '',
+            '## Who writes what',
+        )),
+        ((
+            '| `/cross-plan`, with you | The plan, the Sub-plans, the demos and their spec files | Your answers |',
+            '| A Verification Handler, at the start of a run | The Checks, the Coverage Map, the evidence | The plan, the Sub-plans and the demos. Never the code |',
+            '| The Execution Agent, during a run | The queue, the verdicts, the two files for the hook, and the statuses and log inside the plan | The plan and what the other agents report |',
+        ), (
+            '| `/cross-plan`, with you | The plan, the Sub-plans, the demos and their spec files | Your answers |',
+            '| A Verification Handler, at the start of a run | The Checks, the Coverage Maps, the evidence | The plan, the Sub-plans and the demos. Never the code |',
+            '| The Execution Agent, during a run | The queue, the verdicts, the two files for the hook, and the statuses and log inside the plan | The plan and what the other agents report |',
+        )),
+        ((
+            '',
+            'The Checks exist, and fail, before any product code is written. The agent writing the code never opens the Checks, the Coverage Map or the evidence.',
+            '',
+        ), (
+            '',
+            'The Checks exist, and fail, before any product code is written. The agent writing the code never opens the Checks, the Coverage Maps or the evidence.',
+            '',
+        )),
+        ((
+            '',
+            'If a requirement has no Check, the Coverage Map says so with a reason, and the run reports it.',
+            '',
+        ), (
+            '',
+            'If a requirement has no Check, the Verification Handler says so with a reason, and the run reports it.',
+            '',
+        )),
+    ],
+}
+
+
+def undo_plan_33_restores(rel, text):
+    """text with every plan 33 restore block of rel that occurs exactly once turned back into its lines before.
+
+    PLAN_33_RESTORES holds plan 32's lines in docs/plan-files.md (116dff5) that plan 37's merge of main (a46567a) had
+    undone and plan 33 put back (04f5d2a), by the user's decision 2b of 2026-12-10 (plan/plan-33.md, road map evolution).
+    Plan 37's task 4 word-for-word guard freezes the file as plan 37 had it, without them, so it alone undoes them.
+    Plan 34's word-for-word guard must not: its baseline already holds plan 32's text. A block that is changed or moved
+    later is not found, and the guard sees all of its lines as plan 37 had them. Every other changed line still shows."""
+    for old, new in PLAN_33_RESTORES.get(rel, ()):
+        after = "".join(l + "\n" for l in new)
+        if text.count(after) == 1:
+            text = text.replace(after, "".join(l + "\n" for l in old))
+    return text
