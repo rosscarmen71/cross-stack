@@ -20,6 +20,7 @@ import subprocess
 import unittest
 
 from test.helpers.base import ROOT, added_lines, baseline, read, run_scoped, section
+from test.helpers.plan_33_edits import undo_plan_33
 from test.helpers.plan_37 import (PLAN, SKILL_FOLDERS, TOOL, LiveSkillRunCheck, LiveTranscriptCheck, Plan37Check,
                           WordForWordCheck, clip, heading_span, live_env)
 
@@ -276,6 +277,8 @@ class TheReadme(Task3):
     `CLAUDE_CODE_OAUTH_TOKEN` exported in the shell that starts a build (spec Behavior 13)."""
 
     def test_install_has_the_three_token_lines(self):
+        """Altered for plan 33 (plan/plan-33.md, road map evolution 2026-12-10, decision 1: "Update them."): in the
+        added-lines count, plan 33's README line (test/helpers/plan_33_edits.py) is undone first; every other line counts."""
         install = self.part(section(self.text_of(README), r"^Install$", level=2), "## Install", README)
         self.expect(install, [
             r"`?claude setup-token`?",
@@ -285,7 +288,7 @@ class TheReadme(Task3):
             r"test(ing)? (a )?skills?|skill runs?|test runs?",
         ], "the README's Install")
         old = baseline(PLAN, README).splitlines()
-        new = self.text_of(README).splitlines()
+        new = undo_plan_33(README, self.text_of(README)).splitlines()
         added = [l for l in added_lines(old, new) if l.strip() and not l.strip().startswith("```")]
         start, end = heading_span(new, r"^Install$", 2)
         inside = set(new[start:end])
