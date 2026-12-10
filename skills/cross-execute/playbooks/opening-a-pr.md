@@ -7,6 +7,8 @@ Invoked by `./shipping.md` at the end of the run, for the plan branch, and by `.
 
 Work from the plan branch in its worktree, `<project root>/.cross-worktrees/cross-plan-<id>`, and keep unrelated work out of it. Push it with `git push -u origin <plan branch>`.
 
+A Task PR built on a Task that is `in review` goes into that Task's branch, not the Plan Branch, and its description starts with the "Merge first" line of `../templates/pr.md`. Once the PR below is merged, it is moved onto the Plan Branch (`./pr-events.md`, "Building On A Waiting PR").
+
 The Plan PR's head is always the plan branch `cross/plan-<id>` itself, never a copy, so `tools/plan-waits` finds it. Its title is `<plan id> <type>(<scope>): <the plan's title in plain words>`, and its body is the tour `./shipping.md` step 1 writes.
 
 Title and body: follow the PR template, `../templates/pr.md`: the title of its `## Title`, and the parts of its `## Task PR`, `## Fix PR` or `## Plan PR`, in order, every part open and an empty part left out. Write the body to a file, the description file. Its `## Tests` (or the Plan PR's `## Checked together`) copies the `Tests in plain words` block of the last verdict word for word.

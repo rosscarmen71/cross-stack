@@ -21,6 +21,7 @@ Run by the Execution Sub-agent that creates the Plan Branch in `/cross-execute` 
 ## Steps, For Every Other Branch
 
 1. **Create it** from the tip of the Plan Branch, in its own worktree: `git -C <project root> worktree add -b <branch> .cross-worktrees/<branch name with every "/" replaced by "-"> cross/plan-<id>`. The hook finds the entry's file list by that folder name.
+   When a Task this one needs is `in review`, its PR still waiting for the user, create it from that Task's branch in place of `cross/plan-<id>` (`./pr-events.md`, "Building On A Waiting PR").
 2. **Prepare the worktree** the way the project's README or verify skill says, such as installing dependencies, without changing tracked files.
 3. **Copy the environment files.** Copy every untracked `.env*` file of the project root to the same place in the worktree.
 4. Do all of your work in that worktree.

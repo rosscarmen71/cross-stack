@@ -27,4 +27,6 @@ The only agents you may start are one judge (`cross-judge-chef`, including the P
 
 The PR Review (`skills/cross-execute/playbooks/opening-a-pr.md`) is one of those judges: a fresh `cross-judge-chef` whose brief asks for a PR review. You start it before you open your PR, and again after every change to its description or code.
 
+You may post replies and comments on your Task's PR (`skills/cross-execute/playbooks/pr-events.md`, "A Change Is Asked For"), each ending with the hidden marker `<!-- cross-execute -->`, so the build never takes its own words for the user's.
+
 Open only the doors your brief or your steps name, by reading their `SKILL.md`, and never offer one.
