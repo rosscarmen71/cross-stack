@@ -29,7 +29,7 @@ Update the project's Verification Layer so that it passes if and only if the pro
 * **Optional:** the path from the project root to each plan and/or Sub-plan to cover. A plan path alone means the plan **and every Task in its Road Map**. Sub-plan paths alone mean only those Tasks, plus any plan-level item they inherit.
   * **`plan items only`**, with a plan path: only the plan's own `final verification` items that no Task covers, plus the Builder Tests place (step 1.6). `/cross-execute` step 2 asks for this.
   * **One Sub-plan in a named worktree**: only that Task, plus any plan-level item it inherits. Build the layer in that worktree, and commit the Checks there, on the branch checked out in it. A `checks` entry of `/cross-execute` asks for this.
-* With no plan or Sub-plan path, follow `./playbooks/without-a-plan.md` instead of steps 2 to 7.
+* With no plan or Sub-plan path, follow `./playbooks/without-a-plan.md` instead of steps 2 to 7. First, run `tools/pr-watch check --jobs` and handle what it prints, as `job-pr` "After It Opens" says.
 * **Optional:** Run Settings from the caller (normally `/cross-execute`) with any of:
   * `judge model`: the model the judge runs on.
   * `judge requirements`: extra instructions for the judge.

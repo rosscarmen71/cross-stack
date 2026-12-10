@@ -2,7 +2,10 @@
 """Report what happened to a run's PRs on GitHub that the run has not handled yet.
 
     pr-watch check 7               plan 7's new events
-    pr-watch check --all           the new events of every plan with a branch cross/plan-<id> on origin or a log
+    pr-watch check --all           the new events of every plan with a branch cross/plan-<id> on origin or a log,
+                                   and of every Job PR
+    pr-watch check --jobs          the new events of every Job PR (head branch cross/job-...)
+    pr-watch wait --jobs           check every 60 seconds, and end on the first check that finds a Job PR event
     pr-watch wait 7                check every 60 seconds, and end on the first check that finds an event
     pr-watch wait 7 --every 30     the same, every 30 seconds (at least 15)
     pr-watch ... --json            the events as a JSON list
@@ -12,6 +15,11 @@ Run it anywhere inside a project. A plan's PRs are those whose head branch is `c
 starts a line of `plan/plan-<id>/pr-events.md`, which only the Execution Agent writes. What the build does for
 each event is in skills/cross-execute/playbooks/pr-events.md.
 `wait` keeps waiting while the plan has no PR yet.
+A Job PR is a PR whose head branch starts with `cross/job-`. Its events are handled once their id starts a line
+of `<git common dir>/cross/job-pr-events.md`, which only the chat that handles them writes. `main moved` is
+reported for every open Job PR, as `main:<pr>:<sha>`, and `wait --jobs` ends with `nothing left to watch`
+(exit 3) once no Job PR is open. What the build does for each event is in skills/job-pr/SKILL.md, "After It
+Opens".
 
 Exit codes. check: 0 nothing new, 1 events printed, 2 GitHub could not be read. wait: 0 events printed,
 2 GitHub could not be read, 3 nothing left to watch.
@@ -167,6 +175,29 @@ def handled(project, plan_id):
     return {m.group(1) for m in re.finditer(r"^\s*[-*]\s+([^\s·]+)", path.read_text(encoding="utf-8"), re.M)}
 
 
+def job_log(project):
+    try:
+        common = Path(run(["git", "rev-parse", "--git-common-dir"], project).strip())
+    except Unreadable:
+        common = project / ".git"
+    return (common if common.is_absolute() else project / common) / "cross" / "job-pr-events.md"
+
+
+def job_handled(project):
+    """Ids of the job log. `pushed:<pr>:<sha>`, `base:<pr>:<sha>` and `main:<pr>:<sha>` also count as the
+    `<kind>:<sha>` that plan 38's checks look for."""
+    path = job_log(project)
+    if not path.is_file():
+        return set()
+    found = {m.group(1) for m in re.finditer(r"^\s*[-*]\s+([^\s·]+)", path.read_text(encoding="utf-8"), re.M)}
+    return found | {"%s:%s" % (m.group(1), m.group(3)) for i in found
+                    for m in [re.fullmatch(r"(pushed|base|main):(\d+):(.+)", i)] if m}
+
+
+def is_job(head):
+    return (head or "").startswith("cross/job-")
+
+
 def every_plan(project):
     heads = run(["git", "ls-remote", "--heads", "origin", "cross/plan-*"], project)
     found = {int(n) for n in re.findall(r"refs/heads/cross/plan-(\d+)$", heads, re.M)}
@@ -179,8 +210,8 @@ def every_plan(project):
 class Watcher:
     """Reads GitHub for some plans. Keeps each PR's details between checks, read again only when it changed."""
 
-    def __init__(self, project, plan_ids):
-        self.project, self.plan_ids, self.cache = project, plan_ids, {}
+    def __init__(self, project, plan_ids, jobs=False):
+        self.project, self.plan_ids, self.jobs, self.cache = project, plan_ids, jobs, {}
 
     def details(self, pr):
         number = pr["number"]
@@ -211,6 +242,15 @@ class Watcher:
                 found = pr_events(pr, log, () if finished else self.details(pr))
                 if pr["state"] == "OPEN" and (pr["headRefName"] == "cross/plan-%d" % plan_id or pr["number"] == move):
                     found += main_moved(self.project, pr, log)
+                events += sorted(found, key=lambda e: ORDER.index(e.id.split(":")[0]))
+        if self.jobs:
+            log = job_handled(self.project)
+            for pr in sorted((p for p in prs if is_job(p.get("headRefName"))), key=lambda p: p["number"]):
+                done = pr["state"] == "MERGED" and "merged:%d" % pr["number"] in log
+                found = pr_events(pr, log, () if done else self.details(pr))
+                if pr["state"] == "OPEN":
+                    watching = True
+                    found += main_moved(self.project, pr, log, True)
                 events += sorted(found, key=lambda e: ORDER.index(e.id.split(":")[0]))
         return events, watching
 
@@ -266,13 +306,13 @@ def pr_events(pr, log, details):
     return found
 
 
-def main_moved(project, pr, log):
+def main_moved(project, pr, log, job=False):
     base = pr.get("baseRefName") or ""
     out = run(["git", "ls-remote", "origin", "refs/heads/" + base], project).split()
     sha = out[0] if out else ""
     if not sha or "base:" + sha in log or "main:" + sha in log:
         return []
-    return [Event("main:" + sha, "main moved", pr["number"], pr["headRefName"], base, "", "", pr.get("url") or "", "")]
+    return [Event("main:%d:%s" % (pr["number"], sha) if job else "main:" + sha, "main moved", pr["number"], pr["headRefName"], base, "", "", pr.get("url") or "", "")]
 
 
 def show(events, as_json):
@@ -303,10 +343,13 @@ def main(argv=None):
     one = sub.add_parser("check", help="print the new events once")
     which = one.add_mutually_exclusive_group(required=True)
     which.add_argument("plan", nargs="?", type=plan_number, help="the plan's number, such as 7")
-    which.add_argument("--all", action="store_true", help="every plan with a Plan Branch on origin or a log")
+    which.add_argument("--all", action="store_true", help="every plan with a Plan Branch on origin or a log, and every Job PR")
+    which.add_argument("--jobs", action="store_true", help="every Job PR (head branch cross/job-...)")
     one.add_argument("--json", action="store_true")
     two = sub.add_parser("wait", help="check until something happens")
-    two.add_argument("plan", type=plan_number, help="the plan's number, such as 7")
+    wait_for = two.add_mutually_exclusive_group(required=True)
+    wait_for.add_argument("plan", nargs="?", type=plan_number, help="the plan's number, such as 7")
+    wait_for.add_argument("--jobs", action="store_true", help="every Job PR (head branch cross/job-...)")
     two.add_argument("--every", type=every, default=60, help="seconds between checks, at least 15")
     two.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -314,7 +357,10 @@ def main(argv=None):
     project = find_project(Path.cwd().resolve())
     try:
         can_read(project)
-        watcher = Watcher(project, every_plan(project) if getattr(args, "all", False) else [args.plan])
+        everything = getattr(args, "all", False)
+        jobs = everything or getattr(args, "jobs", False)
+        plans = every_plan(project) if everything else ([] if getattr(args, "jobs", False) else [args.plan])
+        watcher = Watcher(project, plans, jobs)
         if args.command == "check":
             events, _ = watcher.check()
             show(events, args.json)
