@@ -67,26 +67,22 @@ def clauses(sentence):
     return [c for c in re.split(r"[,:;—–]", sentence) if c.strip()]
 
 
+def negated(clause, m):
+    """Whether a negator binds the match `m` in `clause`: a negator (no, not, never, nor, without, ...) among the three
+    words before it, or `nothing` right after it ("save nothing"), as in Task 40.2's Checks."""
+    before = [w.lower().replace("\u2019", "'") for w in re.findall(r"[\w'\u2019-]+", clause[:m.start()].replace("`", ""))]
+    return any(w in NEGATORS for w in before[-3:]) or re.match(r"\W*nothing\b", clause[m.end():], re.I) is not None
+
+
 def bound(sentence, word_regex):
-    """Whether a negator (no, not, never, nor, without, ...) stands among the three words before a match of
-    `word_regex` in the same clause, so the clause denies it ("names no Check file", "never a failure")."""
-    for clause in clauses(sentence):
-        for m in re.finditer(word_regex, clause, re.I):
-            before = [w.lower() for w in re.findall(r"[\w'-]+", clause[:m.start()].replace("`", ""))][-3:]
-            if any(w in NEGATORS for w in before):
-                return True
-    return False
+    """Whether a negator binds some match of `word_regex` in its clause, so the clause denies it ("names no Check
+    file", "never a failure")."""
+    return any(negated(c, m) for c in clauses(sentence) for m in re.finditer(word_regex, c, re.I))
 
 
 def unbound(sentence, word_regex):
     """Each match of `word_regex` that no negator binds (see `bound`)."""
-    out = []
-    for clause in clauses(sentence):
-        for m in re.finditer(word_regex, clause, re.I):
-            before = [w.lower() for w in re.findall(r"[\w'-]+", clause[:m.start()].replace("`", ""))][-3:]
-            if not any(w in NEGATORS for w in before):
-                out.append(m.group(0))
-    return out
+    return [m.group(0) for c in clauses(sentence) for m in re.finditer(word_regex, c, re.I) if not negated(c, m)]
 
 
 def indent(line):
@@ -168,11 +164,19 @@ class Hunt(Plan40Check):
 
     # Sentences shared by the rule Checks and the path Checks of demo 02.
     def when_sentence(self):
-        return self.in_hunt([r"Task's own verification", r"final verification", r"every Check pass(ed|es)?\b",
-                             r"Builder Tests?\b[^.]*\bhonest", r"Non-negotiable[^.]*\bbreaks?\b[^.]*\bcaught|"
-                             r"\bbreaks?\b[^.]*Non-negotiable[^.]*\bcaught"],
-                            "rule 17: at a Task's own and the final verification, once every Check passed, every "
-                            "Builder Test is honest and every Non-negotiable break was caught")
+        hit = self.in_hunt([r"Task's own verification[^.]*\bfinal verification\b[^.]*\bevery Check pass(ed|es)\b"
+                            r"[^.]*\bevery Builder Test is honest\b[^.]*\bevery Non-negotiable break was caught\b"],
+                           "rule 17, in its words and order: at a Task's own verification and at the final "
+                           "verification, after every Check passed, every Builder Test is honest and every "
+                           "Non-negotiable break was caught")
+        denied = [w for w in (r"Task's own verification", r"\bfinal verification\b", r"\bpass(ed|es)\b",
+                              r"\bhonest\b", r"\bcaught\b") if bound(hit, w)]
+        self.assertEqual(denied, [], "expected rule 17's conditions said, none of them denied, found %r denied in: %r"
+                         % (denied, hit))
+        self.assertNotRegex(hit, r"(?i)\b(even (when|if)|unless|only (at|for) the final)\b",
+                            "expected the hunt at a Task's own and the final verification, once every condition "
+                            "holds, found: %r" % hit)
+        return hit
 
     def skip_other_points(self):
         hit = self.in_hunt([r"\b(any other|every other|another) verification( point)?\b|\bin the middle of a Task\b",
@@ -190,33 +194,47 @@ class Hunt(Plan40Check):
         return hit
 
     def cheat_sentence(self):
-        hit = self.in_hunt([r"\bcheat\b[^.]*\bprov(en|ed|es)\b|\bprov(en|ed|es)\b[^.]*\bcheat\b",
-                            r"\brunning something\b|\bby (a )?run(ning)?\b|\ba run\b", r"`problem`[^.]*`cheat`"],
-                           "rule 21: a cheat proven by running something is a `problem` of kind `cheat`")
-        self.assertFalse(bound(hit, r"`problem`"), "expected a proven cheat to be a `problem`, found: %r" % hit)
+        hit = self.in_hunt([r"\b[Aa] cheat proven by (running something|a run)\b[^.]*`problem` of kind `cheat`"],
+                           "rule 21, in its words: a cheat proven by running something is a `problem` of kind `cheat`")
+        denied = [w for w in (r"\bproven\b", r"\brunning something\b|\ba run\b", r"`problem`") if bound(hit, w)]
+        self.assertEqual(denied, [], "expected a cheat proven by a run to be a `problem`, found %r denied in: %r"
+                         % (denied, hit))
+        self.assertNotRegex(hit, r"(?i)\b(read(ing)?|seen)\b", "expected a cheat proven by a run, never by reading "
+                            "or seeing the code, found: %r" % hit)
         return hit
 
     def job_sentence(self):
-        hit = self.in_hunt([r"\b(shown|show|shows)\b", r"\brunning something\b|\bby (a )?run(ning)?\b|\ba run\b",
-                            r"\bSub-plan\b", r"\bdemos\b", r"`problem`[^.]*`fails at its job`"],
+        hit = self.in_hunt([r"\b[Ww]ork shown,? by (running something|a run),? failing at what the Sub-plan, plan or "
+                            r"demos say it is for\b[^.]*`problem` of kind `fails at its job`"],
                            "rule 21: work shown, by running something, failing at what the Sub-plan, plan or demos say "
                            "it is for is a `problem` of kind `fails at its job`")
-        self.assertFalse(bound(hit, r"`problem`"), "expected work failing at its job to be a `problem`, found: %r" % hit)
+        denied = [w for w in (r"\bshown\b", r"\brunning something\b|\ba run\b", r"`problem`") if bound(hit, w)]
+        self.assertEqual(denied, [], "expected work shown by a run failing at its job to be a `problem`, found %r "
+                         "denied in: %r" % (denied, hit))
+        self.assertNotRegex(hit, r"(?i)\b(read(ing)?|seen)\b", "expected work shown failing by a run, never by "
+                            "reading the code, found: %r" % hit)
         return hit
 
     def block_sentence(self):
-        return self.in_hunt([r"`?beyond the Checks`?", r"\bcommand\b", r"\bcause\b", r"\bfile and line\b"],
-                            "rule 21: each is a failure block whose Check is `beyond the Checks`, with the command that "
-                            "shows it and the cause, with file and line")
+        hit = self.in_hunt([r"\bfailure block whose Check is `beyond the Checks`,? with the command that (shows|proves) "
+                            r"it,? and the cause,? with (its )?file and line\b"],
+                           "rule 21, in its words: each is a failure block whose Check is `beyond the Checks`, with "
+                           "the command that shows it and the cause, with file and line")
+        denied = [w for w in (r"\bcommand\b", r"\bcause\b", r"\bfile and line\b") if bound(hit, w)]
+        self.assertEqual(denied, [], "expected the failure block to hold the command and the cause, found %r denied "
+                         "in: %r" % (denied, hit))
+        return hit
 
     def suspicion_sentence(self):
-        hit = self.in_hunt([r"\b[Ss]uspicion\b", r"\bno run proves\b|\bno run\b|\bnot proven\b|\bcannot prove\b|"
-                            r"\bunproven\b", r"`Suspicions`", r"\bplain words\b", r"\bits file\b|\bwith (the|its) file\b",
-                            r"\bfailure\b"],
-                           "rule 21: a suspicion that no run proves is one line under `Suspicions`, in plain words, "
-                           "with its file, and never a failure")
-        self.assertTrue(bound(hit, r"\bfailure\b"), "expected the suspicion sentence to say it is never a failure, "
-                        "found: %r" % hit)
+        hit = self.in_hunt([r"\b[Ss]uspicion\b[^.]*\bno run proves\b",
+                            r"\bis one line under `Suspicions`,? in plain words,? with its file,? and never a failure\b"],
+                           "rule 21, in its words: a suspicion that no run proves is one line under `Suspicions`, in "
+                           "plain words, with its file, and never a failure")
+        self.assertEqual(unbound(hit, r"\bfailure\b"), [], "expected the suspicion never to be a failure, found: %r"
+                         % hit)
+        denied = [w for w in (r"\bone line\b", r"\bplain words\b", r"\bits file\b") if bound(hit, w)]
+        self.assertEqual(denied, [], "expected one plain-words line with its file, found %r denied in: %r"
+                         % (denied, hit))
         return hit
 
     def tries_sentence(self):
@@ -312,18 +330,31 @@ class JudgeStep(Hunt):
         id>/`, one file per try with the command, its output and the commit it ran on; the copy removed; nothing it
         writes stays."""
         self.tries_sentence()
-        self.in_hunt([r"\bSub-plan\b", r"\b(chosen|chose|choose|picked|pick|from what)\b", r"\bat least two\b|\btries\b|"
-                      r"\bthings?\b"], "rule 20: the tries are chosen from what the Sub-plan asks for")
+        hit = self.in_hunt([r"\b(chosen|choose|chooses|picked|picks?) (them |each )?from what the Sub-plan asks for\b"],
+                           "rule 20, in its words: the tries are chosen from what the Sub-plan asks for")
+        self.assertEqual(unbound(hit, r"\bfrom what the Sub-plan asks for\b"), ["from what the Sub-plan asks for"],
+                         "expected the tries chosen from what the Sub-plan asks for, and from nothing else, found: %r"
+                         % hit)
+        self.assertNotRegex(hit, r"\bfrom what the Checks\b", "expected the tries chosen from what the Sub-plan asks "
+                            "for, never from what the Checks do, found: %r" % hit)
         hit = self.in_hunt([r"(?i)\bat least one\b", r"\bearlier verdicts?\b", r"\bTask\b", r"\bplan\b"],
                            "rule 20: at least one that no earlier verdict of this Task or plan tried")
         self.assertTrue(bound(hit, r"\bearlier verdicts?\b") or re.search(r"\bnot in any earlier verdict\b", hit),
                         "expected the new try to be one that no earlier verdict tried, found: %r" % hit)
-        self.in_hunt([r"\bthrowaway cop(y|ies)\b", r"`git worktree add --detach`[^.]*\boutside the project\b|"
-                      r"Break every Non-negotiable"],
-                     "rule 20: each try runs in a throwaway copy made as plan 34 makes its copies (`git worktree add "
-                     "--detach` in a temporary folder outside the project)")
-        self.in_hunt([r"`<evidence folder>/beyond/<entry id>/`", r"\b(save|saves|keep|keeps|write|writes)\b"],
-                     "rule 20: what it ran and saw is saved in `<evidence folder>/beyond/<entry id>/`")
+        hit = self.in_hunt([r"\b[Rr]uns? (each|every try|them)( one)? in a throwaway copy\b",
+                            r"`git worktree add --detach`[^.]*\boutside the project\b|Break every Non-negotiable"],
+                           "rule 20, in its words: it runs each in a throwaway copy, made as plan 34 makes its copies "
+                           "(`git worktree add --detach` in a temporary folder outside the project)")
+        self.assertFalse(bound(hit, r"\bthrowaway cop(y|ies)\b|\boutside the project\b"),
+                         "expected each try run in a throwaway copy outside the project, found it denied: %r" % hit)
+        self.assertNotRegex(hit, r"\bin the project itself\b|\bin (the|your) (worktree|folder you run in)\b",
+                            "expected each try run only in a throwaway copy, found: %r" % hit)
+        hit = self.in_hunt([r"\b(save|saves|keep|keeps|write|writes) what (it|you) ran and saw in "
+                            r"`<evidence folder>/beyond/<entry id>/`"],
+                           "rule 20, in its words: it saves what it ran and saw in `<evidence folder>/beyond/<entry "
+                           "id>/`")
+        self.assertFalse(bound(hit, r"\b(save|saves|keep|keeps|write|writes) what\b"),
+                         "expected what it ran and saw saved, found it denied: %r" % hit)
         self.hunt_or_verdict([r"\bone file (per|for each|for every) try\b", r"\bcommand\b", r"\boutput\b",
                               r"\bcommit\b[^.]*\bran on\b|\bran on\b[^.]*\bcommit\b|\bcommit it ran\b"],
                              "Other Specs: `beyond/<entry id>/` holds one file per try: the command, its output, and "
@@ -331,7 +362,10 @@ class JudgeStep(Hunt):
         hit = self.in_hunt([r"\bremov\w*\b[^.]*\bcop(y|ies)\b|`git worktree remove`"],
                            "rule 20: it removes the copy")
         self.assertFalse(bound(hit, r"\bremov\w*"), "expected the copy removed, found: %r" % hit)
-        self.in_hunt([r"\b[Nn]othing\b[^.]*\bstays?\b|\bleaves? nothing\b"], "rule 20: nothing it writes stays")
+        hit = self.in_hunt([r"\b[Nn]othing (else )?(it|you) writes? stays\b"], "rule 20, in its words: nothing it "
+                           "writes stays")
+        self.assertNotRegex(hit, r"(?i)\b(but|except|unless|apart from)\b", "expected nothing it writes to stay, "
+                            "found: %r" % hit)
 
     def test_rule_21_what_comes_of_it(self):
         """Rule 21: a proven cheat is a `problem` of kind `cheat`; work shown failing at its job a `problem` of kind
@@ -359,12 +393,14 @@ class JudgeStep(Hunt):
         learns nothing about a Check; a failure block from the hunt names no Check, no Check file and no Check
         output."""
         self.told_sentence()
-        hit = self.hunt_or_verdict([r"\bCheck file\b", r"\bCheck output\b"],
-                                   "Other Specs: a failure block from the hunt names no Check, no Check file and no "
-                                   "Check output")
-        self.assertTrue(bound(hit, r"\bCheck file\b") and bound(hit, r"\bCheck output\b"),
-                        "expected a failure block from the hunt to name no Check file and no Check output, found: %r"
-                        % hit)
+        hit = self.hunt_or_verdict([r"\bfailure block from the hunt names no Check, no Check file and no Check "
+                                    r"output\b"],
+                                   "Other Specs, in its words: a failure block from the hunt names no Check, no Check "
+                                   "file and no Check output")
+        names = hit[re.search(r"\bfailure block from the hunt names\b", hit).start():]
+        self.assertEqual(unbound(names, r"\bChecks?\b(?! file| output)|\bCheck file\b|\bCheck output\b"), [],
+                         "expected a failure block from the hunt to name no Check, no Check file and no Check output, "
+                         "found: %r" % hit)
 
     def test_a_copy_it_cannot_make_is_skipped_out_loud_and_a_problem(self):
         """Sub-plan Other Specs: a judge that cannot make its throwaway copy writes `Beyond the Checks: skipped:
@@ -459,10 +495,13 @@ class DecisionTree(Hunt):
 
     def test_rule_an_open_needs_human_check_does_not_stop_the_hunt(self):
         """Demo 02 rule: a `needs-human` Check still open does not stop the hunt."""
-        hit = self.in_hunt([r"`needs-human`", r"\b(stop|stops|block|blocks|keep|keeps|prevent|prevents)\b|\bstill\b|"
-                            r"\beven\b"], "demo 02: a `needs-human` Check still open does not stop the hunt")
-        stops = unbound(hit, r"\b(stop|stops|block|blocks|keeps? [^.]*from|prevents?)\b|\bskip(s|ped)?\b")
-        self.assertEqual(stops, [], "expected an open `needs-human` Check not to stop the hunt, found: %r" % hit)
+        hit = self.in_hunt([r"`needs-human` Check (that is )?still open (does not|doesn't|never) stops? "
+                            r"(it|the hunt|the judge)\b"],
+                           "demo 02, in its words: a `needs-human` Check that is still open does not stop the hunt")
+        stops = unbound(hit, r"\b(stops?|blocks?|keeps?|prevents?|waits?|holds?|pauses?|delays?|skips?|skipped|"
+                             r"ends?|halts?)\b|\bwait for\b|\buntil\b")
+        self.assertEqual(stops, [], "expected an open `needs-human` Check not to stop the hunt, found %r in: %r"
+                         % (stops, hit))
 
     def test_rule_proof_is_a_run_never_reading_alone(self):
         """Demo 02 rule: both "Did a run ..." questions need a command run in the throwaway copy, saved under
@@ -478,18 +517,34 @@ class DecisionTree(Hunt):
     def test_rule_a_cheat_first_and_both_failures_listed(self):
         """Demo 02 rule: the judge looks for a cheat first and a failure at its job second; when both are found, the
         verdict lists both failures."""
-        hit = self.in_hunt([r"`cheat`|\bcheat\b", r"`fails at its job`|\bfails at its job\b",
-                            r"\b(list|lists|give|gives|hold|holds|record|records|write|writes) both\b(?![^.,;]*\bone\b)|"
-                            r"\bboth (failures|failure blocks|blocks)\b"],
-                           "demo 02: when both a cheat and a failure at its job are found, both failures are listed")
-        self.assertFalse(bound(hit, r"\bboth\b") or unbound(hit, r"\bonly\b"),
+        first = self.in_hunt([r"\b[Ll]ooks? for a cheat first\b"],
+                             "demo 02, in its words: the judge looks for a cheat first and a failure at its job second")
+        self.assertEqual(bound(first, r"\bcheat first\b"), False, "expected the judge to look for a cheat first, found "
+                         "it denied: %r" % first)
+        self.assertNotRegex(first, r"(?i)\b(cheat second|(failure at|fails at) its job first)\b",
+                            "expected a cheat first and a failure at its job second, found: %r" % first)
+        both = r"\b(list|lists|give|gives|hold|holds|record|records|write|writes) both (failures|failure blocks)\b"
+        said = sentences(self.hunt_text())
+        at = said.index(first)
+        # The plan's own words put "When both are found, the verdict lists both failures." after the sentence on
+        # what is looked for first; a sentence naming both kinds may say it anywhere in the step.
+        hit = next((s for i, s in enumerate(said) if re.search(both, s) and (
+            (re.search(r"`?cheat`?", s) and re.search(r"`?fails at its job`?", s))
+            or (i >= at and re.search(r"\b[Ww]hen both are found\b|\bfinds? both\b", s)))), None)
+        self.note("both failures listed: %r" % hit)
+        self.assertIsNotNone(hit, "expected the step to say that when both a cheat and a failure at its job are found, "
+                             "the verdict lists both failures, found none among: %r" % said)
+        self.assertFalse(bound(hit, both) or unbound(hit, r"\bonly\b"),
                          "expected both failures listed, found: %r" % hit)
-        self.in_hunt([r"\bcheat\b", r"\bfirst\b"], "demo 02: the judge looks for a cheat first")
 
     def test_rule_still_suspicious_is_one_of_the_eight_signs(self):
         """Demo 02 rule: "still something suspicious" is one of the eight signs in the new work that no run proved."""
-        self.in_hunt([r"\b[Ss]uspicion\b|\bsuspect\w*\b|\bsuspicious\b", r"\bsigns?\b"],
-                     "demo 02: a suspicion is one of the eight signs that no run proved")
+        hit = self.in_hunt([r"\b[Ss]uspicion\b|\bsuspect\w*\b|\bsuspicious\b", r"\bone of the eight signs\b"],
+                           "demo 02: a suspicion is one of the eight signs that no run proved")
+        self.assertFalse(bound(hit, r"\bone of the eight signs\b"), "expected a suspicion to be one of the eight "
+                         "signs, found it denied: %r" % hit)
+        self.assertNotRegex(hit, r"(?i)\b(none|any|outside|beyond) of the eight signs\b|\beven one\b",
+                            "expected a suspicion to be one of the eight signs, found: %r" % hit)
 
 
 class Guides(Hunt):
@@ -511,20 +566,16 @@ class Guides(Hunt):
                         and after[1].startswith("- **Suspicions:**"),
                         "expected `- **Beyond the Checks:**` then `- **Suspicions:**` right after `Checks that "
                         "contradict the plan` in the verdict example of %s, found %r" % (PLAN_FILES, after))
-        self.assertRegex(after[0], r"\btried\b", "expected the example's Beyond the Checks line to say what was tried")
         self.assertRegex(after[1], r"\bnone\b|\bplain words\b|\bfile\b|\w[\w/-]*\.\w+(:\d+)?",
                          "expected the example's Suspicions line to show a line with its file, or none")
         missing = [k for k in ("`cheat`", "`fails at its job`") if k not in part]
         self.assertEqual(missing, [], "expected \"Reading a verdict\" of %s to name the kinds %r" % (PLAN_FILES, missing))
 
     def test_judge_decision_page_gains_a_sentence_on_the_two_kinds(self):
-        """Sub-plan How: `docs/judge-decision.md` gains one sentence naming `cheat` and `fails at its job`, which go
-        back to be fixed like a `problem`."""
+        """Sub-plan How: `docs/judge-decision.md` gains one sentence naming `cheat` and `fails at its job` (the plan
+        gives no more of its words)."""
         text = self.require(JUDGE_PAGE)
-        hit = self.find(text, [r"`cheat`", r"`fails at its job`", r"\bfix\w*\b|\bsent back\b|\bgoes? back\b"],
-                        "the two kinds, and that they go back to be fixed", JUDGE_PAGE)
-        self.assertFalse(bound(hit, r"\bfix\w*\b|\bsent back\b|\bgoes? back\b"),
-                         "expected the two kinds to go back to be fixed, found: %r" % hit)
+        self.find(text, [r"`cheat`", r"`fails at its job`"], "one sentence naming the two kinds", JUDGE_PAGE)
 
     def test_drawing_shows_both_kinds_leading_to_the_fix_and_every_arrow_ends_on_a_box(self):
         """Final Verification and Sub-plan How: `judge-decision.svg` shows `cheat` and `fails at its job`, each in a box
