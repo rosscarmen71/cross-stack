@@ -109,6 +109,12 @@ GROWS = {
     "docs/when-it-asks-you.md": [r"^You receive the final report"],              # one sentence by the final report
 }
 
+# Places where the plan adds an item after the last one of a list ("gains one bullet"): only the old last item's final
+# full stop may become a semicolon, as the list's other items end; every other character of it stays held.
+ENDS = {
+    "skills/cross-execute/SKILL.md": [r"^   \* the PR link, and whether it was merged"],   # step 4.4 gains a bullet
+}
+
 # Files where the plan may insert numbered steps: a step's number may change, its words may not. In the judge, only in
 # `## Steps`, where Task 40.3 inserts "Look beyond the Checks"; its other sections keep their numbers. None: the whole file.
 RENUMBERED = {"skills/cross-execute/playbooks/handle-task.md": None,
@@ -145,7 +151,11 @@ def lost_in_order(held, new):
     subsequence. A held line that grows is kept by a new line that holds it whole. A line of `new` that is None (inside
     a named block of the new file) keeps no held line. An empty result means every held line is still there."""
     def same(old, line):
-        return line is not None and (old[0] == line or (old[1] and old[0].strip() in line))
+        if line is None:
+            return False
+        if old[1] == "ends":
+            return old[0] == line or (old[0].endswith(".") and line == old[0][:-1] + ";")
+        return old[0] == line or (old[1] and old[0].strip() in line)
 
     rows, cols = len(held), len(new)
     best = [[0] * (cols + 1) for _ in range(rows + 1)]
@@ -207,9 +217,11 @@ class PlanLevel(Plan40Check):
                 old = handle.read().splitlines()
             allowed = self.matches(rel, old, NAMED.get(rel, []), unknown)
             grows = self.matches(rel, old, GROWS.get(rel, []), unknown) - allowed
-            listing.append("## %s\nmay change or go:\n%s\nmay only gain text:\n%s\n" % (
+            ends = self.matches(rel, old, ENDS.get(rel, []), unknown) - allowed - grows
+            listing.append("## %s\nmay change or go:\n%s\nmay only gain text:\n%s\nmay only end with a semicolon:\n%s\n" % (
                 rel, "\n".join("%d: %s" % (i + 1, old[i]) for i in sorted(allowed)) or "(none)",
-                "\n".join("%d: %s" % (i + 1, old[i]) for i in sorted(grows)) or "(none)"))
+                "\n".join("%d: %s" % (i + 1, old[i]) for i in sorted(grows)) or "(none)",
+                "\n".join("%d: %s" % (i + 1, old[i]) for i in sorted(ends)) or "(none)"))
             new = self.require(rel).splitlines()
             if rel in RENUMBERED:
                 old, new = renumbered(old, RENUMBERED[rel]), renumbered(new, RENUMBERED[rel])
@@ -218,7 +230,7 @@ class PlanLevel(Plan40Check):
             blocks = {i for rule in NAMED.get(rel, []) if isinstance(rule, tuple)
                       for i in indexes_between(new, rule[1], rule[2])}
             new = [None if i in blocks else l for i, l in enumerate(new)]
-            held = [(l, i in grows) for i, l in enumerate(old) if l.strip() and i not in allowed]
+            held = [(l, "ends" if i in ends else i in grows) for i, l in enumerate(old) if l.strip() and i not in allowed]
             unnamed = lost_in_order(held, new)
             self.note("%s: %d old lines held, %d of them gone, changed or out of order%s" % (
                 rel, len(held), len(unnamed), "".join("\n    " + l for l in unnamed)))

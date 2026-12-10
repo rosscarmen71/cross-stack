@@ -96,6 +96,15 @@ PLAN_40_TASK_3 = {
 }
 RENUMBERED_IN = {"agents/cross-judge-chef/AGENT.md": (r"^## Steps$", r"^## ")}
 
+# Altered for plan 40 (Task 40.4): plan 40's Permissions let this guard allow the one old line plan/plan-40/task-4.md
+# changes that it holds, and nothing else, at the place its regex first matches, never by its text: the final-report
+# line of docs/when-it-asks-you.md, which gains one sentence on where suspicions appear. Task 40.4's other lines are in
+# files or parts this guard does not hold (the PR template and "Reviewing A PR" are new with plan 36, and step 4.4's
+# PR-link bullet and step 1 of shipping.md are already named above).
+PLAN_40_TASK_4 = {
+    "docs/when-it-asks-you.md": [r"^You receive the final report"],
+}
+
 
 def renumbered_in(lines, span):
     """`lines` with step numbers set aside only from the line matching `span[0]` up to the next matching `span[1]`."""
@@ -187,7 +196,10 @@ class PlanLevel(Plan36Check):
             at3 = {first_index(old, r) for r in PLAN_40_TASK_3.get(rel, [])}
             if None in at3:
                 unknown.append("%s: a line of plan 40 Task 3" % rel)
-            at |= at3
+            at4 = {first_index(old, r) for r in PLAN_40_TASK_4.get(rel, [])}
+            if None in at4:
+                unknown.append("%s: a line of plan 40 Task 4" % rel)
+            at |= at3 | at4
             if rel in RENUMBERED_IN:
                 allowed = allowed | set(numberless(sorted(allowed)))
                 old, new = renumbered_in(old, RENUMBERED_IN[rel]), renumbered_in(new, RENUMBERED_IN[rel])
