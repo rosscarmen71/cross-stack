@@ -74,6 +74,21 @@ PLAN_40_TASK_1 = {
 for _rel, _rules in PLAN_40_TASK_1.items():
     NAMED[_rel] = NAMED[_rel] + _rules
 
+# Altered for plan 40 (Task 40.2): plan 40's Permissions let this guard allow the old lines plan/plan-40/task-2.md
+# changes that it holds, and nothing else. Each is the one old line at the place its regex first matches, set aside by
+# that place, never by its text, so a line elsewhere with the same text stays held: step 4.5's pass bullet ("Running
+# out of room."), step 1.4 (the main agent on a `handover` report) and step 3.2 item 3 (on `handover`). Step 5.4's
+# `Entries` line is already inside a named block above.
+PLAN_40_TASK_2 = {
+    "skills/cross-execute/playbooks/handle-task.md": [r"^   \* \*\*Pass\*\*, or \*\*pass with expected failures\*\*"],
+    "skills/cross-execute/SKILL.md": [r"^4\. Hand over to the Execution Agent\.", r"^3\. \*\*Record every report\.\*\*"],
+}
+
+
+def first_index(lines, regex):
+    """The index of the first line matching regex, or None."""
+    return next((i for i, l in enumerate(lines) if re.search(regex, l)), None)
+
 # Files where the plan may insert numbered steps: a step's number may change, its words may not.
 RENUMBERED = {"skills/cross-execute/playbooks/handle-task.md", "skills/cross-execute/playbooks/shipping.md"}
 
@@ -142,10 +157,13 @@ class PlanLevel(Plan36Check):
                 allowed |= set(hits)
             listing.append("## %s\n%s\n" % (rel, "\n".join(l for l in old if l in allowed) or "(none)"))
             new = self.require(rel).splitlines()
+            at = {first_index(old, r) for r in PLAN_40_TASK_2.get(rel, [])}
+            if None in at:
+                unknown.append("%s: a line of plan 40 Task 2" % rel)
             if rel in RENUMBERED:
                 allowed = set(numberless(sorted(allowed)))
                 old, new = numberless(old), numberless(new)
-            held = [l for l in old if l.strip() and l not in allowed]
+            held = [l for i, l in enumerate(old) if l.strip() and l not in allowed and i not in at]
             unnamed = lost_in_order(held, new)
             self.note("%s: %d old lines held, %d of them gone, changed or out of order%s" % (
                 rel, len(held), len(unnamed), "".join("\n    " + l for l in unnamed)))

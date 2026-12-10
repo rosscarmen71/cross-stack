@@ -113,6 +113,21 @@ PLAN_40_TASK_1 = {
 for _rel, _rules in PLAN_40_TASK_1.items():
     NAMED[_rel] = NAMED[_rel] + _rules
 
+# Altered for plan 40 (Task 40.2): plan 40's Permissions let this guard allow the old lines plan/plan-40/task-2.md
+# changes, and nothing else. Each is one line allowed by its place (a ("place", first, "^") block ends at the line after
+# its first), never by its text: step 4.5's pass bullet ("Running out of room."), step 5.4's `Entries` line
+# (`T<n>: handover`), step 1.4 (the main agent on a `handover` report) and step 3.2 item 3 (on `handover`).
+PLAN_40_TASK_2 = {
+    "skills/cross-execute/playbooks/handle-task.md": [
+        ("place", r"^   \* \*\*Pass\*\*, or \*\*pass with expected failures\*\*", r"^"),
+        ("place", r"^   - \*\*Entries:\*\* T<n>:", r"^")],
+    "skills/cross-execute/SKILL.md": [
+        ("place", r"^4\. Hand over to the Execution Agent\.", r"^"),
+        ("place", r"^3\. \*\*Record every report\.\*\*", r"^")],
+}
+for _rel, _rules in PLAN_40_TASK_2.items():
+    NAMED[_rel] = NAMED[_rel] + _rules
+
 
 # Files where the plan inserts numbered steps: a step's number may change, its words may not.
 RENUMBERED = {"skills/cross-execute/playbooks/feature.md", "agents/cross-judge-chef/AGENT.md"}
