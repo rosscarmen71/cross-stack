@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""Run a skill on one request in a sealed test home, and keep what happened as a Saved Result.
+"""Run a skill on one request in a sealed test home, judge the result on its Quality List, and show it.
 
-    skill-runs run <skill folder> --kind <normal|hard|hold-back> [--break <name>] [--fresh]
+    skill-runs run   <skill folder> --kind <normal|hard|hold-back> [--break <name>] [--fresh]
+    skill-runs judge <skill folder> --kind <kind>
+    skill-runs check <skill folder> --lines <n,...> [--break <name> --kind <kind>]   exit 0, 1 or 3 (needs-human)
+    skill-runs page  <skill folder> [--yes <needs-human.md>]
+    skill-runs lint  <skill folder>
 
-A Saved Result is reused until its fingerprint changes. A run that cannot really happen fails with its
-reason and exit 1, never a skip. Python 3.9 standard library only.
+A Saved Result is reused until its fingerprint changes, and its verdicts until it or the Quality List changes.
+A run or judge that cannot really happen fails with its reason and exit 1, never a skip.
+Python 3.9 standard library only.
 """
 
 import argparse
+import ast
 import fcntl
 import hashlib
+import html
+import importlib.util
 import json
 import os
 import re
@@ -20,8 +28,9 @@ import sys
 import tempfile
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -40,6 +49,12 @@ SKIPPED_NAMES = ("__pycache__", ".DS_Store", ".git")
 TOOL = Path(__file__).resolve()
 TEMPLATES = TOOL.parent.parent / "templates"
 SAVED_FILES = ("conversation.md", "changed-files.diff", "run.json", "transcript.jsonl")
+KIND_LABELS = {"normal": "Normal", "hard": "Hard", "hold-back": "Hold back"}
+JUDGES = (("judge-1", "opus"), ("judge-2", "sonnet"))
+JUDGE_SECONDS = 15 * 60
+ANSWERS = ("pass", "fail", "can't tell", "n/a")
+CLAUDE_ID = re.compile(r"\bclaude-[a-z0-9]+(?:[-.][a-z0-9]+)+(?:\[[a-z0-9]+\])?", re.I)
+MODEL_WORD = re.compile(r"\b(?:opus|sonnet|haiku)(?:[ -]?\d+(?:[.-]\d+)*)?\b", re.I)
 
 
 class Fail(Exception):
@@ -84,6 +99,36 @@ class SavedResult:
     diff: str
     run: dict
     folder: Path
+
+
+@dataclass
+class QualityLine:
+    number: int
+    text: str
+    source: str = ""
+    path: str = ""
+    words: str = ""
+    script: str = ""
+
+
+@dataclass
+class Answer:
+    judge: str
+    model: str
+    line: int
+    answer: str
+    quote: str
+    why: str
+    dropped: str = ""
+
+
+@dataclass
+class Decided:
+    line: int
+    result: str
+    by: str
+    reason: str
+    answers: List[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -836,6 +881,611 @@ def cmd_run(args) -> int:
     return 0
 
 
+# ---------- the Quality List and the judges
+
+
+def parse_quality(text: str) -> Tuple[str, List[QualityLine]]:
+    plan, lines = "", []
+    for raw in text.splitlines():
+        body = raw.strip()
+        numbered = re.match(r"(\d+)\.\s+(.*)", raw)
+        if numbered:
+            lines.append(QualityLine(int(numbered.group(1)), numbered.group(2).strip()))
+        elif body.startswith("Plan:") and not lines:
+            plan = body[5:].strip().strip("`")
+        elif lines and body.startswith("Source:"):
+            last = lines[-1]
+            last.source = body[7:].strip()
+            quoted = re.match(r'`?([^`\s]+)`?\s*·\s*"(.*)"\s*$', last.source)
+            if quoted:
+                last.path, last.words = quoted.group(1), quoted.group(2)
+        elif lines and body.startswith("Script:"):
+            lines[-1].script = body[7:].strip().strip("`")
+        elif lines and body and raw[:1].isspace():
+            lines[-1].text += " " + body
+    return plan, lines
+
+
+def quality_of(where: Where) -> Tuple[str, str, List[QualityLine]]:
+    path = where.folder / "quality-list.md"
+    if not path.is_file():
+        raise Fail(f"no Quality List at {path}")
+    text = path.read_text()
+    plan, lines = parse_quality(text)
+    return text, plan, lines
+
+
+def load_saved(folder: Path) -> Optional[SavedResult]:
+    run = load_json(folder / "run.json")
+    if not run or not (folder / "conversation.md").is_file():
+        return None
+    diff = folder / "changed-files.diff"
+    return SavedResult((folder / "conversation.md").read_text(), diff.read_text() if diff.is_file() else "", run, folder)
+
+
+def model_names(saved: SavedResult) -> List[str]:
+    names = [str(saved.run.get(k) or "") for k in ("model", "requested_model")]
+    transcript = saved.folder / "transcript.jsonl"
+    if transcript.is_file():
+        names.append(model_of(events_of(transcript.read_text().splitlines())))
+    return [n for n in names if n.strip()]
+
+
+def without_models(text: str, names: List[str]) -> str:
+    for name in sorted(set(names), key=len, reverse=True):
+        text = re.sub(re.escape(name), "the assistant", text, flags=re.I)
+    return MODEL_WORD.sub("the assistant", CLAUDE_ID.sub("the assistant", text))
+
+
+def run_scripts(where: Where, lines: List[QualityLine], saved: SavedResult) -> Dict[int, Decided]:
+    wanted = [line for line in lines if line.script]
+    if not wanted:
+        return {}
+    module, broken = None, ""
+    try:
+        spec = importlib.util.spec_from_file_location("script_checks", where.folder / "script-checks.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    except Exception as error:
+        broken = f"script-checks.py could not load: {type(error).__name__}: {error}"
+    found = {}
+    for line in wanted:
+        try:
+            if broken:
+                raise RuntimeError(broken)
+            passed, what = getattr(module, line.script)(saved)
+            found[line.number] = Decided(line.number, "pass" if passed else "fail", "script", str(what))
+        except Exception as error:
+            found[line.number] = Decided(line.number, "fail", "script", f"{type(error).__name__}: {error}")
+    return found
+
+
+def answers_in(text: str, asked: List[int]) -> Optional[List[dict]]:
+    fenced = re.search(r"```(?:json)?[ \t]*\n(.*?)```", text, re.S)
+    try:
+        data = json.loads(fenced.group(1) if fenced else text.strip())
+    except ValueError:
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("lines"), list):
+        return None
+    found = {}
+    for item in data["lines"]:
+        if not (isinstance(item, dict) and type(item.get("line")) is int and item.get("answer") in ANSWERS
+                and isinstance(item.get("quote", ""), str) and isinstance(item.get("why", ""), str)):
+            return None
+        found[item["line"]] = item
+    if any(n not in found for n in asked):
+        return None
+    return [found[n] for n in asked]
+
+
+def ask_judge(kind: str, judge: str, model: str, prompt: str, asked: List[int]) -> List[Answer]:
+    number = judge.split("-")[1]
+    if not token():
+        raise Fail(f"{kind}: judge {number} {LOGIN_FIX}")
+    home, room = Path(tempfile.mkdtemp(prefix="cs-")), Path(tempfile.mkdtemp(prefix="cs-"))
+    try:
+        done = call(["claude", "-p", prompt, "--model", model, "--tools", "Read", "--output-format", "json"],
+                    room, sealed_env(home, home), timeout=JUDGE_SECONDS)
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+        shutil.rmtree(room, ignore_errors=True)
+    if done.timed_out:
+        raise Fail(f"{kind}: judge {number} timed out after {JUDGE_SECONDS // 60} minutes")
+    if done.code != 0:
+        raise Fail(f"{kind}: judge {number} crashed: claude exited with {done.code}")
+    data = json_result(done.out)
+    items = answers_in(str(data.get("result") or ""), asked) if data and not data.get("is_error") else None
+    if items is None:
+        raise Fail(f"{kind}: judge {number} gave an answer that is not the expected form")
+    return [Answer(judge, model, i["line"], i["answer"], i.get("quote", ""), i.get("why", "")) for i in items]
+
+
+def drop_unquoted(answers: List[Answer], judged_text: List[str]) -> None:
+    places = [squash(t) for t in judged_text]
+    for answer in answers:
+        quote = squash(answer.quote)
+        if answer.answer != "n/a" and not (quote and any(quote in place for place in places)):
+            answer.dropped = "its quote is not found word for word in the result"
+
+
+def decide_line(number: int, answers: List[Answer]) -> Decided:
+    kept = [a for a in answers if not a.dropped]
+    shown = [asdict(a) for a in answers]
+    if any(a.answer == "can't tell" for a in kept):
+        return Decided(number, "needs-human", "the user", "a judge could not tell", shown)
+    if len(kept) == 2 and kept[0].answer == kept[1].answer:
+        return Decided(number, kept[0].answer, "both judges", f"both judges answered {kept[0].answer}", shown)
+    if len(kept) == 2:
+        return Decided(number, "needs-human", "the user", "the judges disagree and both quotes are in the result", shown)
+    if len(kept) == 1:
+        other = next(a.judge for a in answers if a.dropped)
+        return Decided(number, kept[0].answer, kept[0].judge,
+                       f"{other}'s quote is not in the result, so {kept[0].judge}'s answer decides", shown)
+    return Decided(number, "needs-human", "the user", "no judge's quote is found in the result", shown)
+
+
+def request_result(lines: List[Decided]) -> str:
+    results = [d.result for d in lines]
+    if "fail" in results:
+        return "fail"
+    return "pass" if all(r in ("pass", "n/a") for r in results) else "needs-human"
+
+
+def judge_saved(where: Where, case: Case, folder: Path) -> Tuple[dict, bool]:
+    saved = load_saved(folder)
+    if saved is None:
+        raise Fail(f"{case.kind}: no Saved Result to judge in {folder}")
+    text, _, lines = quality_of(where)
+    result_hash, quality_hash = sha((saved.conversation + saved.diff).encode()), sha(text.encode())
+    old = load_json(folder / "decided.json")
+    if old.get("result_hash") == result_hash and old.get("quality_hash") == quality_hash and old.get("result"):
+        return old, True
+    decided = run_scripts(where, lines, saved)
+    write_json(folder / "script.json", {"lines": [
+        {"line": n, "function": next(l.script for l in lines if l.number == n), "answer": d.result, "found": d.reason}
+        for n, d in sorted(decided.items())]})
+    asked = [line for line in lines if not line.script]
+    if asked:
+        names = model_names(saved)
+        conversation, diff = without_models(saved.conversation, names), without_models(saved.diff, names)
+        brief = (TEMPLATES / "quality-judge.md").read_text().strip()
+        listed = "\n".join(f"{line.number}. {line.text}" for line in asked)
+        prompt = without_models(
+            f"{brief}\n\n## The request\n\n{case.request}\n\n## The conversation\n\n{conversation}\n\n"
+            f"## The changed files\n\n{diff or 'No files changed.'}\n\n## The Quality List\n\n{listed}\n", names)
+        numbers = [line.number for line in asked]
+        with ThreadPoolExecutor(len(JUDGES)) as pool:
+            pending = [pool.submit(ask_judge, case.kind, judge, model, prompt, numbers) for judge, model in JUDGES]
+            given = [ask.result() for ask in pending]
+        for (judge, model), answers in zip(JUDGES, given):
+            drop_unquoted(answers, [conversation, diff])
+            write_json(folder / f"{judge}.json", {"model": model, "made": now(), "lines": [asdict(a) for a in answers]})
+        for number in numbers:
+            decided[number] = decide_line(number, [a for answers in given for a in answers if a.line == number])
+    ordered = [decided[line.number] for line in lines]
+    verdict = {
+        "result_hash": result_hash, "quality_hash": quality_hash, "models": dict(JUDGES),
+        "lines": [asdict(d) for d in ordered], "result": request_result(ordered), "made": now(),
+    }
+    write_json(folder / "decided.json", verdict)
+    return verdict, False
+
+
+def judged_line(kind: str, verdict: dict, reused: bool) -> str:
+    if reused:
+        return f"reused verdicts of {kind} · {verdict['result']} (0 judges)"
+    return f"judged {kind} · {verdict['result']}"
+
+
+def cmd_judge(args) -> int:
+    where = locate(args.folder)
+    case = read_case(where, args.kind)
+    with lock(where):
+        verdict, reused = judge_saved(where, case, where.saved(args.kind))
+    print(judged_line(args.kind, verdict, reused))
+    return 0
+
+
+# ---------- check: run or reuse, judge or reuse, decide, 3 in a row
+
+
+def fresh_runs_needed(history: List[dict], fp: str) -> int:
+    failed = [i for i, h in enumerate(history) if h.get("result") == "fail" and h.get("stage") == "built"]
+    if not failed or history[failed[-1]].get("fingerprint") == fp:
+        return 0
+    passes = sum(1 for h in history[failed[-1] + 1:] if h.get("fresh") and h.get("result") == "pass")
+    return max(0, 3 - passes)
+
+
+def remember(where: Where, kind: str, verdict: dict, fresh: bool) -> None:
+    path = where.saved(kind) / "history.json"
+    try:
+        history = json.loads(path.read_text()) if path.is_file() else []
+    except ValueError:
+        history = []
+    history.append({"fingerprint": load_json(where.saved(kind) / "run.json").get("fingerprint", ""),
+                    "result": verdict["result"], "stage": stage(), "fresh": fresh, "at": now()})
+    write_json(path, history)
+
+
+def check_kind(where: Where, case: Case, source: Path, brk: Optional[str]) -> dict:
+    if brk:
+        line, _ = run_or_reuse(where, case, source, brk)
+        print(line)
+        verdict, reused = judge_saved(where, case, where.saved(case.kind, brk))
+        print(judged_line(case.kind, verdict, reused))
+        return verdict
+    fp = current(where, case, source)[0]
+    history_path = where.saved(case.kind) / "history.json"
+    history = json.loads(history_path.read_text()) if history_path.is_file() else []
+    needed = fresh_runs_needed(history, fp)
+    for _ in range(max(1, needed)):
+        line, ran = run_or_reuse(where, case, source, fresh=needed > 0)
+        print(line)
+        verdict, reused = judge_saved(where, case, where.saved(case.kind))
+        print(judged_line(case.kind, verdict, reused))
+        remember(where, case.kind, verdict, ran)
+        if verdict["result"] != "pass":
+            break
+    return verdict
+
+
+def found_in(decided: dict) -> str:
+    if decided["by"] == "script":
+        return decided["reason"]
+    deciding = [a for a in decided["answers"] if not a.get("dropped") and a["answer"] == decided["result"]]
+    return (deciding[0]["quote"] or deciding[0]["why"]) if deciding else decided["reason"]
+
+
+def cmd_check(args) -> int:
+    if args.brk and not args.kind:
+        raise Fail("--break needs --kind")
+    refuse_research(Path(args.folder).resolve().name)
+    where = locate(args.folder)
+    _, _, lines = quality_of(where)
+    texts = {line.number: line.text for line in lines}
+    wanted = [int(n) for n in re.split(r"[,\s]+", args.lines.strip()) if n]
+    unknown = [n for n in wanted if n not in texts]
+    if unknown:
+        raise Fail(f"line {', '.join(map(str, unknown))} is not in the Quality List")
+    kinds = [args.kind] if args.brk else list(KINDS)
+    if skill_source(where, read_case(where, kinds[0])) is None:
+        raise Fail(f"/{where.skill} does not exist yet")
+    problems, open_lines, broken = [], [], False
+    for kind in kinds:
+        try:
+            case = read_case(where, kind)
+            with lock(where):
+                verdict = check_kind(where, case, skill_source(where, case), args.brk)
+        except Fail as failed:
+            print(f"FAIL {failed}")
+            broken = True
+            continue
+        by_line = {d["line"]: d for d in verdict["lines"]}
+        for n in wanted:
+            decided = by_line[n]
+            if decided["result"] == "fail":
+                problems.append(f"FAIL {kind} line {n}: expected {texts[n]}, found {found_in(decided)}")
+            elif decided["result"] == "needs-human":
+                open_lines.append(f"needs-human: {kind} line {n}")
+    for line in problems + open_lines:
+        print(line)
+    return 1 if problems or broken else 3 if open_lines else 0
+
+
+# ---------- lint
+
+
+def cmd_lint(args) -> int:
+    where = locate(args.folder)
+    _, plan, lines = quality_of(where)
+    problems = []
+    plan_id = re.fullmatch(r"plan/plan-([^/]+)\.md", plan or "")
+    if not plan_id:
+        problems.append("the Quality List has no `Plan: plan/plan-<id>.md` line")
+    script_path = where.folder / "script-checks.py"
+    defined = set()
+    if script_path.is_file():
+        try:
+            defined = {n.name for n in ast.parse(script_path.read_text()).body if isinstance(n, ast.FunctionDef)}
+        except SyntaxError as error:
+            problems.append(f"script-checks.py does not parse: {error}")
+    for line in lines:
+        if not line.source:
+            problems.append(f"line {line.number}: no Source:")
+        elif not line.path or not line.words:
+            problems.append(f"line {line.number}: Source is not `<path> · \"<words>\"`")
+        elif plan_id and line.path != plan and not line.path.startswith(f"plan/plan-{plan_id.group(1)}/"):
+            problems.append(f"line {line.number}: source {line.path} is not the plan, its Sub-plans or their demos")
+        elif not (where.repo / line.path).is_file():
+            problems.append(f"line {line.number}: source {line.path} does not exist")
+        elif squash(line.words) not in squash((where.repo / line.path).read_text()):
+            problems.append(f"line {line.number}: \"{line.words}\" is not found in {line.path}")
+        if line.script and line.script not in defined:
+            problems.append(f"line {line.number}: script {line.script} is not defined in script-checks.py")
+    for kind in KINDS:
+        if not (where.folder / kind / "case.md").is_file():
+            problems.append(f"no case for {kind}: {kind}/case.md is missing")
+    for problem in problems:
+        print(f"FAIL {problem}")
+    if not problems:
+        print(f"ok · {len(lines)} lines, every one sourced · 3 cases")
+    return 1 if problems else 0
+
+
+# ---------- the Results Page
+
+
+STATUS_CLASS = {"pass": "pass", "fail": "fail", "needs-human": "eye", "n/a": "na"}
+STATUS_WORD = {"pass": "pass", "fail": "fail", "needs-human": "needs your eye", "n/a": "n/a"}
+
+
+def esc(text: str) -> str:
+    return html.escape(str(text), quote=False)
+
+
+def attr(text: str) -> str:
+    return html.escape(str(text), quote=True)
+
+
+def turns_in(conversation: str) -> Tuple[str, List[Tuple[str, str]]]:
+    parts = re.split(r"(?m)^## (.+)$", conversation)
+    preamble = "\n".join(l for l in parts[0].splitlines() if not l.startswith("# ")).strip()
+    request, turns = "", [("", preamble)] if preamble else []
+    for who, body in zip(parts[1::2], parts[2::2]):
+        if who.strip() == "Request" and not request:
+            request = body.strip()
+        else:
+            turns.append((who.strip(), body.strip()))
+    return request, turns
+
+
+def said_yes(fp: str, yes_text: str) -> bool:
+    return bool(fp) and (fp in yes_text or fp[:12] in yes_text)
+
+
+def judge_cell(decided: dict, judge: str, script: bool) -> Tuple[str, str]:
+    if script:
+        return "script", "na"
+    answer = next((a for a in decided.get("answers", []) if a.get("judge") == judge), None)
+    if not answer:
+        return "—", "na"
+    word = answer["answer"] + (" (dropped)" if answer.get("dropped") else "")
+    return word, {"pass": "pass", "fail": "fail"}.get(answer["answer"], "na")
+
+
+def proof_html(decided: dict, line: QualityLine, models: dict) -> str:
+    if line.script:
+        return (f'<div><b>Script</b> <code>{esc(line.script)}</code><br>{esc(decided["reason"])}</div>'
+                '<div><b>No judge needed</b><br>a script settled this line, so no judge was asked.</div>')
+    boxes = []
+    for judge, _ in JUDGES:
+        answer = next((a for a in decided.get("answers", []) if a.get("judge") == judge), None)
+        title = f'Judge {judge[-1]} · {esc(models.get(judge, ""))}'
+        if not answer:
+            boxes.append(f"<div><b>{title}</b><br>no answer</div>")
+            continue
+        dropped = f'<br><i class="dropped">dropped: {esc(answer["dropped"])}</i>' if answer.get("dropped") else ""
+        quote = f'<q>{esc(answer["quote"])}</q><br>' if answer.get("quote") else ""
+        boxes.append(f'<div><b>{title} · {esc(answer["answer"])}</b><br>{quote}{esc(answer.get("why", ""))}{dropped}</div>')
+    return "".join(boxes)
+
+
+def view_html(where: Where, kind: str, view_id: str, folder: Path, lines: List[QualityLine], request: str,
+              earlier: List[Tuple[str, str]], latest_id: str) -> str:
+    saved = load_saved(folder)
+    verdict = load_json(folder / "decided.json")
+    label = KIND_LABELS[kind]
+    head = f"{label} request" if view_id == latest_id else f"{label} request · earlier run {view_id.rsplit('-', 1)[-1]}"
+    left = [f'<div class="kind">{esc(head)}</div>']
+    if view_id != latest_id:
+        left.append(f'<button class="link" data-show="{latest_id}">← back to the latest run</button>')
+    if saved is None:
+        left.append(f'<div class="request">{esc(request)}</div><p>No Saved Result yet.</p>')
+    else:
+        asked, turns = turns_in(saved.conversation)
+        fp = saved.run.get("fingerprint", "")
+        left.append(f'<div class="request body">{esc(asked or request)}</div>')
+        left.append(f'<div class="from">fingerprint {esc(fp[:12])} · started {esc(saved.run.get("started", ""))} · '
+                    f'{esc(saved.run.get("turns", ""))} turns</div><h2>What happened</h2>')
+        for who, text in turns:
+            side = "user" if "stand-in" in who.lower() or who.lower() in ("user", "you") else "skill"
+            left.append(f'<div class="turn {side}"><div class="who">{esc(who)}</div><div class="body">{esc(text)}</div></div>')
+        if saved.diff.strip():
+            left.append(f'<h2>Files the run changed</h2><pre class="files body">{esc(saved.diff)}</pre>')
+        else:
+            left.append('<div class="files">No files changed.</div>')
+    if earlier:
+        left.append("<h2>Earlier runs</h2>")
+        left += [f'<button class="link" data-show="{vid}">{esc(text)}</button><br>' for vid, text in earlier]
+    right = ['<h2>Quality List, line by line <span class="from">(click a line for the proof)</span></h2>']
+    if not verdict.get("lines"):
+        right.append("<p>Not judged yet.</p>")
+    else:
+        models = verdict.get("models", dict(JUDGES))
+        by_line = {d["line"]: d for d in verdict["lines"]}
+        right.append("<table><tr><th>#</th><th>Quality</th><th>Judge 1</th><th>Judge 2</th><th>Counts as</th></tr>")
+        for line in lines:
+            decided = by_line.get(line.number)
+            if decided is None:
+                right.append(f'<tr><td>{line.number}</td><td>{esc(line.text)}</td><td colspan="3">not judged</td></tr>')
+                continue
+            j1, c1 = judge_cell(decided, "judge-1", line.script != "")
+            j2, c2 = judge_cell(decided, "judge-2", line.script != "")
+            quotes = [a["quote"] for a in decided.get("answers", []) if a.get("quote") and not a.get("dropped")]
+            status = decided["result"]
+            why = (f'<p><b>Why it needs your eye:</b> {esc(decided["reason"])}.</p>' if status == "needs-human"
+                   else f'<p class="from">counts as {esc(STATUS_WORD.get(status, status))}: {esc(decided["reason"])}</p>')
+            right.append(
+                f'<tr class="q" data-quotes="{attr(json.dumps(quotes))}"><td>{line.number}</td>'
+                f'<td>{esc(line.text)}<div class="from">from {esc(line.source or "no source")}</div></td>'
+                f'<td class="v {c1}">{esc(j1)}</td><td class="v {c2}">{esc(j2)}</td>'
+                f'<td class="v {STATUS_CLASS.get(status, "na")}">{esc(STATUS_WORD.get(status, status))}</td></tr>'
+                f'<tr class="proof" hidden><td></td><td colspan="4"><div class="proofbox">{proof_html(decided, line, models)}'
+                f'</div>{why}</td></tr>')
+        right.append("</table>")
+        right.append(f'<p class="from">judged {esc(verdict.get("made", ""))}</p>')
+    hidden = "" if view_id == f"view-{KINDS[0]}" else " hidden"
+    return (f'<div class="view" id="{view_id}" data-kind="{kind}"{hidden}><main>'
+            f'<section class="card left">{"".join(left)}</section><section class="card">{"".join(right)}</section>'
+            f"</main></div>")
+
+
+def cmd_page(args) -> int:
+    where = locate(args.folder)
+    _, plan, lines = quality_of(where)
+    yes_text = Path(args.yes).read_text() if args.yes else ""
+    tabs, views, verdicts = [], [], []
+    new = reused = answers = 0
+    for kind in KINDS:
+        folder = where.saved(kind)
+        case_path = where.folder / kind / "case.md"
+        request = sections(case_path.read_text()).get("Request", "").strip() if case_path.is_file() else ""
+        latest = f"view-{kind}"
+        earlier = sorted((p for p in (folder / "earlier").glob("*") if p.name.isdigit()), key=lambda p: -int(p.name))
+        listed, earlier_views = [], []
+        for old in earlier:
+            old_verdict = load_json(old / "decided.json").get("result", "not judged")
+            fp = load_json(old / "run.json").get("fingerprint", "")
+            listed.append((f"{latest}-{old.name}", f"Run {old.name} · fingerprint {fp[:12]} · "
+                                                    f"{STATUS_WORD.get(old_verdict, old_verdict)}"))
+            earlier_views.append(view_html(where, kind, f"{latest}-{old.name}", old, lines, request, [], latest))
+        views += [view_html(where, kind, latest, folder, lines, request, listed, latest), *earlier_views]
+        verdict = load_json(folder / "decided.json")
+        status = verdict.get("result", "none")
+        verdicts.append(status)
+        fp = load_json(folder / "run.json").get("fingerprint", "")
+        if fp:
+            if said_yes(fp, yes_text):
+                reused += 1
+            else:
+                new += 1
+        answers += sum(len(load_json(folder / f"{judge}.json").get("lines") or []) for judge, _ in JUDGES)
+        tabs.append(f'<button data-show="{latest}" data-kind="{kind}"{" class=on" if kind == KINDS[0] else ""}>'
+                    f'{KIND_LABELS[kind]}<span class="dot {STATUS_CLASS.get(status, "none")}" '
+                    f'title="{esc(STATUS_WORD.get(status, "no result yet"))}"></span></button>')
+    pills = [f'<span class="pill {STATUS_CLASS[s]}">{verdicts.count(s)} {STATUS_WORD[s]}</span>'
+             for s in ("pass", "fail", "needs-human") if verdicts.count(s)]
+    pills.append(f'<span class="pill new">{new} new since your last yes</span>')
+    models = dict(JUDGES)
+    out = where.evidence / "skill-runs" / where.skill / "results.html"
+    meta = (f"{new} new runs · {reused} reused · {answers} judge answers · page made {now()} · "
+            f"made from the Saved Results and verdicts in {out.parent}")
+    page = PAGE.format(
+        skill=esc(where.skill), plan=esc(plan or "no plan named"), j1=esc(models["judge-1"]), j2=esc(models["judge-2"]),
+        summary="".join(pills), tabs="".join(tabs), views="".join(views), meta=esc(meta))
+    write(out, page)
+    print(out)
+    return 0
+
+
+PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Results of /{skill} · 3 requests · read before you approve</title>
+<style>
+  :root {{ --bg:#f7f7f5; --card:#fff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e3e3e0;
+          --pass:#1f7a3d; --pass-bg:#e5f4ea; --fail:#b42318; --fail-bg:#fde8e6;
+          --eye:#8a5a00; --eye-bg:#fff3d6; --mark:#ffe58a; --accent:#3557c9; }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin:0; font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background:var(--bg); color:var(--ink); }}
+  header {{ padding:20px 28px 12px; background:var(--card); border-bottom:1px solid var(--line); }}
+  h1 {{ margin:0 0 4px; font-size:20px; }}
+  .sub {{ color:var(--mute); font-size:13px; }}
+  .summary {{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }}
+  .pill {{ padding:3px 10px; border-radius:999px; font-size:13px; font-weight:600; }}
+  .pill.pass {{ background:var(--pass-bg); color:var(--pass); }}
+  .pill.fail {{ background:var(--fail-bg); color:var(--fail); }}
+  .pill.eye {{ background:var(--eye-bg); color:var(--eye); }}
+  .pill.new {{ background:#e8edff; color:var(--accent); }}
+  nav {{ display:flex; gap:4px; padding:0 28px; background:var(--card); border-bottom:1px solid var(--line); }}
+  nav button {{ border:0; background:none; padding:10px 14px; font:inherit; cursor:pointer; border-bottom:3px solid transparent; color:var(--mute); }}
+  nav button.on {{ color:var(--ink); border-bottom-color:var(--accent); font-weight:600; }}
+  .dot {{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-left:6px; vertical-align:middle; background:var(--line); }}
+  .dot.pass {{ background:var(--pass); }} .dot.fail {{ background:var(--fail); }} .dot.eye {{ background:var(--eye); }}
+  main {{ display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap:18px; padding:18px 28px 28px; }}
+  .card {{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }}
+  .card h2 {{ margin:12px 0 8px; font-size:15px; }}
+  .request {{ background:#f2f4fb; border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin-bottom:6px; white-space:pre-wrap; }}
+  .kind {{ font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); }}
+  .turn {{ margin:8px 0; padding:8px 10px; border-radius:8px; }}
+  .turn .body {{ white-space:pre-wrap; overflow-wrap:anywhere; }}
+  .turn.user {{ background:#f4f4f2; }}
+  .turn.skill {{ background:#fafafa; border:1px solid var(--line); }}
+  .who {{ font-size:12px; font-weight:600; color:var(--mute); margin-bottom:2px; }}
+  pre.files {{ font-size:12px; background:#fafafa; border:1px solid var(--line); border-radius:6px; padding:8px; white-space:pre-wrap; overflow-wrap:anywhere; }}
+  mark {{ background:var(--mark); padding:0 2px; border-radius:3px; }}
+  table {{ width:100%; border-collapse:collapse; font-size:14px; }}
+  th, td {{ text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:top; }}
+  th {{ font-size:12px; color:var(--mute); font-weight:600; }}
+  tr.q {{ cursor:pointer; }}
+  tr.q:hover {{ background:#fafaf7; }}
+  tr.q.open {{ background:#f3f6ff; }}
+  .v {{ font-weight:600; font-size:13px; white-space:nowrap; }}
+  .v.pass {{ color:var(--pass); }} .v.fail {{ color:var(--fail); }} .v.eye {{ color:var(--eye); }} .v.na {{ color:var(--mute); font-weight:400; }}
+  tr.proof td {{ background:#f3f6ff; font-size:13px; }}
+  .proofbox {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }}
+  .proofbox div {{ background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px; overflow-wrap:anywhere; }}
+  .dropped {{ color:var(--fail); }}
+  .from, .files {{ font-size:12px; color:var(--mute); }}
+  button.link {{ border:0; background:none; color:var(--accent); cursor:pointer; padding:2px 0; font:inherit; text-align:left; }}
+  footer {{ padding:0 28px 28px; }}
+  .answer {{ background:var(--card); border:1px dashed var(--accent); border-radius:10px; padding:12px 16px; }}
+  .answer code {{ background:#f2f4fb; padding:1px 5px; border-radius:4px; }}
+  .meta {{ font-size:12px; color:var(--mute); margin-top:8px; }}
+</style>
+</head>
+<body>
+<header>
+  <h1>Results of <code>/{skill}</code>: read before you approve the build</h1>
+  <div class="sub">{plan} · 3 requests, each run in a sealed test home · judged by two fresh judges (Judge 1 on {j1}, Judge 2 on {j2}), who did not know which model made each result</div>
+  <div class="summary">{summary}</div>
+</header>
+<nav id="tabs">{tabs}</nav>
+{views}
+<footer>
+  <div class="answer">
+    <b>Your answer, in the chat:</b> say <code>agree</code> to accept what the judges settled, say <code>pass</code> or <code>fail</code> for every line marked <i>needs your eye</i>, or name the request and line you disagree with, such as <code>the hard one, line 1: it never asked what "more professional" means</code>.
+    If you disagree with the judges, the Quality List is corrected first from your words, the same 3 results are judged again (no new runs), and only then is the skill fixed.
+    <div class="meta">{meta}</div>
+  </div>
+</footer>
+<script>
+function esc(s) {{ return s.replace(/[&<>]/g, c => ({{"&": "&amp;", "<": "&lt;", ">": "&gt;"}})[c]); }}
+function show(id) {{
+  const view = document.getElementById(id);
+  document.querySelectorAll('.view').forEach(v => v.hidden = v !== view);
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.kind === view.dataset.kind));
+}}
+function highlight(view, quotes) {{
+  view.querySelectorAll('.body').forEach(el => {{
+    if (el.dataset.plain === undefined) el.dataset.plain = el.innerHTML;
+    let h = el.dataset.plain;
+    quotes.forEach(q => {{
+      const words = esc(q).trim().split(/\\s+/).filter(w => w).map(w => w.replace(/[.*+?^${{}}()|[\\]\\\\]/g, '\\\\$&'));
+      if (words.length) h = h.replace(new RegExp(words.join('\\\\s+'), 'g'), m => '<mark>' + m + '</mark>');
+    }});
+    el.innerHTML = h;
+  }});
+}}
+document.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => show(b.dataset.show)));
+document.querySelectorAll('tr.q').forEach(tr => tr.addEventListener('click', () => {{
+  const view = tr.closest('.view'), opening = !tr.classList.contains('open');
+  view.querySelectorAll('tr.q').forEach(r => {{ r.classList.remove('open'); r.nextElementSibling.hidden = true; }});
+  tr.classList.toggle('open', opening);
+  tr.nextElementSibling.hidden = !opening;
+  highlight(view, opening ? JSON.parse(tr.dataset.quotes) : []);
+  const first = view.querySelector('mark');
+  if (first) first.scrollIntoView({{block: 'nearest'}});
+}}));
+</script>
+</body>
+</html>
+"""
+
+
 def main(argv: List[str]) -> int:
     sys.dont_write_bytecode = True
     parser = argparse.ArgumentParser(prog="skill-runs", description=__doc__.split("\n")[0])
@@ -845,9 +1495,23 @@ def main(argv: List[str]) -> int:
     run.add_argument("--kind", required=True, choices=KINDS)
     run.add_argument("--break", dest="brk")
     run.add_argument("--fresh", action="store_true")
+    judge = commands.add_parser("judge", help="script checks, two judges, decide; reuses verdicts")
+    judge.add_argument("folder")
+    judge.add_argument("--kind", required=True, choices=KINDS)
+    check = commands.add_parser("check", help="run or reuse, judge or reuse, decide the named lines")
+    check.add_argument("folder")
+    check.add_argument("--lines", required=True)
+    check.add_argument("--break", dest="brk")
+    check.add_argument("--kind", choices=KINDS)
+    page = commands.add_parser("page", help="write the Results Page and print its path")
+    page.add_argument("folder")
+    page.add_argument("--yes")
+    lint = commands.add_parser("lint", help="check the Quality List's sources and the cases")
+    lint.add_argument("folder")
     args = parser.parse_args(argv)
     try:
-        return {"run": cmd_run}[args.command](args)
+        return {"run": cmd_run, "judge": cmd_judge, "check": cmd_check, "page": cmd_page, "lint": cmd_lint}[
+            args.command](args)
     except Fail as failed:
         print(f"FAIL {failed}")
         return 1
