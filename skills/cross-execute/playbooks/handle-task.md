@@ -13,9 +13,10 @@ This playbook contains the universal steps that are always run for every Task th
 * **Write Builder Tests, never Checks.** Write them as `tdd` does (`../../tdd/SKILL.md`, ADR 0036): one small test, see it fail, then the code. Do this for every Actionable Item that adds or changes behavior a small fast test can reach. Changes only to wording get none. A test that is meant to pass from the start is a guard: its name contains `guard`. Keep them in the Builder Tests place from your brief, and run them with its command. Never write, open or run a Check. You may also run the app and write throwaway scripts to see what your code does. Keep them in `<project root>/.cross-worktrees/scratch-<your branch with every "/" replaced by "-">/`, never commit them, and delete them before step 5.
 * **Stay inside your worktree and your Task.** Never edit files outside the Task's file scope (in the plan's Road Map), `out of scope` or `Permissions`. Never write the plan, Sub-plan or queue files: put what they need in your report.
   The hook enforces part of this: you may edit files only under `.cross-worktrees/`, only on your entry's file list, and never the plan files. Writes made through shell commands are not enforced.
-  When the work needs a file outside that file scope, or cannot be done without breaking a line of `Permissions` or `out of scope`, stop and report `needs-human`, whatever the Run Settings say.
+  When a repair needs a file outside your file list, stop that item and report `needs-files` (step 5.4) with each file and one line why; you are resumed once the Execution Agent answers. Never edit around the hook. Work that would break a line of `Permissions` or `out of scope` is never done: find another way, and report `needs-human` only at a Dead End. (`principle-shaping-or-settled-work`)
 * **The agents you start.** Every agent you start is one of three (`principle-use-helpers-on-purpose`). (1) One judge (`cross-judge-chef`), one reviewer of a changed Check (also `cross-judge-chef`) or one Verification Handler (`cross-verification-chef`) at a time, and you wait for it. (2) Helpers and lookups as `cross-runner-chef`, as step 3 says, side by side with each other and with that one judge, each in its own worktree, except a lookup helper, which works read-only in yours. 3 to 5 at once is advice, not a limit. When Claude Code refuses to start one, do that part yourself. A check is never skipped for lack of a place: it waits. (3) The agents of `arena` or `interrogate` as `cross-runner-chef`, one skill at a time: those of one `arena` or `interrogate` at a time, or of one other skill a step names, when an Execution Playbook calls for one, each started in place of the agent type the skill names, and never while a judge or Verification Handler of yours is running.
   This keeps two judges from running Checks over each other in the same worktree. The agents you start do not count toward `Parallel entries`.
+* **Repairs.** When the design as written does not work, repair it and keep everything fixed: what the plan specifies, and what works today that the plan does not say to change. Look for another way that keeps it, and ask only at a Dead End, naming what is fixed; treat a change that would give the user something different from what they approved, including a `/cross-design` answer flagged "different from what you approved", the same way. Files outside your list go through `needs-files`: see `SKILL.md` step 3.2, "Handle `needs-files`". (`principle-shaping-or-settled-work`)
 * **Indicate when a user is needed.** When you need the user, stop and report `needs-human`.
 * **Undecided choices** follow the Run Settings in your brief. Anything the work needs that `Permissions` do not mention, such as adding a library, deleting a file your own work created or a design choice, is an undecided choice. With `hands-off`, pick the option closest to the plan and or sub-plans, and list it under "Choices made" in your report. With `hands-on`, stop and report `needs-human`.
 
@@ -71,7 +72,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    * **A Check cannot find code that moved** (it points at a file your work moved or renamed): spawn a fresh Verification Handler to update only that Check's path to the code, run "Review a changed Check" below, then run a new verification. Add a line to the Tried List.
    * **A Check is flaky** (it failed one time and passed the other, and the verdict says the Check itself is unreliable): spawn a fresh Verification Handler to make only that Check reliable, run "Review a changed Check" below, then run a new verification. Add a line to the Tried List.
    * **A Check is fooled** (`fooled Check`: it still passed when the judge broke a Non-negotiable): act as for a flaky Check, but the Verification Handler makes only that Check stricter.
-   * **A Check contradicts the plan:** stop and report `needs-human`.
+   * **A Check contradicts the plan:** if the verdict says it is an `existing` or `guard` Check, treat it as a problem and look for a way that keeps both, as a Tried line; report `needs-human` of kind `older behavior` only with proof there is none. Otherwise stop and report `needs-human`. (`principle-shaping-or-settled-work`)
    * **Problem:** run the fix loop below.
 
    **The fix loop.** It has no count: a verification point is fixed until it passes or reaches a Dead End, whatever problems its verdicts report.
@@ -109,7 +110,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
 
    ```md
    - **Goal:** <the goal of the Task>
-   - **Entries:** T<n>: done | needs-human | failed | handover. V<n>: done | needs-human | failed
+   - **Entries:** T<n>: done | needs-human | needs-files | failed | handover. V<n>: done | needs-human | failed
    - **Branch:** <branch>, merged into <plan branch> at <commit>, or waiting in PR <link>, or not merged
    - **PR:** <link, or "ready locally", or "none" and why; one line per part of a split Task>
    - **PR description:** <path to `pr.md` in your scratch folder, and to `pr-review.md`, or "none">
@@ -120,9 +121,10 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    - **Coverage:** <the table from `task-decompose.md` step 5>
    - **Last verdict:** <verbatim>
    - **Needs your eye:** <the `Needs your eye` lines of the last verdict, or "none">
-   - **Choices made:** <each undecided choice you settled, and why>
+   - **Choices made:** <each undecided choice you settled, and why, and each file added for a repair as `Also changed <file>, which the plan didn't list, because <why>`>
    - **Notes for road map evolution:** <what was done, what changed, what was left unfinished and why>
    - **Needs human:** <the record fields from SKILL.md step 3.2, or "none">
+   - **Needs files:** <each file and why, only with needs-files>
    ```
 
    With `T<n>: handover`, and only then, the report also holds:
@@ -153,6 +155,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
 ### 6. When You Are Resumed
 
 The Execution Agent may resume you after you report.
+* **With the files you asked for** (`needs-files`): continue from where you stopped. When your entry waited for another, first take in the Plan Branch, or that Task's branch when it is `in review`.
 * **With the user's answer** to a `needs-human` report: you are never resumed with it. The Execution Agent starts a fresh Execution Sub-agent with the brief of step 1, the record, the answer and the Tried List, which takes over as step 8 says. (`principle-maker-never-has-the-last-word`)
 
 ### 7. When You Are Started For A Task's PR

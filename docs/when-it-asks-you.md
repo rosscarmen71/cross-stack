@@ -20,7 +20,8 @@ The run stops for you only in the situations below. Entries that do not wait for
 
 | Situation | Stops |
 |---|---|
-| The work needs a file outside the Task's file scope | always |
+| The work needs a file another running Task is changing, and that Task waits for this one too | always |
+| A clash with something that already worked, with no way to keep both | always |
 | The work would break a line of the plan's `Permissions` or `Out of scope` | always |
 | A Check contradicts the plan | always |
 | A part is at a dead end, or there is proof it can't be done | always |
@@ -104,4 +105,4 @@ What a run looks like from your seat at each extreme:
 | Look back at one merged pull request per Task, if you like | Review and merge one pull request per Task | Review and merge one pull request per Task |
 | Read the report, merge the Plan PR | Read the report, merge the Plan PR | Read the report, merge the Plan PR |
 
-No setting lets a run edit a file outside a Task's file scope or break a line of `Permissions`. Those always stop for you.
+No setting lets a run break a line of `Permissions`. A file outside a Task's file list is added when a repair needs it and the plan does not forbid it, and the pull request names it.
