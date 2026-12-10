@@ -26,7 +26,7 @@ PY
 ```
 The requests are in `test/fixtures/plan-5/requests.json`. A run uses `claude -p` as an agent caller with no Write, Edit or Bash, and copies the session's sub-agent transcripts (`~/.claude/projects/*/<session>/subagents/`) into the run folder, so the web queries and sub-agent calls can be read afterwards.
 
-Report Page, from a hand-written report (no research run): `python3 -m pytest test/plan_30/test_task_2_page.py` makes the 7 samples in `test/fixtures/plan-30/samples/` into pages, reads them back in headless Chrome and stores screenshots beside demo 01's under `test/evidence/plan-30/task-2/`.
+Report Page, from a hand-written report (no research run): `python3 -m pytest test/cross_research/test_plan_30_task_2_page.py` makes the 7 samples in `test/fixtures/plan-30/samples/` into pages, reads them back in headless Chrome and stores screenshots beside demo 01's under `test/evidence/plan-30/task-2/`.
 
 ## Gotchas
 
