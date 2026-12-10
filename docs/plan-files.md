@@ -113,6 +113,8 @@ Every Judge replies in the same form, saved under `verdicts/`:
 - **Builder Tests:** python3 -m pytest builder-tests -q · 14 passed, 0 failed · 3 new, all fail without the work
 - **Failures:** one block each: the Check, the requirement, the Task that owns it, the kind of failure, what was observed, and the cause in the code with file and line
 - **Checks that contradict the plan:** none
+- **Beyond the Checks:** one line each: what was tried, the command, what happened, and "new" when no earlier verdict tried it, or "skipped:" with the reason
+- **Suspicions:** one plain-words line each, with its file, or none
 - **Breaks:** one line each: the Non-negotiable, the break tried, and the Checks that failed on it
 - **Needs your eye:** one line each: the Check, its item, the path to its picture and the path to its demo
 - **Result:** pass | pass with expected failures | problem
