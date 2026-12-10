@@ -105,3 +105,20 @@ For the Execution Agent, on a `comment`, `line comment` or `review` event, or a 
 5. **The Plan PR.** A change gets a small PR of its own, from `cross/plan-<id>-change-<n>` into the Plan Branch, through the PR Review, merged by the user in `Hands-on` and for them in `Hands-off`. Then the final verification runs again, and the Plan PR's `## Changed since you approved` lists it.
 6. **Commits someone else pushed** to a run branch (a `push` event) are kept and never overwritten. Verify the branch again and list them in its description.
 7. **Log it.** Every event handled, every `pushed:<sha>` and every reply posted goes into `plan/plan-<id>/pr-events.md`.
+
+## A PR Closed Without Merging
+
+For the Execution Agent, on a `closed` event for a PR of the run. Nothing is deleted until the user answers, and everything that does not need the closed PR keeps building.
+
+1. **Ask.** Write a `## Needs human` record for the PR's entry (`../SKILL.md` step 3.2), whose question the main agent asks word for word, with no other fixed options. Log the event as `closed:<pr> · <date> · waiting for the user`, so `tools/pr-watch check --all` reports it again at the next `/cross-execute` until it is answered.
+   * **A Task PR:** "You closed the PR for <task id>. Drop <task id>, or build it differently? Without it, <what the plan would not do>." Tasks that need it wait.
+   * **The Plan PR:** "You closed the Plan PR for plan <id>. Change something, keep it for later, or drop the plan?"
+2. **Reopened** by the user before answering: it is open again, the question is withdrawn and its record removed, and the PR is handled as open.
+3. **A Task PR's answers.**
+   * **Drop it:** "Drop the entry" (`../SKILL.md` step 3.2.4): the Task's entry is `skipped` and its Sub-plan `discarded`, a dated line in `road map evolution` says the user dropped it, and its branch is deleted ("Deleting A Branch"). Each Task that needs it is asked about the same way: "<task id> needs <dropped task id>, which you dropped. Drop <task id> too, or build it differently?" The plan's `Goal`, `Final Verification` and Road Map do not change (non-negotiable 8). The final verification treats the dropped Task's own items as `expected: unfinished work`, and the Plan PR's `## Bad news` names what the plan no longer does.
+   * **Build it differently:** "Guidance for the work", on a new branch: a fresh Execution Sub-agent rebuilds it from the user's words, which count as its instructions next to its Sub-plan, on `cross/plan-<id>-task-<n>-v<m>` from the Plan Branch, as a new Task PR. If the words ask for something the Sub-plan forbids, or something new to the plan, say so and ask first. The old branch is deleted once the new PR is merged.
+4. **The Plan PR's answers.**
+   * **Change something:** "A Change Is Asked For", item 5, then reopen the Plan PR with `gh pr reopen <n>`.
+   * **Keep it for later:** the plan is `paused`, every branch and worktree is kept, and plan 31's rules for a paused plan apply (`../../cross-plan/plans-that-wait.md`). A later `/cross-execute <id>` continues it, catching up with main first.
+   * **Drop the plan:** "Drop the plan" (`../SKILL.md` step 3.2.4): the plan is `discarded`, the main agent asks the questions of "A needed plan was dropped" in `../../cross-plan/plans-that-wait.md` about every plan that needed it, and the run's branches are deleted, except the Pictures Branch.
+5. **Nothing is deleted until they answer.** An unanswered question is asked again at the next `/cross-execute` in that project, before anything else.
