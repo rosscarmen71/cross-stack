@@ -596,8 +596,10 @@ CLICK_TAB = r"""
 """
 
 CLICK_LINE = r"""
-((words) => { const cands = Array.from(document.querySelectorAll('tr,li,div,button,summary,td'))
-    .filter(e => (e.innerText||'').includes(words) && (e.innerText||'').length < 400)
+((words) => { const vis = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+  // Only a row the user can see: the hidden tabs hold the same line texts.
+  const cands = Array.from(document.querySelectorAll('tr,li,div,button,summary,td'))
+    .filter(e => vis(e) && (e.innerText||'').includes(words) && (e.innerText||'').length < 400)
     .sort((a,b) => (a.innerText||'').length - (b.innerText||'').length);
   const row = cands.length ? (cands[0].closest('tr') || cands[0]) : null;
   if (!row) return false; row.click(); return true; })(%s)
@@ -728,6 +730,7 @@ class ResultsPage(Task2):
         with self.browser() as b:
             self.open(b, page)
             b.eval(CLICK_TAB % json.dumps("normal"))
+            time.sleep(0.3)
             b.eval(CLICK_LINE % json.dumps(LINE_TEXT[2]))
             time.sleep(0.4)
             text = b.eval("document.body.innerText")
