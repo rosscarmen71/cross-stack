@@ -16,14 +16,14 @@ You are not asked about uncommitted changes in your folder. The build starts fro
 
 ## During the run
 
-The run stops for you only in the situations below. Entries that do not wait for the stuck one keep running, and you get all open questions in one message once nothing else can move.
+The run stops for you only in the situations below. Entries that do not wait for the stuck one keep running, and you see each question as soon as it comes up, numbered `Q1`, `Q2`, and so on, while the rest keeps building.
 
 | Situation | Stops |
 |---|---|
 | The work needs a file outside the Task's file scope | always |
 | The work would break a line of the plan's `Permissions` or `Out of scope` | always |
 | A Check contradicts the plan | always |
-| The fix attempts for one verification ran out (3 by default) | always |
+| A part is at a dead end, or there is proof it can't be done | always |
 | A merge conflict has no clear resolution, or touches a file outside the Task's file scope | always |
 | The Road Map contradicts itself, such as two Tasks waiting for each other | always |
 | A Task can no longer be built as written, because the code it names was removed or rewritten | always |
@@ -37,13 +37,15 @@ One case is reported but not asked: an agent that cannot run at all is retried o
 ### What you are shown
 
 ```md
-### T2 · Task 7.2
+### Q1 · T2 · Task 7.2 · dead end
 - **Actionable Item:** the item that is stuck
 - **Failed requirement:** the final verification item
 - **What the judge observed:** from the last verdict
-- **What was tried:** one line per attempt, with its result
+- **What was tried:** the list of every fix, test and replanning, one line each
+- **Why it is stuck:** why the part cannot go on
 - **What the sub-agent thinks is wrong:** its diagnosis
 - **What it needs from the user:** the decision or information
+- **Recommendation:** the pick a top professional would make, or none
 ```
 
 ### What your answer leads to

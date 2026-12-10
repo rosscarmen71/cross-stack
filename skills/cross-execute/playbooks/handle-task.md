@@ -29,11 +29,11 @@ For the Execution Agent. Spawn one fresh Execution Sub-agent (`cross-execute-sub
 * the entry id, and the id of its `with` verification entry, if there is one;
 * the plan branch, and the name of its own branch: `cross/plan-<id>-task-<n>`;
 * the Builder Tests place and its command, from the `**Builder tests:**` and `**Run builder tests:**` lines of the Layer File or the plan's Coverage Map;
-* the Run Settings it needs: judge model, judge requirements, fix attempts, the rule for undecided choices, `Mode`, and the model for Verification Handlers.
+* the Run Settings it needs: judge model, judge requirements, the rule for undecided choices, `Mode`, and the model for Verification Handlers.
 
 Before you spawn it, write its file list (`SKILL.md` step 3.2, "File lists").
 
-Keep the sub-agent's id. You may need to resume it later with the user's answer (step 6).
+Keep the sub-agent's id. An answer to a `needs-human` report goes to a fresh sub-agent, never to this one (step 6).
 
 ### 2. Set Up
 
@@ -68,26 +68,29 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    * **Pass**, or **pass with expected failures**: go on to the next item.
      * **Running out of room.** If Claude Code has compacted your conversation, or you can no longer hold the Task in mind, and every helper is merged or stopped, stop here and report `handover` (step 5.4). Never do this inside the fix loop. (`principle-use-helpers-on-purpose`)
    * **Only `needs-human` Checks are open:** this is a pass. Copy their lines to `Needs your eye` in your report, and go on.
-   * **A Check cannot find code that moved** (it points at a file your work moved or renamed): spawn a fresh Verification Handler to update only that Check's path to the code, run "Review a changed Check" below, then run a new verification. This counts as one fix attempt.
-   * **A Check is flaky** (it failed one time and passed the other, and the verdict says the Check itself is unreliable): spawn a fresh Verification Handler to make only that Check reliable, run "Review a changed Check" below, then run a new verification. This counts as one fix attempt.
+   * **A Check cannot find code that moved** (it points at a file your work moved or renamed): spawn a fresh Verification Handler to update only that Check's path to the code, run "Review a changed Check" below, then run a new verification. Add a line to the Tried List.
+   * **A Check is flaky** (it failed one time and passed the other, and the verdict says the Check itself is unreliable): spawn a fresh Verification Handler to make only that Check reliable, run "Review a changed Check" below, then run a new verification. Add a line to the Tried List.
    * **A Check is fooled** (`fooled Check`: it still passed when the judge broke a Non-negotiable): act as for a flaky Check, but the Verification Handler makes only that Check stricter.
    * **A Check contradicts the plan:** stop and report `needs-human`.
    * **Problem:** run the fix loop below.
 
-   **The fix loop.** A verification point gets the fix attempts in your brief in total, whatever problems its verdicts report. One attempt is one fix followed by one new verification.
-   1. **Fix** the problem with `./bug-fix.md`, working only from the verdict, and commit the fix.
+   **The fix loop.** It has no count: a verification point is fixed until it passes or reaches a Dead End, whatever problems its verdicts report.
+   1. **Prove the cause, then fix** with `./bug-fix.md`, working only from the verdict. Commit the fix. (`principle-fix-root-causes`)
    2. **Run a new verification** and compare its verdict with the one before it.
       * Pass: go on to the next item.
-      * Fewer failures, or a different problem: the fix helped. Keep it.
-      * The same failures: the fix did not help. Undo it with `git revert` before the next attempt.
-   3. **Never try the same thing twice.** Keep one line per attempt: what you changed, why, and what the judge then observed. Every new attempt must differ from all of them in the cause it addresses or in its approach. When patching has not worked, redesigning the Actionable Item with `architect` is a different approach.
-   4. **When the attempts run out**, or nothing is left to try that differs, stop the Task: report `needs-human` with the lines from step 3 as "What was tried", and start no later item.
-      Your report also gives a `**Picture:**`: a small diagram of where it is stuck, with the part, what was expected and what happens.
+      * Fewer failures, or a different problem: the fix helped. Keep it, end its Tried line with `kept`, and go on fixing.
+      * The same failures: the fix did not help. Undo it with `git revert`, end its Tried line with `undone`, and report `handover` (step 5.4) with reason `failed fix`. A fresh builder makes the next fix. This is the only handover inside the fix loop. (`principle-maker-never-has-the-last-word`)
+   3. **The Tried List.** One line per fix, test of an assumption, or replanning: `<n>. <what changed> · cause: <the cause it addressed> · assumption: <what it takes for granted> · judge saw: <what the next verdict showed> · kept | undone`. Every new fix must differ from every line in the cause it addresses or in its approach.
+   4. **Test a shared assumption.** When two lines marked `undone` rest on the same assumption, test that assumption with runtime evidence before any third fix, and add the result as a line: `assumption tested: <assumption> · <held or wrong> · <evidence>`. (`principle-attack-the-premise`)
+   5. **Help only when the fix needs it:** `/cross-design` for a design choice other parts depend on, `arena` for more than one good way, `interrogate` for a fix hard to change later. (`principle-use-helpers-on-purpose`)
+   6. **Replan before giving up.** When nothing new is left, plan the failing part a different way that keeps everything fixed, add `replanned: <the new way>`, and build it (`./task-decompose.md`, "Changing The List").
+   7. **Dead End.** When the replanned way also fails and nothing new is left, report `needs-human` of kind `dead end`, with the whole Tried List as "What was tried". With proof that it cannot be done, report kind `can't be done` at once, with the command and its output. Start no later item that needs this one. Never change the plan, a Sub-plan or a Check, and never call the work finished.
+      Your report also gives a `**Picture:**`: a small diagram of where it is stuck, with the part, what was expected and what happens. (`principle-never-block-on-the-human`)
 
    **Review a changed Check** (`principle-maker-never-has-the-last-word`). Nothing relies on a Verification Handler's commit until a fresh reviewer approves it. A reply of `done, wording only` or `already covered` starts no reviewer.
    1. Start a fresh `cross-judge-chef` with the commit, your worktree, the paths to the plan and the Sub-plan, and "review a changed Check". Wait for its reply. Never open the reasons.
    2. **`approved`:** go on.
-   3. **`rejected`:** undo the commit with `git revert`. A reviewer that replies with anything other than `approved` or `rejected` counts as `rejected`. Start a fresh Verification Handler with the same brief plus the path to the reasons, `check-reviews/<commit>.md` in the Evidence folder, and review its change the same way. Each rejected redo counts as one fix attempt at the verification point it belongs to. When the attempts run out, stop as step 4 of the fix loop says.
+   3. **`rejected`:** undo the commit with `git revert`. A reviewer that replies with anything other than `approved` or `rejected` counts as `rejected`. Start a fresh Verification Handler with the same brief plus the path to the reasons, `check-reviews/<commit>.md` in the Evidence folder, and review its change the same way. Each rejected redo adds a line to the Tried List of the verification point it belongs to.
    4. **A reviewer that cannot run** is started again once, fresh. If it still cannot run, stop and report `needs-human`. The change is never relied on unreviewed.
 
 ### 5. Wrap Up
@@ -96,7 +99,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
 2. **Run the Task's own verification**, its `with` verification entry. It is a verification point like the others, but on the whole layer: it covers every `final verification` item of the Sub-plan, every Actionable Item is executed, and nothing is excused, so every failure is a `problem`. A verdict whose only open Checks are `needs-human` is still a pass. Act on the verdict as in step 4.5. After every fix, start again at step 5.1.
 3. **Open the Task's PR, then merge or wait**, as `Mode` in your brief says. In both modes, a Task that works opens one Task PR into the Plan Branch first (`../templates/pr.md`, `## Task PR`). A stuck Task opens no PR. A `plan` entry and an unlabeled code entry open no PR either: they go straight to the merge below. A fix branch of the final verification opens a fix PR (`## Fix PR`), titled with the plan id.
    1. **Write the description** from the template, in your scratch folder, as `pr.md`. It and `pr-review.md` below are the only scratch files kept after step 5: never commit them. Copy the `Tests in plain words` block of the last verdict into `## Tests` word for word, and each choice you made into `## Choices made for you`. Take the before and after pictures the template asks for: with a screen, two screenshots of the same view from the running app; without one, two quoted blocks of a real run's output. Take the before on the Plan Branch tip in a detached throwaway worktree, and the after on your branch. Commit each screenshot or other image to `cross/plan-<id>-pictures`, a branch that holds nothing else and is never merged, and link it by its commit. The first time, create that branch in its own worktree with `git worktree add --orphan -b cross/plan-<id>-pictures <project root>/.cross-worktrees/cross-plan-<id>-pictures`.
-   2. **Run the PR Review** (`./opening-a-pr.md`): a fresh `cross-judge-chef`, the one judge you run at that moment. Save each reply in your scratch folder as `pr-review.md`, replacing the one before: a first line `Reviewed: <UTC time> · <your commit>`, then the reply verbatim. On `send back`, fix what it names and ask a fresh judge again. Each send-back counts as one fix attempt of step 5.2's verification point. A fix to the code starts again at step 5.1; a fix to the description alone asks the review again. When the attempts run out, stop as step 4 of the fix loop says, with no PR.
+   2. **Run the PR Review** (`./opening-a-pr.md`): a fresh `cross-judge-chef`, the one judge you run at that moment. Save each reply in your scratch folder as `pr-review.md`, replacing the one before: a first line `Reviewed: <UTC time> · <your commit>`, then the reply verbatim. On `send back`, fix what it names and ask a fresh judge again. Each send-back adds a line to the Tried List of step 5.2's verification point. A fix to the code starts again at step 5.1; a fix to the description alone asks the review again.
    3. **Push your branch and open the PR** into the Plan Branch, only after `ok`, following `./opening-a-pr.md` with your branch in place of the Plan Branch. When you come back here after step 5.1 and the PR is already open, push your branch and update its description instead. Without a remote or a PR tool, open nothing: your report says the branch is ready locally, and the merge below goes on as before.
    * `Hands-off`: move the Plan Branch to your verified commit with `git -C <project root>/.cross-worktrees/cross-plan-<id> merge --ff-only <your branch>`, since the Plan Branch is checked out in its own worktree, then, with a remote, push the Plan Branch right after the merge (`git -C <project root>/.cross-worktrees/cross-plan-<id> push origin cross/plan-<id>`), so GitHub shows the Task's PR as merged. The merge only succeeds if the Plan Branch has not moved since step 5.1, so the Plan Branch then holds exactly the commit the judge passed, with every commit kept. If it fails because the Plan Branch moved, go back to step 5.1. If git is busy with another merge, wait a moment and try again. Once it is merged, remove your worktree and branch (`./merge.md`, "After A Merge").
    * `Hands-on`: the PR is open. Do not merge it. Report `in review`, with the link, not `needs-human`: Tasks that need this one may be built on top of it meanwhile (`./pr-events.md`, "Building On A Waiting PR"). The user merges it on GitHub with any button. They may also leave comments, or ask the run to merge it (step 7).
@@ -128,7 +131,20 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    - **Handover:** after <item>, at <commit>, verdict <pass or pass with expected failures>
      - **Done:** <items>
      - **Left:** <items, in order>
-     - **Tried:** <the attempt lines so far, or "none">
+     - **Tried:** <the Tried List so far, or "none">
+     - **Choices made:** <each, and why, or "none">
+     - **Builder Tests:** <each file added or changed, or "none">
+     - **Worth knowing:** <what is not in a commit, or "nothing">
+   ```
+
+   After a failed fix, the block reads:
+
+   ```md
+   - **Handover:** after a failed fix, at <the revert commit>, verdict problem
+     - **Last verdict:** <word for word>
+     - **Done:** <items>
+     - **Left:** <the item being fixed, then the rest, in order>
+     - **Tried:** <the whole Tried List>
      - **Choices made:** <each, and why, or "none">
      - **Builder Tests:** <each file added or changed, or "none">
      - **Worth knowing:** <what is not in a commit, or "nothing">
@@ -137,7 +153,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
 ### 6. When You Are Resumed
 
 The Execution Agent may resume you after you report.
-* **With the user's answer** to a `needs-human` report: continue from where you stopped, with a new set of fix attempts.
+* **With the user's answer** to a `needs-human` report: you are never resumed with it. The Execution Agent starts a fresh Execution Sub-agent with the brief of step 1, the record, the answer and the Tried List, which takes over as step 8 says. (`principle-maker-never-has-the-last-word`)
 
 ### 7. When You Are Started For A Task's PR
 
@@ -157,10 +173,10 @@ A comment on a Task PR that is already merged (always so in `Hands-off`) is not 
 
 ### 8. When You Take Over
 
-A fresh Execution Sub-agent whose brief holds a Handover block takes over the Task from a builder that ran out of room (`principle-use-helpers-on-purpose`).
+A fresh Execution Sub-agent whose brief holds a Handover block takes over the Task from a builder that ran out of room or whose fix did not help (`principle-use-helpers-on-purpose`). One started with a `needs-human` record and the user's answer takes over the same way: the record's Tried List is its `Tried`, and it goes on at the stuck item with the answer.
 
 1. Read the Sub-plan and the plan as in step 2.1. Work in the Task's existing worktree and branch.
 2. Check that the branch tip is the Handover's commit (`git rev-parse HEAD`). If it is not, change nothing and report `needs-human` with both commits.
-3. Rebuild your to-do list from `Left`, in order. Redo nothing under `Done`: it is committed. Keep the `Tried` lines as the attempt lines so far, and the `Choices made` for your report.
-4. Go on at step 4 with the first item left. A handover does not reset or add fix attempts: the next verification point starts with the brief's full count, as every new point does.
+3. Rebuild your to-do list from `Left`, in order. Redo nothing under `Done`: it is committed. Keep the `Tried` lines as the Tried List, and the `Choices made` for your report.
+4. Go on at step 4 with the first item left. After a failed fix, go on in step 4.5's fix loop at the same verification point, with the last verdict and the Tried List.
 5. Report as in step 5.4. Your report covers the whole Task, with the Handover's items, Builder Tests and choices as well as yours.

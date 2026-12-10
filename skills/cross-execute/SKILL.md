@@ -62,6 +62,7 @@ STEPS:
 3. Update the state of the plan and or task/s to `in progress`.
 4. Hand over to the Execution Agent. Tell the user, in one line: `Building plan <id>: <n> Task(s), up to <k> at a time. Each Task gets its own builder and a fresh checker.` `<n>` counts the Tasks of the run, with those added in step 1.2. `<k>` is the smaller of `Parallel entries` and the most Tasks of the run none of which depends on another, directly or through others. With one Task, it says `1 Task, up to 1 at a time`. Say nothing else about agents (decision record 0029). Spawn `cross-execute-chef` as a background agent. Its brief holds the goal, the absolute path to this file, the project root, the confirmed ids, and the Run Settings changes from step 0. If the user changed the Execution Agent's model, pass it as the spawn's model. The Execution Agent runs steps 2 to 4.4. The main agent runs none of them: it only passes the Execution Agent's questions to the user, resumes it with the answers, and runs steps 4.5 and 4.6. On a `handover` report, start a fresh `cross-execute-chef` with the same brief, the Run Settings from the report, and 'carry on at step 3.2 from the queue file'.
    Then start the PR Watcher (step 3.2, "For the main agent").
+   While the Execution Agent runs, keep `python3 <skill-dir>/../../tools/run-questions wait <id> --after <k>` running in the background, with `k` the highest record number shown so far (0 at the start). When it ends, show the new records to the user right away, before anything else, start it again, and pass each answer to the Execution Agent with SendMessage. If the Execution Agent has ended, resume it with the answers. (`principle-never-block-on-the-human`)
    When the user switches `Mode` in the chat ("go hands-off", "go hands-on" or the same in other words), pass it on when you next resume the Execution Agent. It holds the new value from then on.
 
 ## 2. Update The Verification Layer
@@ -73,7 +74,7 @@ GOALS:
 STEPS: 
 0. get the **path/s from the root folder of the project to the `plan` and or `tasks`** of the plan and or task that is being executed.
 1. **Create the Plan Branch first.** Spawn a fresh Execution Sub-agent (`cross-execute-sub-chef`) with `./playbooks/new-branch.md`, "Steps, For The Plan Branch", briefed as ["Handle An Unlabeled Entry"](#handle-an-unlabeled-entry) says. The layer is then built and committed on the Plan Branch, in its worktree, and the branch the user was on stays untouched. Keep the Plan Branch, its worktree and the branch it started from, from its report.
-2. Spawn a fresh Verification Handler (`cross-verification-chef`) to run the `/cross-verification` skill, and keep only the summary it returns. **Input the list of path/s identifyed in step 0 of this section, and the judge model, judge requirements and fix attempts from the Run Settings.** Also input the Plan Branch's worktree as the folder to build the layer in and commit it from. It commits the layer on the Plan Branch, so every worktree of the run holds it.
+2. Spawn a fresh Verification Handler (`cross-verification-chef`) to run the `/cross-verification` skill, and keep only the summary it returns. **Input the list of path/s identifyed in step 0 of this section, and the judge model and judge requirements from the Run Settings.** Also input the Plan Branch's worktree as the folder to build the layer in and commit it from. It commits the layer on the Plan Branch, so every worktree of the run holds it.
    Ask for `plan items only`: the plan's own `final verification` items that no Task covers, and the Builder Tests place. Each Task's Checks are written later, by its `checks` entry (step 3.1.5), so no Task's Checks exist on the Plan Branch before that entry.
    Also ask it to fold test code in PRs: the two `.gitattributes` lines for the verification home and the Builder Tests place, each only if missing, in their own commit on the Plan Branch (`../../agents/cross-verification-chef/AGENT.md`, "Fold test code in PRs").
 3. Write `plan/plan-<id>/verification-layer-paths.txt` from the paths the Verification Handler returned: one path per line, relative to the project root, for the verification home, the Evidence folder, the Coverage Map, the verify skill and any Check outside the verification home. Add one line `command: <command>` for every command in the Coverage Map that runs Checks. In a one-set project (its verification home has `coverage/layer.md`), list `coverage/`, every Area folder and every Check file that the Layer File's `List all` reports outside them, with the verification home's other paths, and add a `command:` line for the Layer File's `Run all` and `List all`, for `check-coverage-maps`, and for every command that `check-coverage-maps <verification home> --task <task id>` prints for each Task. Add one line `builder-tests: <command>` from the `builder-tests:` line of the Verification Handler's summary. The hook `agents/hooks/guard-verification-layer.py` reads this file.
@@ -180,9 +181,9 @@ STEPS, for the Execution Agent:
    * The **When A Plan Finishes** entry of a one-set project: spawn the fresh Verification Handler it names, with its brief.
 3. **Record every report.** When an agent reports, set the status of its entries in the queue file, save its last verdict, and add its notes and the choices it made to `road map evolution` as dated lines.
    A report that says its Task was split (`playbooks/task-decompose.md`, "Changing The List"): write the split into `road map evolution` and the entry's `covers` text, as parts `a` and `b`. Never add a Task to the Road Map.
-   On `handover`, keep the entry `running`, save its verdict, and start a fresh Execution Sub-agent with the brief of `handle-task.md` step 1 plus the Handover block. Add `<date> · T<n> handed over after <item> at <commit>` to `road map evolution`. A handover is never a failure and never a `needs-human`. (`principle-use-helpers-on-purpose`)
-4. **Handle a question for the user.** When a report is `needs-human`, mark the entry `needs-human` and write its record in a `## Needs human` section under the table (format below). Keep starting every entry that does not wait for it. Once nothing else can start and nothing is running, finish with one report to the main agent that lists every record. The main agent shows the records to the user and asks what they want to do, without offering fixed options. When it resumes you with the answers, act on each one:
-   * Guidance for the work: resume the same Execution Sub-agent with the answer, and mark the entry `running`. It gets a new set of fix attempts.
+   On `handover`, keep the entry `running`, save its verdict, and start a fresh Execution Sub-agent with the brief of `handle-task.md` step 1 plus the Handover block. A `failed fix` handover is handled the same way. Add `<date> · T<n> handed over after <item> at <commit>` to `road map evolution`. A handover is never a failure and never a `needs-human`. (`principle-use-helpers-on-purpose`)
+4. **Handle a question for the user.** When a report is `needs-human`, mark the entry `needs-human` and write its record in a `## Needs human` section under the table (format below) as soon as the report arrives, numbered `Q1`, `Q2`, … in the order written. The main agent shows it to the user right away (`tools/run-questions`, step 1.4). Keep starting every entry that does not wait for it. Once nothing else can start and nothing is running, finish with one report to the main agent that lists every record. The main agent asks the user what they want to do, without offering fixed options. When it passes you the answers, with SendMessage or by resuming you, add `- **Answer:** <the answer, word for word>` to each record, and act on each one:
+   * Guidance for the work: start a fresh Execution Sub-agent with the brief of `handle-task.md` step 1, the record, the answer and the Tried List, and mark the entry `running`. (`principle-maker-never-has-the-last-word`)
    * An event on a PR of the run, from the PR Watcher: follow `playbooks/pr-events.md`, "A Change Is Asked For" for a comment, a review or a push by someone else, and "Main Moves While The Plan PR Waits" when the branch the run started from moved.
    * A Task's PR, with `Mode` set to `Hands-on`: its record says "review the PR at <link>". Look at each such PR (`gh pr view <link> --json state`). If the user merged it, follow "After The User Merges Task PRs" in `./playbooks/handle-verification.md`. If the user left comments on it, or asked the run to merge it, spawn a fresh Execution Sub-agent with `./playbooks/handle-task.md` step 7, the PR link and the Task's paths, and mark the entry `running`.
    * The user switched `Mode`: hold the new value from then on. Switching to `Hands-off` also merges, for the user, every Task PR that waits and has no change request still open: for each, spawn a fresh Execution Sub-agent with `./playbooks/handle-task.md` step 7.3, the PR link and the Task's paths, and mark the entry `running`. Switching to `Hands-on` leaves merged PRs as they are.
@@ -196,22 +197,27 @@ STEPS, for the Execution Agent:
    * A problem never adds a Queue Entry. The entry that met it stays `running` while it is fixed, always with the same steps (`playbooks/bug-fix.md`).
    * Inside a `task` or `plan` entry, the Execution Sub-agent handles it itself (see `handle-task.md`) and only reports the outcome.
    * In a `verification` entry run by `judge`, follow the fix loop in `handle-verification.md`.
-   * When the fix attempts in the Run Settings run out, or a verdict says a Check contradicts the plan, the entry becomes `needs-human` (step 4).
+   * When a builder reports a Dead End or proof that it cannot be done, or a verdict says a Check contradicts the plan, the entry becomes `needs-human` (step 4).
    * An agent that cannot run at all (it crashes, or its branch cannot be created) is retried once with a fresh agent. If that fails too, the entry is `failed`, and every entry that waits for it is `skipped`.
 6. **Repeat** steps 1 to 5 until no entry is `pending` or `running`, then go on to step 4.
 
 A `## Needs human` record has this form:
 
 ```md
-### T2 · Task 7.2
+### Q<k> · T2 · Task 7.2 · <dead end | can't be done | major change | can't be undone | older behavior | your choice>
 - **Actionable Item:** <the item that is stuck, or "none" for a verification entry>
-- **Failed requirement:** <the `final verification` item>
-- **What the judge observed:** <from the last verdict>
-- **What was tried:** <one line per attempt, with its result>
+- **Failed requirement:** <the `final verification` item, or "none">
+- **What the judge observed:** <from the last verdict, or "none">
+- **What was tried:** <the Tried List, every line>
+- **Why it is stuck:** <the other way it was planned and why that failed too; the proof that it cannot be done; what is fixed and in the way; or why the choice is yours>
 - **What the sub-agent thinks is wrong:** <its diagnosis>
 - **What it needs from the user:** <the decision or information>
+- **Recommendation:** <the pick a top professional would make, and why, or "none">
 - **Picture:** <a small diagram of where it is stuck: the part, what was expected, what happens>
+- **Answer:** <added once the user answers: their answer, word for word>
 ```
+
+`k` counts from 1 in the order written. A record is never removed, and a record already shown is never shown again, even after a fresh Execution Agent takes over: the main agent keeps the highest `Q` number shown.
 
 When a record is about a file outside the entry's file scope, look for that file in the Road Map file scopes and `file-scopes/` of every other plan being built, as `../cross-plan/plans-that-wait.md` defines it. If one holds the file, **What it needs from the user** names that plan and says the entry can go on only once that plan is done. Every entry that does not wait for it keeps building.
 
@@ -263,7 +269,7 @@ Every unlabeled entry is carried out by a fresh Execution Sub-agent (`cross-exec
 * **Creating the plan branch** (step 2, before the queue exists): the sub-agent runs `./playbooks/new-branch.md` for the plan branch.
 * **Shipping the run:** the sub-agent runs `./playbooks/shipping.md`. The brief also holds the plan branch, the branch it started from, the `Mode` from the Run Settings, and the path to the last verdict of the final verification.
   Before you start it, set the plan and every Task of the run whose entry is `done` to `done` in the plan and Sub-plan files, and write the closing line of step 4.3: the sub-agent puts them in the Plan PR's last commit (`./playbooks/shipping.md` step 1.0).
-  It also holds the fix attempts from the Run Settings and the path to `plan/plan-<id>/prs/`, where every Task's description is saved, so it can write the tour. Save the Plan PR's description it reports as `plan/plan-<id>/prs/<plan id>.md`, and its `pr-review.md` as `plan/plan-<id>/verdicts/pr-<plan id>.md`, copied with `cp -p`.
+  It also holds the path to `plan/plan-<id>/prs/`, where every Task's description is saved, so it can write the tour. Save the Plan PR's description it reports as `plan/plan-<id>/prs/<plan id>.md`, and its `pr-review.md` as `plan/plan-<id>/verdicts/pr-<plan id>.md`, copied with `cp -p`.
 * **Any other git action:** the sub-agent runs the git playbook that fits it.
 * **Anything else**, such as a code change that belongs to no Task: run `./playbooks/handle-task.md` exactly as for a `task` entry, with the entry's `covers` text as the sub-agent's instructions in place of a Sub-plan, and its branch named `cross/plan-<id>-e<n>`.
 

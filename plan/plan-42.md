@@ -1,6 +1,6 @@
 # Plan: Builds that solve problems
 
-**id:** 42  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 42  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 

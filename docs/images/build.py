@@ -325,7 +325,7 @@ def run():
     d.n("t2", 3, 1, "step", "Task 7.2\nbuilt on its own branch").n("j2", 4, 1, "judge", "Judge").n("m2", 5, 1, "end", "merged")
     d.n("t3", 2, 2, "step", "Task 7.3\nwaited for both").n("j3", 3, 2, "judge", "Judge").n("m3", 4, 2, "end", "merged")
     d.n("fj", 5, 2, "judge", "Final Judge\nevery Check").n("pr", 5, 3, "you", "One pull request")
-    d.n("ask", 3, 3, "stop", "Out of fix attempts: asks you")
+    d.n("ask", 3, 3, "stop", "At a dead end: asks you")
     d.e("pb", "ck").e("ck", "q")
     d.e("q", "t1", route="vhv", dxa=-16).e("q", "t2", route="vhv", dxa=16)
     for t, j, m in (("t1", "j1", "m1"), ("t2", "j2", "m2"), ("t3", "j3", "m3")):
@@ -349,7 +349,7 @@ def asks_when():
 
 def answers():
     d = Diagram("answers", cw=250, ch=54, nw=232, nh=40, size=11.5)
-    rows = [("Here is how to do it", "The same Sub-agent resumes, with fresh fix attempts", None),
+    rows = [("Here is how to do it", "A fresh Sub-agent continues, with what was tried", None),
             ("I fixed it myself", None, "A fresh Judge verifies the entry"),
             ("That Check is wrong", "A Verification Handler changes that one Check", "A fresh Judge verifies the entry"),
             ("Drop this entry", "Skipped, with every entry that waits for it", None),

@@ -6,7 +6,6 @@ The plan says what to build. How a run behaves is chosen when it starts and belo
 | Setting | Default | In short |
 |---|---|---|
 | Parallel entries | 2 | How many Tasks run at once. You are always asked. |
-| Fix attempts | 3 | Fixes per verification point before it stops for you. |
 | Undecided choices | `hands-off` | What happens when the plan leaves something open. |
 | Mode | `Hands-on` | `Hands-on`: you merge each Task's pull request. `Hands-off`: each is merged for you. Only you merge the Plan PR, in both modes. |
 | Models | `opus`, effort `medium` | One setting per kind of agent. |

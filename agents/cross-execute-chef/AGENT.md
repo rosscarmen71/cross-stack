@@ -43,7 +43,6 @@ Every run starts from these defaults. The brief you were spawned with lists any 
 | Model: judges | `opus`, effort `medium` | Set in `cross-judge-chef`. |
 | Model: Verification Handlers | `opus`, effort `medium` | Set in `cross-verification-chef`. |
 | Judge requirements | none | Extra instructions given to every judge. |
-| Fix attempts | 3 | How many fixes, each followed by a new judge, one verification point gets in total, whatever problems its verdicts report, before its entry becomes `needs-human`. No attempt may repeat an earlier one. |
 | Undecided choices | `hands-off` | Covers every choice the plan leaves open, and anything the work needs that the plan's `Permissions` do not mention. `hands-off`: pick the option closest to the plan and Sub-plans, and note the choice for `road map evolution`. Other value: `hands-on` (report `needs-human`). A file outside an entry's file scope, or anything that breaks a line of `Permissions`, is `needs-human` with either value. |
 | Mode | `Hands-on` | Who merges each Task PR. `Hands-on`: the user merges each Task PR; the run keeps building meanwhile. Other value: `Hands-off` (each Task PR, fix PR and small PR into the Plan Branch is merged for the user once the PR Review says `ok`). In both modes only the user merges the Plan PR, and no setting changes that (ADR 0039). |
 | Shipping cadence | one PR at the end | Carried out by `playbooks/shipping.md`. |

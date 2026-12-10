@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Report the questions a run has written for the user that have not been shown yet.
+
+    run-questions check 7 --after 2    print every unanswered record Q3, Q4, ... of plan 7
+    run-questions wait 7 --after 2     check every 10 seconds, and end on the first check that finds one
+
+Run it from the project root. The queue file is `plan/plan-<id>/execution-queue.md`. A record starts at a
+heading `### Q<k> · ` under `## Needs human`, and is answered once it has a line `- **Answer:**`. `--after k`
+skips records numbered `k` or lower: the main agent passes the highest number it has shown.
+
+Exit codes. check: 0 records printed, 1 nothing new, 2 bad argument or no queue file. wait: 0 records printed,
+2 bad argument or no queue file, 3 no entry is `pending`, `running` or `needs-human` any more.
+
+It only reads: it never writes a file. Python 3 standard library only.
+"""
+
+import argparse
+import re
+import sys
+import time
+from pathlib import Path
+
+HEADING = re.compile(r"^### Q(\d+) · ")
+SECTION = re.compile(r"^## ")
+ANSWER = re.compile(r"^- \*\*Answer:\*\*")
+OPEN_STATUS = {"pending", "running", "needs-human"}
+
+
+def fail(message):
+    print("run-questions: " + message, file=sys.stderr)
+    sys.exit(2)
+
+
+def records(text):
+    found, current, inside = [], None, False
+    for line in text.splitlines():
+        if line.strip() == "## Needs human":
+            inside = True
+            continue
+        if inside and SECTION.match(line):
+            inside = False
+        match = HEADING.match(line) if inside else None
+        if match:
+            current = {"number": int(match.group(1)), "lines": [line], "answered": False}
+            found.append(current)
+        elif current is not None and inside:
+            current["lines"].append(line)
+            if ANSWER.match(line):
+                current["answered"] = True
+    return found
+
+
+def new_records(path, after):
+    return [r for r in records(path.read_text()) if r["number"] > after and not r["answered"]]
+
+
+def entries_open(text):
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 7 and re.fullmatch(r"[A-Z]\d+", cells[0]) and cells[-1].strip("`") in OPEN_STATUS:
+            return True
+    return False
+
+
+def show(found):
+    print("\n\n".join("\n".join(r["lines"]).rstrip() for r in found))
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="run-questions", description=__doc__.split("\n")[0])
+    parser.add_argument("command", choices=("check", "wait"))
+    parser.add_argument("plan", type=int, help="the plan id")
+    parser.add_argument("--after", type=int, required=True, help="the highest record number already shown")
+    args = parser.parse_args()
+    path = Path.cwd() / "plan" / ("plan-%d" % args.plan) / "execution-queue.md"
+    if not path.is_file():
+        fail("no queue file at %s" % path)
+    while True:
+        found = new_records(path, args.after)
+        if found:
+            show(found)
+            return 0
+        if args.command == "check":
+            return 1
+        if not entries_open(path.read_text()):
+            return 3
+        time.sleep(10)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except Exception as error:
+        fail(str(error))
