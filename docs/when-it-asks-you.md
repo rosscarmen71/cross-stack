@@ -11,7 +11,8 @@ Planning is a conversation, so `/cross-plan` asks you things all the time. `/cro
 | How many entries may run at once? | Always asked. The default is 2. |
 | Change any other Run Setting? | Asked once. The settings are listed in [execution settings](execution-settings.md). |
 | Is this the right plan, with these Tasks? | If you picked only some Tasks, you are also told which unfinished Tasks will run because yours depend on them. That part is a notice, not a question. |
-| Commit, stash or cancel? | Only if the folder has uncommitted changes outside `plan/`. |
+
+You are not asked about uncommitted changes in your folder. The build starts from the latest main on GitHub, so one line tells you they stay in your folder and are not part of it.
 
 ## During the run
 
@@ -28,7 +29,7 @@ The run stops for you only in the situations below. Entries that do not wait for
 | A Task can no longer be built as written, because the code it names was removed or rewritten | always |
 | A change to a Check would weaken it | always |
 | The plan leaves a choice open, such as adding a library | only with `Undecided choices` set to `hands-on` |
-| A Task passed and you merge its pull request yourself | when `Task merge approval` is set to `hands-on` |
+| A Task passed and you merge its pull request yourself | when `Mode` is set to `Hands-on` |
 
 One case is reported but not asked: an agent that cannot run at all is retried once with a fresh agent. If that fails too, its entry is marked `failed`, everything that waits for it is `skipped`, and the final report says so.
 
@@ -52,7 +53,7 @@ You answer in your own words. No fixed options are offered. Your answer is treat
 
 ### When a Task's pull request waits for you
 
-Every Task that works opens its own pull request, in both modes. With `Task merge approval` set to `hands-off` it is merged right away and stays on GitHub for you to look back at. With `hands-on` it waits for you: the message says "review the PR at" with a link. On GitHub you can:
+Every Task that works opens its own pull request, in both modes. With `Mode` set to `Hands-off` it is merged right away and stays on GitHub for you to look back at. With `Hands-on` it waits for you: the message says "review the PR at" with a link. On GitHub you can:
 
 ![What happens when you merge, comment on, or ask the run to merge a Task's pull request](images/task-pr.svg)
 
@@ -68,20 +69,22 @@ Merge with a merge commit, never a squash, so every verified commit is kept.
 
 ## After the run
 
-You receive the final report and are asked whether you approve the result.
+You receive the final report. It asks you nothing, and ends with "Merge the Plan PR when you are happy with it. Merging it is your yes, and marks plan `<id>` done."
 
-- **Yes:** finished Tasks are set to `done`, and the plan too if every Task is. With the default settings you then merge the pull request yourself.
-- **No:** your reasons are logged in the plan and everything stays `in progress`.
+- **Happy with it:** merge the Plan PR on GitHub, or say "merge it" in the chat while it is open. Merging it is your approval: the plan and its finished Tasks are already marked `done` inside it. If the Plan PR changed after you said "merge it", nothing is merged and you are asked again.
+- **Not happy:** leave it unmerged and say what is wrong. The plan stays `in progress` until you merge it.
+
+Nothing merges the Plan PR for you, in any mode, and a guard stops any agent of the run that tries.
 
 ## Hands-off and hands-on
 
-Three Run Settings decide how often you are asked. You choose them before the run starts.
+Two Run Settings decide how often you are asked. You choose them before the run starts.
+You can switch `Mode` at any time by saying so in the chat, such as "go hands-off". Switching to `Hands-off` also merges the Task pull requests waiting for you that have no change request open.
 
 | Setting | Default | With `hands-off` | With `hands-on` |
 |---|---|---|---|
 | Undecided choices | `hands-off` | The agent picks the option closest to the plan and lists the choice in its report | It stops and asks you |
-| Task merge approval | `hands-off` | A Task that passes its verification opens its pull request, which is merged into the Plan Branch right away | Each Task's pull request waits for you |
-| Plan merge approval | `hands-on` | The final pull request is merged once the final verification passes | You merge the final pull request |
+| Mode | `Hands-on` | A Task that passes its verification opens its pull request, which is merged into the Plan Branch for you once its PR Review says ok | Each Task's pull request waits for you |
 
 What a run looks like from your seat at each extreme:
 
@@ -89,7 +92,7 @@ What a run looks like from your seat at each extreme:
 |---|---|---|
 | Start the run | Start the run | Start the run |
 | Answer only if it is truly stuck | Answer only if it is truly stuck | Decide every open choice |
-| Look back at one merged pull request per Task, if you like | Look back at one merged pull request per Task, if you like | Review and merge one pull request per Task |
-| Read the report. The pull request is already merged | Read the report, approve, merge one pull request | Read the report, approve, merge the final pull request |
+| Look back at one merged pull request per Task, if you like | Review and merge one pull request per Task | Review and merge one pull request per Task |
+| Read the report, merge the Plan PR | Read the report, merge the Plan PR | Read the report, merge the Plan PR |
 
 No setting lets a run edit a file outside a Task's file scope or break a line of `Permissions`. Those always stop for you.
