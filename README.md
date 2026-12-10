@@ -102,6 +102,7 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
 ├── docs/                           the guides and diagrams, starting at workflow.md
 │   └── adr/                        six decision records: why it works this way
 ├── tools/
+│   ├── pr-watch                    what happened to a run's pull requests on GitHub, for /cross-execute
 │   ├── show-plan                   terminal command: a plan, its Sub-plans and all demos on one page
 │   └── show-prototype              terminal command: list saved prototypes and open one
 └── skills/
