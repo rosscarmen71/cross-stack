@@ -110,7 +110,8 @@ GROWS = {
 }
 
 # Places where the plan adds an item after the last one of a list ("gains one bullet"): only the old last item's final
-# full stop may become a semicolon, as the list's other items end; every other character of it stays held.
+# full stop may become a semicolon, as the list's other items end, and only when a new item of the same list follows
+# it at once; every other character of it stays held.
 ENDS = {
     "skills/cross-execute/SKILL.md": [r"^   \* the PR link, and whether it was merged"],   # step 4.4 gains a bullet
 }
@@ -150,22 +151,26 @@ def lost_in_order(held, new):
     """The lines of `held`, each a (line, grows) pair, that are not kept, in order, in `new`, using a longest common
     subsequence. A held line that grows is kept by a new line that holds it whole. A line of `new` that is None (inside
     a named block of the new file) keeps no held line. An empty result means every held line is still there."""
-    def same(old, line):
+    def same(old, j):
+        line = new[j]
         if line is None:
             return False
         if old[1] == "ends":
-            return old[0] == line or (old[0].endswith(".") and line == old[0][:-1] + ";")
+            item = re.match(r"^(\s*[*-] )", old[0])
+            after = new[j + 1] if j + 1 < len(new) else None
+            return old[0] == line or (old[0].endswith(".") and line == old[0][:-1] + ";" and item is not None
+                                      and after is not None and after.startswith(item.group(1)))
         return old[0] == line or (old[1] and old[0].strip() in line)
 
     rows, cols = len(held), len(new)
     best = [[0] * (cols + 1) for _ in range(rows + 1)]
     for i in range(rows - 1, -1, -1):
         for j in range(cols - 1, -1, -1):
-            best[i][j] = (best[i + 1][j + 1] + 1 if same(held[i], new[j])
+            best[i][j] = (best[i + 1][j + 1] + 1 if same(held[i], j)
                           else max(best[i + 1][j], best[i][j + 1]))
     lost, i, j = [], 0, 0
     while i < rows:
-        if j < cols and same(held[i], new[j]) and best[i][j] == best[i + 1][j + 1] + 1:
+        if j < cols and same(held[i], j) and best[i][j] == best[i + 1][j + 1] + 1:
             i, j = i + 1, j + 1
         elif j < cols and best[i][j + 1] >= best[i + 1][j]:
             j += 1

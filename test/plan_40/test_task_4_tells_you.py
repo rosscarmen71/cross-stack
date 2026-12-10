@@ -56,8 +56,84 @@ def masked(text):
 
 def said(text):
     """The sentences of `text`, each as (the sentence, the same sentence with its code spans masked)."""
+    return [(s, h) for s, h, _ in said_spans(text)]
+
+
+def said_spans(text):
+    """As `said`, with the spans of `text`: the token `C<i>` of a masked sentence stands for span i."""
     hidden, spans = masked(text)
-    return [(re.sub(r"`C(\d+)`", lambda m: spans[int(m.group(1))], s), s) for s in sentences(hidden)]
+    return [(re.sub(r"`C(\d+)`", lambda m: spans[int(m.group(1))], s), s, spans) for s in sentences(hidden)]
+
+
+def token(index):
+    """The regex of the masked token of span `index`, so a negator can be bound to a code span."""
+    return re.escape("`C%d`" % index)
+
+
+# A negator that negates proof ("could not prove", "no run proved", "cannot be proven") describes the suspicion, in a
+# clause of its own ("Any suspicion the checker could not prove is listed ..."), so it binds nothing in the main
+# clause. Only these few words may stand between it and the verb of proof.
+NEGATOR = r"(?:no|not|never|cannot|can't|can’t|couldn't|couldn’t|didn't|didn’t|nothing|nobody|none|without)"
+BETWEEN = (r"(?:the|a|any|one|run|runs|checker|judge|check|checks|try|tries|test|tests|it|they|could|can|did|does|do|"
+           r"was|were|is|are|be|been|being|ever|yet|fully)")
+PROOF = r"(?:prov(?:e|es|ed|en|ing)|confirm(?:s|ed)?|reach(?:es|ed)?|trigger(?:s|ed)?|settl(?:e|es|ed))"
+# Verbs that undo a rule without a negator ("... as `Not proven: ...`, is left out.").
+UNDO = (r"\b(left out|leaves? out|leaving out|dropped|drops?|kept out|keeps? out|removed|removes?|omitted|omits?|"
+        r"excluded|excludes?|deleted|deletes?|skipped|skips?|hidden|hides?|withheld|withholds?|stripped|struck)\b")
+# A negator on the sentence's own predicate ("..., is not shown.", "Suspicions never appear ...", "are not in ...");
+# "never a ticket" names what it is not, and a negated undoing verb ("never left out") keeps the rule.
+NEG_PRED = (r"(?i)\b(?:no|not|never|cannot|can't|can’t|isn't|aren't|doesn't|don't|won't|nor)\s+"
+            r"(?:(?:be|been|ever|also|always|yet|get|gets)\s+)?"
+            r"(?!(?:left|dropped|kept|removed|omitted|excluded|deleted|skipped|hidden|withheld|stripped|struck)\b)"
+            r"(?:\w+(?:ed|en|wn)|appears?|shows?|go|goes|lists?|holds?|carry|carries|says?|names?|puts?|adds?|gives?|"
+            r"keeps?|copy|copies|includes?|has|have|is|are|in|on|part|there|under|among|inside|within)\b")
+# What would move the opening line off its moment, before the Execution Agent starts (rule 1, spec Behavior 1).
+LATER = (r"(?i)\b(once|after|afterwards|when|whenever|later|finally|until|if|unless|at the end|as soon as|by the time|"
+         r"is over|has finished|finishes|is done|reports?|returns?)\b")
+REFER = r"(?i)\b(the|this|that|opening) line\b|\b(do|say|tell|give|show|write) (it|this|that)\b"
+# What would make a missing suspicion a sixth never-OK rule (rule 26).
+SIXTH = (r"(?i)\b(sixth|6th|six (never-OK |never OK )?rules?|rule (6|six)|(new|another|extra|added|additional|one more|"
+         r"further) (never-OK |never OK )?rule|(is|as) a (never-OK |never OK )?rule)\b|\b6 ·")
+
+
+def main_clause(hidden):
+    """`hidden` with each negator of proof set aside (see PROOF), so only the main clause's negators bind."""
+    return re.sub(r"(?i)\b%s\b(?=(?:\s+%s){0,2}\s+%s\b)" % (NEGATOR, BETWEEN, PROOF), "~", hidden)
+
+
+def template_part(text, name):
+    """The template's `## <name>` part, up to its next `##` heading outside a fenced example (the examples hold `##`
+    headings of their own), or None."""
+    lines, fence, start, end = (text or "").splitlines(), None, None, None
+    for at, line in enumerate(lines):
+        mark = re.match(r"^\s*(`{3,})(.*)$", line)
+        if mark and fence is None:
+            fence = mark.group(1)
+            continue
+        if mark and len(mark.group(1)) >= len(fence) and not mark.group(2).strip():
+            fence = None
+            continue
+        if fence is not None or not re.match(r"^#{1,2} ", line):
+            continue
+        if start is None and line == "## %s" % name:
+            start = at
+        elif start is not None:
+            end = at
+            break
+    return None if start is None else "\n".join(lines[start + 1:end])
+
+
+def unfenced(text):
+    """`text` without its fenced blocks, so only its prose is read."""
+    out, fence = [], None
+    for line in (text or "").splitlines():
+        mark = re.match(r"^\s*(`{3,})", line)
+        if mark and (fence is None or len(mark.group(1)) >= len(fence)):
+            fence = mark.group(1) if fence is None else None
+            continue
+        if fence is None:
+            out.append(line)
+    return "\n".join(out)
 
 
 def items(lines, start_regex):
@@ -79,18 +155,30 @@ def items(lines, start_regex):
 class Tells(Plan40Check):
     GROUP = "task-4"
 
-    def find(self, text, needles, what, where, denied=()):
+    def find(self, text, needles, what, where, denied=(), undone=False):
         """The first sentence of `text` that holds every regex in `needles` (read on the sentence with its code spans);
-        the Check fails, naming `what`, when none does, or when a negator binds any of `denied` (plain words, read on
-        the sentence with its code spans masked)."""
-        found = said(text)
-        hit = next(((s, m) for s, m in found if all(re.search(n, s) for n in needles)), None)
+        the Check fails, naming `what`, when none does, or when a negator of the main clause binds any of `denied`
+        (plain words, read on the sentence with its code spans masked) or a code span a needle matches. With `undone`,
+        it also fails when the sentence's own predicate is negated ("..., is not shown.") or an undoing verb no negator
+        binds ("left out", "dropped", "kept out", "removed", "omitted") stands in it."""
+        found = said_spans(text)
+        hit = next(((s, m, sp) for s, m, sp in found if all(re.search(n, s) for n in needles)), None)
         self.note("%-70s %s" % (what, ("found: %r" % hit[0]) if hit else "NOT FOUND"))
         self.assertIsNotNone(hit, "expected %s to say, in one sentence, %s; found none among: %r"
-                             % (where, what, [s for s, _ in found]))
-        sentence, hidden = hit
-        negated = [w for w in denied if bound(hidden, w)]
+                             % (where, what, [s for s, _, _ in found]))
+        sentence, hidden, spans = hit
+        main = main_clause(hidden)
+        held = [token(i) for i, span in enumerate(spans) if "`C%d`" % i in hidden and any(re.search(n, span)
+                                                                                         for n in needles)]
+        negated = [w for w in list(denied) + held if bound(main, w)]
         self.assertEqual(negated, [], "expected %s to say %s, found %r denied in: %r" % (where, what, negated, sentence))
+        if undone:
+            undoing = [m.group(0) for m in re.finditer(NEG_PRED, main)]
+            undoing += [m.group(0) for m in re.finditer(UNDO, main, re.I)
+                        if not bound(main, r"\b%s\b" % re.escape(m.group(0)))]
+            self.note("negated predicates or undoing verbs: %r" % undoing)
+            self.assertEqual(undoing, [], "expected %s to say %s, found it undone by %r in: %r"
+                             % (where, what, undoing, sentence))
         return sentence
 
     # Readers of each part.
@@ -112,36 +200,31 @@ class Tells(Plan40Check):
         return text[:at]
 
     def opening_sentence(self):
+        """The sentence that tells the opening line, before "Spawn `cross-execute-chef`", said at that moment: neither
+        it nor another sentence there about the line moves it to a later time or a condition ("Once the run is over,
+        tell the user ..."), since rule 1 and spec Behavior 1 have it said before the Execution Agent starts."""
         forms = "|".join(re.escape("`%s`" % f) for f in OPENING_FORMS)
-        return self.find(self.before_spawn(), [r"\b[Tt]ell the user\b", r"\bin one line\b", forms],
-                         "\"Tell the user, in one line: `%s`\", before \"Spawn `cross-execute-chef`\"" % OPENING,
-                         "step 1.4 of %s" % EXECUTE, denied=(r"\b[Tt]ell\b", r"\bone line\b"))
+        text = self.before_spawn()
+        sentence = self.find(text, [r"\b[Tt]ell the user\b", r"\bin one line\b", forms],
+                             "\"Tell the user, in one line: `%s`\", before \"Spawn `cross-execute-chef`\"" % OPENING,
+                             "step 1.4 of %s" % EXECUTE, denied=(r"\b[Tt]ell\b", r"\bone line\b"))
+        moved = [s for s, m in said(text) if (s == sentence or re.search(REFER, m) or "`Building plan" in s)
+                 and [w for w in re.findall(LATER, m) if not bound(m, r"\b%s\b" % re.escape(w[0] if isinstance(w, tuple)
+                                                                                      else w))]]
+        self.note("sentences before the spawn that tell the line at another moment: %r" % moved)
+        self.assertEqual(moved, [], "expected step 1.4 to tell the opening line before it starts the Execution Agent, "
+                         "with no later moment or condition, found: %r" % moved)
+        return sentence
 
     def opening_form(self):
         sentence = self.opening_sentence()
         return next(f for f in OPENING_FORMS if "`%s`" % f in sentence)
 
     def part(self, name):
-        """The template's `## <name>` part, up to its next `##` heading outside a fenced example (the examples hold
-        `##` headings of their own)."""
-        lines, fence, start, end = self.require(TEMPLATE).splitlines(), None, None, None
-        for at, line in enumerate(lines):
-            mark = re.match(r"^\s*(`{3,})(.*)$", line)
-            if mark and fence is None:
-                fence = mark.group(1)
-                continue
-            if mark and len(mark.group(1)) >= len(fence) and not mark.group(2).strip():
-                fence = None
-                continue
-            if fence is not None or not re.match(r"^#{1,2} ", line):
-                continue
-            if start is None and line == "## %s" % name:
-                start = at
-            elif start is not None:
-                end = at
-                break
-        self.assertIsNotNone(start, "expected `## %s` in %s, found none" % (name, TEMPLATE))
-        return "\n".join(lines[start + 1:end])
+        """The template's `## <name>` part (see `template_part`)."""
+        body = template_part(self.require(TEMPLATE), name)
+        self.assertIsNotNone(body, "expected `## %s` in %s, found none" % (name, TEMPLATE))
+        return body
 
     def bad_news_row(self, name):
         rows = [l for l in self.part(name).splitlines() if re.match(r"^\| `## Bad news` \|", l)]
@@ -282,7 +365,7 @@ class Template(Tells):
         self.find(cell, [r"\b[Ee]ach line of the last verdict's `Suspicions`,? as " + re.escape(NOT_PROVEN)],
                   "each line of the last verdict's `Suspicions`, as %s" % NOT_PROVEN,
                   "the `## Bad news` row of `## Task PR` in %s" % TEMPLATE,
-                  denied=(r"\bline\b", r"\blast verdict's\b", r"\bas\b"))
+                  denied=(r"\bline\b", r"\blast verdict's\b", r"\bas\b"), undone=True)
         self.keeps_first_and_only_if(cell, "Task PR")
 
     def test_task_pr_example_opens_with_bad_news_and_a_not_proven_bullet(self):
@@ -313,7 +396,8 @@ class Template(Tells):
                          + r"final check" + QUOTE],
                   "every `Not proven` line of the run, each with its Task PR link, or 'final check'",
                   "the `## Bad news` row of `## Plan PR` in %s" % TEMPLATE,
-                  denied=(r"\b[Ee]very\b", r"\bline of the run\b", r"\bTask PR link\b", r"\bfinal check\b"))
+                  denied=(r"\b[Ee]very\b", r"\bline of the run\b", r"\bTask PR link\b", r"\bfinal check\b"),
+                  undone=True)
         self.keeps_first_and_only_if(cell, "Plan PR")
 
     def test_guard_the_five_never_ok_rules_do_not_change(self):
@@ -336,6 +420,25 @@ class Template(Tells):
                 self.fail("expected %r still in %s" % (start, rel))
             self.note("%s, from %s: %d lines then, %d now" % (rel, start, len(old), len(new)))
             self.assertEqual(new, old, "expected the five never-OK rules of %s unchanged, word for word" % rel)
+        with open(os.path.join(BASELINE, JUDGE), encoding="utf-8") as handle:
+            old_review = section(handle.read(), r"^Reviewing A PR$", 2) or ""
+        with open(os.path.join(BASELINE, TEMPLATE), encoding="utf-8") as handle:
+            old_never = template_part(handle.read(), "Never OK") or ""
+        sixth = []
+        for where, old, new in (("\"Reviewing A PR\" of %s" % JUDGE, old_review, self.review()),
+                                ("`## Never OK` of %s" % TEMPLATE, old_never, self.part("Never OK"))):
+            old_lines, old_sentences = set(old.splitlines()), {s for s, _ in said(old)}
+            for line in new.splitlines():
+                if line not in old_lines and re.match(r"^\s*([6-9]|\d\d)\. ", line):
+                    sixth.append("%s: %s" % (where, line.strip()))
+            for sentence, hidden in said(new):
+                if sentence in old_sentences:
+                    continue
+                if re.search(SIXTH, hidden) or (re.search(r"(?i)\bnever[- ]OK\b", hidden) and not re.search(
+                        r"(?i)\bfive never[- ]OK rules (do not|don't|never) change\b", hidden)):
+                    sixth.append("%s: %s" % (where, sentence))
+        self.note("new sentences or numbered lines that add a never-OK rule: %r" % sixth)
+        self.assertEqual(sixth, [], "expected no sixth never-OK rule beside the five (rule 26), found: %r" % sixth)
 
     def test_guard_a_suspicion_is_never_a_ticket(self):
         """Rule 24 ("It is never a ticket"), Sub-plan Out of scope and How out of scope (guard): no sentence of the five
@@ -373,9 +476,24 @@ class Review(Tells):
         step = items(lines, r"^4\. \*\*Reply\*\*")
         self.assertIsNotNone(step, "expected step 4 `**Reply**` of \"Reviewing A PR\" in %s" % JUDGE)
         self.save("reply-step.md", step)
-        if "nothing else" in flat(step):
-            self.assertIn("missing suspicion: <line>", step, "expected step 4 of \"Reviewing A PR\", whose reply allows "
-                          "nothing else, to let a send back hold `missing suspicion: <line>`, found: %r" % step)
+        if "nothing else" not in flat(step):
+            return
+        said_it, denied = [], []
+        for sentence, hidden, spans in said_spans(unfenced(step)):
+            main = main_clause(hidden)
+            for i, span in enumerate(spans):
+                if "`C%d`" % i not in hidden or "missing suspicion: <line>" not in span:
+                    continue
+                clause = next(c for c in re.split(r"[,:;—–]", main) if "`C%d`" % i in c)
+                before = re.findall(r"[\w'’-]+", clause[:clause.index("`C%d`" % i)].replace("`", ""))
+                undone = re.search(UNDO + r"(\s+\w+){0,2}\s*$", " ".join(before), re.I)
+                (denied if bound(main, token(i)) or undone else said_it).append(sentence)
+        self.note("sentences of step 4 letting a send back hold it: %r\nsentences denying it: %r" % (said_it, denied))
+        self.assertEqual(denied, [], "expected step 4 of \"Reviewing A PR\" never to deny that a send back holds "
+                         "`missing suspicion: <line>`, found: %r" % denied)
+        self.assertTrue(said_it, "expected step 4 of \"Reviewing A PR\", whose reply allows nothing else, to let a "
+                        "send back hold `missing suspicion: <line>`, in a sentence (its example alone is not the rule), "
+                        "found: %r" % step)
 
 
 class ShippingAndReport(Tells):
@@ -425,7 +543,8 @@ class ShippingAndReport(Tells):
         self.find(near, [r"(?i)\bsuspicions?\b", r"Bad news|Not proven", r"(?i)\bpull requests?\b|\bPRs?\b"],
                   "where suspicions appear: in the pull requests' `## Bad news`", "`## After the run` of %s, by the "
                   "final report" % GUIDE, denied=(r"\bpull requests?\b|\bPRs?\b", r"\bsuspicions?\b",
-                                                      r"\b(appears?|are|is|shows?|listed|lists?|says?)\b"))
+                                                      r"\b(appears?|are|is|shows?|listed|lists?|says?)\b"),
+                  undone=True)
 
 
 class Slides(Tells):
