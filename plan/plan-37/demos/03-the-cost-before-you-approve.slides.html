@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The cost before you approve: how many skill runs a plan needs</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#f7f7f5; font:17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color:#1d1d1f; }
+  .slide { display:none; min-height:100vh; padding:48px 64px 72px; }
+  .slide.on { display:block; }
+  h1 { font-size:30px; margin:0 0 16px; }
+  h2 { font-size:24px; margin:0 0 14px; }
+  .num { position:fixed; bottom:18px; right:28px; color:#6b6b70; font-size:14px; }
+  .hint { position:fixed; bottom:18px; left:28px; color:#9a9aa0; font-size:13px; }
+  .row { display:flex; gap:28px; align-items:flex-start; }
+  .col { flex:1; }
+  .doc { background:#fff; border:1px solid #e3e3e0; border-radius:10px; padding:16px 20px; font-size:15px; }
+  .doc h3 { margin:12px 0 6px; font-size:15px; }
+  .doc .dim { color:#9a9aa0; }
+  .new { background:#e8f6ec; border-left:4px solid #1f7a3d; padding:8px 12px; border-radius:6px; }
+  .old { background:#fde8e6; border-left:4px solid #b42318; padding:8px 12px; border-radius:6px; }
+  table { border-collapse:collapse; font-size:15px; }
+  th, td { padding:6px 10px; border-bottom:1px solid #e3e3e0; text-align:left; }
+  th { color:#6b6b70; font-size:13px; }
+  .chat { background:#fff; border:1px solid #e3e3e0; border-radius:10px; padding:14px 18px; max-width:760px; }
+  .chat .who { font-size:12px; color:#6b6b70; font-weight:600; }
+  .big { font-size:44px; font-weight:700; }
+  .box { display:inline-block; border:2px solid #3557c9; border-radius:8px; padding:8px 14px; margin:4px; background:#fff; }
+  .arrow { font-size:24px; color:#6b6b70; margin:0 6px; }
+  ul.done li { margin:6px 0; }
+  code { background:#f2f4fb; padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <h1>You see what the tests of a skill will cost before you say yes</h1>
+  <p>When a plan changes how a skill behaves, the skill has to be run for real to test it: 3 requests, each judged by two judges. Those runs cost time and usage.</p>
+  <p>From now on, <code>/cross-plan</code> counts them and writes the count into the plan, in its own <b>Skill Runs</b> part, and says the number again when it asks for your final yes.</p>
+  <div class="row" style="margin-top:28px">
+    <div class="box">plan names a skill's behavior</div><span class="arrow">→</span>
+    <div class="box">Skill Runs part: runs per skill</div><span class="arrow">→</span>
+    <div class="box">"Testing it needs 13 skill runs…" before approval</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Before: the cost is hidden</h2>
+  <div class="row">
+    <div class="col doc">
+      <b>Plan 41: A calmer /grill-what</b>
+      <h3>Final Verification</h3>
+      <div>- /grill-what asks what every vague word means.</div>
+      <div>- /grill-what never asks how.</div>
+      <div>- /cross-plan offers /cross-design for a big choice.</div>
+      <h3>How</h3><div class="dim">…</div>
+      <h3>Road Map</h3><div class="dim">…</div>
+    </div>
+    <div class="col">
+      <div class="old">Nothing says these items need real runs of <code>/grill-what</code> and <code>/cross-plan</code>. You find out during the build, or the runs are quietly skipped, as happened in plans 22 and 23.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>After: a Skill Runs part, right after Final Verification</h2>
+  <div class="row">
+    <div class="col doc">
+      <b>Plan 41: A calmer /grill-what</b>
+      <h3>Final Verification</h3>
+      <div>- /grill-what asks what every vague word means. <i>(skill run: /grill-what)</i></div>
+      <div>- <b>Non-negotiable 1</b> · /grill-what never asks how. <i>(skill run: /grill-what)</i></div>
+      <div>- /cross-plan offers /cross-design for a big choice. <i>(skill run: /cross-plan)</i></div>
+      <div class="new" style="margin-top:12px">
+        <b>Skill Runs</b>
+        <table>
+          <tr><th>Skill</th><th>Requests</th><th>Before the build</th><th>After the build</th><th>Breaking a Non-negotiable</th><th>Runs</th><th>Judge answers</th></tr>
+          <tr><td>/grill-what</td><td>normal, hard, hold back</td><td>3</td><td>3</td><td>1</td><td>7</td><td>14</td></tr>
+          <tr><td>/cross-plan</td><td>normal, hard, hold back</td><td>3</td><td>3</td><td>0</td><td>6</td><td>12</td></tr>
+          <tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td><b>13</b></td><td><b>26</b></td></tr>
+        </table>
+        <div style="margin-top:6px">Each request that fails adds 5 runs once the skill is fixed. Results still current from an earlier build are reused and cost nothing.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>How the number is made</h2>
+  <table>
+    <tr><th>Rule</th><th>Why</th></tr>
+    <tr><td>Every skill whose behavior an item checks needs <b>3 runs</b>: a normal, a hard and a hold-back request.</td><td>Decided in ticket 43.</td></tr>
+    <tr><td>All the items about one skill <b>share</b> those 3 runs.</td><td>Every Check reads the same 3 Saved Results.</td></tr>
+    <tr><td>A skill that exists today also runs its 3 requests <b>before the build</b>.</td><td>Every new Check must fail first, for the right reason. A skill that doesn't exist yet fails for free.</td></tr>
+    <tr><td>Each Non-negotiable checked by a skill run adds <b>1 run</b>: the judge breaks it on purpose and reruns the one request that shows it best.</td><td>Breaking Non-negotiables on purpose, from plan 34.</td></tr>
+    <tr><td>Each run gets <b>2 judge answers</b>, from two models.</td><td>Judging costs usage too.</td></tr>
+    <tr><td>A failed request adds <b>5 runs</b>: 3 in a row for it, 1 each for the other two.</td><td>The fix changes the skill, so all 3 run again.</td></tr>
+    <tr><td>A skill that is only read, never run (its text checked), needs <b>0 runs</b>.</td><td>Ordinary Checks cover text.</td></tr>
+    <tr><td>A plan with no such item writes <b>"Skill Runs: none"</b>.</td><td>So "none" is a decision, not a gap.</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>Said again when you approve</h2>
+  <div class="chat">
+    <div class="who">/cross-plan</div>
+    <p>Do you approve the whole plan? <b>Before you do:</b> testing it needs <b>13 skill runs</b> (7 of <code>/grill-what</code>, 6 of <code>/cross-plan</code>) and <b>26 judge answers</b>, plus 5 runs for each request that fails and is fixed. You will read every new result beside the judges' answers before the build is done.</p>
+  </div>
+  <p style="margin-top:20px">A plan with no skill runs says nothing extra here.</p>
+</section>
+
+<section class="slide">
+  <h2>What done looks like</h2>
+  <ul class="done">
+    <li>Every plan <code>/cross-plan</code> writes has a <b>Skill Runs</b> part: a table, or "none".</li>
+    <li>Every Final Verification item checked by running a skill is marked <i>(skill run: /name)</i>.</li>
+    <li>The count follows the rules on slide 4, and the final approval question repeats it when it is not none.</li>
+    <li><code>docs/plan-files.md</code> explains the part in one short paragraph.</li>
+  </ul>
+</section>
+
+<div class="num" id="num"></div>
+<div class="hint">← → to move</div>
+<script>
+const S = [...document.querySelectorAll('.slide')]; let i = 0;
+function show(){ S.forEach((s,k) => s.classList.toggle('on', k===i)); document.getElementById('num').textContent = (i+1) + ' / ' + S.length; }
+document.addEventListener('keydown', e => { if (e.key==='ArrowRight') i = Math.min(S.length-1, i+1); if (e.key==='ArrowLeft') i = Math.max(0, i-1); show(); });
+document.addEventListener('click', () => { i = (i+1) % S.length; show(); });
+show();
+</script>
+</body>
+</html>

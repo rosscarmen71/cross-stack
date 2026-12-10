@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sketch 01 · What takes the place of poteto-mode's four helpers</title>
+<style>
+  body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#1f2328;background:#f6f8fa}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:#59636e;margin:0 0 20px}
+  .q{background:#fff;border:1px solid #d1d9e0;border-radius:10px;padding:16px 20px;margin-bottom:20px}
+  .q h2{font-size:17px;margin:0 0 6px}
+  .q p.what{margin:0 0 12px;color:#59636e}
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .opt{border:1px solid #d1d9e0;border-radius:8px;padding:12px;background:#fff}
+  .opt.pick{border:2px solid #1f883d;background:#f0fff4}
+  .opt h3{font-size:15px;margin:0 0 6px}
+  .opt .tag{display:inline-block;font-size:12px;border-radius:2em;padding:1px 8px;background:#1f883d;color:#fff;margin-left:6px}
+  .opt ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+  .story{font-size:14px;background:#fff8c5;border-radius:6px;padding:8px 10px;margin-top:8px}
+  .note{font-size:13px;color:#59636e;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>What takes the place of poteto-mode's four helpers?</h1>
+<p class="sub">poteto-mode leans on four helpers this stack does not have. For each, three ways, and the one picked (green). Picked on the user's yes in advance. A sketch: it shows options, it is not a demo of the final state.</p>
+
+<div class="q">
+<h2>1 · <code>poteto-agent</code>: the helper that writes code for a job</h2>
+<p class="what">What you notice: whether a helper working on your job can ever merge, push to main or quietly edit a test.</p>
+<div class="opts">
+  <div class="opt pick"><h3>A · A new helper, <code>cross-mode-chef</code><span class="tag">picked</span></h3>
+    <ul><li>Reads /cross-mode's rules before it starts, as poteto-agent reads poteto-mode's.</li><li>Carries the hook that refuses merging and pushing to main.</li><li>Works only in the job's own copy of the project.</li></ul>
+    <div class="story">You ask for a fix. The chat hands the hard part to a helper. The helper tries <code>gh pr merge</code>: refused. Only you merge.</div></div>
+  <div class="opt"><h3>B · Claude Code's general helper</h3>
+    <ul><li>What the pstack adapter maps poteto-agent to today.</li><li>Nothing stops it merging or pushing: rules in words only.</li></ul>
+    <div class="story">Same fix. The helper works, but only its brief tells it not to merge.</div></div>
+  <div class="opt"><h3>C · No helpers: the chat does everything</h3>
+    <ul><li>Simplest.</li><li>Breaks "use helpers on purpose" for big jobs, and fills the chat with file dumps.</li></ul>
+    <div class="story">A big feature: the chat runs out of room halfway.</div></div>
+</div>
+</div>
+
+<div class="q">
+<h2>2 · <code>control-ui</code> and <code>control-cli</code>: driving the real app to prove a job works</h2>
+<p class="what">What you notice: "done" always comes with a real run, a screenshot or real output.</p>
+<div class="opts">
+  <div class="opt pick"><h3>A · The project's own verify skill, or drive it directly<span class="tag">picked</span></h3>
+    <ul><li>If the project has a <code>verify-&lt;app&gt;</code> skill (made by <code>/create-verification-skill</code>, pstack's own "control skill for this repo"), use it.</li><li>If not: a web page in headless Chrome, a command by running it, a full-screen terminal app in <code>tmux</code>.</li><li>If it has none, the report says in one line that <code>/create-verification-skill</code> could make one.</li></ul>
+    <div class="story">"Make the Save button green": the PR shows a real screenshot before and after.</div></div>
+  <div class="opt"><h3>B · Copy control-ui and control-cli in</h3>
+    <ul><li>They are Cursor's own plugin, not pstack, and built for Cursor's browser.</li></ul></div>
+  <div class="opt"><h3>C · Write a new control skill</h3>
+    <ul><li>A new door or part to keep up. <code>create-verification-skill</code> already does this per project.</li></ul></div>
+</div>
+</div>
+
+<div class="q">
+<h2>3 · <code>deslop</code>: cleaning the diff before it is committed</h2>
+<p class="what">What you notice: no narrating comments, pointless checks or sloppy types in the PR.</p>
+<div class="opts">
+  <div class="opt pick"><h3>A · One tidy-the-diff step, then <code>no-comments</code><span class="tag">picked</span></h3>
+    <ul><li>Before the commit: remove what a careful person on this project would not write: comments that only narrate, checks for things that cannot happen inside trusted code, loose types such as <code>any</code>, style that does not match the file.</li><li>Then pstack's own <code>no-comments</code> before the review, as poteto-mode does.</li></ul></div>
+  <div class="opt"><h3>B · Copy deslop in</h3>
+    <ul><li>It belongs to Cursor's team kit, not pstack, with its own licence.</li></ul></div>
+  <div class="opt"><h3>C · Only <code>no-comments</code></h3>
+    <ul><li>Catches comments, misses the rest.</li></ul></div>
+</div>
+</div>
+
+<p class="note">Guess, no research: research is switched off. pstack's own adapter already maps <code>poteto-agent</code> to the general helper; option 1A adds only the guard and the read of /cross-mode's rules.</p>
+</div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Sub-plan: /cross-verification keeps one set
 
-**plan-id:** 32  ·  **task-id:** 32.2  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**plan-id:** 32  ·  **task-id:** 32.2  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 32.1
 

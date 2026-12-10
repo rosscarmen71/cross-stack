@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 04 · /cross-mode's PRs, kind by kind</title>
+<style>
+  :root{--bd:#d1d9e0;--mut:#59636e;--fg:#1f2328;--green:#1f883d;--bg2:#f6f8fa}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;color:var(--fg);background:#fff}
+  .demo-bar{background:#fff8c5;border-bottom:1px solid #d4a72c;padding:8px 24px;font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .demo-bar button{font:inherit;border:1px solid var(--bd);background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer}
+  .demo-bar button.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+  .gh-top{background:#f6f8fa;border-bottom:1px solid var(--bd);padding:12px 24px;color:var(--mut)}
+  .gh-top b{color:var(--fg)}
+  .wrap{max-width:900px;margin:0 auto;padding:20px 24px 60px}
+  h1.prt{font-size:26px;font-weight:400;margin:0 0 8px}
+  h1.prt span{color:var(--mut)}
+  .state{display:inline-block;border-radius:2em;padding:4px 12px;color:#fff;font-weight:500;background:var(--green);margin-right:8px}
+  .meta{color:var(--mut);margin-bottom:16px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#eff1f3;padding:2px 5px;border-radius:5px}
+  .br{background:#ddf4ff;color:#0969da}
+  .comment{border:1px solid var(--bd);border-radius:6px}
+  .chead{background:var(--bg2);border-bottom:1px solid var(--bd);padding:8px 16px;color:var(--mut)}
+  .chead b{color:var(--fg)}
+  .md{padding:16px}
+  .md h2{font-size:20px;font-weight:600;border-bottom:1px solid var(--bd);padding-bottom:6px;margin:20px 0 10px}
+  .md h2:first-child{margin-top:0}
+  .md p{margin:0 0 10px}
+  .md ul{margin:0 0 10px;padding-left:24px}
+  .md table{border-collapse:collapse;margin:0 0 12px}
+  .md th,.md td{border:1px solid var(--bd);padding:6px 13px}
+  .md th{background:var(--bg2)}
+  .md blockquote{margin:0 0 10px;padding:0 1em;color:var(--mut);border-left:.25em solid var(--bd)}
+  .md pre{background:var(--bg2);padding:12px;border-radius:6px;overflow:auto;font-size:12px}
+  .md sub{color:var(--mut)}
+  .shot{display:inline-block;border:1px solid var(--bd);border-radius:6px;padding:10px 14px;margin-right:10px;text-align:center;font-size:12px;color:var(--mut)}
+  .btn{display:inline-block;padding:5px 16px;border-radius:6px;color:#fff;font-weight:600;font-size:13px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="demo-bar"><b>Demo 04 · /cross-mode's PRs.</b> Pick a kind: <span id="kinds"></span></div>
+<div class="gh-top"><b>made-up-user / recipe-box</b> · Pull requests</div>
+<div class="wrap" id="pr"></div>
+<script>
+const LAST = '<p><sub>Opened by /cross-mode, with no plan. Only you can merge it.</sub></p>';
+const P = [
+{k:'Bug you reported', n:21, t:'fix(shopping-list): show each ingredient once', br:'cross/job-mode-2026-12-10-eggs-twice', body:`
+<h2>Why</h2><p>You asked: "the shopping list shows eggs twice when two recipes both need eggs".</p>
+<p><b>Cause:</b> <code>buildList()</code> added one line per recipe and never added up lines with the same name and unit.</p>
+<h2>What you'll see</h2><table><tr><th>Before</th><th>After</th></tr><tr><td>eggs 2<br>eggs 3</td><td>eggs 5</td></tr></table>
+<h2>What changed</h2><ul><li>Lines with the same name and unit are added together when the list is built.</li></ul>
+<h2>Try it</h2><p>Plan "Pancakes" and "Omelette", open Shopping list: one line, "eggs 5".</p>
+<h2>Risk</h2><p>Only the shopping list. Two ingredients with the same name but different units (eggs and egg whites in ml) still show as two lines, on purpose.</p>
+<h2>Tests</h2><p>A new test plans two egg recipes and reads the list. It failed before the fix and passes after:</p>
+<pre>before: FAILED test_list.py::test_same_ingredient_once - expected 1 line for eggs, got 2
+after:  1 passed in 0.21s</pre><p>Checked by a fresh agent on the real page: one line, "eggs 5".</p>`},
+{k:'Bug found on the way', n:22, t:'fix(shopping-list): treat "Eggs" and "eggs" as one', br:'cross/job-mode-2026-12-10-eggs-case', body:`
+<blockquote><b>Merge #21 first.</b></blockquote>
+<h2>Bad news</h2><p><b>You didn't ask for this.</b> I found it while fixing #21. Close this PR if you don't want it; #21 does not need it.</p>
+<h2>Why</h2><p>You asked: "the shopping list shows eggs twice…". After #21, "Eggs" (from an imported recipe) and "eggs" still show as two lines.</p>
+<p><b>Cause:</b> names are compared letter for letter, capitals included.</p>
+<h2>What you'll see</h2><table><tr><th>Before</th><th>After</th></tr><tr><td>Eggs 2<br>eggs 3</td><td>eggs 5</td></tr></table>
+<h2>Tests</h2><pre>before: FAILED test_list.py::test_name_case_ignored
+after:  1 passed</pre>`},
+{k:'Critique ticket', n:28, t:'fix(shopping-list): reject a negative amount instead of crashing', br:'cross/job-mode-2026-12-10-negative-amount', body:`
+<h2>Why</h2><p>You asked: "fix #31". Closes #31 (❌ A negative amount crashes the shopping list).</p>
+<p><b>Cause:</b> as the ticket's root cause said, confirmed by running it: <code>formatAmount(-2)</code> divides by a unit table that has no negative entries.</p>
+<h2>What you'll see</h2><table><tr><th>Before</th><th>After</th></tr><tr><td>The page goes blank</td><td>"Amount must be 0 or more" under the field</td></tr></table>
+<h2>Tests</h2><p>The ticket's proof, as a test: failed before, passes after. The ticket's "same mistake elsewhere" (the pantry page) is fixed here too, with its own test.</p>
+<h2>Not included</h2><p>The ticket's suggested better way (one place for amounts) is a redesign; it is not in this fix.</p>`},
+{k:'Small change', n:23, t:'feat(editor): make the Save button green', br:'cross/job-mode-2026-12-10-green-save', body:`
+<h2>Why</h2><p>You asked: "make the Save button green".</p>
+<h2>What you'll see</h2><p><span class="shot"><span class="btn" style="background:#57606a">Save</span><br>before</span><span class="shot"><span class="btn" style="background:#1f883d">Save</span><br>after</span></p>
+<h2>Risk</h2><p>One style, used only by this button.</p>
+<h2>Choices made for you</h2><ul><li>The green your other green buttons already use, <code>#1f883d</code>.</li></ul>`},
+{k:'Something new', n:24, t:'feat(recipes): share a recipe with a link', br:'cross/job-mode-2026-12-10-share-recipes', body:`
+<h2>Why</h2><p>You asked: "let people share recipes". You chose: anyone who has the link can open it.</p>
+<h2>What you'll see</h2><p><span class="shot">Recipe page<br>[Print] <b>[Share]</b></span><span class="shot">Opened from the link<br>read-only, no edit buttons</span></p>
+<h2>What changed</h2><ul><li>A Share button and a read-only recipe page.</li><li>One share record per recipe (asked /cross-design's agent playbook: two ways were sensible, and the meal plan will depend on it).</li></ul>
+<h2>Try it</h2><p>Open a recipe, press Share, open the link in a private window.</p>
+<h2>Risk</h2><p>A shared link shows that recipe to anyone who has it. Stopping sharing makes the link show "no longer shared".</p>
+<h2>Tests</h2><p>4 new tests; checked by a fresh agent in a private window.</p>
+<h2>Choices made for you</h2><ul><li>The button sits next to Print.</li><li>A share never expires; you can stop sharing from the same menu.</li></ul>`},
+{k:'Slow thing', n:25, t:'fix(search): answer in under a second with 5,000 recipes', br:'cross/job-mode-2026-12-10-fast-search', body:`
+<h2>Why</h2><p>You asked: "search is really slow once I have lots of recipes".</p>
+<h2>What you'll see</h2><table><tr><th></th><th>Before</th><th>After</th></tr><tr><td>Search "garlic" in 5,000 recipes</td><td>2.4 s</td><td><b>0.18 s</b></td></tr></table>
+<p>Median of 20 runs each, same laptop, same 5,000 recipes, measured the same way.</p>
+<h2>What changed</h2><ul><li>Recipe names are lower-cased once when saved, not on every search.</li></ul>
+<h2>Tests</h2><p>Search results are the same before and after for 50 sample searches.</p>`},
+{k:'Tidying', n:26, t:'refactor(storage): one file for saving and loading recipes', br:'cross/job-mode-2026-12-10-tidy-storage', body:`
+<h2>Why</h2><p>You asked: "the storage code is a mess, tidy it".</p>
+<h2>What you'll see</h2><p>Nothing changes for you.</p>
+<h2>What changed</h2><table><tr><th></th><th>Before</th><th>After</th></tr><tr><td>Files</td><td>3</td><td>1</td></tr><tr><td>Branches (if/else)</td><td>11</td><td>4</td></tr></table>
+<h2>Tests</h2><p>Saving and loading 30 sample recipes gives the same result before and after. A test that pins this was added first and stayed green after every step.</p>`},
+{k:'A skill', n:32, t:'fix(cross-plan): number demos from 01 in every folder', br:'cross/job-mode-2026-12-10-demo-numbers', body:`
+<h2>Why</h2><p>You asked: "/cross-plan numbered my task demos from 03".</p>
+<h2>What you'll see</h2><p>What you get from <code>/cross-plan</code>, before and after, from two real runs on the same request:</p>
+<blockquote>before: plan/plan-9/task-1-demos/03-week-grid.html</blockquote>
+<blockquote>after: plan/plan-9/task-1-demos/01-week-grid.html</blockquote>
+<h2>Tests</h2><p>Changing what a skill tells an agent to do is not only wording, so a fresh agent ran the skill and checked it.</p>`},
+{k:'Repaired test', n:27, t:'test(search): stop test_search depending on result order', br:'cross/job-mode-2026-12-10-test-search', body:`
+<h2>Why</h2><p>You asked: "test_search fails every now and then". The test was wrong, not search: it expected an order search never promises for equal scores.</p>
+<h2>What changed</h2><ul><li><code>test_search</code> compares the results as a set when their scores are equal.</li></ul>
+<h2>Tests</h2><p>Before: 7 failures in 50 runs. After: 50 passes in 50 runs. With search broken on purpose, it still fails.</p>
+<p>Repaired by a fresh agent, never by the one that found it. A second fresh agent reviewed the change: it demands the same thing, it checks no less, and it still fails when search is broken: <b>ok</b>.</p>`},
+{k:'/correct\'s fix', n:29, t:'chore(units): stop converting units outside convert()', br:'cross/job-mode-2026-12-10-correct-units', body:`
+<h2>Why</h2><p>You asked: "make PRs for what /correct did". This is one of 2. <b>You can refuse this one and keep the other.</b></p>
+<p><b>The mistake:</b> converting grams and cups by hand instead of through <code>convert()</code>. It happened 3 times: <code>4c1d2e0</code>, <code>8a9b7c1</code>, PR #12.</p>
+<h2>What changed</h2><ul><li>A lint rule whose error says "use convert() from src/units.js".</li><li>One row in CLAUDE.md's rule table.</li></ul>
+<h2>Tests</h2><p>Checked again by a fresh agent: the rule fails on the code before <code>8a9b7c1</code> and passes now.</p>`}
+];
+const kinds = document.getElementById('kinds'), pr = document.getElementById('pr');
+kinds.innerHTML = P.map((p,i) => `<button data-i="${i}">${p.k}</button>`).join(' ');
+function show(i){
+  const p = P[i];
+  [...kinds.children].forEach((b,j) => b.classList.toggle('on', i === j));
+  pr.innerHTML = `<h1 class="prt">${p.t} <span>#${p.n}</span></h1>
+  <div class="meta"><span class="state">Open</span> wants to merge 1 commit into <code>main</code> from <code class="br">${p.br}</code></div>
+  <div class="comment"><div class="chead"><b>made-up-user</b> commented</div><div class="md">${p.body}${LAST}</div></div>`;
+}
+kinds.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+show(0);
+</script>
+</body>
+</html>

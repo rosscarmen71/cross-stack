@@ -3,7 +3,7 @@ demos/02-writing-a-plan)."""
 import re
 import unittest
 
-from test.helpers.base import added_lines, baseline, missing_in_order, section
+from test.helpers.base import added_lines, baseline, missing_in_order, run_scoped, section
 from test.plan_31 import RULES, SKILLS, Plan31Check
 
 SKILL = SKILLS["cross-plan"]
@@ -19,6 +19,7 @@ class CrossPlan(Plan31Check):
     def added(self):
         return [l for l in added_lines(baseline("31", SKILL).splitlines(), self.require(SKILL).splitlines()) if l.strip()]
 
+    @run_scoped
     def test_must_have_4_every_old_line_kept_in_order_and_no_heading_changes(self):
         old, new = baseline("31", SKILL).splitlines(), self.require(SKILL).splitlines()
         self.assertEqual(missing_in_order(old, new), [])
@@ -68,6 +69,7 @@ class CrossPlan(Plan31Check):
                        "every unfinished plan that lists it"):
             self.assertIn(needle, line)
 
+    @run_scoped
     def test_new_lines_point_to_the_rules_or_the_checker_and_copy_none_of_the_rules(self):
         rules = self.require(RULES)
         for line in self.added():

@@ -20,10 +20,13 @@ Nothing else opens a door. Never start one because it looks useful. Reading a do
 | `/cross-verification` | Create and look after the Checks |
 | `/cross-research` | Find out what is known, with sources |
 | `/cross-prototype` | Show how something could work, in small versions that really run |
+| `/cross-design` | Help decide any system or architecture question that other parts depend on |
 | `grill-what`, `grill-how`, `grill-non-negotiables`, `grilling` | Interview the user |
 | `grill-what-with-docs`, `grill-how-with-docs`, `grill-with-docs` | Interview the user and keep the docs up to date |
+| `find-best-practice` | Find how a thing is done: the camps, which to follow, and the official rules |
+| `research-options` | Find the strongest different ways to do one thing, and pick one for you |
 
-Later plans add rows for `/cross-design`, `/cross-critique`, `find-best-practice` and `research-options`.
+Later plans add rows for `/cross-critique`.
 
 ## Offers
 

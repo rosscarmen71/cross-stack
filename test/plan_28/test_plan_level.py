@@ -1,10 +1,10 @@
 """Plan-level items of plan/plan-28.md: Must-haves 1 and 4, Done-when 3 and 4."""
+import collections
 import difflib
-import os
 import subprocess
 import unittest
 
-from test.helpers.base import FIXTURES, ROOT, added_lines, baseline, read, section
+from test.helpers.base import ROOT, baseline, read, run_scoped, section
 from test.plan_28 import (CHANGED, FILE_SCOPE, OLD_TESTS, PRINCIPLE_ENTRIES, PRINCIPLES_LINES, PROSE, REPLACED, SKILL,
                           TABLE_ROWS, Plan28Check, other_specs)
 
@@ -24,28 +24,34 @@ def diff(old, new):
 
 
 def plan_28_files():
-    """Every file a plan-28 commit touched since the base, plus uncommitted changes, so other plans merged later do
-    not count."""
-    log = subprocess.run(["git", "log", "--name-only", "--format=", "--grep=(plan-28)", "--fixed-strings",
-                          "%s..HEAD" % BASE], cwd=ROOT, capture_output=True, text=True)
+    """Every file plan-28 commits changed since the base, plus uncommitted changes, so other plans merged later do
+    not count. A file whose plan-28 commits cancel out, as a change and its revert do, does not count either."""
+    log = subprocess.run(["git", "log", "-p", "--no-renames", "--format=", "--grep=(plan-28)", "--fixed-strings",
+                          "%s..HEAD" % BASE], cwd=ROOT, capture_output=True, text=True, errors="replace")
     now = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=ROOT, capture_output=True,
                          text=True)
     if log.returncode != 0:
         raise AssertionError("git log failed in %s: %s" % (ROOT, log.stderr))
-    files = set(log.stdout.split()) | {l[3:] for l in now.stdout.splitlines()}
+    net = collections.defaultdict(collections.Counter)
+    current = None
+    for line in log.stdout.splitlines():
+        if line.startswith("diff --git "):
+            current = line.split(" b/", 1)[1]
+            net[current]["touched"] += 0
+        elif current and line[:1] in "+-" and not line.startswith(("+++ ", "--- ")):
+            net[current][line[1:]] += 1 if line[0] == "+" else -1
+        elif current and line.startswith("Binary files"):
+            net[current][line] += 1
+    files = {f for f, counts in net.items() if any(counts.values())} | {l[3:] for l in now.stdout.splitlines()}
     return sorted(f for f in files if "__pycache__" not in f and not f.startswith("test/evidence/"))
 
 
 class PlanLevel(Plan28Check):
     GROUP = "plan"
 
+    @run_scoped
     def test_must_have_1_untouched_lines_stay_word_for_word_in_order(self):
-        """Altered for plan 31 (plan/plan-31.md How): the lines plan 31 adds to these files after its own baseline
-        (test/fixtures/plan-31/baseline/) are allowed too; nothing else is."""
         allowed = {l for task in (1, 2, 3, 4) for p in other_specs(task) for l in p.text.splitlines()}
-        for rel in CHANGED:
-            if os.path.isfile(os.path.join(FIXTURES, "plan-31", "baseline", rel)):
-                allowed |= set(added_lines(baseline("31", rel).splitlines(), self.require(rel).splitlines()))
         allowed |= set(PRINCIPLE_ENTRIES.values()) | set(TABLE_ROWS) | set(PRINCIPLES_LINES)
         problems = {}
         for rel in CHANGED:
@@ -62,6 +68,7 @@ class PlanLevel(Plan28Check):
                 problems[rel] = {"gone but not named": unnamed, "named but unchanged": kept, "added": extra}
         self.assertEqual(problems, {}, "lines changed other than those the plan names: %r" % problems)
 
+    @run_scoped
     def test_must_have_4_only_the_named_files_change(self):
         changed = plan_28_files()
         outside = [f for f in changed if f not in FILE_SCOPE + OLD_TESTS and not f.startswith(OWN)]
@@ -80,6 +87,7 @@ class PlanLevel(Plan28Check):
         for heading, rule in named.items():
             self.assertIn("`%s`" % rule, self.principles_line(heading), heading)
 
+    @run_scoped
     def test_every_old_test_it_changes_is_listed_in_what_changes_from_before(self):
         listed = section(read("plan/plan-28.md") or "", r"^What Changes From Before$", level=2) or ""
         old = [f for f in plan_28_files() if f.startswith("test/") and not f.startswith(OWN)]

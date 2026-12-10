@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 01 · A day with /cross-mode</title>
+<style>
+  :root{--bd:#d1d9e0;--mut:#59636e;--fg:#1f2328;--acc:#8250df;--ok:#1f883d;--bad:#d1242f;--bg2:#f6f8fa}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--fg);background:#fff}
+  .bar{background:#fff8c5;border-bottom:1px solid #d4a72c;padding:8px 20px;font-size:13px}
+  .app{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 38px)}
+  .side{border-right:1px solid var(--bd);background:var(--bg2);padding:12px}
+  .side h2{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:8px 6px}
+  .req{display:block;width:100%;text-align:left;font:inherit;border:1px solid transparent;background:none;border-radius:6px;padding:7px 9px;margin:2px 0;cursor:pointer;color:var(--fg)}
+  .req:hover{background:#eaeef2}
+  .req.on{background:#fff;border-color:var(--bd);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .req small{display:block;color:var(--mut);font-size:12px}
+  .main{padding:20px 28px;max-width:900px}
+  .msg{margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px solid var(--bd)}
+  .user{background:#ddf4ff;border-color:#b6e3ff;margin-left:80px}
+  .user b{color:#0969da}
+  .bot{background:#fff}
+  .bot .who{font-size:12px;color:var(--acc);font-weight:600;margin-bottom:4px}
+  .step{font-size:13px;color:var(--mut);border-left:3px solid var(--bd);padding:4px 10px;margin:0 0 10px}
+  .todo{font:12px/1.6 ui-monospace,Menlo,monospace;background:var(--bg2);border-radius:6px;padding:8px 10px;margin:6px 0}
+  .todo .skip{color:var(--mut)}
+  .todo .done{color:var(--ok)}
+  .pr{display:inline-block;background:#dafbe1;color:#116329;border-radius:2em;padding:1px 9px;font-size:12px;font-weight:600}
+  .door{display:inline-block;background:#fbefff;color:#8250df;border-radius:2em;padding:1px 9px;font-size:12px;font-weight:600}
+  .none{display:inline-block;background:#eaeef2;color:var(--mut);border-radius:2em;padding:1px 9px;font-size:12px;font-weight:600}
+  .lbl{font-size:11px;font-weight:600;border-radius:4px;padding:0 5px;margin-right:4px}
+  .m{background:#dafbe1;color:#116329}.w{background:#ddf4ff;color:#0969da}.g{background:#fff8c5;color:#7d4e00}
+  pre.pic{font:12px/1.35 ui-monospace,Menlo,monospace;background:#f6f8fa;border:1px solid var(--bd);border-radius:6px;padding:10px;overflow:auto}
+  .foot{margin-top:18px;font-size:12px;color:var(--mut);border-top:1px solid var(--bd);padding-top:8px}
+  .ask{background:#fff8c5;border-radius:6px;padding:6px 10px;margin:6px 0}
+  .answer{display:flex;gap:8px;margin:8px 0 14px 80px}
+  .answer button{font:inherit;border:1px solid var(--bd);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="bar"><b>Demo 01 · A day with /cross-mode.</b> A pretend chat in a made-up project, <code>recipe-box</code>. Click a request on the left. Everything is made up: the project, the numbers and the PRs. Labels: <span class="lbl m">measured</span><span class="lbl w">worked out</span><span class="lbl g">guess</span></div>
+<div class="app">
+  <nav class="side" id="side"></nav>
+  <main class="main" id="main"></main>
+</div>
+<script>
+const R = [
+{id:'bug', title:'The shopping list shows eggs twice', kind:'Bug, done itself', html:`
+<div class="msg user"><b>You:</b> /cross-mode the shopping list shows eggs twice when two recipes both need eggs</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+You want the shopping list to show each ingredient once, with the amounts added up, so you can shop from it. The smallest change I expect: merge matching ingredients where the list is built. Starting now.
+<div class="todo">Bug fix (playbooks/bug-fix.md)<br>
+<span class="done">✓ 1. Reproduce it on the real app: two recipes with eggs → "eggs 2" and "eggs 3" both shown</span><br>
+<span class="done">✓ 2. Find the cause: read how the list is built, and the commits that changed it</span><br>
+<span class="done">✓ 3. Plan the fix: inside one function, no design question</span><br>
+<span class="done">✓ 4. Check on the same screen: one line "eggs 5"</span><br>
+<span class="done">✓ 5. Failing test first, then the fix on top</span><br>
+<span class="done">✓ 6. Open the PR (playbooks/opening-a-pr.md): fresh checker ok · PR Review ok</span></div>
+</div>
+<div class="step">On the way it noticed that "Eggs" and "eggs" are also shown as two lines. That is a second bug, kept out of the first PR.</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+You wanted each ingredient once on the shopping list. Done, and proven on the real page.<br><br>
+<b>Cause.</b> <code>buildList()</code> added one line per recipe and never merged lines with the same name <span class="lbl w">worked out</span> (from the code and a log of each line it adds).<br>
+<b>Fix.</b> Lines with the same name and unit are added together.<br>
+<b>Proof.</b> The new test failed before the fix and passes after it <span class="lbl m">measured</span>. On the real page, two egg recipes now show "eggs 5" <span class="lbl m">measured</span>.<br><br>
+<span class="pr">PR #21 fix(shopping-list): show each ingredient once</span><br><br>
+<b>Also found:</b> "Eggs" and "eggs" still show as two lines. I fixed it next, in a PR of its own that you can simply close if you don't want it: <span class="pr">PR #22 fix(shopping-list): treat "Eggs" and "eggs" as one</span>
+</div>`},
+{id:'small', title:'Make the Save button green', kind:'Small change, no ceremony', html:`
+<div class="msg user"><b>You:</b> /cross-mode make the Save button green</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+You want the Save button green. One style change. Starting now.
+<div class="todo">Feature (playbooks/feature.md)<br>
+<span class="skip">– 1. how: skip, a one-line change in a file I just read</span><br>
+<span class="skip">– 2. Design: skip, one sensible place</span><br>
+<span class="skip">– 3. Throughput checkpoint: n/a, one file</span><br>
+<span class="done">✓ 4. Make it: the green your other buttons use, #1f883d</span><br>
+<span class="done">✓ 5. Check on the real page: screenshot before and after</span><br>
+<span class="skip">– 6. Small commits: one commit</span><br>
+<span class="skip">– 7. interrogate: skip, nothing contested</span><br>
+<span class="done">✓ 8. Open the PR: fresh checker ok · PR Review ok</span></div>
+</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+The Save button is green, matching your other green buttons <span class="lbl m">measured</span> (screenshot in the PR). I picked that green for you; say if you want another.<br><br>
+<span class="pr">PR #23 feat(editor): make the Save button green</span>
+</div>`},
+{id:'new', title:'Let people share recipes', kind:'New thing, one real question', html:`
+<div class="msg user"><b>You:</b> /cross-mode let people share recipes</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+You want to send a recipe to someone else so they can see it. The smallest change I expect: a Share button that makes a link to a read-only page of the recipe.<br>
+<div class="ask">One question first, because a wrong guess would build the wrong thing: <b>who can open a shared recipe?</b> Anyone who has the link, or only people you pick by email? I'd pick anyone with the link: it needs no accounts.</div>
+</div>
+<div class="answer" id="ans"><button onclick="pick('link')">Anyone with the link</button><button onclick="pick('email')">Only people I pick</button></div>
+<div id="after" class="hidden">
+<div class="msg user"><b>You:</b> <span id="said"></span></div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+<div class="todo">Feature (playbooks/feature.md)<br>
+<span class="done">✓ 1. how over the recipe pages</span><br>
+<span class="done">✓ 2. Design: two sensible ways to store a share, and other parts depend on it → asked /cross-design's agent playbook (it ran architect): one Share record per recipe</span><br>
+<span class="done">✓ 3. Throughput checkpoint: one helper (cross-mode-chef) for the read-only page, the chat does the button</span><br>
+<span class="done">✓ 4–8. Built, checked on the real app, small commits, PR</span></div>
+You can now share a recipe <span id="how"></span>. <span class="lbl m">measured</span> In the real app, the shared recipe opens read-only for the right person, and for nobody else.<br>
+<b>Choices made for you:</b> the button sits next to Print; a share never expires; you can stop sharing from the same menu. Say if any is wrong.<br><br>
+<span class="pr">PR #24 feat(recipes): share a recipe with a link</span></div></div>`},
+{id:'slow', title:'Search is slow with 5,000 recipes', kind:'Slow thing, one number', html:`
+<div class="msg user"><b>You:</b> /cross-mode search is really slow once I have lots of recipes</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+You want search to answer quickly with a big collection. I'll measure first, then change the slowest step. Starting now.
+<div class="todo">Perf issue (playbooks/perf-issue.md)<br>
+<span class="done">✓ 1. Baseline, vetted with benchmark-checklist: 5,000 recipes, "garlic", 2.4 s median of 20 runs</span><br>
+<span class="done">✓ 2. how, then the mantras: "do it, but don't do it again" → keep the lower-cased names</span><br>
+<span class="done">✓ 3–4. Fix, then the same measurement: 0.18 s median of 20 runs</span><br>
+<span class="done">✓ 5–6. Number in the PR, then the PR</span></div>
+Search for "garlic" in 5,000 recipes: <b>2.4 s → 0.18 s</b> <span class="lbl m">measured</span>, median of 20 runs each, same laptop, same data.<br><br>
+<span class="pr">PR #25 fix(search): answer in under a second with 5,000 recipes</span></div>`},
+{id:'tidy', title:'Tidy up the storage code', kind:'Messy thing, same behavior', html:`
+<div class="msg user"><b>You:</b> /cross-mode the storage code is a mess, tidy it</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+You want the storage code easier to follow, with nothing changing for you. Starting now.
+<div class="todo">Refactoring (playbooks/refactoring.md)<br>
+<span class="done">✓ 1. Pin what it does today: a test that saves and loads 30 sample recipes</span><br>
+<span class="done">✓ 2–4. Name the missing shape, remove dead code first</span><br>
+<span class="done">✓ 5–6. Small steps, the pin green after each; same output for all 30 recipes</span><br>
+<span class="done">✓ 7. Worth keeping: 3 files → 1, 11 branches → 4</span><br>
+<span class="done">✓ 8. PR</span></div>
+Nothing changes for you. The storage code went from 3 files to 1 and from 11 branches to 4 <span class="lbl m">measured</span>. Saving and loading 30 sample recipes gives the same result before and after <span class="lbl m">measured</span>.<br><br>
+<span class="pr">PR #26 refactor(storage): one file for saving and loading recipes</span></div>`},
+{id:'q', title:'How does the shopping list get built?', kind:'Question, no change', html:`
+<div class="msg user"><b>You:</b> /cross-mode how does the shopping list get built?</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+You want to understand how the shopping list is made, without changing anything.
+<pre class="pic">
+ you tick recipes ──► plannedRecipes[]
+                            │
+                            ▼
+                  buildList(recipes)          src/list.js
+                     │  for each recipe
+                     │    for each ingredient ──► one line
+                     ▼
+               ShoppingList page              src/pages/List.jsx
+</pre>
+<b>How it works.</b> Ticking a recipe adds it to <code>plannedRecipes</code>. <code>buildList</code> walks each recipe's ingredients and makes one line each <span class="lbl w">worked out</span> from the code. It was written in one commit in March and changed twice since <span class="lbl m">measured</span> (git log).<br>
+<b>Gotcha.</b> Nothing merges lines with the same name, so two egg recipes give two egg lines.<br><br>
+<span class="none">No change · no PR</span></div>`},
+{id:'crit', title:'Find everything wrong with my app', kind:'Opens /cross-critique', html:`
+<div class="msg user"><b>You:</b> /cross-mode find everything wrong with recipe-box</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+You want a list of what is broken, badly designed or could be better in recipe-box, each written up so you can choose what gets fixed.<br>
+Opening /cross-critique on recipe-box…<br><br><span class="door">/cross-critique opened, straight away: it is the door this request asks for</span></div>
+<div class="step">/cross-critique runs, changes no code, and leaves a parent ticket with sub-issues: ❌ #31 A negative amount crashes the list · 🏗️ #33 Units are converted in five places · 💡 #34 Search ignores accents.</div>
+<div class="msg user"><b>You:</b> fix #31</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+You want ticket ❌ #31 fixed: a negative amount crashes the shopping list. Starting from the ticket's proof. Starting now.<br>
+… bug fix as usual …<br>
+<span class="pr">PR #28 fix(shopping-list): reject a negative amount instead of crashing</span> · its Why says <code>Closes #31</code>, so merging it closes the ticket.</div>
+<div class="msg user"><b>You:</b> and #33</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+#33 is a design flaw (🏗️), so the design comes first. Opening /cross-design on ticket #33…<br><span class="door">/cross-design opened, straight away: this request asks for it</span><br>
+<span style="font-size:13px;color:var(--mut)">When you agree on a design there, I build it as a PR that closes #33.</span></div>`},
+{id:'test', title:'test_search fails sometimes', kind:'One broken test', html:`
+<div class="msg user"><b>You:</b> /cross-mode test_search fails every now and then</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+You want <code>test_search</code> to be trustworthy again: passing when search works, failing when it doesn't. First: is the app wrong, or the test?
+<div class="todo">One broken test (playbooks/broken-test.md)<br>
+<span class="done">✓ 1. Ran it 50 times: failed 7 times, always on result order</span><br>
+<span class="done">✓ 2. App or test? Search promises no order for equal scores; the test expects one → the test is wrong</span><br>
+<span class="done">✓ 3. I never change an existing test myself. A fresh cross-verification-chef repaired it: compares the results as a set</span><br>
+<span class="done">✓ 4. A second fresh agent reviewed the change: demands the same thing, checks no less, still fails when search is broken on purpose → ok</span><br>
+<span class="done">✓ 5. Ran it 50 times: 50 passes</span></div>
+The test was wrong, not search: it expected an order search never promised <span class="lbl w">worked out</span>. It now passes 50 runs out of 50 <span class="lbl m">measured</span>, and still fails when search is broken on purpose <span class="lbl m">measured</span>.<br><br>
+<span class="pr">PR #27 test(search): stop test_search depending on result order</span></div>`},
+{id:'corr', title:'Make PRs for what /correct did', kind:'PRs for /correct\'s fixes', html:`
+<div class="msg user"><b>You:</b> /cross-mode make PRs for what /correct did</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+You want each of /correct's fixes as its own PR, so you can take one and refuse another. Your branch has 3 commits that GitHub doesn't have:<br>
+<div class="todo">a1b2c3d  guard: units only through convert()       → /correct · PR<br>
+d4e5f6a  guard: no raw SQL outside db/             → /correct · PR<br>
+9f8e7d6  wip: new header                           → <span class="skip">yours, left out</span></div>
+Starting now. Your folder stays exactly as it is.</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+Two PRs, one per repeated mistake, each proven again by a fresh agent: the guard fails on the old code and passes now <span class="lbl m">measured</span>.<br>
+<span class="pr">PR #29 chore(units): stop converting units outside convert()</span><br>
+<span class="pr">PR #30 chore(db): stop writing raw SQL outside db/</span><br>
+Each lists the times the mistake happened, and you can refuse either one. "wip: new header" was left out: it doesn't look like /correct's.</div>`},
+{id:'plan', title:'Make a plan for dark mode', kind:'Never opens /cross-plan', html:`
+<div class="msg user"><b>You:</b> /cross-mode make a plan for dark mode</div>
+<div class="msg bot"><div class="who">/cross-mode</div>
+You want dark mode in recipe-box. /cross-mode doesn't write plans or maps. Want me to just build dark mode? It would end in one PR you can look at before anything is merged. (yes/no)<br><br>
+<span class="none">No plan opened · nothing offered but the job itself</span></div>`}
+];
+const side = document.getElementById('side'), main = document.getElementById('main');
+side.innerHTML = '<h2>Requests</h2>' + R.map(r => `<button class="req" data-id="${r.id}">${r.title}<small>${r.kind}</small></button>`).join('');
+function show(id){
+  const r = R.find(x => x.id === id);
+  document.querySelectorAll('.req').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  main.innerHTML = r.html + '<div class="foot">Every PR above was opened only after a fresh checker and the PR Review said ok. Only you merge it. /cross-mode stays on in this chat until you say stop.</div>';
+}
+function pick(which){
+  document.getElementById('ans').classList.add('hidden');
+  document.getElementById('said').textContent = which === 'link' ? 'anyone with the link' : 'only people I pick';
+  document.getElementById('how').textContent = which === 'link' ? 'with anyone who has its link' : 'with the people you pick by email';
+  document.getElementById('after').classList.remove('hidden');
+}
+side.addEventListener('click', e => { const b = e.target.closest('.req'); if (b) show(b.dataset.id); });
+show('bug');
+</script>
+</body>
+</html>

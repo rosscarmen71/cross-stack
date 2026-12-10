@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sketch 01 · How could the Map PR look?</title>
+<style>
+  :root { --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#f6f8fa; --pick:#1a7f37; }
+  body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--fg); margin: 24px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 20px; max-width: 900px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .opt { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .opt.pick { border: 2px solid var(--pick); }
+  .opt header { background: var(--bg); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .opt header b { font-size: 15px; }
+  .opt .badge { float: right; font-size: 12px; padding: 1px 8px; border-radius: 12px; background: #dafbe1; color: var(--pick); }
+  .body { padding: 10px 12px; font-size: 13px; }
+  .body h4 { margin: 10px 0 4px; font-size: 13px; border-bottom: 1px solid var(--line); }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  td, th { border: 1px solid var(--line); padding: 3px 5px; text-align: left; vertical-align: top; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin: 6px 0; }
+  .pros { padding: 8px 12px; border-top: 1px solid var(--line); background: #fff; font-size: 12px; }
+  .pros li { margin: 2px 0; }
+  sub { color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>Sketch 01 · How could the Map PR look?</h1>
+<p class="lead">Three ways to write the one PR a map keeps open. The same made-up map, "Map: Recipe sharing", after two chats. Option A was picked on your yes in advance (marked green); it is a sketch of one question, never a demo of the final state.</p>
+<div class="grid">
+
+  <div class="opt pick" id="opt-a">
+    <header><span class="badge">picked</span><b>A · A Job PR, with two tables</b><br><small>plan 43's parts, Try it and Tests left out</small></header>
+    <div class="body">
+      <h4>## Why</h4>
+      You asked: "I want people to share recipes with friends…" · <a href="#">Map: Recipe sharing</a>
+      <h4>## What changed</h4>
+      <b>Decisions</b>
+      <table><tr><th>Record</th><th>Settled in</th></tr>
+        <tr><td>0012 Shared recipes are seen only through a link</td><td><a href="#">Grill: Who can see a shared recipe?</a></td></tr>
+        <tr><td>0013 A copy of a shared recipe is a new recipe</td><td><a href="#">Grill: Can a shared recipe be copied?</a></td></tr></table>
+      <b>Words</b>
+      <table><tr><th>Word</th><th></th><th>Settled in</th></tr>
+        <tr><td>Share Link</td><td>new</td><td><a href="#">Grill: Who can see…</a></td></tr>
+        <tr><td>Recipe</td><td>changed</td><td><a href="#">Grill: Can a shared…</a></td></tr></table>
+      <h4>## Risk</h4> Only GLOSSARY.md and docs/adr/ change.
+      <h4>## Changed since it was opened</h4> 2026-12-10 · Grill: Can a shared recipe be copied? · 1 record, 2 words
+      <p><sub>Opened by /cross-map, with no plan. Only you can merge it.</sub></p>
+    </div>
+    <ul class="pros"><li>+ Looks like every other PR you get, so you read it the same way.</li><li>+ The five never-OK rules already fit it.</li><li>− Longer than C.</li></ul>
+  </div>
+
+  <div class="opt" id="opt-b">
+    <header><b>B · One card per ticket</b><br><small>grouped by the chat that settled it</small></header>
+    <div class="body">
+      <div class="card"><b>Grill: Who can see a shared recipe?</b><br>Record 0012 Shared recipes are seen only through a link<br>New word: Share Link</div>
+      <div class="card"><b>Grill: Can a shared recipe be copied?</b><br>Record 0013 A copy of a shared recipe is a new recipe<br>New word: Copy · Changed word: Recipe</div>
+      <p><sub>Opened by /cross-map.</sub></p>
+    </div>
+    <ul class="pros"><li>+ Follows the map's own order.</li><li>− A word changed twice shows up in two cards.</li><li>− Its own look, unlike every other PR.</li></ul>
+  </div>
+
+  <div class="opt" id="opt-c">
+    <header><b>C · A short list</b><br><small>one line per file</small></header>
+    <div class="body">
+      <ul>
+        <li>docs/adr/0012-shared-recipes-are-seen-only-through-a-link.md</li>
+        <li>docs/adr/0013-a-copy-of-a-shared-recipe-is-a-new-recipe.md</li>
+        <li>GLOSSARY.md: Share Link, Copy, Recipe</li>
+      </ul>
+      <p><sub>Opened by /cross-map.</sub></p>
+    </div>
+    <ul class="pros"><li>+ Quickest to read.</li><li>− No link to the ticket that settled each one.</li><li>− No risk or "not included", which the never-OK rules ask for.</li></ul>
+  </div>
+
+</div>
+</body>
+</html>

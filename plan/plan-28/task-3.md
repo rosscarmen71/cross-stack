@@ -1,6 +1,6 @@
 # Sub-plan: Design first
 
-**plan-id:** 28  ·  **task-id:** 28.3  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 28  ·  **task-id:** 28.3  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 28.2
 
