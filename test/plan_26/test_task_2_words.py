@@ -3,8 +3,9 @@ import os
 import shutil
 import unittest
 
-from test.helpers.base import Check, read, run_scoped, section
+from test.helpers.base import FIXTURES, Check, added_lines, read, run_scoped, section
 from test.helpers.cdp import Browser
+from test.helpers.plan_35_edits import undo_plan_35
 from test.helpers.plan_view import Server, free_port
 from test.plan_26 import (DM_ADR_NEW, DM_GLOSSARY_NEW, EXECUTE_STOPGAP, TEMPLATE_SECTION, baseline_text,
                           expected_text, files_of)
@@ -60,9 +61,18 @@ class WordsWait(Check):
 
     @run_scoped
     def test_cross_execute_gains_only_the_stopgap_entry(self):
-        """Must-have 4: skills/cross-execute/ gains only the stopgap bullet."""
+        """Must-have 4: skills/cross-execute/ gains only the stopgap bullet. Altered for plan 31 (plan/plan-31.md
+        How): the lines plan 31 adds after its own baseline (test/fixtures/plan-31/baseline/) are set aside first.
+        Altered for plan 35 (plan/plan-35.md What Changes From Before: "Older guards that freeze the text of
+        `/cross-execute` ... allow this plan's lines"; the user's decision of 2026-12-09): before that, plan 35's edits
+        (test/helpers/plan_35_edits.py) are undone, block by block; nothing else is."""
         old = baseline_text("skills/cross-execute/SKILL.md").splitlines(True)
-        new = (self.require("skills/cross-execute/SKILL.md")).splitlines(True)
+        new = undo_plan_35("skills/cross-execute/SKILL.md", self.require("skills/cross-execute/SKILL.md")).splitlines(True)
+        plan_31 = os.path.join(FIXTURES, "plan-31", "baseline", "skills", "cross-execute", "SKILL.md")
+        if os.path.isfile(plan_31):
+            with open(plan_31, encoding="utf-8") as handle:
+                for line in added_lines(handle.read().splitlines(True), new):
+                    new.remove(line)
         extra = list(new)
         for line in old:
             if line in extra:
