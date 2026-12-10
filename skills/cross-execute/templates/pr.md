@@ -45,7 +45,7 @@ One per Task, from `cross/plan-<id>-task-<n>` into the Plan Branch. These `##` p
 
 | Part | What it holds |
 |---|---|
-| `## Bad news` | Only if there is any, such as "hard to undo" or "slower than before". Always first |
+| `## Bad news` | Only if there is any, such as "hard to undo" or "slower than before". Each line of the last verdict's `Suspicions`, as `Not proven: <the line, word for word>`, one bullet each, never a ticket (`principle-maker-never-has-the-last-word`). Always first |
 | `## Why` | One line: what the user wanted, from the Sub-plan's `Why` |
 | `## What you'll see` | Before and after |
 | `## What changed` | A picture of the change itself, such as the steps with the new one marked |
@@ -96,6 +96,13 @@ Eight colors, not a free color picker, because the demo shows eight.
 
 This example has no `## Bad news`, so the part is left out.
 
+When the last verdict has one `Suspicions` line, the part is:
+
+```md
+## Bad news
+- Not proven: an event saved during the switch to summer time may show an hour early, which no run could trigger.
+```
+
 ## Fix PR
 
 A fix to something already approved gets the same parts as a Task PR. If that Task's PR is still open, the fix goes into it: its branch is pushed, its description is updated, and the review runs again. Otherwise it gets a small PR of its own, from `cross/plan-<id>-task-<n>-fix-<m>`, titled `<task id> fix(<scope>): <subject>`, whose `## Why` says which approved Task it repairs and what was wrong. A fix branch of the final verification (`cross/plan-<id>-fix-<attempt>`) is such a PR too, titled with the plan id.
@@ -136,7 +143,7 @@ One last PR, from the Plan Branch `cross/plan-<id>` into the branch the run star
 
 | Part | What it holds |
 |---|---|
-| `## Bad news` | Only if there is any. Always first |
+| `## Bad news` | Only if there is any. Also every `Not proven` line of the run, each with its Task PR link, or "final check" (`principle-maker-never-has-the-last-word`). Always first |
 | `## Why` | The plan's goal in one line |
 | `## The tour` | One picture per Task, each with its Task PR link and one line of what it gave |
 | `## Try all of it` | The exact steps to see the whole plan working |
@@ -187,6 +194,14 @@ Reminders before an event.
 ## Choices made for you
 Repeats are daily, weekly or monthly only, because the demo shows those three.
 ````
+
+When 7.2's last verdict and the final verification each left one `Suspicions` line, the Plan PR's part is:
+
+```md
+## Bad news
+- Not proven: an event saved during the switch to summer time may show an hour early, which no run could trigger. ([7.2](https://github.com/<owner>/<repo>/pull/12))
+- Not proven: a repeat set to end on 31 February is saved without a warning, which no run could reach. (final check)
+```
 
 ## Never OK
 
