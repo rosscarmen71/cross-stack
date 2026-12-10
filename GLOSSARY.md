@@ -250,8 +250,16 @@ The normal mode of a run, in which the user approves every `Task PR` and the `Pl
 _Avoid_: manual mode, supervised
 
 **Hands-off**:
-The mode of a run in which `Task PRs` are merged without the user, who still approves the `Plan PR`. A `Major Change` goes ahead and is the first thing they read.
+The mode of a run in which `Task PRs`, and the small PRs that fix or change them, are merged without the user, who still approves the `Plan PR`. A `Major Change` goes ahead and is the first thing they read.
 _Avoid_: autopilot, automatic mode
+
+**PR Watcher**:
+The check that runs in the background while the chat that started a run is open, and asks GitHub every minute what happened to the run's PRs, so the build notices merges, comments and closed PRs without being told.
+_Avoid_: poller, babysitter, listener
+
+**In Review**:
+The status of a `Queue Entry` whose `Task PR` waits for the user. `Tasks` that need it may be built on top of it meanwhile.
+_Avoid_: waiting, blocked, needs-human
 
 **Major Change**:
 A change the plan did not settle that is hard to go back on, or that would surprise the user when there was a real alternative. How many files it touches does not matter.
