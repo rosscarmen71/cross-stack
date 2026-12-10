@@ -26,7 +26,7 @@ The repo also holds the supporting skills this relies on: interview ("grilling")
 | [`/cross-map`](skills/cross-map/SKILL.md), only when too much is undecided for one chat | Type it with a rough idea, then settle one ticket per chat | A **Map** of decision tickets in your issue tracker, usually ending in approved plans |
 | [`/cross-plan`](skills/cross-plan/SKILL.md) | Answer questions, approve demos, the Task breakdown and the plan | `plan/plan-<id>.md`, plus one **Sub-plan** and its demos for each **Task** (a separately testable unit of work) |
 | [`/cross-verification`](skills/cross-verification/SKILL.md) | Nothing; `/cross-execute` runs it | The **Verification Layer**: one set of Checks grouped by Area, with a **Coverage Map** per Area listing what each Check requires today and its history |
-| [`/cross-execute`](skills/cross-execute/SKILL.md) | Choose the settings, answer if an agent gets stuck, approve the result | A **Plan Branch** holding all the work, and one pull request |
+| [`/cross-execute`](skills/cross-execute/SKILL.md) | Choose the settings, answer if an agent gets stuck, approve the result | A **Plan Branch** holding all the work, one pull request per Task, and one last pull request, the **Plan PR**, a tour of the whole plan |
 | [`/cross-research`](skills/cross-research/SKILL.md) | Answer a few questions; read the findings | The key points in chat, with a link, and the whole report as a drawn **Report Page** that opens by itself; another skill gets the text only. Saved to `research/` on request or with "save that" later, which git skips on this computer |
 | [`/cross-prototype`](skills/cross-prototype/SKILL.md), when something is easier to try than to describe | Say go to its proposal, try the versions, pick one or none | Your pick and a note of the decision, on a side branch that is never merged |
 
@@ -44,6 +44,7 @@ The request: *"add a week view to the calendar."*
 7. Each Task's agent builds its work in small steps. It writes small Builder Tests of its own as it goes, asks a Judge for a verdict along the way, and fixes what the Judge reports, without ever seeing a Check. The Judge runs both kinds, and sends back a Builder Test that fails, proves nothing or was weakened.
 8. Before a Task merges, it takes in everything merged so far and a Judge runs every Check again. Only a passing Task reaches the Plan Branch.
 9. A final Judge verifies the whole plan, the run opens one pull request, and you compare the result with the demos and approve.
+   That last pull request, the **Plan PR**, is a tour: a picture and a link for each Task's own pull request, which every Task that works opens in every mode, and the plan's new words and decision records, written in by the **Words Entry** just before the final check. A **PR Review**, a fresh Judge, reads every pull request before you do, and the screenshots live on a **Pictures Branch** that is never merged.
 
 ## How a run works
 

@@ -21,6 +21,7 @@ your-project/
 │       │   ├── baseline.md               the plan's own Checks, and which passed before any work
 │       │   ├── checks-<task id>.md       each Task's Checks, written just before it, and their first result
 │       │   └── V1.md
+│       ├── prs/                          the description of each pull request: one per Task, one for the plan  ☆ worth a look
 │       ├── verification-layer-paths.txt  where the Checks are, for the hook
 │       └── file-scopes/                  which files each running entry may edit, for the hook
 ├── test/  (or wherever the project keeps tests)
@@ -34,6 +35,8 @@ your-project/
 ★ you read and approve it. ☆ useful to look at. Everything else is bookkeeping for the agents.
 
 `.cross-worktrees/` and the evidence folder are hidden from git. The plan files, the verdicts and the Checks are committed on the Plan Branch and arrive in the pull request. The queue file and `file-scopes/` are never committed.
+
+Every pull request's description is saved in `plan/plan-7/prs/`, one file per Task and one for the plan, and the PR Review's answer to it in `verdicts/pr-<id>.md`. Screenshots in those pull requests live on the Pictures Branch, `cross/plan-7-pictures`, which holds nothing else, is never merged and is kept. The plan's new words and decision records wait in the plan until the Words Entry writes them into `GLOSSARY.md` and `docs/adr/` near the end of the run, so they reach the project only when you merge the last pull request, the Plan PR.
 
 The Checks are **one set** that describes how the project works today, grouped by Area. A later plan reuses, changes or deletes a Check only as its What Changes From Before says, and every change adds a row to its Area's history, which is never edited. `check-coverage-maps` fails when a map and the real Checks drift apart. A project started before this, filed by plan with one `plan-<id>-coverage.md` per plan, keeps that layout until it is moved.
 
