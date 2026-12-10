@@ -83,6 +83,8 @@ class HandleTask(Task2Check):
         own = re.sub(r"review the PR at <link>", "", wrap)
         self.expect(own, [REVIEW], where + ", a PR Review besides the hands-on \"review the PR at <link>\"")
         self.before(own, REVIEW, r"opening-a-pr\.md", where)
+        # the PR opens only after the review says `ok`, not whatever it said
+        self.expect(own, [r"open the PR[^.]{0,80}only after (the review says |it says )?`?ok`?"], where + " (rule 1: only after `ok`)")
         self.before(own, r"opening-a-pr\.md", r"--ff-only", where)
         # hands-off pushes the Plan Branch after its fast-forward, on the --ff-only line itself, so GitHub shows the
         # PR as merged; the hands-on "push your branch ... into the Plan Branch" does not count
@@ -220,6 +222,7 @@ class SkillAndAgents(Task2Check):
                     "the line of %s that lists the agents it may start" % SUB_CHEF)
         self.expect(flat(self.text_of(HANDLER)), [
             r"\.gitattributes", r"linguist-generated", r"Builder Tests",
+            r"`<pattern> linguist-generated` for the verification home[^.]{0,20} and one for the Builder Tests Place",
             r"(only )?if (it is |they are )?missing",
             r"(never|no other)[^.]{0,40}(other )?line",
             r"chore\(<plan id>\): fold test code in PRs", r"Plan Branch",
