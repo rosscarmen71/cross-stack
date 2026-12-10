@@ -7,7 +7,7 @@
 |---|---|
 | [`cross-map`](../skills/cross-map/SKILL.md) | Charts an effort with too much undecided for one chat as a map of decision tickets, and settles them with you one per chat. Never writes product code. Adapted from Matt Pocock's Wayfinder. |
 | [`cross-plan`](../skills/cross-plan/SKILL.md) | Turns a request into an approved, verifiable plan with demos and Tasks. Never executes. |
-| [`cross-verification`](../skills/cross-verification/SKILL.md) | Creates or extends a project's Verification Layer so it passes only when the plan's final state is reached. It keeps one set of Checks grouped by Area, with a Coverage Map per Area whose history is only added to. |
+| [`cross-verification`](../skills/cross-verification/SKILL.md) | Creates or extends a project's Verification Layer so it passes only when the plan's final state is reached. It also works without a plan: typed in a project, it writes first tests or brings its tests up to par, each as one PR. It keeps one set of Checks grouped by Area, with a Coverage Map per Area whose history is only added to. |
 | [`cross-execute`](../skills/cross-execute/SKILL.md) | Executes a plan or selected Tasks with the cross agents. |
 | [`cross-research`](../skills/cross-research/SKILL.md) | Answers a Research Request with sourced findings of six kinds: answer, options, best-practice, principles, explanation, examples. Runs in a background Research Agent. |
 | [`find-best-practice`](../skills/find-best-practice/SKILL.md) | Finds how a thing is usually done, with sources: the camps, how common each is, how good its reasons are, and which to follow. Official rules are kept apart. Gives the same report as `cross-research`. |
@@ -83,6 +83,7 @@ Each is pstack 0.15.36's text, changed only where it named something Cursor-only
 | `recall` | Loads what you worked on before, from this project's chats and its commits and PRs. | only you |
 | `bro`, `ketchup`, `teach` | Restates the last message in plain words; catches you up on what changed and what waits on you; teaches a piece of work. | only you |
 | `unslop`, `technical-writing`, `benchmark-checklist` | Clean prose, docs and PR text, and trustworthy benchmark numbers. | any agent, when it fits |
+| `job-pr` | The rules a cross skill follows when it finishes a job without a plan and opens one PR for it: how it looks, the checks before you see it, and that only you merge it. | a step that names it |
 | `tdd` | Failing-test-first, when asked for. | any agent, when it fits |
 | `in-your-own-words` | Restate the user's goal before acting. | any agent, when it fits |
 | `create-verification-skill`, `maintain-verification-skill` | Build and maintain a per-project skill that drives the app the way a user does. | you, or a step that names it |

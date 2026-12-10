@@ -25,7 +25,7 @@ The repo also holds the supporting skills this relies on: interview ("grilling")
 |---|---|---|
 | [`/cross-map`](skills/cross-map/SKILL.md), only when too much is undecided for one chat | Type it with a rough idea, then settle one ticket per chat | A **Map** of decision tickets in your issue tracker, usually ending in approved plans |
 | [`/cross-plan`](skills/cross-plan/SKILL.md) | Answer questions, approve demos, the Task breakdown and the plan | `plan/plan-<id>.md`, plus one **Sub-plan** and its demos for each **Task** (a separately testable unit of work) |
-| [`/cross-verification`](skills/cross-verification/SKILL.md) | Nothing; `/cross-execute` runs it | The **Verification Layer**: one set of Checks grouped by Area, with a **Coverage Map** per Area listing what each Check requires today and its history |
+| [`/cross-verification`](skills/cross-verification/SKILL.md) | Nothing; `/cross-execute` runs it, or type it in a project for its first or better tests | The **Verification Layer**: one set of Checks grouped by Area, with a **Coverage Map** per Area listing what each Check requires today and its history |
 | [`/cross-execute`](skills/cross-execute/SKILL.md) | Choose the settings, answer if an agent gets stuck, approve the result | A **Plan Branch** holding all the work, one pull request per Task, and one last pull request, the **Plan PR**, a tour of the whole plan |
 | [`/cross-research`](skills/cross-research/SKILL.md) | Answer a few questions; read the findings | The key points in chat, with a link, and the whole report as a drawn **Report Page** that opens by itself; another skill gets the text only. Saved to `research/` on request or with "save that" later, which git skips on this computer |
 | [`/cross-prototype`](skills/cross-prototype/SKILL.md), when something is easier to try than to describe | Say go to its proposal, try the versions, pick one or none | Your pick and a note of the decision, on a side branch that is never merged |
@@ -117,6 +117,7 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
     │   └── playbooks/              from scratch, from existing tests, or moving old tests
     ├── cross-execute/              run a plan
     │   └── playbooks/              one file per kind of work (see below)
+    ├── job-pr/                     the shared rules for a PR without a plan
     ├── cross-research/             answer a Research Request with sourced findings
     │   └── playbooks/              one per Research Scope and per Output Type
     ├── cross-prototype/            try small running versions before deciding
