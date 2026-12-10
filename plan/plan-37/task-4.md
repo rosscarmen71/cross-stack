@@ -1,6 +1,6 @@
 # Sub-plan: /cross-plan shows the cost before you approve
 
-**plan-id:** 37  ·  **task-id:** 37.4  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 37  ·  **task-id:** 37.4  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

@@ -1,6 +1,6 @@
 # Plan: Testing skills
 
-**id:** 37  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 37  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -205,3 +205,8 @@ Line numbers are from today's text. Plans 28, 31, 32, 34 and 35 change some of t
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-09: Built in `.claude/worktrees/plan-37` on `worktree-plan-37`, stacked on `stack/base-32` (plan 32 and plan 34, not yet in main), not in `.cross-worktrees/`. Plan 33 is not in this base, so the Checks are in `test/plan_37/`. Plan 35 is not in this base, so the skill-run items of 37.3 and 37.4 are ordinary Checks in `test_task_3_layer.py` and `test_task_4_cross_plan.py`.
+- 2026-12-09: Undecided choices, hands-off: the tool's commands, output lines, folders, `claude` calls and fingerprint are fixed in `plan/plan-37/run/skill-runs-contract.md`, which the layer and the builders both followed. The Evidence folder is `<main checkout>/test/evidence/`. `SKILL_RUNS_STAGE=before-build` marks runs before the build. The sandbox counts as present when `sandbox-exec` (macOS) or `bwrap` (Linux) is on the run's `PATH`. `/cross-execute`'s sealed builds use the contract's `## Sealed build` section (bare remote, stub `gh`, `Seed: normal`).
+- 2026-12-09: Builders ran as general-purpose agents on Opus, because the installed hook lets `cross-execute-sub-chef` edit only under `.cross-worktrees/`. They were told not to open `test/`. Tasks 37.1 and 37.2 were built by one agent in two commits. Task 37.3 started before the first verdict of 37.1 and 37.2, since it touches only skill text.
+- 2026-12-09: Verification Layer changes after the first verdict, each reviewed and approved by a fresh judge: four flaky Checks made reliable; the ThreeInARow break Check now expects exit 0 when every named line passes (plan L136); TheSealedHome no longer searches the installed stack's own text for words that say it is a test (plan L128); Non-negotiable 1's hash leaves out Claude Code's own session state in `~/.claude`. No old guard needed changing.
+- 2026-12-09: Closing line. Done: Tasks 37.1, 37.2, 37.3, 37.4 built and verified on non-Live Checks (37.1 60/60, 37.2 50/51, 37.3 33/33, 37.4 20/20; existing suite 935 Checks, the same 70 failing before and after, no regressions; Non-negotiable 7 holds). Not done: the 26 Live Checks (no `CLAUDE_CODE_OAUTH_TOKEN` in the build's environment, so no live run, judge or Results Page exists), and one pair of 37.2 Checks that disagree on the case of the Quality List line in `check`'s output. Both are `needs-human`.
