@@ -12,9 +12,10 @@ need the practice runs, as test/plan-40-coverage.md says.
 Must-have 8, how lines are held: chose a longest-common-subsequence match of the old lines the plan does not name
 (plan 36's form) over a plain diff of the whole file and over checking only that each Task's named lines changed,
 because the first reports every line a named block shifts and the second lets an unnamed line be reworded unseen.
-Three kinds of named line: NAMED lines may change or go; GROWS lines are where the plan says a place "gains one
-sentence", so the old line must still be there word for word but may gain text around it; everything else is held
-word for word and in order. The two drawings are one line of SVG each, so they are held by their text labels."""
+Three kinds of named line, each found by its place in the old file, never by its text, so a line elsewhere with the
+same text stays held: NAMED lines may change or go, and a named block's new version keeps no held line; GROWS lines
+are where the plan says a place "gains one sentence", so the old line must still be there word for word but may gain
+text around it; everything else is held word for word and in order. The two drawings are one line of SVG each, so they are held by their text labels."""
 import collections
 import hashlib
 import html
@@ -123,24 +124,26 @@ LAYER_SCOPES = ("test/hooks/", "test/plan_1/", "test/plan_2/", "test/plan_3/", "
                 "test/fixtures/plan-40/")
 
 
-def lines_between(lines, first, last):
-    """Every line from the first line matching `first` up to (not including) the next line matching `last`."""
+def indexes_between(lines, first, last):
+    """The index of every line from the first line matching `first` up to (not including) the next line matching
+    `last`."""
     out, inside = [], False
-    for line in lines:
+    for index, line in enumerate(lines):
         if inside and re.search(last, line):
             break
         if not inside and re.search(first, line):
             inside = True
         if inside:
-            out.append(line)
+            out.append(index)
     return out
 
 
-def lost_in_order(held, new, grows):
-    """The lines of `held` that are not kept, in order, in `new`, using a longest common subsequence. A held line in
-    `grows` is kept by a new line that holds it whole. An empty result means every held line is still there."""
+def lost_in_order(held, new):
+    """The lines of `held`, each a (line, grows) pair, that are not kept, in order, in `new`, using a longest common
+    subsequence. A held line that grows is kept by a new line that holds it whole. A line of `new` that is None (inside
+    a named block of the new file) keeps no held line. An empty result means every held line is still there."""
     def same(old, line):
-        return old == line or (old in grows and old.strip() in line)
+        return line is not None and (old[0] == line or (old[1] and old[0].strip() in line))
 
     rows, cols = len(held), len(new)
     best = [[0] * (cols + 1) for _ in range(rows + 1)]
@@ -155,7 +158,7 @@ def lost_in_order(held, new, grows):
         elif j < cols and best[i][j + 1] >= best[i + 1][j]:
             j += 1
         else:
-            lost.append(held[i])
+            lost.append(held[i][0])
             i += 1
     return lost
 
@@ -174,10 +177,12 @@ class PlanLevel(Plan40Check):
     GROUP = "plan"
 
     def matches(self, rel, old, rules, unknown):
+        """The indexes in `old` of the lines `rules` name. A named line is held by its place in the old file, so a
+        line elsewhere with the same text stays held."""
         hits = set()
         for rule in rules:
-            found = (lines_between(old, rule[1], rule[2]) if isinstance(rule, tuple)
-                     else [l for l in old if re.search(rule, l)])
+            found = (indexes_between(old, rule[1], rule[2]) if isinstance(rule, tuple)
+                     else [i for i, l in enumerate(old) if re.search(rule, l)])
             if not found:
                 unknown.append("%s: %r" % (rel, rule))
             hits |= set(found)
@@ -194,15 +199,18 @@ class PlanLevel(Plan40Check):
             allowed = self.matches(rel, old, NAMED.get(rel, []), unknown)
             grows = self.matches(rel, old, GROWS.get(rel, []), unknown) - allowed
             listing.append("## %s\nmay change or go:\n%s\nmay only gain text:\n%s\n" % (
-                rel, "\n".join(l for l in old if l in allowed) or "(none)",
-                "\n".join(l for l in old if l in grows) or "(none)"))
+                rel, "\n".join("%d: %s" % (i + 1, old[i]) for i in sorted(allowed)) or "(none)",
+                "\n".join("%d: %s" % (i + 1, old[i]) for i in sorted(grows)) or "(none)"))
             new = self.require(rel).splitlines()
             if rel in RENUMBERED:
-                allowed = {numberless(l) for l in allowed}
-                grows = {numberless(l) for l in grows}
                 old, new = [numberless(l) for l in old], [numberless(l) for l in new]
-            held = [l for l in old if l.strip() and l not in allowed]
-            unnamed = lost_in_order(held, new, grows)
+            # A named block may be rewritten, but a held line cannot hide inside its new version: a line removed from
+            # outside the block is not kept by a line of the same text inside it.
+            blocks = {i for rule in NAMED.get(rel, []) if isinstance(rule, tuple)
+                      for i in indexes_between(new, rule[1], rule[2])}
+            new = [None if i in blocks else l for i, l in enumerate(new)]
+            held = [(l, i in grows) for i, l in enumerate(old) if l.strip() and i not in allowed]
+            unnamed = lost_in_order(held, new)
             self.note("%s: %d old lines held, %d of them gone, changed or out of order%s" % (
                 rel, len(held), len(unnamed), "".join("\n    " + l for l in unnamed)))
             if unnamed:
