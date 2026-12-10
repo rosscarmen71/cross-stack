@@ -1,0 +1,513 @@
+#!/usr/bin/env python3
+"""Draw a one-set Verification Layer as one page, the Layer View, from its maps and its latest Run Record.
+
+    show-layer [<project folder>] [--no-open] [--out <path>] [--record <path>] [--plan <plan id>]
+    show-layer [<project folder>] --snapshot [--since <verdict>] [--touched <area>,...] [--title ...] [--marker ...]
+
+It reads the Layer File, every Coverage Map and the latest Run Record, writes <evidence folder>/layer-view.html
+(or --out) and opens it. It never runs a Check and writes nothing else. With --snapshot it prints the Layer
+Snapshot, the smaller Markdown picture a PR carries, compared with the Baseline verdict, and writes nothing.
+Exit 0 with the headline and the page's path, 2 when the project has no one-set layer, 3 when it is filed by plan.
+Python 3 standard library only.
+"""
+
+import argparse
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TEMPLATE = HERE / "layer-view.html"
+
+sys.dont_write_bytecode = True
+_loader = importlib.machinery.SourceFileLoader("check_coverage_maps", str(HERE / "check-coverage-maps"))
+_spec = importlib.util.spec_from_loader("check_coverage_maps", _loader)
+ccm = sys.modules["check_coverage_maps"] = importlib.util.module_from_spec(_spec)
+_loader.exec_module(ccm)
+
+SIGNS = ("bad", "dk", "eye", "ok")
+GLYPH = {"ok": "✓", "bad": "✗", "dk": "?", "eye": "◉"}
+NO_LAYER = "This project has no tests the stack knows of. Set them up with /cross-verification?"
+FILED_BY_PLAN = ("Your tests here are still filed by plan, so they can't be drawn yet. "
+                 "Plan: Move your other projects' tests moves them.")
+
+
+def git(root, *args):
+    proc = subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True)
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def find_home(root):
+    named = [root / "test", root / "tests"]
+    others = sorted(p for p in root.iterdir() if p.is_dir() and p not in named and not p.name.startswith("."))
+    for folder in named + others:
+        if (folder / "coverage" / "layer.md").is_file():
+            return folder
+    return None
+
+
+def filed_by_plan(root):
+    tracked = git(root, "ls-files") or ""
+    return any(re.search(r"(^|/)[^/]*-coverage\.md$|(^|/)plan_\d+/", p) for p in tracked.splitlines())
+
+
+def fingerprint(root):
+    """The same fingerprint the runner writes (templates/run-record.md)."""
+    staged = git(root, "ls-files", "-s")
+    status = git(root, "status", "--porcelain", "-z", "--untracked-files=all")
+    top = git(root, "rev-parse", "--show-toplevel")
+    if staged is None or status is None or top is None:
+        return [], ""
+    changed, fields, i = [], status.split("\0"), 0
+    while i < len(fields):
+        if fields[i]:
+            changed.append(fields[i][3:])
+            i += 2 if set(fields[i][:2]) & set("RC") else 1
+        else:
+            i += 1
+    changed.sort()
+    digest = hashlib.sha256()
+    for line in sorted(staged.splitlines()):
+        digest.update((line + "\n").encode("utf-8"))
+    for path in changed:
+        digest.update((path + "\n").encode("utf-8"))
+        full = Path(top.strip()) / path
+        if full.is_file():
+            digest.update(full.read_bytes())
+    return changed, digest.hexdigest()
+
+
+def human_time(stamp):
+    try:
+        when = datetime.fromisoformat(stamp)
+    except (TypeError, ValueError):
+        return stamp or "never"
+    return "%s %d %s, %s" % (when.strftime("%a"), when.day, when.strftime("%b %Y"), when.strftime("%H:%M"))
+
+
+def first_line(text, limit=200):
+    line = (text or "").strip().splitlines()[0] if (text or "").strip() else ""
+    return line if len(line) <= limit else line[:limit - 1] + "…"
+
+
+def sentence(text):
+    text = first_line(text)
+    return text if text.endswith((".", "…", "?", "!")) else text + "."
+
+
+def grouped(text):
+    """A reason with its paths, quotes and numbers blurred, so one cause makes one group."""
+    text = re.sub(r"'[^']*'|\"[^\"]*\"", "…", text)
+    return re.sub(r"(\S+?/\S+?/)\S+", r"\1…", text)
+
+
+class Layer:
+    def __init__(self, root, home, record_path):
+        self.root, self.home = root, home
+        layer_text = (home / "coverage" / "layer.md").read_text(encoding="utf-8")
+        self.values, _ = ccm.parse_layer(layer_text)
+        evidence = self.values.get("Evidence", "").strip().rstrip("/")
+        self.evidence = root / evidence if evidence else home / "evidence"
+        self.run_all = self.values.get("Run all", "")
+        self.maps = []
+        for path in sorted((home / "coverage").glob("*.md")):
+            if path.name == "layer.md":
+                continue
+            text = path.read_text(encoding="utf-8")
+            cmap = ccm.parse_map(path, text)
+            what = re.search(r"^\*\*Area:\*\* *(.+)$", text, re.M)
+            self.maps.append((path.stem, what.group(1).strip() if what else "", cmap))
+        areas = ccm.take_section([l.rstrip() for l in layer_text.splitlines() if l.strip()], "## Areas")
+        self.area_rows = areas[0].rows if areas and areas[0] else []
+        record_path = Path(record_path) if record_path else self.evidence / "run-record.json"
+        self.record = json.loads(record_path.read_text(encoding="utf-8")) if record_path.is_file() else None
+        self.entries = {e["id"]: e for e in (self.record or {}).get("checks", [])}
+
+    def items(self):
+        out = []
+        for area, _, cmap in self.maps:
+            history = {}
+            for row in cmap.history:
+                history.setdefault(row.get("Check"), []).append(
+                    [row.get("Date", ""), row.get("What happened", ""), row.get("By", ""), row.get("Why", "")])
+            for row in cmap.checks:
+                check = row["Check"]
+                item = {"area": area, "labels": ccm.labels_of(row.get("Labels", "")), "req": row["Requires today"],
+                        "approved": row["Requires today"], "check": check, "run": row.get("Run", ""),
+                        "evidence": row.get("Evidence", ""), "history": history.get(check, [])}
+                item.update(self.judge(self.entries.get(check)))
+                out.append(item)
+            for row in cmap.not_tested:
+                why = row.get("Why not", "")
+                out.append({"area": area, "labels": ccm.labels_of(row.get("Labels", "")), "req": row["Requires today"],
+                            "approved": row["Requires today"], "check": "", "run": "", "evidence": "",
+                            "history": [], "sign": "dk", "short": "no Check: " + first_line(why, 120),
+                            "sentence": "Nothing checks this: " + sentence(why)[0].lower() + sentence(why)[1:],
+                            "now": "Not known: no Check looks at it.", "raw": "no Check", "catches": "", "misses": "",
+                            "kind": "no Check", "why": why})
+        for n, item in enumerate(out):
+            item["id"] = "c%d" % n
+        return out
+
+    def judge(self, entry):
+        """Which of the four signs one Check gets, as plan 39's demo 04 says."""
+        base = {"catches": "", "misses": "", "ranAt": "", "commit": ""}
+        if entry is None:
+            return dict(base, sign="dk", short="not run yet", kind="not run yet", why="",
+                        sentence="It has not run since it was added, so nothing is known yet.",
+                        now="Not known: it has not run yet.", raw="not run yet")
+        base.update(catches=entry.get("catches", ""), misses=entry.get("misses", ""),
+                    ranAt=human_time(entry.get("ran_at", "")), commit=(entry.get("commit") or "")[:7])
+        result, reason, message = entry.get("result"), entry.get("reason", ""), entry.get("message", "")
+        raw = result + (": " + (reason or message) if reason or message else "")
+        if result == "pass":
+            said = reason.startswith("you said yes")
+            return dict(base, sign="ok", short=reason if said else "", kind="", why="", raw=raw,
+                        sentence=sentence(reason[0].upper() + reason[1:]) if said
+                        else "It was checked and does what you approved.",
+                        now="It does it: the Check passed.")
+        if result == "fail":
+            found = re.search(r"\bfound (.+)", first_line(message))
+            return dict(base, sign="bad", short=first_line(message, 120), kind="broken", why=first_line(message),
+                        raw=raw, sentence=sentence(message[:1].upper() + message[1:]),
+                        now=sentence("Found " + found.group(1)) if found else "It does not do what you approved.")
+        if result == "needs-human":
+            return dict(base, sign="eye", short="waits for you to look", kind="needs your eye", why="", raw=raw,
+                        picture=entry.get("evidence", ""),
+                        sentence="Only you can judge this one. Look at it, then say yes or no in the chat.",
+                        now="Waiting for you to look at the picture it saved.")
+        if result == "untrusted":
+            return dict(base, sign="dk", short="can't be trusted: " + reason, kind="can't be trusted", why=reason,
+                        raw=raw, sentence="It %s in the same run, so its result can't be trusted." % reason,
+                        now="Not known: its two results disagree.")
+        return dict(base, sign="dk", short="couldn't run: " + reason, kind="couldn't run", why=reason, raw=raw,
+                    sentence="It stopped before checking anything: " + sentence(reason),
+                    now="Not known: the Check stopped before it could look.")
+
+    def areas(self):
+        what = {name: line for name, line, _ in self.maps}
+        rows = {r["Area"]: r for r in self.area_rows}
+        return [{"id": name, "name": name.replace("-", " ") if name == "whole-app" else name,
+                 "what": rows.get(name, {}).get("What it is") or what[name]} for name, _, _ in self.maps]
+
+    def edges(self):
+        names = {name for name, _, _ in self.maps}
+        out = []
+        for row in self.area_rows:
+            if row.get("Uses", "—") in ("", "—") or row.get("Area") not in names:
+                continue
+            for use in row["Uses"].split(","):
+                area, _, words = use.partition(":")
+                if area.strip() in names:
+                    out.append([row["Area"], area.strip(), words.strip()])
+        return out
+
+    def stale(self):
+        if not self.record:
+            return False, ""
+        changed, now = fingerprint(self.root)
+        head = (git(self.root, "rev-parse", "HEAD") or "").strip()
+        if head == self.record.get("commit") and now == self.record.get("files", {}).get("fingerprint"):
+            return False, ""
+        commit = self.record.get("commit") or "HEAD"
+        since = set((git(self.root, "diff", "--name-only", commit) or "").splitlines())
+        since |= set((git(self.root, "ls-files", "--others", "--exclude-standard") or "").splitlines())
+        files = sorted(since ^ set(self.record.get("files", {}).get("changed", [])))
+        if not files:
+            return True, "Your files changed since then."
+        names = ", ".join(files[:2]) if len(files) <= 2 else "%s and %d more" % (", ".join(files[:2]), len(files) - 2)
+        return True, "%d file%s changed since: %s." % (len(files), "" if len(files) == 1 else "s", names)
+
+
+def layout(areas, edges):
+    """Positions for the map: Areas that use others above them, Areas with no arrows in a column on the right."""
+    linked = {a for e in edges for a in e[:2]}
+    depth = {a["id"]: 0 for a in areas if a["id"] in linked}
+    for _ in range(len(depth)):
+        for user, used, _ in edges:
+            depth[used] = max(depth[used], depth[user] + 1)
+    rows = {}
+    for area, d in sorted(depth.items()):
+        rows.setdefault(d, []).append(area)
+    pos = {}
+    for d, names in rows.items():
+        step = 860 / max(len(names), 1)
+        for n, name in enumerate(names):
+            pos[name] = [int(10 + step * n + (step - 190) / 2), 20 + 130 * d]
+    apart = [a["id"] for a in areas if a["id"] not in linked]
+    for n, name in enumerate(apart):
+        pos[name] = [910, 20 + 80 * n]
+    height = max([20 + 130 * (max(rows) if rows else 0) + 100, 20 + 80 * len(apart) + 30, 160])
+    names = [a["name"] for a in areas if a["id"] in apart]
+    note = "%s check things across every part." % " and ".join(names) if names else ""
+    return {"pos": pos, "edges": edges, "note": note, "height": height}
+
+
+def plans_of(items):
+    heads = {}
+    for item in items:
+        for label in item["labels"]:
+            head = re.match(r"(plan \d+)(?: · |$)", label)
+            heads[head.group(1) if head else label] = True
+    key = lambda p: (0, int(p.split()[1])) if re.fullmatch(r"plan \d+", p) else (1, p)
+    return sorted(heads, key=key)
+
+
+def counts(items):
+    c = {s: 0 for s in SIGNS}
+    for item in items:
+        c[item["sign"]] += 1
+    return c
+
+
+def headline(project, layer, items, stale_count_text):
+    c = counts(items)
+    if not layer.record:
+        return ("Your tests in %s have not run yet: %d things you approved, all ? not run yet. Run them with: %s"
+                % (project, len(items), layer.run_all))
+    line = ("Your tests in %s, as of their last run (%s): %d things you approved · ✓ %d work · ✗ %d broken · "
+            "? %d don't know · ◉ %d need your eye." % (project, human_time(layer.record.get("finished")
+                                                                        or layer.record.get("started")),
+                                                       len(items), c["ok"], c["bad"], c["dk"], c["eye"]))
+    if stale_count_text:
+        line += (' %s so it may be out of date; say "run my tests" to update.' % stale_count_text)
+    return line
+
+
+def page_data(project, layer, items, plan):
+    stale, stale_txt = layer.stale()
+    areas = layer.areas()
+    record = layer.record or {}
+    listed = {item["check"] for item in items if item["check"]}
+    return {"project": project, "commit": (record.get("commit") or "")[:7],
+            "ranHuman": human_time(record.get("finished") or record.get("started")) if record else "never",
+            "runCmd": layer.run_all, "staleTxt": stale_txt if stale else "", "stale": stale, "notRun": not record,
+            "plans": plans_of(items), "areas": areas, "map": layout(areas, layer.edges()), "items": items,
+            "unlisted": len([i for i in layer.entries if i not in listed]),
+            "initialPlan": "plan %s" % plan if plan else "all"}
+
+
+def ignore_evidence(root, evidence):
+    """The page must never show up in `git status`, so an evidence folder git does not ignore gets the runner's
+    own `.gitignore`."""
+    evidence.mkdir(parents=True, exist_ok=True)
+    probe = subprocess.run(["git", "check-ignore", "-q", str(evidence / "layer-view.html")], cwd=str(root),
+                           capture_output=True)
+    if probe.returncode == 1 and not (evidence / ".gitignore").exists():
+        (evidence / ".gitignore").write_text("*\n", encoding="utf-8")
+
+
+def open_page(path):
+    opener = "open" if sys.platform == "darwin" else "xdg-open"
+    subprocess.run([opener, str(path)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL)
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="show-layer", description="Draw the project's tests as one page.")
+    parser.add_argument("project", nargs="?", default=".", help="the project folder (default: here)")
+    parser.add_argument("--no-open", action="store_true", help="write the page, but do not open it")
+    parser.add_argument("--out", help="where to write the page")
+    parser.add_argument("--record", help="the Run Record to read (default: the latest)")
+    parser.add_argument("--plan", help="open with only this plan's things shown")
+    parser.add_argument("--snapshot", action="store_true", help="print the Layer Snapshot for a PR instead")
+    parser.add_argument("--since", help="with --snapshot: the Baseline verdict to compare with")
+    parser.add_argument("--touched", help="with --snapshot: the Areas the PR touched, comma separated")
+    parser.add_argument("--title", default="All your tests after this PR", help="with --snapshot: its heading")
+    parser.add_argument("--marker", default="← this PR", help="with --snapshot: the mark of a touched part")
+    args = parser.parse_args()
+
+    root = Path(args.project).resolve()
+    top = git(root, "rev-parse", "--show-toplevel")
+    root = Path(top.strip()) if top else root
+    home = find_home(root)
+    if home is None:
+        if filed_by_plan(root):
+            print(FILED_BY_PLAN)
+            return 3
+        print(NO_LAYER)
+        return 2
+    layer = Layer(root, home, args.record)
+    items = layer.items()
+    if args.snapshot:
+        print(snapshot(root, layer, items, args))
+        return 0
+    project = root.name
+    data = page_data(project, layer, items, args.plan)
+    out = Path(args.out).resolve() if args.out else layer.evidence / "layer-view.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if not args.out:
+        ignore_evidence(root, layer.evidence)
+    blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    page = TEMPLATE.read_text(encoding="utf-8").replace("__PROJECT__", project.replace("<", "&lt;"), 1)
+    out.write_text(page.replace("__DATA__", blob, 1), encoding="utf-8")
+    stale_text = ""
+    if data["stale"]:
+        hit = re.match(r"(\d+) files? changed", data["staleTxt"])
+        stale_text = ("%s file%s changed since then," % (hit.group(1), "" if hit.group(1) == "1" else "s")
+                      if hit else "Files changed since then,")
+    print(headline(project, layer, items, stale_text))
+    print(out)
+    if not args.no_open:
+        open_page(out)
+    return 0
+
+
+WORDS = {"bad": "are broken", "eye": "need your eye", "no Check": "have no Check", "couldn't run": "couldn't run",
+         "can't be trusted": "can't be trusted", "not run yet": "have not run yet"}
+NO_RUNNER = "Layer Snapshot: none, the layer has no runner yet"
+
+
+def cell_count(text):
+    text = text.strip()
+    return 0 if text in ("·", "") else int(text)
+
+
+def read_baseline(path):
+    """(counts per part or None, names of Checks not passing, branch) from a verdict or baseline.md."""
+    text = Path(path).read_text(encoding="utf-8")
+    verified = re.search(r"\*\*Verified:\*\* *`?([^\s`]+)`? at", text)
+    branch = verified.group(1) if verified else "main"
+    failing = set()
+    for line in text.splitlines():
+        row = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
+        if len(row) == 3 and row[2] in ("fail", "excused"):
+            failing.add(row[0].strip("`"))
+        hit = re.match(r"\s*-?\s*(?:\*\*Checks:\*\*)?\s*`?([^`·]+?)`?\s*·\s*(?:Baseline|Target)\s*·\s*(fail|excused)", line)
+        if hit:
+            failing.add(hit.group(1).strip())
+    at = text.find("**Layer Snapshot:**")
+    if at < 0:
+        return None, failing, branch
+    parts = {}
+    for line in text[at:].splitlines()[1:]:
+        if line.strip().startswith("- **") and "Layer Snapshot" not in line:
+            break
+        row = [c.strip() for c in line.strip().strip("|").split("|")] if line.strip().startswith("|") else []
+        if len(row) < 6 or row[1] in ("Part", "---") or set(row[0]) <= set("-"):
+            continue
+        name = re.sub(r"\*\*|←.*", "", row[1]).strip()
+        values = dict(zip(("ok", "bad", "dk", "eye"), (cell_count(c) for c in row[2:6])))
+        others = re.match(r"\d+ other parts?(?:: (.+))?", name)
+        if others:
+            parts[("other", tuple(n.strip() for n in (others.group(1) or "").split(",") if n.strip()))] = values
+        else:
+            parts[name] = values
+    return parts, failing, branch
+
+
+def merge_base_touched(root, layer, branch):
+    base = git(root, "merge-base", "HEAD", branch) or git(root, "merge-base", "HEAD", "origin/" + branch)
+    if not base:
+        return set()
+    coverage = (layer.home / "coverage").relative_to(root).as_posix()
+    changed = (git(root, "diff", "--name-only", base.strip(), "--", coverage) or "").splitlines()
+    return {Path(p).stem for p in changed if p.endswith(".md") and not p.endswith("layer.md")}
+
+
+def since_cell(now, then):
+    if then is None:
+        return "+%d ✓ new" % now["ok"] if not any(now[s] for s in ("bad", "dk", "eye")) else "new"
+    moves = ["%s%d %s" % ("+" if now[s] > then[s] else "−", abs(now[s] - then[s]), GLYPH[s])
+             for s in ("ok", "bad", "dk", "eye") if now[s] != then[s]]
+    return " · ".join(moves) or "no change"
+
+
+def row(sign, name, c, since):
+    cells = [GLYPH[sign], name] + [str(c[s]) if c[s] else "·" for s in ("ok", "bad", "dk", "eye")]
+    return "| " + " | ".join(cells + ([since] if since is not None else [])) + " |"
+
+
+def problem_lines(items, failing, touched, names):
+    def old(item):
+        if not item["check"]:
+            return item["area"] not in touched
+        check = item["check"]
+        return bool({check, check.rsplit("::", 1)[-1], check.rsplit(".", 1)[-1]} & failing)
+    rank = {s: n for n, s in enumerate(SIGNS)}
+    groups = {}
+    for item in (i for i in items if i["sign"] != "ok" and old(i)):
+        kind = "bad" if item["sign"] == "bad" else "eye" if item["sign"] == "eye" else item["kind"]
+        key = (item["sign"], item["area"], kind, grouped(item.get("why") or item["short"]))
+        groups.setdefault(key, []).append(item)
+    lines = []
+    for (sign, area, kind, _), group in sorted(groups.items(), key=lambda g: (rank[g[0][0]], -len(g[1]))):
+        if len(group) >= 3:
+            reason = grouped(group[0].get("why") or group[0]["short"])
+            lines.append("- %s **%s**, %d things %s%s" % (GLYPH[sign], names[area], len(group), WORDS[kind],
+                                                          ": " + reason if reason else ""))
+        else:
+            for item in group:
+                req = item["req"] if len(item["req"]) <= 80 else item["req"][:79] + "…"
+                lines.append("- %s **%s**: %s. %s" % (GLYPH[sign], names[area], req.rstrip("."), item["short"]))
+    return lines
+
+
+def snapshot(root, layer, items, args):
+    if not layer.record:
+        return NO_RUNNER
+    base_parts, failing, branch = read_baseline(args.since) if args.since else (None, set(), "main")
+    touched = ({a.strip() for a in args.touched.split(",") if a.strip()} if args.touched is not None
+               else merge_base_touched(root, layer, branch))
+    names = {a["id"]: a["name"] for a in layer.areas()}
+    rank = {s: n for n, s in enumerate(SIGNS)}
+    parts = []
+    for area in names:
+        mine = [i for i in items if i["area"] == area]
+        c = counts(mine)
+        sign = next((s for s in SIGNS if c[s]), "dk")
+        parts.append((area, sign, c))
+    then = {}
+    if base_parts is not None:
+        for key, values in base_parts.items():
+            if isinstance(key, tuple):
+                group = [a for a, _, c in parts if names[a] in key[1] or a in key[1]]
+                now_ok = sum(c["ok"] for a, _, c in parts if a in group)
+                for a, _, c in parts:
+                    if a in group and now_ok == values["ok"]:
+                        then[a] = dict(c)
+            else:
+                then[next((a for a in names if names[a] == key or a == key), key)] = values
+    since = (lambda a, c: since_cell(c, then.get(a))) if base_parts is not None else (lambda a, c: None)
+    first = [p for p in parts if p[0] in touched]
+    rest = [p for p in parts if p[0] not in touched]
+    problems = sorted((p for p in rest if p[1] != "ok" or since(p[0], p[2]) not in (None, "no change")),
+                      key=lambda p: (rank[p[1]], -(p[2]["bad"] + p[2]["dk"] + p[2]["eye"])))
+    quiet = [p for p in rest if p not in problems]
+    out = ["**%s** · ran %s on `%s` · %d things you approved, in %d parts"
+           % (args.title, human_time(layer.record.get("finished") or layer.record.get("started")),
+              (layer.record.get("commit") or "")[:7], len(items), len(parts)), ""]
+    if base_parts is None:
+        out += ["No earlier run to compare with.", ""]
+    header = ["", "Part", "✓ Works", "✗ Broken", "? Don't know", "◉ Your eye"]
+    if base_parts is not None:
+        header.append("Since `%s`" % branch)
+    out += ["| |" + "".join(" %s |" % h for h in header[1:]), "|" + "---|" * len(header)]
+    for area, sign, c in first:
+        out.append(row(sign, "**%s** %s" % (names[area], args.marker), c, since(area, c)))
+    for area, sign, c in problems:
+        out.append(row(sign, names[area], c, since(area, c)))
+    if quiet:
+        total = {s: sum(p[2][s] for p in quiet) for s in SIGNS}
+        label = "%d other part%s: %s" % (len(quiet), "" if len(quiet) == 1 else "s", ", ".join(names[p[0]] for p in quiet))
+        out.append(row("ok", label, total, "no change" if base_parts is not None else None))
+    lines = problem_lines(items, failing, touched, names)
+    out.append("")
+    if not lines:
+        out.append("Nothing else needs you.")
+        return "\n".join(out)
+    out += ["**Already there before this PR, not caused by it:**", ""] + lines[:5]
+    if len(lines) > 5:
+        out.append('- and %d more. See them all: say "show me my tests", or run `python3 tools/show-layer`.'
+                   % (len(lines) - 5))
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

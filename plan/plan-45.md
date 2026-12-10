@@ -1,6 +1,6 @@
 # Plan: One PR for each map
 
-**id:** 45  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 45  ·  **Date:** 2026-12-09  ·  **Status:** queued
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -214,6 +214,7 @@ A `/cross-map` chat that ends with words or records the user said yes to adds th
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for. `After this you can` is one line on what the user can use or see once the `Task` is done.
 
 ### Road map evolution
+- 2026-12-10: queued until plans 36, 38 and 43 are done in main.
 
 
 

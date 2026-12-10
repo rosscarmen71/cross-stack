@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Open the picture of a project's tests, the Layer View.
+
+    show-layer [<project folder>] [--no-open] [--out <path>] [--record <path>] [--plan <id>]
+
+Runs skills/cross-verification/tools/show-layer with the same arguments, from any folder.
+"""
+
+import os
+import sys
+from pathlib import Path
+
+TOOL = Path(__file__).resolve().parent.parent / "skills/cross-verification/tools/show-layer"
+
+os.execv(sys.executable, [sys.executable, str(TOOL), *sys.argv[1:]])

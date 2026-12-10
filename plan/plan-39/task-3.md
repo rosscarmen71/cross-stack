@@ -1,6 +1,6 @@
 # Sub-plan: Your tests in every PR and after every build
 
-**plan-id:** 39  ·  **task-id:** 39.3  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 39  ·  **task-id:** 39.3  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

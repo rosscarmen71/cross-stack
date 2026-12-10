@@ -129,8 +129,13 @@ class Recording(Plan35Check):
         return self.part(VERIFICATION, r"^1\. Identify The Verification Layer", 2)
 
     def test_layer_template_has_the_two_lines_after_evidence(self):
+        """Changed for plan 39 (plan/plan-39.md Permissions; task-1.md Final Verification 5): the bold lines may be
+        followed by plan 39's `## Areas` table, which test_plan_39_task_1_tables_and_skill checks; the two lines are
+        still the last bold lines."""
         lines = [l for l in self.require(LAYER_TEMPLATE).splitlines() if l.strip()]
         self.note("\n".join(lines))
+        if "## Areas" in lines:
+            lines = lines[:lines.index("## Areas")]
         keys = [re.match(r"\*\*([^*]+):\*\*", l).group(1) for l in lines[1:] if re.match(r"\*\*([^*]+):\*\*", l)]
         self.assertEqual(keys, ["Framework", "Run all", "List all", "Verify skill", "Evidence", "Builder tests",
                                 "Run builder tests"])

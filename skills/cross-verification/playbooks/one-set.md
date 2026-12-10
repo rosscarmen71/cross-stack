@@ -9,6 +9,7 @@ The layer:
 * `<verification home>/coverage/<area>.md`: one Coverage Map per Area, in the shape of `../templates/coverage-map.md`, and `whole-app.md` for Checks across Areas.
 * `<verification home>/<area>/`: the Checks `/cross-verification` writes. The project's ordinary tests stay where they are and are listed in the map of the Area they test.
 * `<evidence folder>/<area>/<check>/`: the Evidence of each Check.
+* the runner that `Run all` starts, which leaves `<evidence folder>/run-record.json` after every run, in the shape of `../templates/run-record.md`.
 
 Every change to a map adds one row at the bottom of its `History`, and no history row is ever edited, moved or removed. A row's `What happened` is one of `added`, `reused`, `changed`, `repaired`, `removed`, `sorted in`, `moved in` (only for the plans that move old Checks in), `kept after drop` or `last result`. Its `By` is the label of who did it. A label is `plan <id>` or `plan <id> · <task id>` for a plan's Check, `by hand` for a test someone added, `<skill> · <date>` for a Check a skill made without a plan (with the PR link in `Why` when there is one), and `run-only · plan <id>` for a Check that only matters while that plan is built. A Check with several labels lists them separated by `; `. A label you find is kept as it is.
 
@@ -22,6 +23,7 @@ STEPS:
 2. Run `<path to cross-verification>/tools/check-coverage-maps <verification home>`. Keep its problems: step 2 sorts the tests no map lists, and any other problem is fixed under the rules above or returned in step 5.
 3. Run the Layer File's `Run all` once and record which Checks pass. This is the baseline for the red-first check in step 6 of the skill.
 4. If a visual Check will need a verify skill and the Layer File names none, follow `./from-scratch.md` step 2.
+5. If `Run all` starts no runner that writes a Run Record, add one and point `Run all` at it (`../SKILL.md` step 1.7).
 
 ### 2. Sort Tests No Map Lists
 
@@ -53,6 +55,8 @@ Read the plan's What Changes From Before. For each Check on the list, and for ea
 5. **Would change it or make it wrong, with no line of What Changes From Before.** Leave the Check as it is and put it on the list as a **Missed Impact**, with what the plan would change, for the user to decide. A `final verification` item alone is not enough. Go on with every other Check.
 6. **Broken, but still demands the same thing.** Repair it without asking, so that it demands exactly what it did, and add a `repaired` history row.
 7. Never change or delete a Check only because it fails, is slow or is inconvenient.
+8. **No Check proves it.** An `uncovered` item gets a row in its Area's `## Not tested` table. When the list names a new Area or changes what one uses, update the Layer File's `## Areas` table to match.
+9. Every Check marked `add`, `change` or `repair` gets `Catches:` and `Misses:` as the first two lines of its description (`../SKILL.md` step 5.4).
 
 ### 5. Return
 

@@ -109,9 +109,11 @@ class TheMove(MoveCheck):
     @run_scoped
     def test_layer_file_shape_and_run_all(self):
         """Task 33.3 How: `Run all` is `python3 -m unittest discover -s test -t . && skills/cross-verification/tools/
-        check-coverage-maps test`."""
+        check-coverage-maps test`.
+        Changed for plan 39 (What Changes From Before: "This project's whole-layer command changes to
+        `python3 test/record_run.py && check-coverage-maps test`"): the same Checks, run through the runner."""
         self.assertEqual(layer_value("Run all"),
-                         "python3 -m unittest discover -s test -t . && skills/cross-verification/tools/"
+                         "python3 test/record_run.py && skills/cross-verification/tools/"
                          "check-coverage-maps test")
 
     @run_scoped

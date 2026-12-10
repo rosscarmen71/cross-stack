@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your tests · __PROJECT__</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--code:#eff1f3;--hl:#fff8c5;
+--ok:#1a7f37;--bad:#cf222e;--dk:#9a6700;--eye:#8250df;--okbg:#dafbe1;--badbg:#ffebe9;--dkbg:#fff8c5;--eyebg:#fbefff;}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--code:#262c36;--hl:#3a3000;
+--ok:#3fb950;--bad:#f85149;--dk:#d29922;--eye:#ab7df8;--okbg:#12261e;--badbg:#25171c;--dkbg:#272115;--eyebg:#231a33;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+code,.mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:12px}
+code{background:var(--code);padding:1px 5px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 24px 60px}
+header{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:22px;margin:0}
+.sub{color:var(--mute);font-size:13px}
+select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.banner{background:var(--dkbg);border:1px solid var(--dk);border-radius:8px;padding:10px 14px;margin:10px 0 16px;display:flex;gap:10px;align-items:flex-start}
+.banner b{color:var(--ink)}
+section.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+section.panel>h2{font-size:16px;margin:0 0 4px}
+section.panel>.hint{color:var(--mute);font-size:13px;margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 2px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tile:hover{border-color:var(--acc)}
+.tile .n{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile .l{font-size:13px;color:var(--mute)}
+.sign{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-weight:700;font-size:12px;flex:none;color:#fff}
+.sign.ok{background:var(--ok)}.sign.bad{background:var(--bad)}.sign.dk{background:var(--dk)}.sign.eye{background:var(--eye)}
+.sign.dk{border-radius:4px}.sign.bad{border-radius:3px;transform:rotate(0)}
+.word{font-weight:600}.word.ok{color:var(--ok)}.word.bad{color:var(--bad)}.word.dk{color:var(--dk)}.word.eye{color:var(--eye)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px;color:var(--mute);white-space:nowrap}
+.problem{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-top:1px solid var(--line);cursor:pointer;border-radius:6px}
+.problem:hover{background:var(--bg)}
+.problem .txt{flex:1;min-width:0}
+.problem .req{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.problem .why{color:var(--mute);font-size:13px}
+.group-h{display:flex;gap:8px;align-items:center;margin:14px 0 4px;font-weight:600}
+.more{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;padding:6px 6px}
+svg text{font-family:inherit}
+.node{cursor:pointer}
+.node rect.box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.node:hover rect.box{stroke:var(--acc)}
+.node text.name{font-weight:600;font-size:14px;fill:var(--ink)}
+.node text.cnt{font-size:12px;fill:var(--mute)}
+.edge{stroke:var(--mute);stroke-width:1.5;fill:none}
+.elabel{font-size:11px;fill:var(--mute)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;border-top:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums;width:70px}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--bg)}
+.bar{display:flex;gap:2px;height:10px;width:220px}
+.bar span{display:block;height:10px}
+.bar span:first-child{border-radius:3px 0 0 3px}.bar span:last-child{border-radius:0 3px 3px 0}
+.bar span:only-child{border-radius:3px}
+.b-ok{background:var(--ok)}.b-bad{background:var(--bad)}.b-dk{background:var(--dk)}.b-eye{background:var(--eye)}
+#areaPanel{display:none}
+#areaPanel.open{display:block}
+.item{display:flex;gap:10px;padding:8px 6px;border-top:1px solid var(--line);cursor:pointer;border-radius:6px;align-items:flex-start}
+.item:hover{background:var(--bg)}
+.item .txt{flex:1}
+.close{float:right;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);cursor:pointer;font:inherit;padding:2px 10px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow:auto;z-index:10}
+.overlay.open{display:flex}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;max-width:720px;width:100%;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.card h3{margin:6px 0 8px;font-size:17px}
+.card .lead{font-size:15px;margin:8px 0 12px;padding:10px 12px;border-radius:8px}
+.lead.ok{background:var(--okbg)}.lead.bad{background:var(--badbg)}.lead.dk{background:var(--dkbg)}.lead.eye{background:var(--eyebg)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.cols>div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.cols h4{margin:0 0 4px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--acc)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:13px;margin-top:8px}
+.kv div:nth-child(odd){color:var(--mute)}
+.hist td{font-size:12px;padding:4px 6px}
+.sw{font-size:11px;font-weight:600;margin-left:4px;white-space:nowrap}
+.signed{display:inline-flex;align-items:center;flex:none}
+#stale,#notRun{display:none}
+#stale.on,#notRun.on{display:flex}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.empty{color:var(--mute);padding:10px 6px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.bar{width:120px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Your tests · <span id="proj"></span></h1>
+    <div class="sub" id="lastRan"></div>
+  </div>
+  <div><label class="sub" for="planSel">Show </label><select id="planSel"></select></div>
+</header>
+<div class="banner" id="notRun"><span class="sign dk">?</span><div><b>These tests have not run yet, so every thing shows ? Don't know · not run yet.</b> Opening this page never runs the tests. To run them, use <code id="notRunCmd"></code>, or ask "run my tests".</div></div>
+<div class="banner" id="stale"><span class="sign dk">?</span><div><b>Your files changed after these tests last ran.</b> <span id="staleTxt"></span> Opening this page never runs the tests. To update it, run <code id="runCmd"></code>, or ask "run my tests".</div></div>
+
+<section class="panel" id="probs">
+  <h2>What needs you</h2>
+  <p class="hint" id="probHint"></p>
+  <div class="tiles" id="tiles"></div>
+  <div id="probList"></div>
+</section>
+
+<section class="panel" id="mapPanel">
+  <h2>How the parts fit together</h2>
+  <p class="hint">Each box is a part of the project, with the sign of its worst thing. An arrow means "uses". Click a part to see what is tested in it.</p>
+  <svg id="map" viewBox="0 0 1120 400" width="100%" role="img" aria-label="Map of the parts"></svg>
+</section>
+
+<section class="panel" id="tablePanel">
+  <h2>What is tested in each part</h2>
+  <p class="hint">Problems first. Click a row to see every thing you approved in that part.</p>
+  <table><thead><tr><th></th><th>Part</th><th>Tested</th><th class="num">✓ Works</th><th class="num">✗ Broken</th><th class="num">? Don't know</th><th class="num">◉ Your eye</th><th class="num">All</th></tr></thead><tbody id="tbody"></tbody></table>
+</section>
+
+<section class="panel" id="areaPanel">
+  <button class="close" onclick="closeArea()">Close</button>
+  <h2 id="areaTitle"></h2>
+  <p class="hint" id="areaHint"></p>
+  <div id="areaList"></div>
+</section>
+
+</div>
+</div>
+
+<div class="overlay" id="ov" onclick="if(event.target===this)closeCard()"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+
+<script type="application/json" id="layer-data">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('layer-data').textContent);
+const $=id=>document.getElementById(id);
+const W={ok:'Works',bad:'Broken',dk:"Don't know",eye:'Needs your eye'}, G={ok:'✓',bad:'✗',dk:'?',eye:'◉'};
+const RANK={bad:0,dk:1,eye:2,ok:3};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sign=s=>`<span class="signed"><span class="sign ${s}" aria-hidden="true">${G[s]}</span><span class="sw word ${s}">${W[s]}</span></span>`;
+const word=s=>`<span class="word ${s}">${G[s]} ${W[s]}</span>`;
+let plan=D.initialPlan||'all';
+function items(){return D.items.filter(i=>plan==='all'||i.labels.some(l=>l===plan||l.startsWith(plan+' ·')))}
+function worst(list){let w='ok';if(!list.length)return 'dk';for(const i of list)if(RANK[i.sign]<RANK[w])w=i.sign;return w}
+function counts(list){const c={ok:0,bad:0,dk:0,eye:0};for(const i of list)c[i.sign]++;return c}
+function areas(){const it=items();return D.areas.map(a=>{const l=it.filter(i=>i.area===a.id);return {...a,list:l,sign:worst(l),c:counts(l)}}).filter(a=>plan==='all'||a.list.length)
+ .sort((x,y)=>RANK[x.sign]-RANK[y.sign]||(y.c.bad+y.c.dk+y.c.eye)-(x.c.bad+x.c.dk+x.c.eye)||x.name.localeCompare(y.name))}
+
+function head(){
+  $('proj').textContent=D.project;
+  $('lastRan').innerHTML=`${D.notRun?'Not run yet':`Last ran ${esc(D.ranHuman)} · commit <code>${esc(D.commit)}</code>`} · ${D.items.length} things you approved, in ${D.areas.length} parts`;
+  const sel=$('planSel');sel.innerHTML='<option value="all">every plan</option>'+D.plans.map(p=>`<option value="${esc(p)}">${esc(p)} only</option>`).join('');
+  sel.value=plan;sel.onchange=()=>{plan=sel.value;render()};
+  $('runCmd').textContent=D.runCmd;
+  $('staleTxt').textContent=D.staleTxt;
+  $('notRunCmd').textContent=D.runCmd;
+  if(D.stale)$('stale').classList.add('on');
+  if(D.notRun)$('notRun').classList.add('on');
+  $('map').setAttribute('viewBox',`0 0 1120 ${D.map.height||400}`);
+}
+function render(){
+  const it=items(),c=counts(it);
+  const tot=it.length;
+  $('probHint').textContent = (c.bad+c.dk+c.eye)?`${c.bad+c.dk+c.eye} of ${tot} things you approved are not working, not known, or wait for you. Broken first.`:`Nothing needs you. All ${tot} things you approved work.`;
+  $('tiles').innerHTML=['bad','dk','eye','ok'].map(s=>`<button class="tile" onclick="jump('${s}')"><div class="n"><span class="word ${s}">${G[s]}</span> ${c[s]}</div><div class="l">${W[s]}</div></button>`).join('');
+  let h='';
+  for(const s of ['bad','dk','eye']){
+    const l=it.filter(i=>i.sign===s); if(!l.length)continue;
+    h+=`<div class="group-h" id="g-${s}">${word(s)} <span class="chip">${l.length}</span></div>`;
+    const groups={};for(const i of l){const k=i.area+'|'+(i.group||i.id);(groups[k]=groups[k]||[]).push(i)}
+    const keys=Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length);
+    keys.forEach((k,n)=>{const g=groups[k];const hide=n>=6?' style="display:none" data-more="'+s+'"':'';
+      if(g.length>=3){h+=`<div class="problem" tabindex="0"${hide} onclick="openArea('${g[0].area}','${s}','${esc(g[0].group)}')">${sign(s)}<div class="txt"><div class="req"><b>${g.length} things</b> ${esc(g[0].groupText)}</div><div class="why"><span class="chip">${esc(areaName(g[0].area))}</span> ${esc(g[0].short)}</div></div></div>`}
+      else g.forEach(i=>{h+=`<div class="problem" tabindex="0"${hide} onclick="openCard('${i.id}')">${sign(s)}<div class="txt"><div class="req">${esc(i.req)}</div><div class="why"><span class="chip">${esc(areaName(i.area))}</span> ${esc(i.short)}</div></div></div>`});});
+    if(keys.length>6)h+=`<button class="more" onclick="document.querySelectorAll('[data-more=${s}]').forEach(e=>e.style.display='');this.remove()">Show ${keys.length-6} more</button>`;
+  }
+  if(it.length&&!(c.bad+c.dk+c.eye))h='<div class="empty">✓ Nothing needs you.</div>';
+  if(D.unlisted&&plan==='all')h+=`<div class="why" id="unlisted" style="margin-top:10px;color:var(--mute)">${D.unlisted} tests ran that no map lists. <code>check-coverage-maps</code> will name them.</div>`;
+  $('probList').innerHTML=h;
+  drawMap();drawTable();
+  if(openAreaId)openArea(openAreaId);
+}
+function areaName(id){return (D.areas.find(a=>a.id===id)||{name:id}).name}
+function bar(c,t){return '<div class="bar">'+['ok','bad','dk','eye'].filter(s=>c[s]).map(s=>`<span class="b-${s}" style="width:${Math.max(3,220*c[s]/t)}px" title="${c[s]} ${W[s]}"></span>`).join('')+'</div>'}
+function drawTable(){
+  $('tbody').innerHTML=areas().map(a=>`<tr class="row" tabindex="0" onclick="openArea('${a.id}')"><td>${sign(a.sign)}</td><td><b>${esc(a.name)}</b><div class="sub">${esc(a.what)}</div></td><td>${bar(a.c,Math.max(1,a.list.length))}</td>
+  <td class="num">${a.c.ok||''}</td><td class="num">${a.c.bad||''}</td><td class="num">${a.c.dk||''}</td><td class="num">${a.c.eye||''}</td><td class="num">${a.list.length}</td></tr>`).join('');
+}
+function drawMap(){
+  const A=Object.fromEntries(areas().map(a=>[a.id,a]));const svg=$('map');let s=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" style="color:var(--mute)"/></marker></defs>`;
+  const pos=D.map.pos, bw=190,bh=64;
+  for(const [f,t,lab] of D.map.edges){if(!pos[f]||!pos[t])continue;const a=pos[f],b=pos[t];
+    const x1=a[0]+bw/2,y1=a[1]+bh/2,x2=b[0]+bw/2,y2=b[1]+bh/2;
+    const clip=(x,y,dx,dy)=>{const tx=dx?(bw/2)/Math.abs(dx):1e9,ty=dy?(bh/2)/Math.abs(dy):1e9;const k=Math.min(tx,ty);return [x+dx*k,y+dy*k]};
+    const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);const p1=clip(x1,y1,dx/L,dy/L),p2=clip(x2,y2,-dx/L,-dy/L);
+    s+=`<line class="edge" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]-dx/L*4}" y2="${p2[1]-dy/L*4}" marker-end="url(#ar)"/>`;
+    if(lab)s+=`<text class="elabel" text-anchor="middle" x="${(p1[0]+p2[0])/2+(Math.abs(dy)>Math.abs(dx)?34:0)}" y="${(p1[1]+p2[1])/2-6}">${esc(lab)}</text>`}
+  for(const id in pos){const a=A[id];const [x,y]=pos[id];
+    if(!a){s+=`<g opacity=".35"><rect class="box" x="${x}" y="${y}" width="${bw}" height="${bh}" rx="8" style="fill:var(--card);stroke:var(--line)"/><text x="${x+12}" y="${y+26}" style="fill:var(--mute);font-size:13px">${esc(areaName(id))}</text><text x="${x+12}" y="${y+46}" style="fill:var(--mute);font-size:12px">not in this plan</text></g>`;continue}
+    const col=`var(--${a.sign})`;
+    const cnt=['ok','bad','dk','eye'].filter(k=>a.c[k]).map(k=>G[k]+' '+a.c[k]).join('  ')||'nothing listed';
+    s+=`<g class="node" onclick="openArea('${id}')" tabindex="0" role="button" aria-label="${esc(a.name)}: ${W[a.sign]}"><rect class="box" x="${x}" y="${y}" width="${bw}" height="${bh}" rx="8" style="stroke:${col};stroke-width:${a.sign==='ok'?1.5:2.5}"/>
+    ${a.sign==="ok"||a.sign==="eye"?`<circle cx="${x+20}" cy="${y+22}" r="9" style="fill:${col}"/>`:`<rect x="${x+11}" y="${y+13}" width="18" height="18" rx="3" style="fill:${col}"/>`}<text x="${x+20}" y="${y+26}" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:700">${G[a.sign]}</text>
+    <text class="name" x="${x+36}" y="${y+27}">${esc(a.name)}</text><text class="cnt" x="${x+12}" y="${y+50}"><tspan style="fill:${col};font-weight:600">${W[a.sign]}</tspan>  ${esc(cnt)}</text></g>`}
+  if(D.map.note)s+=`<text class="elabel" x="10" y="${(D.map.height||400)-8}">${esc(D.map.note)}</text>`;
+  svg.innerHTML=s;
+}
+let openAreaId=null;
+function openArea(id,onlySign,group){
+  openAreaId=id;const a=areas().find(x=>x.id===id)||{name:areaName(id),list:[],what:''};
+  $('areaTitle').innerHTML=`${sign(worst(a.list))} ${esc(a.name)}`;
+  $('areaHint').textContent=`${a.what} · ${a.list.length} things you approved. Problems first. Click one to open its card.`;
+  const l=[...a.list].sort((x,y)=>RANK[x.sign]-RANK[y.sign]);
+  const row=i=>`<div class="item" tabindex="0" onclick="openCard('${i.id}')">${sign(i.sign)}<div class="txt"><div>${esc(i.req)}</div><div class="why sub">${i.sign==='ok'?'':esc(i.short)+' · '}${i.labels.map(x=>`<span class="chip">${esc(x)}</span>`).join(' ')}</div></div></div>`;
+  const show=l.length>200&&showAllIn!==id?l.slice(0,200):l;
+  $('areaList').innerHTML=(show.map(row).join('')||'<div class="empty">Nothing listed in this part.</div>')+(show.length<l.length?`<button class="more" onclick="showAll('${id}')">Show ${l.length-200} more</button>`:'');
+  const p=$('areaPanel');p.classList.add('open');
+  if(onlySign!==undefined)p.scrollIntoView({behavior:'smooth'});else p.scrollIntoView({behavior:'smooth'});
+}
+let showAllIn=null;
+function showAll(id){showAllIn=id;openArea(id)}
+function closeArea(){openAreaId=null;$('areaPanel').classList.remove('open')}
+function jump(s){const g=$('g-'+s);if(g)g.scrollIntoView({behavior:'smooth'})}
+function openCard(id){
+  const i=D.items.find(x=>x.id===id);if(!i)return;
+  const lead={bad:'What is wrong: ',dk:"Why we don't know: ",eye:'Waiting for you: ',ok:''}[i.sign];
+  let h=`<button class="close" onclick="closeCard()">Close</button><div>${word(i.sign)} <span class="chip">${esc(areaName(i.area))}</span> ${i.labels.map(x=>`<span class="chip">${esc(x)}</span>`).join(' ')}</div>
+  <h3>${esc(i.req)}</h3><div class="lead ${i.sign}">${lead}${esc(i.sentence)}</div>
+  <div class="cols"><div><h4>You approved</h4>${esc(i.approved||i.req)}</div><div><h4>What it does now</h4>${esc(i.now)}</div></div>
+  <div class="cols"><div><h4>This Check catches</h4>${i.catches?esc(i.catches):'<span class="sub">Not written down for this Check yet.</span>'}</div><div><h4>It misses</h4>${i.misses?esc(i.misses):'<span class="sub">Not written down for this Check yet.</span>'}</div></div>`;
+  if(i.picture)h+=`<div class="cols"><div style="grid-column:1/3"><h4>The picture it saved</h4><span class="mono">${esc(i.picture)}</span></div></div>`;
+  h+=`<details><summary>More: its history and the technical details</summary><table class="hist"><thead><tr><th>Date</th><th>What happened</th><th>By</th><th>Why</th></tr></thead><tbody>${(i.history||[]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table>
+  <div class="kv"><div>Check</div><div class="mono">${esc(i.check||'none')}</div><div>Run it</div><div class="mono">${esc(i.run||'none')}</div><div>Evidence</div><div class="mono">${esc(i.evidence||'none')}</div><div>Result</div><div class="mono">${esc(i.raw||'')}</div><div>Last ran</div><div>${i.ranAt?`${esc(i.ranAt)} · <code>${esc(i.commit)}</code>`:'not run yet'}</div></div></details>`;
+  $('card').innerHTML=h;$('ov').classList.add('open');
+}
+function closeCard(){$('ov').classList.remove('open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCard()}else if(e.key==='Enter'&&e.target.matches('.problem,.item,tr.row,.node')){e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+head();render();
+const m=location.hash.match(/card=([^&]+)/);if(m)openCard(decodeURIComponent(m[1]));
+const a=location.hash.match(/area=([^&]+)/);if(a)openArea(decodeURIComponent(a[1]));
+</script>
+</body>
+</html>
