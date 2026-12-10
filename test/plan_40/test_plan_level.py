@@ -109,8 +109,10 @@ GROWS = {
     "docs/when-it-asks-you.md": [r"^You receive the final report"],              # one sentence by the final report
 }
 
-# Files where the plan may insert numbered steps: a step's number may change, its words may not.
-RENUMBERED = {"skills/cross-execute/playbooks/handle-task.md", "agents/cross-judge-chef/AGENT.md"}
+# Files where the plan may insert numbered steps: a step's number may change, its words may not. In the judge, only in
+# `## Steps`, where Task 40.3 inserts "Look beyond the Checks"; its other sections keep their numbers. None: the whole file.
+RENUMBERED = {"skills/cross-execute/playbooks/handle-task.md": None,
+              "agents/cross-judge-chef/AGENT.md": (r"^## Steps$", r"^## ")}
 
 # The two drawings, each one line of SVG, held by their text labels: the labels the plan names may go or change.
 DRAWINGS = {
@@ -167,6 +169,13 @@ def numberless(line):
     return re.sub(r"^(\s*)\d+\. ", r"\1<n>. ", line)
 
 
+def renumbered(lines, span):
+    """`lines` with each step number set aside, in the whole file (`span` None) or only from the line matching
+    `span[0]` up to the next line matching `span[1]`."""
+    inside = set(range(len(lines))) if span is None else set(indexes_between(lines, span[0], span[1]))
+    return [numberless(l) if i in inside else l for i, l in enumerate(lines)]
+
+
 def labels(svg):
     """The text labels of a drawing, in plain text, counted."""
     found = re.findall(r"<text\b[^>]*>(.*?)</text>", svg, re.S)
@@ -203,7 +212,7 @@ class PlanLevel(Plan40Check):
                 "\n".join("%d: %s" % (i + 1, old[i]) for i in sorted(grows)) or "(none)"))
             new = self.require(rel).splitlines()
             if rel in RENUMBERED:
-                old, new = [numberless(l) for l in old], [numberless(l) for l in new]
+                old, new = renumbered(old, RENUMBERED[rel]), renumbered(new, RENUMBERED[rel])
             # A named block may be rewritten, but a held line cannot hide inside its new version: a line removed from
             # outside the block is not kept by a line of the same text inside it.
             blocks = {i for rule in NAMED.get(rel, []) if isinstance(rule, tuple)

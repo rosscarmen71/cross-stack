@@ -84,6 +84,30 @@ PLAN_40_TASK_2 = {
     "skills/cross-execute/SKILL.md": [r"^4\. Hand over to the Execution Agent\.", r"^3\. \*\*Record every report\.\*\*"],
 }
 
+# Altered for plan 40 (Task 40.3): plan 40's Permissions let this guard allow the old lines plan/plan-40/task-3.md
+# changes that it holds, and nothing else, each the one old line at the place its regex first matches, never by its
+# text: the judge's "You change nothing" bullet (adds `<evidence folder>/beyond/`), and the `Failures` line of the
+# Verdict Format and of the verdict example in docs/plan-files.md (the kinds `cheat` and `fails at its job`). The judge's
+# new step "Look beyond the Checks" is inserted in its `## Steps`, so step numbers are set aside there and only there.
+PLAN_40_TASK_3 = {
+    "agents/cross-judge-chef/AGENT.md": [r"^\* \*\*You change nothing\*\*"],
+    "skills/cross-execute/playbooks/handle-verification.md": [r"^- \*\*Failures:\*\* <one block each"],
+    "docs/plan-files.md": [r"^- \*\*Failures:\*\* one block each"],
+}
+RENUMBERED_IN = {"agents/cross-judge-chef/AGENT.md": (r"^## Steps$", r"^## ")}
+
+
+def renumbered_in(lines, span):
+    """`lines` with step numbers set aside only from the line matching `span[0]` up to the next matching `span[1]`."""
+    out, inside = [], False
+    for line in lines:
+        if inside and re.search(span[1], line):
+            inside = False
+        if not inside and re.search(span[0], line):
+            inside = True
+        out.append(numberless([line])[0] if inside else line)
+    return out
+
 
 def first_index(lines, regex):
     """The index of the first line matching regex, or None."""
@@ -160,6 +184,13 @@ class PlanLevel(Plan36Check):
             at = {first_index(old, r) for r in PLAN_40_TASK_2.get(rel, [])}
             if None in at:
                 unknown.append("%s: a line of plan 40 Task 2" % rel)
+            at3 = {first_index(old, r) for r in PLAN_40_TASK_3.get(rel, [])}
+            if None in at3:
+                unknown.append("%s: a line of plan 40 Task 3" % rel)
+            at |= at3
+            if rel in RENUMBERED_IN:
+                allowed = allowed | set(numberless(sorted(allowed)))
+                old, new = renumbered_in(old, RENUMBERED_IN[rel]), renumbered_in(new, RENUMBERED_IN[rel])
             if rel in RENUMBERED:
                 allowed = set(numberless(sorted(allowed)))
                 old, new = numberless(old), numberless(new)

@@ -128,6 +128,15 @@ PLAN_40_TASK_2 = {
 for _rel, _rules in PLAN_40_TASK_2.items():
     NAMED[_rel] = NAMED[_rel] + _rules
 
+# Altered for plan 40 (Task 40.3): plan 40's Permissions let this guard allow the old line plan/plan-40/task-3.md changes
+# that it holds, and nothing else: the `Failures` line of the verdict example in docs/plan-files.md (Current Delta: the
+# verdict form knows neither `cheat` nor `fails at its job`). One line allowed by its place, never by its text.
+PLAN_40_TASK_3 = {
+    "docs/plan-files.md": [("place", r"^- \*\*Failures:\*\* one block each", r"^")],
+}
+for _rel, _rules in PLAN_40_TASK_3.items():
+    NAMED[_rel] = NAMED[_rel] + _rules
+
 
 # Files where the plan inserts numbered steps: a step's number may change, its words may not.
 RENUMBERED = {"skills/cross-execute/playbooks/feature.md", "agents/cross-judge-chef/AGENT.md"}

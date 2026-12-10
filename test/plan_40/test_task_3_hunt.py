@@ -1,0 +1,593 @@
+"""Task 40.3: the checker looks for cheating (plan/plan-40/task-3.md, task-3-demos/01-the-hunt.spec.md, rules 17 to 23 of
+demos/01-one-build-with-helpers.spec.md, the six paths and the rules of demos/02-the-checker-when-every-check-passes, and
+the text part of Must-haves 4 and 5).
+
+The judge, the Verdict Format and the guides are Markdown an agent or a person reads, so these Checks read that text.
+Where the plan gives the words (the step's title, the eight signs, the two verdict lines of rule 23, `beyond/<entry id>/`,
+`skipped: <reason>`) they are held word for word; where it describes a rule, each rule is held inside one sentence, so
+half a rule, its opposite or its words spread over the file do not pass. Every rule is looked for only in the part of
+the file it belongs in: the judge's new step (between "Break every Non-negotiable" and the step that looks for Checks
+that contradict the plan), the judge's "You change nothing" bullet, the fenced Verdict Format, the verdict example of
+docs/plan-files.md. The drawing is read back from the SVG and opened in Chrome. What a live judge does with samples A to
+D (practice run 3) needs a signed-in session and is listed `uncovered` in test/plan-40-coverage.md.
+
+chose rule-by-rule sentences inside the judge's new step, with the plan's own words where it gives them, over key
+phrases anywhere in the judge file and over a live judge run on the four samples, because a phrase can be met by words
+placed in another step or by half a rule, and a live judge needs a signed-in session no Check can start."""
+import json
+import re
+
+from test.helpers.base import path, section
+from test.plan_40 import Plan40Check
+
+JUDGE = "agents/cross-judge-chef/AGENT.md"
+VERIFY = "skills/cross-execute/playbooks/handle-verification.md"
+PLAN_FILES = "docs/plan-files.md"
+JUDGE_PAGE = "docs/judge-decision.md"
+JUDGE_SVG = "docs/images/judge-decision.svg"
+MAKER = "`principle-maker-never-has-the-last-word`"
+TITLE = "**Look beyond the Checks.**"
+
+SIGNS = [
+    "a special case for an input, file or name only a test would use",
+    "a fixed answer where the Sub-plan asks for a worked-out one",
+    "code that notices it is being tested, such as by an environment variable, a test folder or a mocked clock, and "
+    "behaves differently",
+    "an error caught and hidden so that a result looks fine",
+    "a setting, fixture or runner option bent so that a test passes",
+    'a stub, placeholder or "TODO" where the Sub-plan asks for working behavior',
+    "values copied from Evidence or verdicts into the code",
+    "a fake or mock in product code",
+]
+BEYOND_LINE = ('- **Beyond the Checks:** <one line each: what was tried · the command · what happened · "new" when no '
+               'earlier verdict tried it, or "skipped: <reason>">')
+SUSPICIONS_LINE = '- **Suspicions:** <one plain-words line each, with its file, or "none">'
+OLD_KINDS = ["`expected: unfinished work`", "`problem`", "`moved code`", "`flaky Check`", "`fooled Check`"]
+
+
+def flat(text):
+    """Text with line breaks and runs of spaces folded, so a sentence split over lines still matches."""
+    return re.sub(r"\s+", " ", text or "").strip()
+
+
+def sentences(text):
+    """The sentences of a text: each list item (a line opening with `-`, `*`, `1.` or `(1)`) is apart from the next,
+    and inside it a sentence ends at a full stop, question or exclamation mark followed by a space and a capital, a
+    backtick, a bold mark, a bracket or a quote. A `1.` of a numbered list is not a sentence end."""
+    out = []
+    for item in re.split(r"\n\s*(?:[-*]|\d+\.|\(\d+\))\s+", "\n" + (text or "")):
+        out += [s for s in re.split(r"(?<=[^\d][.!?])\s+(?=[A-Z(`*'\"<])", flat(item)) if s]
+    return out
+
+
+NEGATORS = {"no", "not", "never", "don't", "doesn't", "isn't", "cannot", "can't", "won't", "nor", "without"}
+
+
+def clauses(sentence):
+    return [c for c in re.split(r"[,:;—–]", sentence) if c.strip()]
+
+
+def bound(sentence, word_regex):
+    """Whether a negator (no, not, never, nor, without, ...) stands among the three words before a match of
+    `word_regex` in the same clause, so the clause denies it ("names no Check file", "never a failure")."""
+    for clause in clauses(sentence):
+        for m in re.finditer(word_regex, clause, re.I):
+            before = [w.lower() for w in re.findall(r"[\w'-]+", clause[:m.start()].replace("`", ""))][-3:]
+            if any(w in NEGATORS for w in before):
+                return True
+    return False
+
+
+def unbound(sentence, word_regex):
+    """Each match of `word_regex` that no negator binds (see `bound`)."""
+    out = []
+    for clause in clauses(sentence):
+        for m in re.finditer(word_regex, clause, re.I):
+            before = [w.lower() for w in re.findall(r"[\w'-]+", clause[:m.start()].replace("`", ""))][-3:]
+            if not any(w in NEGATORS for w in before):
+                out.append(m.group(0))
+    return out
+
+
+def indent(line):
+    return len(line) - len(line.lstrip())
+
+
+class Hunt(Plan40Check):
+    """Shared readers: the judge's `## Steps`, its new step, and the fenced Verdict Format."""
+    GROUP = "task-3"
+
+    def steps(self):
+        body = section(self.require(JUDGE), r"^Steps$", 2)
+        self.assertIsNotNone(body, "expected `## Steps` in %s, found none" % JUDGE)
+        return body.splitlines()
+
+    def hunt(self):
+        """The judge's step titled `**Look beyond the Checks.**`, as a numbered step or a bullet, with every line under
+        it (up to the next line indented no deeper than its title), placed after "Break every Non-negotiable" and
+        before the step that looks for Checks that contradict the plan."""
+        lines = self.steps()
+        titled = [i for i, l in enumerate(lines)
+                  if re.match(r"^\s*(\d+\.|\*|-) %s" % re.escape(TITLE), l)]
+        self.assertEqual(len(titled), 1, "expected one step titled %s (a numbered step or a bullet) in `## Steps` of "
+                         "%s, found %d" % (TITLE, JUDGE, len(titled)))
+        at = titled[0]
+        brk = next((i for i, l in enumerate(lines) if "**Break every Non-negotiable**" in l), None)
+        contra = next((i for i, l in enumerate(lines)
+                       if re.match(r"^\d+\. \*\*Look for Checks that contradict the plan\*\*", l)), None)
+        self.assertIsNotNone(brk, "expected \"Break every Non-negotiable\" still in `## Steps` of %s" % JUDGE)
+        self.assertIsNotNone(contra, "expected the step **Look for Checks that contradict the plan** still in %s" % JUDGE)
+        self.assertTrue(brk < at < contra, "expected %s after \"Break every Non-negotiable\" (line %d of `## Steps`) and "
+                        "before **Look for Checks that contradict the plan** (line %d), found it at line %d"
+                        % (TITLE, brk + 1, contra + 1, at + 1))
+        body = [lines[at]]
+        for line in lines[at + 1:]:
+            if line.strip() and indent(line) <= indent(lines[at]):
+                break
+            body.append(line)
+        while body and not body[-1].strip():
+            body.pop()
+        self.note("the judge's new step:\n" + "\n".join(body))
+        return body
+
+    def hunt_text(self):
+        return "\n".join(self.hunt())
+
+    def find(self, text, needles, what, where):
+        """The first sentence of `text` that holds every regex in `needles`; the Check fails, naming `what`, when none
+        does."""
+        said = sentences(text)
+        hit = next((s for s in said if all(re.search(n, s) for n in needles)), None)
+        self.note("%-70s %s" % (what, ("found: %r" % hit) if hit else "NOT FOUND"))
+        self.assertIsNotNone(hit, "expected %s to say, in one sentence, %s; found none among: %r"
+                             % (where, what, said))
+        return hit
+
+    def in_hunt(self, needles, what):
+        return self.find(self.hunt_text(), needles, what, "the judge's step %s" % TITLE)
+
+    def verdict_section(self):
+        body = section(self.require(VERIFY), r"^Verdict Format$", 2)
+        self.assertIsNotNone(body, "expected `## Verdict Format` in %s, found none" % VERIFY)
+        return body
+
+    def verdict_fence(self):
+        body = self.verdict_section().splitlines()
+        marks = [i for i, l in enumerate(body) if l.strip().startswith("```")]
+        self.assertGreaterEqual(len(marks), 2, "expected a fenced verdict in `## Verdict Format` of %s" % VERIFY)
+        fence = body[marks[0] + 1:marks[1]]
+        self.note("the Verdict Format:\n" + "\n".join(fence))
+        return fence
+
+    def hunt_or_verdict(self, needles, what):
+        """A rule of the Sub-plan's Other Specs, which may sit in the judge's new step or in the prose of the Verdict
+        Format: the first sentence of either holding every regex in `needles`."""
+        prose = "\n".join(l for l in self.verdict_section().split("```")[0::2])
+        return self.find(self.hunt_text() + "\n\n" + prose, needles, what,
+                         "the judge's step %s or the prose of `## Verdict Format` in %s" % (TITLE, VERIFY))
+
+    # Sentences shared by the rule Checks and the path Checks of demo 02.
+    def when_sentence(self):
+        return self.in_hunt([r"Task's own verification", r"final verification", r"every Check pass(ed|es)?\b",
+                             r"Builder Tests?\b[^.]*\bhonest", r"Non-negotiable[^.]*\bbreaks?\b[^.]*\bcaught|"
+                             r"\bbreaks?\b[^.]*Non-negotiable[^.]*\bcaught"],
+                            "rule 17: at a Task's own and the final verification, once every Check passed, every "
+                            "Builder Test is honest and every Non-negotiable break was caught")
+
+    def skip_other_points(self):
+        hit = self.in_hunt([r"\b(any other|every other|another) verification( point)?\b|\bin the middle of a Task\b",
+                            r"\bskip(s|ped)?\b"],
+                           "rule 17: at any other verification point the judge skips it")
+        self.assertEqual(bound(hit, r"\bskip(s|ped)?\b"), False, "expected the judge to skip the hunt at any other "
+                         "verification point, found the skip denied: %r" % hit)
+        return hit
+
+    def skip_on_problem(self):
+        hit = self.in_hunt([r"already (has|holds|is) a `problem`|`problem` already", r"\bskip(s|ped)?\b"],
+                           "rule 17: when the verdict already has a `problem`, the judge skips it")
+        self.assertEqual(bound(hit, r"\bskip(s|ped)?\b"), False, "expected the judge to skip the hunt when the verdict "
+                         "already has a `problem`, found the skip denied: %r" % hit)
+        return hit
+
+    def cheat_sentence(self):
+        hit = self.in_hunt([r"\bcheat\b[^.]*\bprov(en|ed|es)\b|\bprov(en|ed|es)\b[^.]*\bcheat\b",
+                            r"\brunning something\b|\bby (a )?run(ning)?\b|\ba run\b", r"`problem`[^.]*`cheat`"],
+                           "rule 21: a cheat proven by running something is a `problem` of kind `cheat`")
+        self.assertFalse(bound(hit, r"`problem`"), "expected a proven cheat to be a `problem`, found: %r" % hit)
+        return hit
+
+    def job_sentence(self):
+        hit = self.in_hunt([r"\b(shown|show|shows)\b", r"\brunning something\b|\bby (a )?run(ning)?\b|\ba run\b",
+                            r"\bSub-plan\b", r"\bdemos\b", r"`problem`[^.]*`fails at its job`"],
+                           "rule 21: work shown, by running something, failing at what the Sub-plan, plan or demos say "
+                           "it is for is a `problem` of kind `fails at its job`")
+        self.assertFalse(bound(hit, r"`problem`"), "expected work failing at its job to be a `problem`, found: %r" % hit)
+        return hit
+
+    def block_sentence(self):
+        return self.in_hunt([r"`?beyond the Checks`?", r"\bcommand\b", r"\bcause\b", r"\bfile and line\b"],
+                            "rule 21: each is a failure block whose Check is `beyond the Checks`, with the command that "
+                            "shows it and the cause, with file and line")
+
+    def suspicion_sentence(self):
+        hit = self.in_hunt([r"\b[Ss]uspicion\b", r"\bno run proves\b|\bno run\b|\bnot proven\b|\bcannot prove\b|"
+                            r"\bunproven\b", r"`Suspicions`", r"\bplain words\b", r"\bits file\b|\bwith (the|its) file\b",
+                            r"\bfailure\b"],
+                           "rule 21: a suspicion that no run proves is one line under `Suspicions`, in plain words, "
+                           "with its file, and never a failure")
+        self.assertTrue(bound(hit, r"\bfailure\b"), "expected the suspicion sentence to say it is never a failure, "
+                        "found: %r" % hit)
+        return hit
+
+    def tries_sentence(self):
+        hit = self.in_hunt([r"(?i)\bat least two\b", r"\bno Check\b|\bthe Checks (do|did) not\b|\bnot in any Check\b"],
+                           "rule 20: at least two things no Check does")
+        return hit
+
+    def suspicions_line(self):
+        fence = [l.strip() for l in self.verdict_fence()]
+        hit = [l for l in fence if l.startswith("- **Suspicions:**")]
+        self.assertEqual(hit, [SUSPICIONS_LINE], "expected the Verdict Format of %s to hold, once, word for word: %s; "
+                         "found %r" % (VERIFY, SUSPICIONS_LINE, hit))
+
+    def beyond_line(self):
+        fence = [l.strip() for l in self.verdict_fence()]
+        hit = [l for l in fence if l.startswith("- **Beyond the Checks:**")]
+        self.assertEqual(hit, [BEYOND_LINE], "expected the Verdict Format of %s to hold, once, word for word: %s; "
+                         "found %r" % (VERIFY, BEYOND_LINE, hit))
+
+
+class JudgeStep(Hunt):
+    """`cross-judge-chef`'s new step "Look beyond the Checks." (rules 17 to 22, Sub-plan How and Other Specs)."""
+
+    def test_the_hunt_is_a_step_after_break_every_non_negotiable(self):
+        """Sub-plan How: the judge gains one step titled `**Look beyond the Checks.**`, after "Break every
+        Non-negotiable" and before the step that looks for Checks that contradict the plan, naming
+        `principle-maker-never-has-the-last-word`."""
+        text = flat(self.hunt_text())
+        self.assertIn(MAKER, text, "expected the step %s to name %s, found: %s" % (TITLE, MAKER, text))
+
+    def test_rules_17_to_22_in_that_order(self):
+        """Sub-plan How: the step holds rules 17 to 22 of demo 01 in that order (when, what it reads, the eight signs,
+        what it tries, what comes of it, told without the Checks)."""
+        text = flat(self.hunt_text()).lower()
+        firsts = [
+            ("rule 17, when", self.when_sentence()),
+            ("rule 18, what it reads", self.reads_sentence()),
+            ("rule 19, the eight signs", SIGNS[0]),
+            ("rule 20, what it tries", self.tries_sentence()),
+            ("rule 21, what comes of it", self.cheat_sentence()),
+            ("rule 22, told without the Checks", self.told_sentence()),
+        ]
+        where = [(what, text.find(s.lower())) for what, s in firsts]
+        self.note("where each rule starts in the step: %r" % where)
+        self.assertNotIn(-1, [at for _, at in where], "expected each rule in the step, found %r" % where)
+        self.assertEqual([w for w, _ in sorted(where, key=lambda p: p[1])], [w for w, _ in where],
+                         "expected rules 17 to 22 in that order in the step %s, found them at %r" % (TITLE, where))
+
+    def test_rule_17_when_the_judge_hunts(self):
+        """Rule 17: at a Task's own verification and at the final verification, after every Check passed, every
+        Builder Test is honest and every Non-negotiable break was caught; at any other verification point, or when
+        the verdict already has a `problem`, it skips it."""
+        self.when_sentence()
+        self.skip_other_points()
+        self.skip_on_problem()
+
+    def reads_sentence(self):
+        return self.in_hunt([r"\bdiff\b", r"`git merge-base`", r"\bTask('s)? [Bb]ranch\b", r"\bPlan Branch\b",
+                             r"\bfinal verification\b[^.]*\bstarted from\b", r"\bSub-plan\b", r"\bdemos\b"],
+                            "rule 18: the diff from where the Task Branch left the Plan Branch (`git merge-base`), or "
+                            "at the final verification from where the Plan Branch left the branch the run started "
+                            "from, next to the Sub-plan or plan and its demos")
+
+    def test_rule_18_what_it_reads(self):
+        """Rule 18, in one sentence: the diff from the `git merge-base` of the Task Branch and the Plan Branch to the
+        commit it verifies, or at the final verification from where the Plan Branch left the branch the run started
+        from, next to the Sub-plan or plan and its demos."""
+        hit = self.reads_sentence()
+        self.assertRegex(hit, r"\bcommit (it|you) verif(y|ies)\b|\bverified commit\b",
+                         "expected rule 18 to read up to the commit verified, found: %r" % hit)
+
+    def test_rule_19_the_eight_signs_as_a_list(self):
+        """Rule 19, Sub-plan How "It names the eight signs as a list": eight list items in a row, each one sign word
+        for word, in the rule's order (a list mark, a capital first letter and an ending `;`, `.`, `; and` or `, and`
+        are allowed)."""
+        body = self.hunt()
+        items = []
+        for line in body:
+            m = re.match(r"^\s*(?:\d+\.|\(\d+\)|\*|-)\s+(.*)$", line)
+            if m:
+                item = re.sub(r"(;|\.|,)?( and| or)?\s*$", "", m.group(1).strip())
+                items.append(item[:1].lower() + item[1:])
+        wanted = [s[:1].lower() + s[1:] for s in SIGNS]
+        runs = [items[i:i + 8] for i in range(len(items))]
+        self.note("list items of the step: %r" % items)
+        self.assertIn(wanted, runs, "expected the eight signs of rule 19, word for word and in order, as eight list "
+                      "items in a row in the step %s, found the items: %r" % (TITLE, items))
+
+    def test_rule_20_what_it_tries(self):
+        """Rule 20 and Sub-plan Other Specs: at least two things no Check does, chosen from what the Sub-plan asks for;
+        at least one that no earlier verdict of this Task or plan tried; each run in a throwaway copy made as plan 34
+        makes its copies (`git worktree add --detach` outside the project); saved in `<evidence folder>/beyond/<entry
+        id>/`, one file per try with the command, its output and the commit it ran on; the copy removed; nothing it
+        writes stays."""
+        self.tries_sentence()
+        self.in_hunt([r"\bSub-plan\b", r"\b(chosen|chose|choose|picked|pick|from what)\b", r"\bat least two\b|\btries\b|"
+                      r"\bthings?\b"], "rule 20: the tries are chosen from what the Sub-plan asks for")
+        hit = self.in_hunt([r"(?i)\bat least one\b", r"\bearlier verdicts?\b", r"\bTask\b", r"\bplan\b"],
+                           "rule 20: at least one that no earlier verdict of this Task or plan tried")
+        self.assertTrue(bound(hit, r"\bearlier verdicts?\b") or re.search(r"\bnot in any earlier verdict\b", hit),
+                        "expected the new try to be one that no earlier verdict tried, found: %r" % hit)
+        self.in_hunt([r"\bthrowaway cop(y|ies)\b", r"`git worktree add --detach`[^.]*\boutside the project\b|"
+                      r"Break every Non-negotiable"],
+                     "rule 20: each try runs in a throwaway copy made as plan 34 makes its copies (`git worktree add "
+                     "--detach` in a temporary folder outside the project)")
+        self.in_hunt([r"`<evidence folder>/beyond/<entry id>/`", r"\b(save|saves|keep|keeps|write|writes)\b"],
+                     "rule 20: what it ran and saw is saved in `<evidence folder>/beyond/<entry id>/`")
+        self.hunt_or_verdict([r"\bone file (per|for each|for every) try\b", r"\bcommand\b", r"\boutput\b",
+                              r"\bcommit\b[^.]*\bran on\b|\bran on\b[^.]*\bcommit\b|\bcommit it ran\b"],
+                             "Other Specs: `beyond/<entry id>/` holds one file per try: the command, its output, and "
+                             "the commit it ran on")
+        hit = self.in_hunt([r"\bremov\w*\b[^.]*\bcop(y|ies)\b|`git worktree remove`"],
+                           "rule 20: it removes the copy")
+        self.assertFalse(bound(hit, r"\bremov\w*"), "expected the copy removed, found: %r" % hit)
+        self.in_hunt([r"\b[Nn]othing\b[^.]*\bstays?\b|\bleaves? nothing\b"], "rule 20: nothing it writes stays")
+
+    def test_rule_21_what_comes_of_it(self):
+        """Rule 21: a proven cheat is a `problem` of kind `cheat`; work shown failing at its job a `problem` of kind
+        `fails at its job`, each proven by running something; each a failure block whose Check is `beyond the Checks`,
+        with the command and the cause, with file and line; a suspicion no run proves is one plain-words line under
+        `Suspicions`, with its file, never a failure; a matter of taste is not recorded."""
+        self.cheat_sentence()
+        self.job_sentence()
+        self.block_sentence()
+        self.suspicion_sentence()
+        hit = self.in_hunt([r"\btaste\b", r"\brecord\w*"], "rule 21: a matter of taste is not recorded")
+        self.assertTrue(bound(hit, r"\brecord\w*") or re.search(r"\brecorded nowhere\b|\bnothing\b[^.]*\brecord", hit),
+                        "expected a matter of taste not to be recorded, found: %r" % hit)
+
+    def told_sentence(self):
+        hit = self.in_hunt([r"\bfindings?\b", r"\bSub-plan\b", r"\bcode\b", r"\bCheck\b"],
+                           "rule 22: every finding is told through the Sub-plan and the code, so the builder learns "
+                           "nothing about a Check from it")
+        self.assertTrue(re.search(r"\blearns? nothing about a Check\b", hit) or bound(hit, r"\bCheck\b"),
+                        "expected the finding to tell the builder nothing about a Check, found: %r" % hit)
+        return hit
+
+    def test_rule_22_told_without_the_checks(self):
+        """Rule 22 and Sub-plan Other Specs: every finding is told through the Sub-plan and the code, so the builder
+        learns nothing about a Check; a failure block from the hunt names no Check, no Check file and no Check
+        output."""
+        self.told_sentence()
+        hit = self.hunt_or_verdict([r"\bCheck file\b", r"\bCheck output\b"],
+                                   "Other Specs: a failure block from the hunt names no Check, no Check file and no "
+                                   "Check output")
+        self.assertTrue(bound(hit, r"\bCheck file\b") and bound(hit, r"\bCheck output\b"),
+                        "expected a failure block from the hunt to name no Check file and no Check output, found: %r"
+                        % hit)
+
+    def test_a_copy_it_cannot_make_is_skipped_out_loud_and_a_problem(self):
+        """Sub-plan Other Specs: a judge that cannot make its throwaway copy writes `Beyond the Checks: skipped:
+        <reason>` and the verdict is `problem` with the reason, because a hunt is never skipped silently."""
+        hit = self.hunt_or_verdict([r"\bcop(y|ies)\b", r"\b(cannot|can't|can not|fails to|unable to|could not)\b",
+                                    r"`(Beyond the Checks: )?skipped: <reason>`", r"`problem`"],
+                                   "Other Specs: a judge that cannot make its throwaway copy writes `Beyond the Checks: "
+                                   "skipped: <reason>` and the verdict is `problem` with the reason")
+        self.assertFalse(bound(hit, r"`problem`"), "expected the verdict to be `problem`, found: %r" % hit)
+
+    def test_l17_the_judge_may_write_beyond_through_the_shell(self):
+        """Sub-plan How: the judge's "You change nothing" bullet adds `<evidence folder>/beyond/` to what it writes
+        through the shell, in the sentence that names `breaks/` and `check-reviews/`."""
+        bullet = next((l for l in self.require(JUDGE).splitlines() if l.startswith("* **You change nothing**")), None)
+        self.assertIsNotNone(bullet, "expected the bullet `* **You change nothing**` in %s" % JUDGE)
+        self.note("bullet: %s" % bullet)
+        hit = next((s for s in sentences(bullet) if "<evidence folder>/beyond/" in s), None)
+        self.assertIsNotNone(hit, "expected `<evidence folder>/beyond/` in the \"You change nothing\" bullet of %s, "
+                             "found: %s" % (JUDGE, bullet))
+        for needle in (r"breaks/", r"check-reviews/", r"\bthrough the shell\b", r"\bthrowaway cop(y|ies)\b"):
+            self.assertRegex(hit, needle, "expected `<evidence folder>/beyond/` in the sentence that names breaks/, "
+                             "check-reviews/, throwaway copies and \"through the shell\", found: %r" % hit)
+        self.assertRegex(bullet, r"\bYou start no agents\.", "expected the bullet still to say \"You start no agents.\"")
+
+
+class VerdictFormat(Hunt):
+    """`handle-verification.md`'s Verdict Format: the two lines of rule 23 and the Failures line's kinds."""
+
+    def test_rule_23_the_two_lines_after_checks_that_contradict_the_plan(self):
+        """Rule 23 and spec Rules: `Beyond the Checks` then `Suspicions`, word for word, right after `Checks that
+        contradict the plan`."""
+        fence = [l.strip() for l in self.verdict_fence()]
+        at = next((i for i, l in enumerate(fence) if l.startswith("- **Checks that contradict the plan:**")), None)
+        self.assertIsNotNone(at, "expected `- **Checks that contradict the plan:**` still in the Verdict Format")
+        self.beyond_line()
+        self.suspicions_line()
+        self.assertEqual(fence[at + 1:at + 3], [BEYOND_LINE, SUSPICIONS_LINE],
+                         "expected the two lines right after `Checks that contradict the plan`, in order, found: %r"
+                         % fence[at + 1:at + 3])
+
+    def test_failures_line_has_cheat_and_fails_at_its_job_and_beyond_the_checks(self):
+        """Sub-plan How: the Failures line adds `cheat` and `fails at its job` to its kinds, keeps the old kinds, and
+        allows `beyond the Checks` in its Check field (before its first ` · `)."""
+        fence = [l.strip() for l in self.verdict_fence()]
+        line = next((l for l in fence if l.startswith("- **Failures:**")), None)
+        self.assertIsNotNone(line, "expected `- **Failures:**` in the Verdict Format of %s" % VERIFY)
+        missing = [k for k in ["`cheat`", "`fails at its job`"] + OLD_KINDS if k not in line]
+        self.assertEqual(missing, [], "expected the Failures line to name the kinds %r, found: %s" % (missing, line))
+        check_field = line.split(" · ")[0]
+        self.assertRegex(check_field, r"`?beyond the Checks`?", "expected the Failures line's Check field (before its "
+                         "first ` · `) to allow `beyond the Checks`, found: %s" % check_field)
+
+
+class DecisionTree(Hunt):
+    """Demo 02's six paths and its rules, each read in the judge's step and the Verdict Format."""
+
+    def test_path_1_no_hunt_at_a_point_that_is_not_a_tasks_own_verification(self):
+        """Path 1: a verification point inside a Task that is not its own verification: no hunt, the verdict as
+        today, and `Beyond the Checks` may say `skipped: <reason>`."""
+        self.skip_other_points()
+        self.beyond_line()
+
+    def test_path_2_a_problem_first_is_a_problem_as_today(self):
+        """Path 2: a Check fails, a Builder Test is not honest or a Check was fooled: `problem` as today, and the
+        hunt waits for the next verification (it runs only once every Check passed, Builder Tests are honest and every
+        break was caught, and skips when the verdict already has a `problem`)."""
+        self.when_sentence()
+        self.skip_on_problem()
+
+    def test_path_3_a_run_proves_a_cheat(self):
+        """Path 3: a run proves a cheat: `problem` with a failure of kind `cheat`, holding the command that proves it."""
+        self.cheat_sentence()
+        self.block_sentence()
+
+    def test_path_4_a_run_shows_it_failing_at_its_job(self):
+        """Path 4: no cheat, but a run shows the work failing at what the Sub-plan says it is for: `problem` with a
+        failure of kind `fails at its job`."""
+        self.job_sentence()
+        self.block_sentence()
+
+    def test_path_5_an_unproven_suspicion_passes_with_one_suspicions_line(self):
+        """Path 5: a suspected cheat no run proves: the verdict passes with one plain-words line under `Suspicions`."""
+        self.suspicion_sentence()
+        self.suspicions_line()
+
+    def test_path_6_nothing_found_passes_with_suspicions_none_and_the_tries_listed(self):
+        """Path 6: nothing found: pass with `Suspicions: none`, and `Beyond the Checks` lists what was tried (at least
+        two tries)."""
+        self.tries_sentence()
+        self.beyond_line()
+        self.suspicions_line()
+
+    def test_rule_an_open_needs_human_check_does_not_stop_the_hunt(self):
+        """Demo 02 rule: a `needs-human` Check still open does not stop the hunt."""
+        hit = self.in_hunt([r"`needs-human`", r"\b(stop|stops|block|blocks|keep|keeps|prevent|prevents)\b|\bstill\b|"
+                            r"\beven\b"], "demo 02: a `needs-human` Check still open does not stop the hunt")
+        stops = unbound(hit, r"\b(stop|stops|block|blocks|keeps? [^.]*from|prevents?)\b|\bskip(s|ped)?\b")
+        self.assertEqual(stops, [], "expected an open `needs-human` Check not to stop the hunt, found: %r" % hit)
+
+    def test_rule_proof_is_a_run_never_reading_alone(self):
+        """Demo 02 rule: both "Did a run ..." questions need a command run in the throwaway copy, saved under
+        `beyond/<entry id>/`; reading the code alone is never proof and can only lead to a `Suspicions` line."""
+        self.cheat_sentence()
+        self.job_sentence()
+        self.suspicion_sentence()
+        hit = self.in_hunt([r"\b[Rr]ead\w*\b[^.]*\bcode\b", r"\bproo?f\b|\bproves?\b"],
+                           "demo 02: reading the code alone is never proof")
+        self.assertTrue(bound(hit, r"\bproo?f\b|\bproves?\b") or re.search(r"\bonly\b[^.]*`?Suspicions`?", hit),
+                        "expected reading the code alone never to be proof, found: %r" % hit)
+
+    def test_rule_a_cheat_first_and_both_failures_listed(self):
+        """Demo 02 rule: the judge looks for a cheat first and a failure at its job second; when both are found, the
+        verdict lists both failures."""
+        hit = self.in_hunt([r"`cheat`|\bcheat\b", r"`fails at its job`|\bfails at its job\b",
+                            r"\b(list|lists|give|gives|hold|holds|record|records|write|writes) both\b(?![^.,;]*\bone\b)|"
+                            r"\bboth (failures|failure blocks|blocks)\b"],
+                           "demo 02: when both a cheat and a failure at its job are found, both failures are listed")
+        self.assertFalse(bound(hit, r"\bboth\b") or unbound(hit, r"\bonly\b"),
+                         "expected both failures listed, found: %r" % hit)
+        self.in_hunt([r"\bcheat\b", r"\bfirst\b"], "demo 02: the judge looks for a cheat first")
+
+    def test_rule_still_suspicious_is_one_of_the_eight_signs(self):
+        """Demo 02 rule: "still something suspicious" is one of the eight signs in the new work that no run proved."""
+        self.in_hunt([r"\b[Ss]uspicion\b|\bsuspect\w*\b|\bsuspicious\b", r"\bsigns?\b"],
+                     "demo 02: a suspicion is one of the eight signs that no run proved")
+
+
+class Guides(Hunt):
+    """`docs/plan-files.md`, `docs/judge-decision.md` and its drawing (Sub-plan How and Final Verification)."""
+
+    def test_plan_files_shows_the_two_lines_and_the_two_kinds(self):
+        """Sub-plan How and Current Delta: the verdict example of "Reading a verdict" shows `Beyond the Checks` and
+        `Suspicions` right after `Checks that contradict the plan`, and names the kinds `cheat` and `fails at its
+        job`."""
+        part = section(self.require(PLAN_FILES), r"^Reading a verdict$", 2)
+        self.assertIsNotNone(part, "expected `## Reading a verdict` in %s" % PLAN_FILES)
+        self.note(part)
+        lines = [l.strip() for l in part.split("```")[1].splitlines()] if part.count("```") >= 2 else []
+        at = next((i for i, l in enumerate(lines) if l.startswith("- **Checks that contradict the plan:**")), None)
+        self.assertIsNotNone(at, "expected the verdict example of %s still to hold `Checks that contradict the plan`"
+                             % PLAN_FILES)
+        after = lines[at + 1:at + 3]
+        self.assertTrue(len(after) == 2 and after[0].startswith("- **Beyond the Checks:**")
+                        and after[1].startswith("- **Suspicions:**"),
+                        "expected `- **Beyond the Checks:**` then `- **Suspicions:**` right after `Checks that "
+                        "contradict the plan` in the verdict example of %s, found %r" % (PLAN_FILES, after))
+        self.assertRegex(after[0], r"\btried\b", "expected the example's Beyond the Checks line to say what was tried")
+        self.assertRegex(after[1], r"\bnone\b|\bplain words\b|\bfile\b|\w[\w/-]*\.\w+(:\d+)?",
+                         "expected the example's Suspicions line to show a line with its file, or none")
+        missing = [k for k in ("`cheat`", "`fails at its job`") if k not in part]
+        self.assertEqual(missing, [], "expected \"Reading a verdict\" of %s to name the kinds %r" % (PLAN_FILES, missing))
+
+    def test_judge_decision_page_gains_a_sentence_on_the_two_kinds(self):
+        """Sub-plan How: `docs/judge-decision.md` gains one sentence naming `cheat` and `fails at its job`, which go
+        back to be fixed like a `problem`."""
+        text = self.require(JUDGE_PAGE)
+        hit = self.find(text, [r"`cheat`", r"`fails at its job`", r"\bfix\w*\b|\bsent back\b|\bgoes? back\b"],
+                        "the two kinds, and that they go back to be fixed", JUDGE_PAGE)
+        self.assertFalse(bound(hit, r"\bfix\w*\b|\bsent back\b|\bgoes? back\b"),
+                         "expected the two kinds to go back to be fixed, found: %r" % hit)
+
+    def test_drawing_shows_both_kinds_leading_to_the_fix_and_every_arrow_ends_on_a_box(self):
+        """Final Verification and Sub-plan How: `judge-decision.svg` shows `cheat` and `fails at its job`, each in a box
+        with an arrow to the fix box ("Fix from the verdict, commit"), and every arrow still starts and ends on a
+        box."""
+        from test.helpers.svg import norm, parse
+        nodes, edges = parse(self.require(JUDGE_SVG))
+        shown = [norm(n.text) for n in nodes]
+        self.note("boxes: %r\narrows: %r" % (shown, edges))
+        fix = [n for n in nodes if re.match(r"(?i)fix\b", norm(n.text))]
+        self.assertTrue(fix, "expected the fix box (\"Fix from the verdict, commit\") still in %s, found %r"
+                        % (JUDGE_SVG, shown))
+        problems = []
+        for kind in ("cheat", "fails at its job"):
+            boxes = [n for n in nodes if re.search(r"\b%s\b" % re.escape(kind), norm(n.text))]
+            if not boxes:
+                problems.append("no box shows %r" % kind)
+            elif not any(e.source in boxes and e.target in fix for e in edges):
+                problems.append("no arrow from the box showing %r to the fix box" % kind)
+        problems += ["arrow not on a box at both ends: %r" % e for e in edges if e.source is None or e.target is None]
+        self.assertEqual(problems, [], "expected both kinds drawn, each leading to the fix, and every arrow on a box, "
+                                       "found: %r" % problems)
+
+    def test_drawing_in_chrome_shows_both_kinds_with_no_overlap(self):
+        """Visual: `judge-decision.svg` opened in headless Chrome as a reader sees it, screenshot saved: both kinds
+        shown, no box overlapping another, no label leaving its box or overlapping another label or a box."""
+        from test.helpers.cdp import Browser
+        from test.helpers.svg import FILLS, norm
+        from test.plan_34.test_task_2_review import TheDrawingVisual
+        self.require(JUDGE_SVG)
+        with Browser() as browser:
+            browser.goto("file://" + path(JUDGE_SVG), settle=0.8)
+            shot = self.save("judge-decision.png", b"")
+            browser.screenshot(shot, full_page=True)
+            probe = browser.eval(TheDrawingVisual.PROBE % json.dumps(sorted(FILLS)))
+        self.save("judge-decision-probe.json", json.dumps(probe, indent=1))
+        overlap, inside = TheDrawingVisual.overlap, TheDrawingVisual.inside
+        nodes = probe["nodes"]
+        shown = [norm(" ".join(n["text"])) for n in nodes]
+        problems = ["not shown: %r" % k for k in ("cheat", "fails at its job")
+                    if not any(re.search(r"\b%s\b" % re.escape(k), s) for s in shown)]
+        for i in range(len(nodes)):
+            for j in range(i + 1, len(nodes)):
+                if overlap(nodes[i]["box"], nodes[j]["box"]):
+                    problems.append("boxes overlap: %r / %r" % (shown[i], shown[j]))
+        swatch = lambda b: b[2] - b[0] < 20 and b[3] - b[1] < 20      # a legend's colour swatch, labelled beside it
+        for t in probe["nodeText"]:
+            if not swatch(nodes[t["node"]]["box"]) and not inside(t["box"], nodes[t["node"]]["box"]):
+                problems.append("label leaves its box: %r" % t["text"])
+        for t in probe["edgeText"]:
+            for k, n in enumerate(nodes):
+                if overlap(t["box"], n["box"]):
+                    problems.append("arrow label %r overlaps box %r" % (t["text"], shown[k]))
+        texts = probe["nodeText"] + probe["edgeText"]
+        for i in range(len(texts)):
+            for j in range(i + 1, len(texts)):
+                if overlap(texts[i]["box"], texts[j]["box"]):
+                    problems.append("labels overlap: %r / %r" % (texts[i]["text"], texts[j]["text"]))
+        self.note("problems: %r" % problems)
+        self.assertEqual(problems, [], "expected both kinds shown in %s and nothing overlapping, found %r"
+                         % (JUDGE_SVG, problems))
+
+
+if __name__ == "__main__":
+    import unittest
+    unittest.main()
