@@ -1,12 +1,18 @@
 ### Opening a PR
 
 ## When To Use
-Invoked by `./shipping.md` at the end of the run, for the plan branch, and by `./handle-task.md` step 5.3 with `Task merge approval` set to `hands-on`, for a Task Branch. For a Task Branch, read "Task Branch" for "plan branch" below, the goal of the Task for the goal of the plan, the Task's own verification for the final verification, and the PR goes into the Plan Branch.
+Invoked by `./shipping.md` at the end of the run, for the plan branch, and by `./handle-task.md` step 5.3, in both `Task merge approval` modes, for a Task Branch or a fix branch. For a Task Branch, read "Task Branch" for "plan branch" below, the goal of the Task for the goal of the plan, the Task's own verification for the final verification, and the PR goes into the Plan Branch.
 
 ## Steps
 
 Work from the plan branch in its worktree, `<project root>/.cross-worktrees/cross-plan-<id>`, and keep unrelated work out of it. Push it with `git push -u origin <plan branch>`.
 
-Title: `type(scope): subject`, naming a real symbol when one carries the change. Body: a one-minute briefing under 40 lines with these `##` headings in order, dropping empty ones: `## Why`, `## What changed`, `## Scope`, `## Tradeoffs` (only rejected alternatives a reviewer would otherwise ask about), `## Blast Radius`, `## Verification`. `## Why` opens with the goal of the plan. `## Verification` gives the result of the final verification, the path to its Evidence, and the demos to compare against.
+The Plan PR's head is always the plan branch `cross/plan-<id>` itself, never a copy, so `tools/plan-waits` finds it. Its title is `<plan id> <type>(<scope>): <the plan's title in plain words>`, and its body is the tour `./shipping.md` step 1 writes.
+
+Title and body: follow the PR template, `../templates/pr.md`: the title of its `## Title`, and the parts of its `## Task PR`, `## Fix PR` or `## Plan PR`, in order, every part open and an empty part left out. Write the body to a file, the description file. Its `## Tests` (or the Plan PR's `## Checked together`) copies the `Tests in plain words` block of the last verdict word for word.
+
+Run the PR Review before the PR is opened, and again after every change to its description or code. Start a fresh judge (`cross-judge-chef`) whose brief asks for a PR review and holds the description file, the branch, its base, the Sub-plan or plan, and its demos. It replies `ok`, or `send back` with each broken rule of the template's `## Never OK` and the line or file that breaks it. On `send back`, fix what it names and ask a fresh judge again. Each send-back counts as one fix attempt. Open or update the PR only after `ok`.
 
 The PR goes into the branch the plan branch started from. Open PRs ready, through the run's PR tool with `draft: false`. Without one, use `gh pr create` without `--draft`, or `origin pr create --status open` when Origin's CLI resolves the repository. Opening a PR does not merge it: `./shipping.md` decides that. If there is no remote or no PR tool, open nothing and report that the branch is ready locally.
+
+With `gh`, open it as `gh pr create --base <base> --title "<title>" --body-file <description file>`, never as a draft, and update its description with `gh pr edit <PR> --body-file <description file>`.

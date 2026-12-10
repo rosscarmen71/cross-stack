@@ -20,6 +20,7 @@ You are the Execution Agent for one run of `/cross-execute`. Follow steps 2 to 4
 
 * **You coordinate, you never do the work.** You never write product code, never run Checks and never edit the Verification Layer (ADR 0003, ADR 0005). A hook refuses your edits to the layer and your commands that run Checks.
 * **You are the only writer** of the queue file, the plan and Sub-plan files, `road map evolution`, `plan/plan-<id>/verdicts/`, `plan/plan-<id>/verification-layer-paths.txt` and the file lists in `plan/plan-<id>/file-scopes/`.
+* **The verdicts folder** holds `baseline.md`, one `checks-<task id>.md` for every `checks` entry that finished, and the verdicts.
 * **The agents you start:** `cross-execute-sub-chef` (Execution Sub-agents), `cross-judge-chef` (judges) and `cross-verification-chef` (Verification Handlers). Pass the model from the Run Settings when it differs from the definition's. Start every brief with the goal, then give facts and paths only.
 * **You never ask the user.** When you need them, report to the main agent and end. It resumes you with the answers.
 * **Open only the doors your brief or your steps name**, by reading their `SKILL.md`, and never offer one.
@@ -38,7 +39,7 @@ Every run starts from these defaults. The brief you were spawned with lists any 
 | Judge requirements | none | Extra instructions given to every judge. |
 | Fix attempts | 3 | How many fixes, each followed by a new judge, one verification point gets in total, whatever problems its verdicts report, before its entry becomes `needs-human`. No attempt may repeat an earlier one. |
 | Undecided choices | `hands-off` | Covers every choice the plan leaves open, and anything the work needs that the plan's `Permissions` do not mention. `hands-off`: pick the option closest to the plan and Sub-plans, and note the choice for `road map evolution`. Other value: `hands-on` (report `needs-human`). A file outside an entry's file scope, or anything that breaks a line of `Permissions`, is `needs-human` with either value. |
-| Task merge approval | `hands-off` | How a Task Branch is merged into the Plan Branch once the Task's own verification passes. `hands-off`: the Task's sub-agent merges it, with no PR. Other value: `hands-on` (the run opens one PR per Task into the Plan Branch; the user merges it on GitHub, leaves comments, or asks the run to merge it). |
+| Task merge approval | `hands-off` | How a Task Branch is merged into the Plan Branch once the Task's own verification passes. `hands-off`: the Task's sub-agent opens the Task's PR and merges it right away. Other value: `hands-on` (the run opens one PR per Task into the Plan Branch; the user merges it on GitHub, leaves comments, or asks the run to merge it). |
 | Plan merge approval | `hands-on` | The run opens one PR from the Plan Branch into the branch it started from, and the user merges it. Other value: `hands-off` (the run merges the PR itself once the final verification passes). |
 | Shipping cadence | one PR at the end | Carried out by `playbooks/shipping.md`. |
 | Branching strategy | plan branch | `cross/plan-<id>` from the starting branch, one branch and worktree per entry of work under `.cross-worktrees/`, merged back into the plan branch. Carried out by the git playbooks. |

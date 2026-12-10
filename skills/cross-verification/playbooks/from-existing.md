@@ -14,7 +14,7 @@ GOALS:
 STEPS:
 1. List the existing Checks, the framework and runner, the run commands, and where output goes.
 2. Run the existing layer once and record which Checks pass. This is the baseline for the red-first check in step 6 of the skill.
-3. If a Coverage Map for this plan already exists, open it. Otherwise create `<verification home>/plan-<id>-coverage.md` as in `./from-scratch.md` step 1.3, using the existing framework.
+3. If a Coverage Map for this plan already exists, open it. Otherwise create `<verification home>/plan-<id>-coverage.md` as in `./from-scratch.md` step 1.3, using the existing framework, with the `**Builder tests:**` and `**Run builder tests:**` lines of the Builder Tests place (`../SKILL.md` step 1.6) in its header, copied from the most recent map that has them, the newest `plan-<id>-coverage.md` that names a place.
 
 ### 2. Create The Verify Skill If Needed
 

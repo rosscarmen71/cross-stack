@@ -68,11 +68,16 @@ class Templates(Plan32Check):
             self.assertIn(word, lines[10], "the History placeholder names every What happened word")
 
     def test_layer_template_has_exactly_the_fixed_shape(self):
+        """Altered for plan 35 (plan/plan-35.md Permissions; plan/plan-35/task-1.md Final Verification): the template
+        may end with plan 35's two lines, `**Builder tests:**` and `**Run builder tests:**`, after `**Evidence:**`.
+        Every other line is held exactly as before; test/plan_35 checks the two lines themselves."""
         lines = [l for l in self.require(LAYER_TEMPLATE).splitlines() if l.strip()]
         self.note("\n".join(lines))
         self.assertEqual(lines[0], "# Verification Layer")
-        self.assertEqual([re.match(r"\*\*([^*]+):\*\*", l).group(1) for l in lines[1:]],
-                         ["Framework", "Run all", "List all", "Verify skill", "Evidence"])
+        keys = [re.match(r"\*\*([^*]+):\*\*", l).group(1) for l in lines[1:]]
+        self.assertIn(keys, (["Framework", "Run all", "List all", "Verify skill", "Evidence"],
+                             ["Framework", "Run all", "List all", "Verify skill", "Evidence", "Builder tests",
+                              "Run builder tests"]))
         self.assertRegex(lines[2], r"check-coverage-maps <verification home>`$", "Run all ends with the checker")
 
 

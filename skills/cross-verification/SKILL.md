@@ -27,6 +27,8 @@ Update the project's Verification Layer so that it passes if and only if the pro
 ## Input
 
 * **Required:** the path from the project root to each plan and/or Sub-plan to cover. A plan path alone means the plan **and every Task in its Road Map**. Sub-plan paths alone mean only those Tasks, plus any plan-level item they inherit.
+  * **`plan items only`**, with a plan path: only the plan's own `final verification` items that no Task covers, plus the Builder Tests place (step 1.6). `/cross-execute` step 2 asks for this.
+  * **One Sub-plan in a named worktree**: only that Task, plus any plan-level item it inherits. Build the layer in that worktree, and commit the Checks there, on the branch checked out in it. A `checks` entry of `/cross-execute` asks for this.
 * **Optional:** Run Settings from the caller (normally `/cross-execute`) with any of:
   * `judge model`: the model the judge runs on.
   * `judge requirements`: extra instructions for the judge.
@@ -81,6 +83,9 @@ STEPS:
 3. If no location exists, create `project_root/test/` as the verification home.
 4. Pick the Evidence folder: the project's existing results folder if it has one, else `<verification home>/evidence/`. If it is not already ignored by git, put a `.gitignore` containing `*` inside the Evidence folder itself. Never edit the project's own `.gitignore`, since it is outside the Verification Layer and may be part of what the plan changes.
 5. **Tell the layout**, in the verification home: `coverage/layer.md` means the project uses the **one set**. `plan-<id>-coverage.md` files and no Layer File mean it is **filed by plan**. A Layer File plus a `plan-<id>-coverage.md` whose Checks are only on the current branch, not in the project's main branch, mean **one late plan**, not a half move: a plan whose branch still files its Checks by plan in a project that has moved. Both mean it is **half moved**: stop before writing anything, name the Layer File and every `plan-<id>-coverage.md`, and tell the user the project is half moved. A per-plan map that is also in main (`git cat-file -e <main>:<path>` succeeds) always means half moved. Neither means it gets the one set from scratch.
+6. **Pick the Builder Tests place**, where the builder keeps its own tests, unless the Layer File or the newest `plan-<id>-coverage.md` already names one. The Verification Handler decides this the first time it builds a layer that has none, and never moves it later: a later run changes neither line. If the project already keeps fast tests next to its code (such as `foo.test.ts` beside `foo.ts`, or Go's `_test.go`), and that place is outside the Verification Layer, the place is there, as a glob such as `src/**/*.test.ts`. Otherwise it is `<project root>/builder-tests/`, in the project's own test framework. Pick the command that runs only the Builder Tests.
+   * **Record it** in two lines, `**Builder tests:** <folder or glob>` and `**Run builder tests:** <command>`: in the Layer File after `**Evidence:**` in a one-set project, or in the header of the plan's Coverage Map in a project filed by plan, copied from the newest map that has them.
+   * **Confirm it runs no Check.** Run the command once and compare what ran with `List all` (one set) or with the Checks in the Coverage Maps (filed by plan). A place with no Builder Tests yet runs nothing. If one did, narrow the command, never the Checks.
 
 ## 2. Read The Plan And Tasks
 
@@ -161,7 +166,7 @@ GOALS:
 
 STEPS:
 Return a summary with exactly these parts and nothing else:
-1. The command that runs the whole layer, and the command for each Task's Checks.
+1. The command that runs the whole layer, and the command for each Task's Checks. Beside them, the Builder Tests place and its command, as the line `builder-tests: <command>`.
 2. The path to the Coverage Map. In a one-set project, the path to every Coverage Map it changed, and to the Layer File.
 3. The Checks added, altered and removed, each with its `final verification` item.
 4. The red-first result, one line per Check: name · `existing`, `guard` or `new` · `pass` or `fail`.

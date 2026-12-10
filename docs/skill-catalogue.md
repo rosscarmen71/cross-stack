@@ -17,6 +17,8 @@
 
 Typed by you, the three research skills give the key points in chat and open the whole report as a Report Page, a drawn page with the camps side by side. Another skill gets the text only.
 
+`/cross-execute` writes the Checks Task by Task, each Task's just before it, and its builders write Builder Tests of their own.
+
 **Interview skills**
 
 | Skill | What it does | From |

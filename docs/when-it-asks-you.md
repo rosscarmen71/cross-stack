@@ -28,7 +28,7 @@ The run stops for you only in the situations below. Entries that do not wait for
 | A Task can no longer be built as written, because the code it names was removed or rewritten | always |
 | A change to a Check would weaken it | always |
 | The plan leaves a choice open, such as adding a library | only with `Undecided choices` set to `hands-on` |
-| A Task passed and its pull request waits for you | only with `Task merge approval` set to `hands-on` |
+| A Task passed and you merge its pull request yourself | when `Task merge approval` is set to `hands-on` |
 
 One case is reported but not asked: an agent that cannot run at all is retried once with a fresh agent. If that fails too, its entry is marked `failed`, everything that waits for it is `skipped`, and the final report says so.
 
@@ -52,11 +52,19 @@ You answer in your own words. No fixed options are offered. Your answer is treat
 
 ### When a Task's pull request waits for you
 
-This only happens with `Task merge approval` set to `hands-on`. The message says "review the PR at" with a link. On GitHub you can:
+Every Task that works opens its own pull request, in both modes. With `Task merge approval` set to `hands-off` it is merged right away and stays on GitHub for you to look back at. With `hands-on` it waits for you: the message says "review the PR at" with a link. On GitHub you can:
 
 ![What happens when you merge, comment on, or ask the run to merge a Task's pull request](images/task-pr.svg)
 
 Merge with a merge commit, never a squash, so every verified commit is kept.
+
+### What the pull requests show you
+
+- **One per Task, in every mode.** Each has the same plain-words parts, with a before and after picture, and the test code folded shut. A Task that turns out to be two things gets two, and a stuck Task gets none: you get a message with a picture of where it is stuck.
+- **The PR Review.** Before you see any pull request, a fresh Judge reads it and sends it back if you could not tell what changed within a minute, if it holds something the plan did not ask for, if it claims something works without proof, if it has no before and after, or if it uses a word you would have to look up.
+- **The Pictures Branch.** The screenshots in the pull requests live on a branch of their own, `cross/plan-<id>-pictures`, which is never merged and is kept, so old pull requests keep their pictures.
+- **The Plan PR, a tour.** The last pull request walks through every Task, with its picture and a link to its own pull request, and lists the plan's new words and decisions.
+- **The Words Entry.** New words and decision records wait in the plan until you merge it. Just before the final check, one step of the run writes them into the glossary and the decision records, so they arrive in the Plan PR. Each record gets a number no other plan is using; if another plan is merged first with the same number, yours moves to the next free one and the Plan PR says so.
 
 ## After the run
 
@@ -72,7 +80,7 @@ Three Run Settings decide how often you are asked. You choose them before the ru
 | Setting | Default | With `hands-off` | With `hands-on` |
 |---|---|---|---|
 | Undecided choices | `hands-off` | The agent picks the option closest to the plan and lists the choice in its report | It stops and asks you |
-| Task merge approval | `hands-off` | A Task that passes its verification is merged into the Plan Branch | A pull request is opened for each Task and waits for you |
+| Task merge approval | `hands-off` | A Task that passes its verification opens its pull request, which is merged into the Plan Branch right away | Each Task's pull request waits for you |
 | Plan merge approval | `hands-on` | The final pull request is merged once the final verification passes | You merge the final pull request |
 
 What a run looks like from your seat at each extreme:
@@ -81,7 +89,7 @@ What a run looks like from your seat at each extreme:
 |---|---|---|
 | Start the run | Start the run | Start the run |
 | Answer only if it is truly stuck | Answer only if it is truly stuck | Decide every open choice |
-| | | Review and merge one pull request per Task |
+| Look back at one merged pull request per Task, if you like | Look back at one merged pull request per Task, if you like | Review and merge one pull request per Task |
 | Read the report. The pull request is already merged | Read the report, approve, merge one pull request | Read the report, approve, merge the final pull request |
 
 No setting lets a run edit a file outside a Task's file scope or break a line of `Permissions`. Those always stop for you.

@@ -6,6 +6,7 @@ import re
 import unittest
 
 from test.helpers.base import PROJECT, added_lines, baseline, missing_in_order, run_scoped, section
+from test.helpers.plan_35_edits import undo_plan_35
 from test.helpers.plan_31 import SKILLS, WORKFLOW, Plan31Check
 
 SKILL = SKILLS["cross-execute"]
@@ -14,13 +15,21 @@ SKILL = SKILLS["cross-execute"]
 class CrossExecute(Plan31Check):
     GROUP = "task-3"
 
+    def without_plan_35(self, rel):
+        """Altered for plan 35 (plan/plan-35.md Permissions: "Old Checks that freeze the text of a skill ... this plan
+        changes (in ... the Checks of plans 31 and 32) may be changed to allow this plan's lines"): the file with plan
+        35's edits (test/helpers/plan_35_edits.py) undone, block by block. Used by Must-have 4 and the new-lines
+        Check only."""
+        return undo_plan_35(rel, self.require(rel))
+
     def added(self, rel):
-        return [l for l in added_lines(baseline("31", rel).splitlines(), self.require(rel).splitlines()) if l.strip()]
+        return [l for l in added_lines(baseline("31", rel).splitlines(), self.without_plan_35(rel).splitlines())
+                if l.strip()]
 
     @run_scoped
     def test_must_have_4_every_old_line_kept_in_order(self):
         for rel in (SKILL, WORKFLOW):
-            old, new = baseline("31", rel).splitlines(), self.require(rel).splitlines()
+            old, new = baseline("31", rel).splitlines(), self.without_plan_35(rel).splitlines()
             self.note("%s added:\n%s" % (rel, "\n".join(self.added(rel))))
             self.assertEqual(missing_in_order(old, new), [], rel)
             self.assertEqual([l for l in old if l.startswith("#")], [l for l in new if l.startswith("#")], rel)

@@ -2,6 +2,7 @@
 
 ## When To Use
 This Handler Playbook is run for every `verification` entry whose `run by` is `judge`, by the Execution Agent.
+Its section "Steps, For A Checks Entry" is run for every `checks` entry, by the Execution Agent.
 
 ## Description
 Every verification is run by a fresh judge (ADR 0003). The agent that reaches the verification, called the caller here, only briefs the judge and reads its verdict. It never runs Checks and never reads them or their output.
@@ -33,13 +34,24 @@ The judge replies with exactly this:
 - **Verified:** <branch> at <commit>, in <folder>
 - **Baseline:** <the verdict file used, or baseline.md>
 - **Checks:** <one line each: name · Baseline or Target · pass, fail or excused (`excused` only for a run-scoped guard of a finished plan, judge step 5)>
+- **Builder Tests:** <command> · <n> passed, <n> failed · <n> new, <n> fail without the work
 - **Failures:** <one block each: Check · requirement · owning Task · `expected: unfinished work`, `problem`, `moved code` (with the old and new location), `flaky Check` (with what makes it unreliable) or `fooled Check` (with the break it still passed) · what the Check observed · the cause the judge found, with file and line>
 - **Breaks:** <one line each: Non-negotiable · the break tried · its folder under `<evidence folder>/breaks/` · the Checks that failed on it, or "none">
 - **Checks that contradict the plan:** <each, with the plan text it contradicts, or "none">
 - **Needs your eye:** <one line each: Check · item · picture path · demo path, or "none">
   <and one line per skill with new results since the user's last yes: /<skill> · <n> new · <n> pass · <n> fail · <n> needs your eye · <evidence folder>/skill-runs/<skill>/results.html, leaving out a count of 0>
+- **Tests in plain words:**
+  - **Tested:** <one line per Target Check, in plain words: what a person would see>
+  - **Older tests changed:** <each, and why, or "none">
+  - **Not tested:** <each `final verification` item no Check covers, and why, or "nothing">
+  - **Broken on purpose:** <each Non-negotiable that was broken on purpose, and whether its Check caught it, or "none">
+  - **Builder Tests:** <from the verdict's Builder Tests line, in plain words>
 - **Result:** pass | pass with expected failures | problem
 ```
+
+A Builder Test that fails, is hollow or is weakened gets its own block in **Failures**: its file and test · `problem` · `builder test`, `hollow builder test` or `weakened builder test` · what the judge observed · the cause. In the middle of a Task, a failing Builder Test is `expected: unfinished work` only if an Actionable Item not yet executed is its cause. The result is `pass` only when every Target Check passes, every Baseline Check that passed still passes, and every Builder Test passes and is honest. Passing Builder Tests never make up for a failing Check.
+
+The judge fills **Tests in plain words** only at a Task's own verification and at the final verification, and writes `none` in its place everywhere else. It is written for the user, who reads it in a PR's `## Tests` part: plain words, no Check, file or function names. The **Breaks** line feeds `Broken on purpose`, and the **Builder Tests** line feeds `Builder Tests`. The builder never sees a Check, so it copies this block into its PR word for word (`../templates/pr.md`).
 
 ## Steps, For A Verification Entry Run By A Judge
 
@@ -54,9 +66,20 @@ The only such entry in the queue is the final verification: every other verifica
 4. **A Check contradicts the plan:** mark the entry `needs-human` and write its record (`SKILL.md` step 3.2).
 5. **A Check is flaky (`flaky Check`), fooled (`fooled Check`), or cannot find code that moved:** start a fresh Verification Handler (`cross-verification-chef`) to make only that Check reliable, to make only that Check stricter, or to update only that Check's path to the code. Nothing relies on its commit until a fresh reviewer approves it (`principle-maker-never-has-the-last-word`). On `done`, start a fresh `cross-judge-chef` with the commit, the folder, the paths to the plan and the Sub-plan, and "review a changed Check", and wait for its reply. Never open the reasons. A reply of `done, wording only` or `already covered` starts no reviewer. On `rejected`, undo the commit with `git revert` and start a fresh Verification Handler with the same brief plus the path to the reasons, `check-reviews/<commit>.md` in the Evidence folder, and review its change the same way. A reviewer that replies with anything other than `approved` or `rejected` counts as `rejected`, and each rejected redo counts as one fix attempt. A reviewer that cannot run is started again once, fresh; if it still cannot run, mark the entry `needs-human`. Once a fresh reviewer approves the change, then run a new verification for the same entry. This counts as one fix attempt.
 6. **Problem:** run the fix loop. It adds no Queue Entry: this entry stays `running`.
-   1. Spawn a fresh Execution Sub-agent with `./handle-task.md`, the verdict, verbatim, as its instructions in place of a Sub-plan, the plan paths and a fix branch named `cross/plan-<id>-fix-<attempt>`. Write its file list from the files the verdict names. It fixes the problem with `./bug-fix.md`, and merges only after its own verification passed. It has no `with` entry: its own verification is `./handle-task.md` step 5.2, and it merges as `hands-off`, whatever `Task merge approval` says.
+   1. Spawn a fresh Execution Sub-agent with `./handle-task.md`, the verdict, verbatim, as its instructions in place of a Sub-plan, the plan paths and a fix branch named `cross/plan-<id>-fix-<attempt>`. Write its file list from the files the verdict names. It fixes the problem with `./bug-fix.md`, and merges only after its own verification passed. It has no `with` entry: its own verification is `./handle-task.md` step 5.2. After the PR Review said `ok`, it opens a fix PR into the Plan Branch, titled with the plan id (`../templates/pr.md`, `## Fix PR`), as `./handle-task.md` step 5.3 says, and then merges as `hands-off`, whatever `Task merge approval` says.
    2. When it reports that its fix is merged, run a new verification for the same entry.
    3. Repeat up to the fix attempts in the Run Settings. When they run out, mark the entry `needs-human` and write its record.
+
+## Steps, For A Checks Entry
+
+For the Execution Agent, for every `checks` entry (`SKILL.md` step 3.1.5). It writes one Task's Checks on that Task's own branch, just before the Task starts.
+
+1. **Start a fresh Verification Handler** (`cross-verification-chef`), on the model for Verification Handlers in the Run Settings. Its brief opens with the goal of the plan and the Task, then holds: that it is **A Task's Checks**; the project root; the paths to the plan and the Sub-plan; the Plan Branch and its worktree; the Task's branch `cross/plan-<id>-task-<n>` and its worktree `<project root>/.cross-worktrees/cross-plan-<id>-task-<n>`; the absolute path to `./new-branch.md`; and the judge model, judge requirements and fix attempts from the Run Settings.
+2. **The Handler** creates the Task's branch from the tip of the Plan Branch in its worktree, following `new-branch.md` (`./new-branch.md`). It runs `/cross-verification` for that one Sub-plan in that worktree, judge included, and commits the Checks there as `test(<task id>): write the Task's Checks`. It returns the red-first result, its commit and the paths the layer now occupies.
+3. **Save the red-first result** as `plan/plan-<id>/verdicts/checks-<task id>.md`, with the first line `Commit: <commit>`, the Handler's commit, then the table of `SKILL.md` step 2.4.
+4. **Rewrite `verification-layer-paths.txt`** from every path returned so far, by step 2 and by every `checks` entry that has finished, as `SKILL.md` step 2.3 says, before you start the Task.
+5. **Mark the entry `done`.** Its Task may now start. The builder works in the branch and worktree that already exist (`./handle-task.md` step 2.2).
+6. **The Handler stops**, such as when its judge dispute stays open: mark the entry `needs-human` and write its record (`SKILL.md` step 3.2.4), with the open dispute as what the judge observed. Its Task and everything that waits for it do not start, and stay `pending`. The rest of the run goes on.
 
 ## After The User Merges Task PRs
 

@@ -1,0 +1,2 @@
+booking/booking.go
+**/*_test.go

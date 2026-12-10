@@ -1,0 +1,11 @@
+- **Verified:** cross/plan-36-task-2 at bf8559f, in .cross-worktrees/cross-plan-36-task-2
+- **Baseline:** checks-36.2.md (d0577ef); V1.md (7f91915); baseline.md (ece810d)
+- **Checks:** all 14 Task 36.2 Checks and Task 36.1's 15 · pass. Plan 36 old-checks guard · pass. Plan 36 Must-have 6 guard · Baseline · fail. Whole layer: 71 failed, 913 passed, 50 skipped (excused); 70 are the Baseline's.
+- **Builder Tests:** python3.10 -m pytest builder-tests -q · 0 passed, 0 failed · 0 new, 0 fail without the work
+- **Failures:**
+  - PlanLevel.test_guard_lines_no_rule_touches_stay_word_for_word_in_order · Must-have 6, "Lines no rule here touches stay word for word" · Task 36.2 · `problem` · it passed at 330e023 and now fails on exactly one held line: the old step 4.5.4 line of `handle-task.md`, "`<n>. **When the attempts run out**, or nothing is left to try that differs, stop the Task: report `needs-human` with the lines from step 3 as "What was tried", and start no later item.`", is no longer found word for word. Not flaky. · Commit 6df88fa changed skills/cross-execute/playbooks/handle-task.md L76 in place: it added "Your report also gives a `**Picture:**`: a small diagram of where it is stuck, with the part, what was expected and what happens." to the end of that line. Neither the plan nor Sub-plan 36.2 names step 4.5.4 as a line that may change (in handle-task.md they name only step 5.3, its report and step 7). Adding new lines is always allowed. Put L76 back exactly as it was at 330e023 and put the `**Picture:**` sentence on a new line of its own just below it, for example an indented continuation line under step 4. The stuck-Task Check only needs `**Picture:**` somewhere in handle-task.md, so it still passes. None of the other fixes in 330e023..bf8559f break the guard.
+- **Breaks:** none (not every Check passed)
+- **Checks that contradict the plan:** none
+- **Needs your eye:** none
+- **Tests in plain words:** filled by the judge (in the run log)
+- **Result:** problem

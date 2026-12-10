@@ -1,0 +1,11 @@
+{
+ "place": "src/**/*.test.ts",
+ "layout": "filed by plan",
+ "lines_in": "test/plan-1-coverage.md",
+ "builder_tests": [
+  "src/booking.test.ts"
+ ],
+ "checks": [
+  "test/booking/slots.spec.ts"
+ ]
+}

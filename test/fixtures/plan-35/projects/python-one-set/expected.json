@@ -1,0 +1,9 @@
+{
+ "place": "builder-tests/",
+ "layout": "one set",
+ "lines_in": "test/coverage/layer.md",
+ "builder_tests": [],
+ "checks": [
+  "test/booking/test_slots.py"
+ ]
+}
