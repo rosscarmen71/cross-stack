@@ -8,9 +8,9 @@ import subprocess
 import tempfile
 
 from test.helpers.base import path, read, section
-from test.plan_35 import (EXEC_CHEF, EXECUTE, FIX, HANDLER, JUDGE, MERGE, NEW_BRANCH, SLIDES, TASK, VERIFICATION,
+from test.helpers.plan_35 import (EXEC_CHEF, EXECUTE, FIX, HANDLER, JUDGE, MERGE, NEW_BRANCH, SLIDES, TASK, VERIFICATION,
                           VERIFY, Plan35Check, flat)
-from test.plan_35.practice_run import GIT, baseline_sample, conflict_sample
+from test.cross_execute.plan_35_practice_run import GIT, baseline_sample, conflict_sample
 
 CHECKS_COMMIT = "test(<task id>): write the Task's Checks"
 

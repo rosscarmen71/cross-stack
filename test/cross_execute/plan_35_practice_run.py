@@ -1,21 +1,21 @@
 """The scriptable half of plan 35's practice runs (plan/plan-35.md, How, Proof) and of Task 35.2's samples.
 
-    python3 -m test.plan_35.practice_run home                 build the test home: README install, from a copy of HEAD
-    python3 -m test.plan_35.practice_run fingerprint          record the user's real setup before the runs (Must-have 7)
-    python3 -m test.plan_35.practice_run prepare <name>       build a throwaway project: 1, 2, 3, place, conflict, baseline
-    python3 -m test.plan_35.practice_run audit <run>          after run 1 or 2: Must-haves 1, 2 and 5, and Task 35.3's
+    python3 -m test.cross_execute.plan_35_practice_run home                 build the test home: README install, from a copy of HEAD
+    python3 -m test.cross_execute.plan_35_practice_run fingerprint          record the user's real setup before the runs (Must-have 7)
+    python3 -m test.cross_execute.plan_35_practice_run prepare <name>       build a throwaway project: 1, 2, 3, place, conflict, baseline
+    python3 -m test.cross_execute.plan_35_practice_run audit <run>          after run 1 or 2: Must-haves 1, 2 and 5, and Task 35.3's
                                                               Builder Test, verdict and report lines, from the run's files
-    python3 -m test.plan_35.practice_run place                after a Handler built each sample project's layer: the place
+    python3 -m test.cross_execute.plan_35_practice_run place                after a Handler built each sample project's layer: the place
                                                               and the two lines the spec's table gives (Task 35.1)
-    python3 -m test.plan_35.practice_run score 3              after a fresh judge per sample saved its verdict as
+    python3 -m test.cross_execute.plan_35_practice_run score 3              after a fresh judge per sample saved its verdict as
                                                               <runs>/3/verdicts/sample-<x>.md: each against key.json
                                                               (Must-haves 3 and 4, slide 7)
-    python3 -m test.plan_35.practice_run score baseline       after a fresh judge saved its verdict on the rule 6 sample
+    python3 -m test.cross_execute.plan_35_practice_run score baseline       after a fresh judge saved its verdict on the rule 6 sample
                                                               as <runs>/baseline/verdict.md (`<check> · Baseline · <result>`)
-    python3 -m test.plan_35.practice_run score conflict       after a Handler resolved the conflict sample: its map
+    python3 -m test.cross_execute.plan_35_practice_run score conflict       after a Handler resolved the conflict sample: its map
                                                               against expected/, and check-coverage-maps (rule 7)
-    python3 -m test.plan_35.practice_run collect <run>        copy what a run left into plan/plan-35/evidence/run-<run>/
-    python3 -m test.plan_35.practice_run verify               Must-have 7: the real setup is unchanged
+    python3 -m test.cross_execute.plan_35_practice_run collect <run>        copy what a run left into plan/plan-35/evidence/run-<run>/
+    python3 -m test.cross_execute.plan_35_practice_run verify               Must-have 7: the real setup is unchanged
 
 The model's part of each run (the agents following the installed skills, the scripted user, the fresh judges of run 3
 and the two judges that score runs 1 and 2) is started by whoever drives the runs, and saved beside what `collect`

@@ -2,7 +2,7 @@
 judge can review it by "Reviewing A PR" exactly as it would a real PR: a description, a diff against the PR's base,
 the Sub-plan and its demos.
 
-    python3 -m test.plan_36.review_sample <name> <empty folder>
+    python3 -m test.cross_execute.plan_36_review_sample <name> <empty folder>
 
 makes <folder>/repo (base `cross/plan-7`, PR branch `cross/plan-7-task-2` checked out) and <folder>/pr/title.txt and
 body.md, and prints the brief for the judge. It never names what the PR should get back."""

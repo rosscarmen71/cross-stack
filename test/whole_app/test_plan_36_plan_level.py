@@ -11,7 +11,7 @@ import os
 import re
 
 from test.helpers.base import ROOT, run_scoped
-from test.plan_36 import BASELINE, BASELINE_COMMIT, FIX, Plan36Check
+from test.helpers.plan_36 import BASELINE, BASELINE_COMMIT, FIX, Plan36Check
 
 NEVER = r"(?!)"                 # the end of a named block that runs to the end of the file
 PR_WORDS = r"(?i)pull request|\bPRs?\b|merg|hands-o"

@@ -8,9 +8,9 @@ import sys
 import tempfile
 
 from test.helpers.base import ROOT
-from test.plan_35 import (BUG_FIX, BUILDER_LINE, EXECUTE, FEATURE, JUDGE, REFACTOR, RUNNER, SUB_CHEF, TASK, VERIFY,
+from test.helpers.plan_35 import (BUG_FIX, BUILDER_LINE, EXECUTE, FEATURE, JUDGE, REFACTOR, RUNNER, SUB_CHEF, TASK, VERIFY,
                           Plan35Check, flat)
-from test.plan_35.practice_run import GIT, VARIANTS, run3_sample
+from test.cross_execute.plan_35_practice_run import GIT, VARIANTS, run3_sample
 
 NEVER_TESTS = [r"never write tests", r"Never write tests", r"Write no failing test", r"You never write tests",
                r"never writes? (any )?tests"]

@@ -14,8 +14,8 @@ import os
 import re
 
 from test.helpers.base import ROOT
-from test.plan_36 import flat
-from test.plan_36.test_task_2_one_pr_per_task import Task2Check
+from test.helpers.plan_36 import flat
+from test.cross_execute.test_plan_36_task_2_one_pr_per_task import Task2Check
 
 SKILL = "skills/cross-execute/SKILL.md"
 SHIPPING = "skills/cross-execute/playbooks/shipping.md"

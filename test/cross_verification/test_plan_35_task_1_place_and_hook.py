@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 from test.helpers.base import path
-from test.plan_35 import (BASELINE, CHECKER, FIX, FROM_EXISTING, FROM_SCRATCH, HOOK, LAYER_TEMPLATE, ONE_SET,
+from test.helpers.plan_35 import (BASELINE, CHECKER, FIX, FROM_EXISTING, FROM_SCRATCH, HOOK, LAYER_TEMPLATE, ONE_SET,
                           VERIFICATION, HookProject, Plan35Check, flat)
 
 LAYOUTS = ("old-layout", "one-set")

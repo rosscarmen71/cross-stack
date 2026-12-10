@@ -1,10 +1,10 @@
 """Plan-level items of plan/plan-35.md: Must-have 6 (How). The plan's other items are covered by a Task's Checks or by
-the practice runs (test/plan_35/practice_run.py), as test/plan-35-coverage.md says."""
+the practice runs (test/cross_execute/plan_35_practice_run.py), as test/plan-35-coverage.md says."""
 import os
 import re
 
 from test.helpers.base import missing_in_order, run_scoped
-from test.plan_35 import BASELINE, Plan35Check
+from test.helpers.plan_35 import BASELINE, Plan35Check
 
 START = r"^(\s*)(\d+\.|\*|-) "
 

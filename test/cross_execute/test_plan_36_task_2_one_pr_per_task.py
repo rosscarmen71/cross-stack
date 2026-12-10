@@ -11,8 +11,8 @@ import os
 import re
 
 from test.helpers.base import ROOT, read, run_scoped
-from test.plan_36 import flat
-from test.plan_36.test_task_1_template_and_review import Task1Check
+from test.helpers.plan_36 import flat
+from test.cross_execute.test_plan_36_task_1_template_and_review import Task1Check
 
 TASK = "skills/cross-execute/playbooks/handle-task.md"
 VERIFY = "skills/cross-execute/playbooks/handle-verification.md"

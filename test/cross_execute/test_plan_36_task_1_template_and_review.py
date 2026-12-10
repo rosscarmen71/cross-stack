@@ -16,8 +16,8 @@ import tempfile
 import shutil
 
 from test.helpers.base import read
-from test.plan_36 import Plan36Check, flat
-from test.plan_36.review_sample import NAMES, REVIEW, build
+from test.helpers.plan_36 import Plan36Check, flat
+from test.cross_execute.plan_36_review_sample import NAMES, REVIEW, build
 
 TEMPLATE = "skills/cross-execute/templates/pr.md"
 OPENING = "skills/cross-execute/playbooks/opening-a-pr.md"

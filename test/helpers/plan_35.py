@@ -4,7 +4,7 @@ This project is still filed by plan, so these Checks are filed the old way (plan
 Code runs it, as its own process with a JSON call on stdin, in a scratch project made from a sample
 `verification-layer-paths.txt` and file list of test/fixtures/plan-35/hook/<layout>/. The skills and agents are
 Markdown an agent follows, so most Checks read the instruction text an agent reads; what a live run does is proven by
-the practice runs (test/plan_35/practice_run.py and the plan-level rows of test/plan-35-coverage.md)."""
+the practice runs (test/cross_execute/plan_35_practice_run.py and the plan-level rows of test/plan-35-coverage.md)."""
 import json
 import os
 import re
