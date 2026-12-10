@@ -46,7 +46,9 @@ In a project that uses the one set (step 1.5):
 │   ├── layer.md                          ← the Layer File, in the shape of ./templates/layer.md
 │   └── <area>.md                         ← one Coverage Map per Area, in the shape of ./templates/coverage-map.md
 ├── <area>/                               ← the Checks this skill writes, in the project's own framework and naming
+├── <runner>                              ← runs the whole layer and writes the Run Record (step 1.7)
 └── <evidence folder>/                    ← the project's results folder, else test/evidence/ (never committed)
+    ├── run-record.json                   ← how each Check did in the latest run, in the shape of ./templates/run-record.md
     └── <area>/<check>/                   ← Evidence of the latest run of each Check
 ```
 
@@ -86,6 +88,7 @@ STEPS:
 6. **Pick the Builder Tests place**, where the builder keeps its own tests, unless the Layer File or the newest `plan-<id>-coverage.md` already names one. The Verification Handler decides this the first time it builds a layer that has none, and never moves it later: a later run changes neither line. If the project already keeps fast tests next to its code (such as `foo.test.ts` beside `foo.ts`, or Go's `_test.go`), and that place is outside the Verification Layer, the place is there, as a glob such as `src/**/*.test.ts`. Otherwise it is `<project root>/builder-tests/`, in the project's own test framework. Pick the command that runs only the Builder Tests.
    * **Record it** in two lines, `**Builder tests:** <folder or glob>` and `**Run builder tests:** <command>`: in the Layer File after `**Evidence:**` in a one-set project, or in the header of the plan's Coverage Map in a project filed by plan, copied from the newest map that has them.
    * **Confirm it runs no Check.** Run the command once and compare what ran with `List all` (one set) or with the Checks in the Coverage Maps (filed by plan). A place with no Builder Tests yet runs nothing. If one did, narrow the command, never the Checks.
+7. **Add the runner** to a one-set project (or one that gets the one set now) that has none, so every run leaves a Run Record. For `unittest`, copy `./templates/runners/unittest-record-run.py` unchanged to `<verification home>/record_run.py`. For any other framework, write a small runner in that framework that meets `./templates/run-record.md`. Point the Layer File's `Run all` at it, such as `python3 <verification home>/record_run.py && <path to cross-verification>/tools/check-coverage-maps <verification home>`, and commit both with the rest of the work. A project filed by plan gets no runner.
 
 ## 2. Read The Plan And Tasks
 
@@ -138,7 +141,9 @@ For each Check, in to-do order:
    There is one Check per item that uses the real app or skill as a person would. The item's detailed cases go through a piece the plan names, or the whole thing if it names none. No Check reads or imports a file inside a piece unless the request is about that file. A failing Check says in plain words what it expected and what it found: "expected …, found …".
 3. Make the Check write its Evidence to `<evidence folder>/<area>/<check>/` in a one-set project, or `<evidence folder>/plan-<id>/<task-n or plan>/<check>/` in a project filed by plan.
 4. Run that Check on its own (`principle-incremental-verification`). Confirm it fails, and that the failure message names the missing behavior. For a guard Check, confirm it passes now, then confirm it would fail by breaking the item in a scratch copy, never in the project. If it errors or fails for another reason, fix the Check, never by weakening it.
+   Then make the first two lines of its description (the docstring in Python) `Catches: …` and `Misses: …`, one plain sentence each: the break this step saw it fail on, and what it cannot see. Do this for every Check you add or change.
 5. Record it. In a one-set project, its row in its Area's Coverage Map (Check, what it requires today, run command, Evidence location, labels) and one history row at the bottom of that map for each change, as `./playbooks/one-set.md` says: `added`, `reused`, `changed` or `repaired`. Never edit an old history row. In a project filed by plan, record it in the Coverage Map: item, Check, run command, Evidence location, status (`new`, `guard`, `existing-cited`, `altered` or `removed`).
+   In a one-set project, a `final verification` item you give no Check goes in its Area's `## Not tested` table: what was approved, why no Check covers it in plain words, and its labels. Whenever you name or change Areas, or what one uses, update the Layer File's `## Areas` table: each Area, what it is in one plain line, and the Areas it uses.
 6. For a removal, delete the Check. In a one-set project, also delete its row and add a `removed` history row with the plan and its What Changes From Before line, keeping every old history row. In a project filed by plan, mark it `removed` in the map with the `final verification` item that made it obsolete.
 
 ## 6. Prove Red And Judge
