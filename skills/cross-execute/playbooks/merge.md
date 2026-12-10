@@ -41,7 +41,7 @@ A decision record of this plan can lose its number after the words entry wrote i
 1. **Find this plan's records.** They are the files the words entry's commit (`docs(<plan id>): new words and decisions`) added to `docs/adr/`, under their latest names after any earlier renumber commit. A plan with no words entry has none: stop here.
 2. **Look at the branch the run started from**, freshly fetched (`git fetch`, then `git ls-tree --name-only origin/<start branch> docs/adr/`). Without a remote, read the local branch. A number of this plan's records clashes when a different record there has the same number.
 3. **Move each clashing record** to the next free number, counted as the words entry counts it: after the highest number in `docs/adr/` of the branch the run started from and of every other Plan Branch. Rename the file with `git mv`, change the number in its title, and update every link to it in the project (search for the old file name and for `ADR <old>`).
-4. **Commit each move on its own**, as `docs(<plan id>): renumber decision record <old> to <new>`, and push the Plan Branch when there is a remote.
+4. **Commit the move in one commit**, with every link to it updated in that commit, as `docs(<plan id>): renumber decision record <old> to <new>`, and push the Plan Branch when there is a remote.
 5. **Tell the user.** The Plan PR's `## Changed since you approved` says that record `<old>` is now `<new>`, and why. If the Plan PR is already open, update its description, run the PR Review again (`./opening-a-pr.md`), and update the PR only after `ok`.
 
 ## After A Merge
