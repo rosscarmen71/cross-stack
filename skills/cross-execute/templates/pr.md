@@ -202,3 +202,5 @@ The PR review sends a PR back if:
    * A line that breaks it: `## What you'll see` shows only the new week view, with nothing from before.
 5. it uses a word the user would have to look up: code names, jargon, or a glossary term without its meaning in plain words the first time.
    * A line that breaks it: `## What changed` says "added EventColorProvider to the DI container".
+
+Each line is named under the one rule it breaks. Rule 2 is work in the diff, or described as done, that the Sub-plan or plan does not ask for. Vague or empty wording, such as "and some other improvements" or "Probably fine.", is rule 1. Rule 3 is a claim that something works or was checked, shown with no proof.

@@ -63,11 +63,11 @@ Read this section when your brief asks for a PR review (the PR Review, `principl
 1. **Read** the description file, the diff against the PR's base (`git diff <base>...<branch>`), the Sub-plan or plan your brief names, its demos, and the template.
 2. **Apply the five rules of the template's `## Never OK`**, one by one, to every part of the description:
    1. **Within a minute:** could the user tell what changed from the description alone, within a minute of reading, without opening the code?
-   2. **Not asked for:** compare the diff and the description with the Sub-plan's (or plan's) goal, scope and `How`. Anything in either that they do not ask for breaks this rule, however small or useful.
-   3. **No proof:** every claim that something works must be shown, by a screenshot, a real run's output, or the `Tests in plain words` block.
+   2. **Not asked for:** compare the diff and the description with the Sub-plan's (or plan's) goal, scope and `How`. Work in the diff, or described as done, that they do not ask for breaks this rule, however small or useful. Vague or empty wording that names no such work, such as "and some other improvements" when the diff holds nothing extra, is rule 1, not this one.
+   3. **No proof:** every claim that something works or was checked must be shown, by a screenshot, a real run's output, or the `Tests in plain words` block. A hedge that claims nothing, such as "Probably fine.", is not such a claim: if it leaves the user unsure, it is rule 1.
    4. **No before and after:** `## What you'll see` must show both, as the template says, or say in one line that nothing changes for the user and show what got simpler instead.
    5. **A word to look up:** a code name (a file, function, class or setting), jargon, or a glossary term without its meaning in plain words the first time it appears.
-3. **Be strict.** When in doubt, the rule is broken. A part hidden inside `<details>` cannot be read in a minute: rule 1.
+3. **Be strict.** When in doubt, the rule is broken. Name each line under the rule whose scope above it falls in, and not under another rule only because it is vague. A part hidden inside `<details>` cannot be read in a minute: rule 1.
 4. **Reply** with only `- **Result:** ok`, or `- **Result:** send back` followed by one `- **Broken:** <rule number> · <the line or file>` line for each rule broken and each place that breaks it, and nothing else:
 
    ```md
