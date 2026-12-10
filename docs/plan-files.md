@@ -19,7 +19,7 @@ your-project/
 │       ├── execution-queue.md            what the run will do, and how far it is  ☆ worth watching
 │       ├── verdicts/                     what each Judge found  ☆ read when stuck
 │       │   ├── baseline.md               the plan's own Checks, and which passed before any work
-│       │   ├── checks-7.1.md             each Task's Checks, written just before it, and their first result
+│       │   ├── checks-<task id>.md       each Task's Checks, written just before it, and their first result
 │       │   └── V1.md
 │       ├── verification-layer-paths.txt  where the Checks are, for the hook
 │       └── file-scopes/                  which files each running entry may edit, for the hook
@@ -90,7 +90,8 @@ A Sub-plan has the same sections for one Task, except the Road Map. A Task's fil
 | E1 |              | ship the run          |          | V4        | sub-agent | pending |
 ```
 
-- `T` is a Task, `C` writes one Task's Checks on its branch just before it (left out above, to keep it short), `V` a verification, `P` work the plan asks for outside any Task, `E` anything else, such as shipping.
+- `T` is a Task, `V` a verification, `P` work the plan asks for outside any Task, `E` anything else, such as shipping.
+- `C` writes one Task's Checks on its branch, just before it. Each Task waits for its own `C` entry, left out above to keep the example short.
 - An entry starts as soon as everything in its `waits-for` is `done`.
 - `with T1` means the Task's own agent asks a Judge for that verification at the end of its work.
 
