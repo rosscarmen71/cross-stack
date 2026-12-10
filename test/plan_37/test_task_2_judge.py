@@ -73,11 +73,11 @@ class Task2(ToolCheck):
         script["judges"] = judges
         stub_claude.write_script(self.stub, script)
 
-    def run_and_judge(self, kind="normal"):
+    def run_and_judge(self, kind="normal", timeout=600):
         code, out, err = self.run_kind(kind)
         self.expect_exit(code, 0, out, err, "the stub run of the %s request" % kind)
         stub_claude.clear(self.stub)
-        code, out, err = self.tool("judge", self.folder(), "--kind", kind)
+        code, out, err = self.tool("judge", self.folder(), "--kind", kind, timeout=timeout)
         self.save_calls()
         return code, out, err
 
@@ -383,7 +383,8 @@ class SlowJudgeTimeout(Task2):
 
     def test_a_judge_that_times_out_fails_check(self):
         self.judges({"opus": {"sleep": 16 * 60, "result": "{}"}, "sonnet": {"by_line": {L1: ans("pass", QUOTE["A1"])}}})
-        code, out, err = self.run_and_judge("normal")
+        # The tool's judge timeout is 15 minutes; this helper must wait longer than that to see it fire.
+        code, out, err = self.run_and_judge("normal", timeout=20 * 60)
         self.expect_exit(code, 1, out, err, "`judge` when judge 1 never answers")
         self.expect_line(out, r"^FAIL normal: judge 1 .*(time|15 minutes)", "`FAIL normal: judge 1 <timed out>`")
 
