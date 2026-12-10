@@ -111,7 +111,7 @@ Every Judge replies in the same form, saved under `verdicts/`:
 - **Baseline:** baseline.md
 - **Checks:** one line each: name · Baseline or Target · pass, fail or excused (`excused` only for a run-scoped guard of a finished plan)
 - **Builder Tests:** python3 -m pytest builder-tests -q · 14 passed, 0 failed · 3 new, all fail without the work
-- **Failures:** one block each: the Check, the requirement, the Task that owns it, the kind of failure, what was observed, and the cause in the code with file and line
+- **Failures:** one block each: the Check, the requirement, the Task that owns it, the kind of failure (such as `problem`, `cheat` or `fails at its job`), what was observed, and the cause in the code with file and line
 - **Checks that contradict the plan:** none
 - **Beyond the Checks:** one line each: what was tried, the command, what happened, and "new" when no earlier verdict tried it, or "skipped:" with the reason
 - **Suspicions:** one plain-words line each, with its file, or none
