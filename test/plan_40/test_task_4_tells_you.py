@@ -9,7 +9,7 @@ for word>`, the Plan PR's "with its Task PR link, or 'final check'", `missing su
 step 4.4 sentences) they are held in those words; each rule is held inside one sentence, with code spans kept whole,
 and a negator that binds the rule's key word (one of the three words before it in its clause, or `nothing` right after
 it, as in Tasks 40.2 and 40.3) fails it. Every rule is looked for only in the part of the file it belongs in: step 1.4
-before "Spawn `cross-execute-chef`", the `## Bad news` row and example of the Task PR and the row of the Plan PR,
+before "Spawn `cross-execute-chef`", the `## Bad news` row and block of the Task PR and of the Plan PR,
 "Reviewing A PR", step 1 of `shipping.md` before its PR Review, step 4.4's report list, `## After the run` of
 `docs/when-it-asks-you.md` before its answers. What a live main agent writes (practice runs 1 and 2, Must-have 7) and
 what a live PR review replies (practice run 3, Must-have 5) need a signed-in session and are listed `uncovered` in
@@ -77,9 +77,11 @@ NEGATOR = r"(?:no|not|never|cannot|can't|can’t|couldn't|couldn’t|didn't|didn
 BETWEEN = (r"(?:the|a|any|one|run|runs|checker|judge|check|checks|try|tries|test|tests|it|they|could|can|did|does|do|"
            r"was|were|is|are|be|been|being|ever|yet|fully)")
 PROOF = r"(?:prov(?:e|es|ed|en|ing)|confirm(?:s|ed)?|reach(?:es|ed)?|trigger(?:s|ed)?|settl(?:e|es|ed))"
-# Verbs that undo a rule without a negator ("... as `Not proven: ...`, is left out.").
+# Verbs that undo a rule without a negator ("... as `Not proven: ...`, is left out.", "... instead of `1 Task, ...`").
 UNDO = (r"\b(left out|leaves? out|leaving out|dropped|drops?|kept out|keeps? out|removed|removes?|omitted|omits?|"
-        r"excluded|excludes?|deleted|deletes?|skipped|skips?|hidden|hides?|withheld|withholds?|stripped|struck)\b")
+        r"excluded|excludes?|deleted|deletes?|skipped|skips?|hidden|hides?|withheld|withholds?|stripped|struck|"
+        r"cut|cuts|replaced|replaces?|suppressed|suppress(?:es)?|no longer|stays? out|stayed out|staying out|"
+        r"instead of|avoid(?:s|ed|ing)?)\b")
 # A negator on the sentence's own predicate ("..., is not shown.", "Suspicions never appear ...", "are not in ...");
 # "never a ticket" names what it is not, and a negated undoing verb ("never left out") keeps the rule.
 NEG_PRED = (r"(?i)\b(?:no|not|never|cannot|can't|can’t|isn't|aren't|doesn't|don't|won't|nor)\s+"
@@ -136,6 +138,36 @@ def unfenced(text):
     return "\n".join(out)
 
 
+def fenced_blocks(text):
+    """The inside of each outermost fenced block of `text` (a ```` block may hold ``` fences of its own)."""
+    blocks, fence, inside = [], None, []
+    for line in (text or "").splitlines():
+        mark = re.match(r"^\s*(`{3,})(.*)$", line)
+        if fence is None:
+            if mark:
+                fence, inside = mark.group(1), []
+            continue
+        if mark and len(mark.group(1)) >= len(fence) and not mark.group(2).strip():
+            blocks.append("\n".join(inside))
+            fence = None
+            continue
+        inside.append(line)
+    return blocks
+
+
+def bad_news_blocks(text):
+    """The `## Bad news` part of each fenced block of `text` whose first heading is `## Bad news`."""
+    out = []
+    for block in fenced_blocks(text):
+        heads = re.findall(r"(?m)^#{1,6} .*$", block)
+        if heads and heads[0].rstrip() == "## Bad news":
+            out.append(re.split(r"(?m)^#{1,6} ", block.split(heads[0], 1)[1], 1)[0])
+    return out
+
+
+NOT_PROVEN_BULLET = r"(?m)^\s*[-*] Not proven: \S.*$"
+
+
 def items(lines, start_regex):
     """The numbered item whose first line matches `start_regex`, with every line under it, up to the next line that
     starts a numbered item or a heading at its indent or less, as text."""
@@ -160,7 +192,8 @@ class Tells(Plan40Check):
         the Check fails, naming `what`, when none does, or when a negator of the main clause binds any of `denied`
         (plain words, read on the sentence with its code spans masked) or a code span a needle matches. With `undone`,
         it also fails when the sentence's own predicate is negated ("..., is not shown.") or an undoing verb no negator
-        binds ("left out", "dropped", "kept out", "removed", "omitted") stands in it."""
+        binds ("left out", "dropped", "kept out", "removed", "omitted", "is cut", "no longer", "stay out", "instead of",
+        "avoid") stands in it."""
         found = said_spans(text)
         hit = next(((s, m, sp) for s, m, sp in found if all(re.search(n, s) for n in needles)), None)
         self.note("%-70s %s" % (what, ("found: %r" % hit[0]) if hit else "NOT FOUND"))
@@ -309,7 +342,7 @@ class OpeningLine(Tells):
             return
         self.find(self.before_spawn(), [r"(?<![\d.])1 Task\b(?!s)"],
                   "that one Task is said `1 Task, up to 1 at a time` (rule 1), since the line is written `<n> Tasks`",
-                  "step 1.4 of %s" % EXECUTE, denied=(r"\b1\b",))
+                  "step 1.4 of %s" % EXECUTE, denied=(r"\b1\b",), undone=True)
 
     def test_step_1_4_says_nothing_else_about_agents_decision_record_0029(self):
         """Sub-plan How, rule 2: "Say nothing else about agents (decision record 0029)"."""
@@ -368,25 +401,36 @@ class Template(Tells):
                   denied=(r"\bline\b", r"\blast verdict's\b", r"\bas\b"), undone=True)
         self.keeps_first_and_only_if(cell, "Task PR")
 
-    def test_task_pr_example_opens_with_bad_news_and_a_not_proven_bullet(self):
-        """Sub-plan How ("the `## Bad news` row and block of the Task PR"), rule 24 ("one bullet"), slide 7: the Task
-        PR's example description opens with `## Bad news` holding a bullet `- Not proven: ...`, and the template no
-        longer says that example has no `## Bad news`."""
-        body = self.part("Task PR")
-        blocks = re.findall(r"^````md\n(.*?)^````", body, re.S | re.M)
-        self.assertTrue(blocks, "expected the Task PR's example description in a ````md block of %s" % TEMPLATE)
-        example = blocks[0]
-        self.save("task-pr-example.md", example)
-        heads = re.findall(r"(?m)^## (.+)$", example)
-        self.assertTrue(heads and heads[0] == "Bad news", "expected the Task PR's example to open with `## Bad news`, "
-                        "found the parts %r" % heads)
-        news = example.split("## Bad news", 1)[1].split("\n## ", 1)[0]
-        bullets = re.findall(r"(?m)^[-*] Not proven: \S.*$", news)
-        self.note("`## Bad news` of the example: %r" % news)
-        self.assertTrue(bullets, "expected `## Bad news` of the Task PR's example to hold a bullet `- Not proven: "
-                        "<a Suspicions line>`, found: %r" % news)
-        self.assertNotRegex(flat(body), r"(?i)this example has no `## Bad news`", "expected the template no longer "
-                            "to say the Task PR's example has no `## Bad news`")
+    def test_task_pr_bad_news_block_holds_a_not_proven_bullet(self):
+        """Plan L125 and Sub-plan How ("the `## Bad news` row and block of the Task PR"), rule 24 ("one bullet"), slide
+        7: within the template's `## Task PR` part, some fenced block whose first heading is `## Bad news` holds a
+        bullet `- Not proven: ...`. The plan names no change to the Task PR's example, so that is not asked."""
+        blocks = bad_news_blocks(self.part("Task PR"))
+        self.save("task-pr-bad-news-blocks.md", "\n----\n".join(blocks))
+        self.note("`## Bad news` blocks of `## Task PR`: %r" % blocks)
+        bullets = [b for news in blocks for b in re.findall(NOT_PROVEN_BULLET, news)]
+        self.assertTrue(bullets, "expected a fenced block of `## Task PR` in %s whose first heading is `## Bad news` "
+                        "to hold a bullet `- Not proven: <a Suspicions line>`, found these `## Bad news` blocks: %r"
+                        % (TEMPLATE, blocks))
+
+    def test_plan_pr_bad_news_block_holds_not_proven_bullets_with_a_task_pr_link_or_final_check(self):
+        """Plan L125 (the block for the Plan PR too), Sub-plan How, rule 25, slide 7: within the template's `## Plan PR`
+        part, some fenced block whose first heading is `## Bad news` holds a `- Not proven: ...` bullet with a Task PR
+        link and another with "final check"."""
+        blocks = bad_news_blocks(self.part("Plan PR"))
+        self.save("plan-pr-bad-news-blocks.md", "\n----\n".join(blocks))
+        self.note("`## Bad news` blocks of `## Plan PR`: %r" % blocks)
+        link = r"\]\(\S+\)|https?://\S+"
+        held = []
+        for news in blocks:
+            bullets = re.findall(NOT_PROVEN_BULLET, news)
+            linked = [b for b in bullets if re.search(link, b)]
+            final = [b for b in bullets if re.search(r"(?i)\bfinal check\b", b) and b not in linked]
+            if linked and final:
+                held.append((linked, final))
+        self.assertTrue(held, "expected a fenced block of `## Plan PR` in %s whose first heading is `## Bad news` to "
+                        "hold a `- Not proven: ...` bullet with its Task PR link and another with \"final check\", "
+                        "found these `## Bad news` blocks: %r" % (TEMPLATE, blocks))
 
     def test_plan_pr_bad_news_row_holds_every_not_proven_line_with_its_link_or_final_check(self):
         """Sub-plan How, rule 25, spec Behavior 4: the Plan PR's `## Bad news` gains "every `Not proven` line of the
