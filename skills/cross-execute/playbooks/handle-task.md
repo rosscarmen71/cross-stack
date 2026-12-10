@@ -73,7 +73,8 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
       * Fewer failures, or a different problem: the fix helped. Keep it.
       * The same failures: the fix did not help. Undo it with `git revert` before the next attempt.
    3. **Never try the same thing twice.** Keep one line per attempt: what you changed, why, and what the judge then observed. Every new attempt must differ from all of them in the cause it addresses or in its approach. When patching has not worked, redesigning the Actionable Item with `architect` is a different approach.
-   4. **When the attempts run out**, or nothing is left to try that differs, stop the Task: report `needs-human` with the lines from step 3 as "What was tried", and start no later item. Your report also gives a `**Picture:**`: a small diagram of where it is stuck, with the part, what was expected and what happens.
+   4. **When the attempts run out**, or nothing is left to try that differs, stop the Task: report `needs-human` with the lines from step 3 as "What was tried", and start no later item.
+      Your report also gives a `**Picture:**`: a small diagram of where it is stuck, with the part, what was expected and what happens.
 
    **Review a changed Check** (`principle-maker-never-has-the-last-word`). Nothing relies on a Verification Handler's commit until a fresh reviewer approves it. A reply of `done, wording only` or `already covered` starts no reviewer.
    1. Start a fresh `cross-judge-chef` with the commit, your worktree, the paths to the plan and the Sub-plan, and "review a changed Check". Wait for its reply. Never open the reasons.
