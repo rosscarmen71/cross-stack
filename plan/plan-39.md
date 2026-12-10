@@ -1,7 +1,7 @@
 
 # Plan: The picture of your tests
 
-**id:** 39  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 39  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -185,3 +185,6 @@ In a one-set project, every run of the layer leaves a Run Record, and saying "sh
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-10: Built in `.claude/worktrees/plan-39` on `worktree-plan-39` from `origin/main` at 45e6298 (plans 31 to 37 in main), not in `.cross-worktrees/`. That branch is the Plan Branch; the Tasks are built on it one after another (39.1, then 39.2, then 39.3), and one PR goes to `main`. Plan 33 put this plan's Checks in the one set: `test/cross_verification/`, `test/coverage/cross-verification.md`, fixtures in `test/fixtures/plan-39/`.
+- 2026-12-10: Drift: this base has 11 Areas with Coverage Maps, not demo 01's 8 (`cross-critique`, `cross-design` and `cross-verification` came after the demo). The Layer File's `## Areas` lists all 11.
+- 2026-12-10: Undecided choices, hands-off: the runner's command line and outcome table, the two new tables' columns, `show-layer`'s options, exit codes, output lines, data block and DOM ids, and the snapshot's options are fixed in `plan/plan-39/run/contract.md`, which the layer and the builders both follow.
