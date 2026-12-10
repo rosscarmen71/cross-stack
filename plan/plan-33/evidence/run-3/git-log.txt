@@ -1,0 +1,80 @@
+* cb164fe Plan 9: bring plan 2's sample bookings Check back, asked for in the PR (unclear, red) (HEAD -> cross/plan-9)
+| 
+|  plan/plan-9/sorting.md              |  2 +-
+|  test/bookings/test_plan_2_task_2.py | 16 ++++++++++++++++
+|  test/coverage/bookings.md           |  3 ++-
+|  3 files changed, 19 insertions(+), 2 deletions(-)
+* b603093 Plan 9: fresh check Evidence for the repaired Check ()
+| 
+|  .../fresh-check/plan_2_words_run/move.diff        | 22 +++++++++++++++++++++
+|  .../evidence/fresh-check/plan_2_words_run/note.md |  4 ++++
+|  .../evidence/fresh-check/plan_2_words_run/run.txt |  2 ++
+|  .../evidence/fresh-check/test_g/before-break.txt  |  1 +
+|  .../plan-9/evidence/fresh-check/test_g/break.diff | 11 +++++++++++
+|  .../evidence/fresh-check/test_g/failure.txt       | 15 ++++++++++++++
+|  plan/plan-9/evidence/fresh-check/test_g/note.md   |  4 ++++
+|  7 files changed, 59 insertions(+)
+* b0e8189 Move plan 1 and plan 2's Checks into the one set (plan 9) ()
+| 
+|  plan/plan-9/sorting.md                            | 20 +++++++++++++++
+|  test/{plan_2 => bookings}/__init__.py             |  0
+|  .../test_plan_1_task_2.py}                        |  0
+|  test/coverage/bookings.md                         | 22 ++++++++++++++++
+|  test/coverage/layer.md                            |  7 ++++++
+|  test/coverage/prices.md                           | 23 +++++++++++++++++
+|  test/coverage/rooms.md                            | 22 ++++++++++++++++
+|  test/coverage/whole-app.md                        | 20 +++++++++++++++
+|  test/helpers/__init__.py                          |  0
+|  test/helpers/list_checks.py                       | 23 +++++++++++++++++
+|  test/{plan_1/__init__.py => helpers/plan_1.py}    |  0
+|  test/plan-1-coverage.md                           | 27 --------------------
+|  test/plan-2-coverage.md                           | 20 ---------------
+|  test/plan_2/test_task_2.py                        | 28 ---------------------
+|  test/prices/__init__.py                           |  0
+|  .../test_plan_1_task_1.py}                        |  2 +-
+|  test/rooms/__init__.py                            |  0
+|  .../words_run.py => rooms/plan_2_words_run.py}    |  6 ++---
+|  .../test_plan_2_task_1.py}                        |  0
+|  test/whole_app/__init__.py                        |  0
+|  .../test_plan_1_task_3.py}                        |  0
+|  21 files changed, 141 insertions(+), 79 deletions(-)
+* d275adc Repair plan 2's rooms page Check: read the page restored from b4edc8b^ ()
+| 
+|  test/fixtures/plan-2/restored/plan/plan-2/demos/rooms.html | 2 ++
+|  test/plan_2/test_task_1.py                                 | 2 +-
+|  2 files changed, 3 insertions(+), 1 deletion(-)
+* 6deb32c Plan 9, approved: move this project's tests (main)
+| 
+|  plan/plan-9.md | 42 ++++++++++++++++++++++++++++++++++++++++++
+|  1 file changed, 42 insertions(+)
+* b4edc8b Tidy up: delete plan 2's demos and samples, and the old rates page ()
+| 
+|  docs/rates.txt                  | 3 ---
+|  plan/plan-2/demos/rooms.html    | 2 --
+|  plan/plan-2/sample-bookings.txt | 3 ---
+|  3 files changed, 8 deletions(-)
+* 9e573ef Booking, plans 1 and 2 built, filed by plan ()
+  
+   .gitignore                      |  2 ++
+   README.md                       |  5 +++++
+   booking.py                      | 22 ++++++++++++++++++++++
+   docs/rates.txt                  |  3 +++
+   plan/plan-1.md                  |  3 +++
+   plan/plan-2.md                  |  3 +++
+   plan/plan-2/demos/rooms.html    |  2 ++
+   plan/plan-2/sample-bookings.txt |  3 +++
+   test/__init__.py                |  0
+   test/plan-1-coverage.md         | 27 +++++++++++++++++++++++++++
+   test/plan-2-coverage.md         | 20 ++++++++++++++++++++
+   test/plan_1/__init__.py         |  5 +++++
+   test/plan_1/test_task_1.py      | 21 +++++++++++++++++++++
+   test/plan_1/test_task_2.py      | 17 +++++++++++++++++
+   test/plan_1/test_task_3.py      | 25 +++++++++++++++++++++++++
+   test/plan_2/__init__.py         |  0
+   test/plan_2/test_task_1.py      | 24 ++++++++++++++++++++++++
+   test/plan_2/test_task_2.py      | 28 ++++++++++++++++++++++++++++
+   test/plan_2/words_run.py        | 17 +++++++++++++++++
+   test/test_rules.py              | 16 ++++++++++++++++
+   20 files changed, 243 insertions(+)
+
+== git status ==
