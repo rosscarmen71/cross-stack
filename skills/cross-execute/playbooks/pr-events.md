@@ -71,3 +71,37 @@ For the main agent, once the Execution Agent has reported that the Plan PR is me
    * `Hands-on`: ask "Plan `<n>` can start now: `<why>`. Start it?", as `../cross-plan/plans-that-wait.md`, "The reminder", says.
    * `Hands-off`: a `queued` plan the user asked to run in this same chat (they ran `/cross-execute` for it here, and it was set to `queued`) starts by itself, from the latest main: run it as if the user had asked for it, with the same Run Settings, starting with its check (`../SKILL.md` step 1.2). Any other plan is asked about, as in `Hands-on`.
 3. **Every other line it prints,** such as a dropped plan with no answer, is handled as `../cross-plan/plans-that-wait.md` says.
+
+## Building On A Waiting PR
+
+For the Execution Agent, while a Task PR is `in review` (`../SKILL.md` step 3.2, "Statuses").
+
+1. **Building goes on.** A Task whose needed Task is `in review` starts from that Task's branch (`./new-branch.md`), and its PR goes into that branch, so its changes show only its own work (`./opening-a-pr.md`). Its description's first line, above `## Bad news`, is `> **Merge <task id> first.** This PR is built on the PR for <task id>.`
+2. **Two waiting Tasks.** A Task that needs two Tasks whose PRs both wait starts only once at most one of them still waits, so every PR has one PR below it.
+3. **The final verification** waits for every Task to be merged into the Plan Branch.
+4. **Catching up once.** When the PR below is merged, move each PR on top onto the Plan Branch (`gh pr edit <n> --base cross/plan-<id>`), then a fresh Execution Sub-agent takes the Plan Branch into its branch once (`./handle-task.md` step 5.1), runs its verification and the PR Review again, removes the first line, adds `## Changed since it was opened`, pushes, and marks it ready if it was a draft (`gh pr ready <n>`). A PR on top is not updated after each round of changes below it, only once after the PR below is merged (ADR 0039).
+5. **The top one merged first.** If the user merges a PR on top before the one below, its work lands in the lower PR's branch. Tell the main agent one line: "<task id> went into the PR for <lower task id>, not the Plan Branch, because you merged it first. It reaches the Plan Branch with <lower task id>."
+
+## Main Moves While The Plan PR Waits
+
+For the Execution Agent, on a `main moved` event (`base:<sha>` differs from the branch the run started from on GitHub) while the Plan PR is open.
+
+1. **Say it first.** Make the Plan PR a draft (`gh pr ready <n> --undo`) and give its description the first line `> **Being updated** with the latest main. Wait for this line to go before you merge.`
+2. **Take in main.** A fresh Execution Sub-agent follows `./merge.md`, "While The Plan PR Waits", in the Plan Branch's worktree, and pushes. Log `base:<sha>` and `pushed:<sha>`.
+3. **Check again.** Run the final verification again (`./handle-verification.md`). A conflict whose fix is not clear, or a Check that fails because two approved results cannot both hold, is a `## Needs human` record, and the PR stays a draft.
+4. **Ready again.** Remove the first line, list what came in under `## Changed since you approved`, mark it ready (`gh pr ready <n>`), and post `Updated: <one line per change>. <!-- cross-execute -->`.
+5. **Never out of date without saying so.** A PR the build is changing is a draft with a first line saying why. Every push to a PR after it was opened is listed in its description and announced in a comment with the marker. A "merge it" said before such a push does not count after it (`../SKILL.md` step 4.5).
+
+## A Change Is Asked For
+
+For the Execution Agent, on a `comment`, `line comment` or `review` event, or a chat message about a PR.
+
+1. **What starts the work.** A chat message about a PR, a single comment, or a submitted review with at least one comment or `changes requested` starts work right away. An approving review with no comment asks for nothing: log it and go on.
+2. **An open Task PR.** Spawn a fresh Execution Sub-agent with `./handle-task.md` step 7, the PR link, the event's text and the Task's paths, in the Task's worktree. One fix round for all comments of one review. Every PR on top becomes a draft with `> **Waiting:** <task id> is being changed.` before the push. New Tasks that need it do not start until it is merged. Everything else keeps building.
+3. **Replies.** The build replies below each comment it acted on: what it changed, with before and after (`../templates/pr.md`), ending with `<!-- cross-execute -->`, and updates the description. A line comment is answered with `gh api repos/<owner>/<repo>/pulls/<pr>/comments/<id>/replies`; any other comment with a PR comment that quotes it. Tell the main agent one line per comment to say in the chat.
+   * **Unclear:** reply "Do you mean <best guess>? I would <what it would do>. Nothing changes for this comment until you say." and change nothing for it.
+   * **Would break something:** reply "<what> would break, because <why>. <Option the user asked for> anyway, or <keep it as it is>? You decide." and change nothing for it.
+4. **A Task PR that is already merged** (always so in `Hands-off`) gets a fix PR (`../templates/pr.md`, `## Fix PR`) from `cross/plan-<id>-task-<n>-fix-<m>` into the Plan Branch, merged by the user in `Hands-on` and for them in `Hands-off`. The reply below the comment links it.
+5. **The Plan PR.** A change gets a small PR of its own, from `cross/plan-<id>-change-<n>` into the Plan Branch, through the PR Review, merged by the user in `Hands-on` and for them in `Hands-off`. Then the final verification runs again, and the Plan PR's `## Changed since you approved` lists it.
+6. **Commits someone else pushed** to a run branch (a `push` event) are kept and never overwritten. Verify the branch again and list them in its description.
+7. **Log it.** Every event handled, every `pushed:<sha>` and every reply posted goes into `plan/plan-<id>/pr-events.md`.
