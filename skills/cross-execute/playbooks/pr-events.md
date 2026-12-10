@@ -122,3 +122,20 @@ For the Execution Agent, on a `closed` event for a PR of the run. Nothing is del
    * **Keep it for later:** the plan is `paused`, every branch and worktree is kept, and plan 31's rules for a paused plan apply (`../../cross-plan/plans-that-wait.md`). A later `/cross-execute <id>` continues it, catching up with main first.
    * **Drop the plan:** "Drop the plan" (`../SKILL.md` step 3.2.4): the plan is `discarded`, the main agent asks the questions of "A needed plan was dropped" in `../../cross-plan/plans-that-wait.md` about every plan that needed it, and the run's branches are deleted, except the Pictures Branch.
 5. **Nothing is deleted until they answer.** An unanswered question is asked again at the next `/cross-execute` in that project, before anything else.
+
+## The Move PR
+
+For the Execution Agent, on an event for the plan's Move PR (`cross/move-checks`, recorded in `plan/plan-<id>/prs/move.md`; `tools/pr-watch` reports it with the plan's other PRs). The Move PR is merged only by the user, in both `Mode` values, and "merge it" in the chat counts for it exactly as for a Plan PR. Every reply the build posts on it ends with `<!-- cross-execute -->`. This section reuses "Deleting A Branch", "Building On A Waiting PR" and "A PR Closed Without Merging" and copies none of their text.
+
+1. **Merged** (`merged:<move pr>`).
+   * Change the base of every PR on `cross/move-checks` to main, or to the Plan Branch for a PR that goes into it (`gh pr edit <n> --base ...`), take main into the Plan Branch, and remove the first line `Merge the move first: #<n>` from every PR of the plan, as "Building On A Waiting PR", item 4, does for a PR on top.
+   * Delete `cross/move-checks` on GitHub and locally as "Deleting A Branch" says.
+   * When the Move PR listed git-ignored files in the user's folder that name old paths, ask once: "Update <files> in your folder to the new test paths? (yes/no)". On yes, change only those path lines, in the user's folder, uncommitted.
+   * Tell the main agent one line: "You merged the Move PR. Plan <id>'s PRs now go into main and no longer wait for it."
+2. **A comment or review** asks for a change, such as a removed Check back. A fresh Verification Handler makes it on `cross/move-checks` with `../../cross-verification/playbooks/move.md`, `check-move` and the fresh agent run again. Reply below the comment with the Check's old and new row, or before and after. Every PR of the plan becomes a draft with `> **Waiting:** the move is being changed.` until the Move PR is merged, then catches up once ("Building On A Waiting PR", item 4).
+3. **Main moves** (`main moved`). Make the Move PR a draft with the first line `> **Being updated** with the latest main. Wait for this line to go before you merge.` Take main into `cross/move-checks`, move any new per-plan folder the same way, run `check-move` against the new base, and say in the PR what changed. It is ready again only when `check-move` passes.
+4. **The Plan PR is merged** while the Move PR is open. Tell the main agent one line: "Plan <id> went into the Move PR's branch, so merging the Move PR now brings both into main." Nothing else changes.
+5. **Closed without merging** (`closed:<move pr>`). Nothing is deleted. Ask, as "A PR Closed Without Merging", item 1, says, with the question: "You closed the Move PR. Change the move, keep the old way for this project, or pause plan <id>?" Log `closed:<move pr> · <date> · waiting for the user`, so it is asked again at the next `/cross-execute` until it is answered.
+   * **Change the move:** redo it with the change the user names, open a new Move PR, and move the plan's PRs onto it.
+   * **Keep the old way:** a fresh Verification Handler files the plan's own Checks by plan on a new Plan Branch from main (`<home>/plan-<id>/`, `<home>/plan-<id>-coverage.md`), the plan's Task work is carried over, every open PR of the plan is redone on it as a draft until verified, and `cross/move-checks` is deleted.
+   * **Pause the plan:** the plan is `paused`, and every branch and PR stays.
