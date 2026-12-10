@@ -12,7 +12,7 @@ from test.helpers.base import FIXTURES, Check
 
 FIX = os.path.join(FIXTURES, "plan-36")
 BASELINE = os.path.join(FIX, "baseline")
-BASELINE_COMMIT = "351094d"
+BASELINE_COMMIT = "84e0d15"
 
 
 def flat(text):

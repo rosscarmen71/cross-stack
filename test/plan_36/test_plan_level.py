@@ -3,7 +3,7 @@
 * How, Must-have 6: lines no rule here touches stay word for word.
 * Permissions: "No other old Check may be loosened", for the old Checks outside every file scope of the Road Map.
 
-Both compare the project with copies taken before the build (commit 351094d) in test/fixtures/plan-36/, so both are
+Both compare the project with copies taken before the build (commit 84e0d15) in test/fixtures/plan-36/, so both are
 run-scoped guards: they go quiet once plan 36 is `done`. The plan's other items are covered by a Task's Checks or
 need the practice runs, as test/plan-36-coverage.md says."""
 import hashlib
@@ -116,7 +116,7 @@ class PlanLevel(Plan36Check):
     @run_scoped
     def test_guard_lines_no_rule_touches_stay_word_for_word_in_order(self):
         """Must-have 6: every line of each changed file before the build is still there after it, in the same order,
-        except the lines this plan names. The 'before' is test/fixtures/plan-36/baseline/ (commit 351094d)."""
+        except the lines this plan names. The 'before' is test/fixtures/plan-36/baseline/ (commit 84e0d15)."""
         problems, unknown, listing = {}, [], []
         for rel, named in sorted(NAMED.items()):
             with open(os.path.join(BASELINE, rel), encoding="utf-8") as handle:
@@ -149,7 +149,7 @@ class PlanLevel(Plan36Check):
     def test_guard_old_checks_outside_this_plans_file_scopes_stay_unchanged(self):
         """Permissions: "No other old Check may be loosened." Every committed file under test/ outside
         the Road Map's file scopes (test/helpers/, the other plans' Checks, fixtures and Coverage Maps) is byte for
-        byte what it was at commit 351094d, as test/fixtures/plan-36/old-layer.sha256 records."""
+        byte what it was at commit 84e0d15, as test/fixtures/plan-36/old-layer.sha256 records."""
         changed, gone, count = [], [], 0
         with open(os.path.join(FIX, "old-layer.sha256"), encoding="utf-8") as handle:
             for line in handle:
