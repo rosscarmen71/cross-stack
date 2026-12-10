@@ -68,7 +68,7 @@ Read this section when your brief asks for a PR review (the PR Review, `principl
    4. **No before and after:** `## What you'll see` must show both, as the template says, or say in one line that nothing changes for the user and show what got simpler instead.
    5. **A word to look up:** a code name (a file, function, class or setting), jargon, or a glossary term without its meaning in plain words the first time it appears.
 3. **Be strict.** When in doubt, the rule is broken. A part hidden inside `<details>` cannot be read in a minute: rule 1.
-4. **Reply** with only this, and nothing else:
+4. **Reply** with only `- **Result:** ok`, or `- **Result:** send back` followed by one `- **Broken:** <rule number> · <the line or file>` line for each rule broken and each place that breaks it, and nothing else:
 
    ```md
    - **Result:** ok
@@ -78,8 +78,5 @@ Read this section when your brief asks for a PR review (the PR Review, `principl
 
    ```md
    - **Result:** send back
-   - **Broken:**
-     - <rule number> · <the line or file that breaks it>
+   - **Broken:** <rule number> · <the line or file>
    ```
-
-   with one `Broken` line for each rule broken, and for each place that breaks it.
