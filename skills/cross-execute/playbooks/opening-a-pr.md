@@ -7,6 +7,8 @@ Invoked by `./shipping.md` at the end of the run, for the plan branch, and by `.
 
 Work from the plan branch in its worktree, `<project root>/.cross-worktrees/cross-plan-<id>`, and keep unrelated work out of it. Push it with `git push -u origin <plan branch>`.
 
+**The Move PR.** When `/cross-execute` step 2.0.5 moved a project filed by plan, open its PR from `cross/move-checks` into main, with the title `Move <project>'s Checks into one set` and a body in this order: one line saying what it is and that merging it is the user's yes; real bugs; removed Checks with reasons; unclear ones; "moved, not run" with what was missing; Expected Red, by plan; the numbers with `0 missing`; the Areas and what went in each; plans that name old paths; files git ignores that name old paths; the run command changes (old to new) from the maps. Record it in `plan/plan-<id>/prs/move.md`. Only the user merges it. While it is open, every other PR of the run (Task PR, fix PR, Plan PR) starts with the first line `Merge the move first: #<n>`, and the Plan PR goes into `cross/move-checks`.
+
 A Task PR built on a Task that is `in review` goes into that Task's branch, not the Plan Branch, and its description starts with the "Merge first" line of `../templates/pr.md`. Once the PR below is merged, it is moved onto the Plan Branch (`./pr-events.md`, "Building On A Waiting PR").
 
 The Plan PR's head is always the plan branch `cross/plan-<id>` itself, never a copy, so `tools/plan-waits` finds it. Its title is `<plan id> <type>(<scope>): <the plan's title in plain words>`, and its body is the tour `./shipping.md` step 1 writes.
