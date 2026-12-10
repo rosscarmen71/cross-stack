@@ -222,6 +222,7 @@ STEPS, for the Execution Agent:
    * the last verdict of the final verification, and the path to its Evidence;
    * the demos to compare the result against;
    * the PR link, and whether it was merged, and the link of every Task's PR, or "ready locally" for each when no PR could be opened.
+   * the number of suspicions the run left, and that they are in the PRs' `## Bad news`.
 
 STEPS, for the main agent:
 
