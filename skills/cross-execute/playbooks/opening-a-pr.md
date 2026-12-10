@@ -1,11 +1,13 @@
 ### Opening a PR
 
 ## When To Use
-Invoked by `./shipping.md` at the end of the run, for the plan branch, and by `./handle-task.md` step 5.3, in both `Task merge approval` modes, for a Task Branch or a fix branch. For a Task Branch, read "Task Branch" for "plan branch" below, the goal of the Task for the goal of the plan, the Task's own verification for the final verification, and the PR goes into the Plan Branch.
+Invoked by `./shipping.md` at the end of the run, for the plan branch, and by `./handle-task.md` step 5.3, in both `Mode` values, for a Task Branch or a fix branch. For a Task Branch, read "Task Branch" for "plan branch" below, the goal of the Task for the goal of the plan, the Task's own verification for the final verification, and the PR goes into the Plan Branch.
 
 ## Steps
 
 Work from the plan branch in its worktree, `<project root>/.cross-worktrees/cross-plan-<id>`, and keep unrelated work out of it. Push it with `git push -u origin <plan branch>`.
+
+A Task PR built on a Task that is `in review` goes into that Task's branch, not the Plan Branch, and its description starts with the "Merge first" line of `../templates/pr.md`. Once the PR below is merged, it is moved onto the Plan Branch (`./pr-events.md`, "Building On A Waiting PR").
 
 The Plan PR's head is always the plan branch `cross/plan-<id>` itself, never a copy, so `tools/plan-waits` finds it. Its title is `<plan id> <type>(<scope>): <the plan's title in plain words>`, and its body is the tour `./shipping.md` step 1 writes.
 

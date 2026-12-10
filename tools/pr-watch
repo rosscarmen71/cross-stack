@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""Report what happened to a run's PRs on GitHub that the run has not handled yet.
+
+    pr-watch check 7               plan 7's new events
+    pr-watch check --all           the new events of every plan with a branch cross/plan-<id> on origin or a log
+    pr-watch wait 7                check every 60 seconds, and end on the first check that finds an event
+    pr-watch wait 7 --every 30     the same, every 30 seconds (at least 15)
+    pr-watch ... --json            the events as a JSON list
+
+Run it anywhere inside a project. A plan's PRs are those whose head branch is `cross/plan-<id>` or starts with
+`cross/plan-<id>-`, except its Pictures Branch `cross/plan-<id>-pictures`. An event is handled once its id
+starts a line of `plan/plan-<id>/pr-events.md`, which only the Execution Agent writes. What the build does for
+each event is in skills/cross-execute/playbooks/pr-events.md.
+`wait` keeps waiting while the plan has no PR yet.
+
+Exit codes. check: 0 nothing new, 1 events printed, 2 GitHub could not be read. wait: 0 events printed,
+2 GitHub could not be read, 3 nothing left to watch.
+
+It only reads, through `gh` and `git ls-remote`: it never writes a file, never fetches and never changes a
+git ref. Python 3 standard library only.
+"""
+
+import argparse
+import base64
+import json
+import re
+import shutil
+import subprocess
+import sys
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+MARKER = "<!-- cross-execute -->"
+TIMEOUT = 30
+PR_FIELDS = "number,title,url,headRefName,baseRefName,state,isDraft,headRefOid,mergedAt,mergedBy,closedAt,updatedAt"
+ORDER = ("merged", "closed", "reopened", "push", "review", "comment", "line", "main")
+
+
+class Unreadable(Exception):
+    pass
+
+
+@dataclass
+class Event:
+    id: str
+    kind: str
+    pr: int
+    head: str
+    base: str
+    by: str
+    at: str
+    url: str
+    body: str
+
+    def line(self):
+        text = "%s · #%d %s → %s · %s ·%s · %s" % (self.id, self.pr, self.head, self.base, self.kind,
+                                                   " " + self.by if self.by else "", self.url)
+        return "\n".join([text] + ["    " + part for part in self.body.splitlines()])
+
+
+def run(args, cwd):
+    try:
+        proc = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT,
+                              stdin=subprocess.DEVNULL)
+    except FileNotFoundError:
+        raise Unreadable("%s is not installed" % args[0])
+    except subprocess.TimeoutExpired:
+        raise Unreadable("`%s` got no answer in %d seconds" % (" ".join(args[:3]), TIMEOUT))
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout).strip().splitlines()
+        raise Unreadable("`%s` failed%s" % (" ".join(args[:3]), ": " + detail[0] if detail else ""))
+    return proc.stdout
+
+
+def parse_json(text):
+    """One JSON value, or the pages of `gh api --paginate` joined into one list."""
+    decoder, values, pos, text = json.JSONDecoder(), [], 0, text.strip()
+    try:
+        while pos < len(text):
+            value, pos = decoder.raw_decode(text, pos)
+            values.append(value)
+            while pos < len(text) and text[pos].isspace():
+                pos += 1
+    except ValueError:
+        raise Unreadable("gh gave an answer that is not JSON")
+    if len(values) == 1:
+        return values[0]
+    return [item for value in values for item in (value if isinstance(value, list) else [value])]
+
+
+def login(user):
+    return (user or {}).get("login") or ""
+
+
+def review_keys(review):
+    """Every id a line comment's `pull_request_review_id` may give for this review.
+
+    gh gives a review's node id, such as `PRR_kwDO…`, while a line comment names its review by number. The
+    number is the last integer of the msgpack array inside the node id (or, for an old id, the digits at the
+    end of its base64 text).
+    """
+    keys = {str(review.get(key)) for key in ("id", "databaseId") if review.get(key) is not None}
+    node = str(review.get("id") or "")
+    try:
+        if "_" in node:
+            raw = base64.urlsafe_b64decode(node.split("_", 1)[1] + "=" * (-len(node.split("_", 1)[1]) % 4))
+            pos, last = 1, None
+            while pos < len(raw):
+                size = {0xcc: 1, 0xcd: 2, 0xce: 4, 0xcf: 8}.get(raw[pos], 0)
+                last = raw[pos] if size == 0 else int.from_bytes(raw[pos + 1:pos + 1 + size], "big")
+                pos += 1 + size
+            if last is not None:
+                keys.add(str(last))
+        else:
+            digits = re.search(r"(\d+)$", base64.b64decode(node + "=" * (-len(node) % 4)).decode("ascii"))
+            if digits:
+                keys.add(digits.group(1))
+    except (ValueError, UnicodeDecodeError):
+        pass
+    return keys
+
+
+def find_project(start):
+    for folder in [start, *start.parents]:
+        if (folder / "plan").is_dir():
+            return folder
+    try:
+        return Path(run(["git", "rev-parse", "--show-toplevel"], start).strip())
+    except Unreadable:
+        return start
+
+
+def can_read(project):
+    if shutil.which("gh") is None:
+        raise Unreadable("gh is not installed")
+    try:
+        run(["gh", "auth", "status"], project)
+    except Unreadable:
+        raise Unreadable("gh is not logged in")
+    try:
+        run(["git", "remote", "get-url", "origin"], project)
+    except Unreadable:
+        raise Unreadable("the project has no GitHub remote")
+
+
+def plan_of(head):
+    match = re.fullmatch(r"cross/plan-(\d+)(-.+)?", head or "")
+    if not match or match.group(2) == "-pictures":
+        return None
+    return int(match.group(1))
+
+
+def handled(project, plan_id):
+    path = project / "plan" / ("plan-%d" % plan_id) / "pr-events.md"
+    if not path.is_file():
+        return set()
+    return {m.group(1) for m in re.finditer(r"^\s*[-*]\s+([^\s·]+)", path.read_text(encoding="utf-8"), re.M)}
+
+
+def every_plan(project):
+    heads = run(["git", "ls-remote", "--heads", "origin", "cross/plan-*"], project)
+    found = {int(n) for n in re.findall(r"refs/heads/cross/plan-(\d+)$", heads, re.M)}
+    for log in (project / "plan").glob("plan-*/pr-events.md"):
+        if re.fullmatch(r"plan-\d+", log.parent.name):
+            found.add(int(log.parent.name[5:]))
+    return sorted(found)
+
+
+class Watcher:
+    """Reads GitHub for some plans. Keeps each PR's details between checks, read again only when it changed."""
+
+    def __init__(self, project, plan_ids):
+        self.project, self.plan_ids, self.cache = project, plan_ids, {}
+
+    def details(self, pr):
+        number = pr["number"]
+        stamp = (pr.get("state"), pr.get("headRefOid"), pr.get("updatedAt"))
+        if pr.get("updatedAt") and self.cache.get(number, (None,))[0] == stamp:
+            return self.cache[number][1]
+        view = parse_json(run(["gh", "pr", "view", str(number), "--json", "reviews,comments,commits"], self.project))
+        lines = parse_json(run(["gh", "api", "repos/{owner}/{repo}/pulls/%d/comments" % number, "--paginate"],
+                               self.project))
+        found = (view.get("reviews") or [], view.get("comments") or [], view.get("commits") or [], lines or [])
+        self.cache[number] = (stamp, found)
+        return found
+
+    def check(self):
+        """(new events, whether any PR of these plans is still open or none exists yet)"""
+        prs = parse_json(run(["gh", "pr", "list", "--state", "all", "--limit", "500", "--json", PR_FIELDS],
+                             self.project))
+        events, watching = [], False
+        for plan_id in self.plan_ids:
+            log = handled(self.project, plan_id)
+            mine = sorted((p for p in prs if plan_of(p.get("headRefName")) == plan_id), key=lambda p: p["number"])
+            finished = any(p["headRefName"] == "cross/plan-%d" % plan_id and p["state"] == "MERGED"
+                           and "merged:%d" % p["number"] in log for p in mine)
+            watching = watching or not mine or any(p["state"] == "OPEN" for p in mine)
+            for pr in mine:
+                found = pr_events(pr, log, () if finished else self.details(pr))
+                if pr["state"] == "OPEN" and pr["headRefName"] == "cross/plan-%d" % plan_id:
+                    found += main_moved(self.project, pr, log)
+                events += sorted(found, key=lambda e: ORDER.index(e.id.split(":")[0]))
+        return events, watching
+
+
+def pr_events(pr, log, details):
+    number, state, url = pr["number"], pr["state"], pr.get("url") or ""
+    found = []
+
+    def add(event_id, kind, by="", at="", link="", body=""):
+        if event_id not in log:
+            found.append(Event(event_id, kind, number, pr["headRefName"], pr.get("baseRefName") or "", by,
+                               at or "", link or url, body.strip()))
+
+    closes = sum(1 for i in log if re.fullmatch(r"closed:%d(:\d+)?" % number, i))
+    reopens = sum(1 for i in log if re.fullmatch(r"reopened:%d:\d+" % number, i))
+    if state == "MERGED":
+        add("merged:%d" % number, "merged", login(pr.get("mergedBy")), pr.get("mergedAt"))
+    elif state == "CLOSED" and closes <= reopens:
+        add("closed:%d" % number if closes == 0 else "closed:%d:%d" % (number, closes + 1), "closed without merging",
+            at=pr.get("closedAt"))
+    elif state == "OPEN" and closes > reopens:
+        add("reopened:%d:%d" % (number, closes), "reopened")
+    if not details:
+        return found
+
+    reviews, comments, commits, lines = details
+    sha = pr.get("headRefOid")
+    if state == "OPEN" and sha and "pushed:" + sha not in log:
+        authors = next((c.get("authors") or [] for c in commits if c.get("oid") == sha), [])
+        add("push:%d:%s" % (number, sha), "someone else's commits", login(authors[0]) if authors else "")
+
+    pending = set().union(*(review_keys(r) for r in reviews if r.get("state") == "PENDING"))
+    shown = [(r, review_keys(r)) for r in reviews if r.get("state") != "PENDING"]
+    for review, keys in sorted(shown, key=lambda r: r[0].get("submittedAt") or ""):
+        own = [c for c in lines if str(c.get("pull_request_review_id")) in keys]
+        body = review.get("body") or ""
+        if MARKER in body or (not body.strip() and own and all(MARKER in (c.get("body") or "") for c in own)):
+            continue
+        text = "\n".join([body] + ["%s:%s: %s" % (c.get("path", ""), c.get("line") or c.get("original_line") or "",
+                                                  c.get("body") or "") for c in own if MARKER not in (c.get("body") or "")])
+        add("review:%s" % review["id"], "review", login(review.get("author")), review.get("submittedAt"),
+            review.get("url"), text)
+    for comment in sorted(comments, key=lambda c: c.get("createdAt") or ""):
+        if MARKER not in (comment.get("body") or ""):
+            add("comment:%s" % comment["id"], "comment", login(comment.get("author")), comment.get("createdAt"),
+                comment.get("url"), comment.get("body") or "")
+    reported = pending.union(*(keys for _, keys in shown))
+    for comment in sorted(lines, key=lambda c: c.get("created_at") or ""):
+        if MARKER not in (comment.get("body") or "") and str(comment.get("pull_request_review_id")) not in reported:
+            add("line:%s" % comment["id"], "line comment", login(comment.get("user")), comment.get("created_at"),
+                comment.get("html_url"), "%s:%s: %s" % (comment.get("path", ""), comment.get("line") or "",
+                                                        comment.get("body") or ""))
+    return found
+
+
+def main_moved(project, pr, log):
+    base = pr.get("baseRefName") or ""
+    out = run(["git", "ls-remote", "origin", "refs/heads/" + base], project).split()
+    sha = out[0] if out else ""
+    if not sha or "base:" + sha in log or "main:" + sha in log:
+        return []
+    return [Event("main:" + sha, "main moved", pr["number"], pr["headRefName"], base, "", "", pr.get("url") or "", "")]
+
+
+def show(events, as_json):
+    if as_json:
+        print(json.dumps([asdict(e) for e in events], indent=1, ensure_ascii=False))
+    else:
+        for event in events:
+            print(event.line())
+
+
+def every(value):
+    seconds = int(value)
+    if seconds < 15:
+        raise argparse.ArgumentTypeError("at least 15 seconds")
+    return seconds
+
+
+def plan_number(value):
+    match = re.fullmatch(r"(?:plan-?)?(\d+)", value.strip())
+    if not match:
+        raise argparse.ArgumentTypeError("a plan's number, such as 7")
+    return int(match.group(1))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="pr-watch", description=__doc__.split("\n")[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    one = sub.add_parser("check", help="print the new events once")
+    which = one.add_mutually_exclusive_group(required=True)
+    which.add_argument("plan", nargs="?", type=plan_number, help="the plan's number, such as 7")
+    which.add_argument("--all", action="store_true", help="every plan with a Plan Branch on origin or a log")
+    one.add_argument("--json", action="store_true")
+    two = sub.add_parser("wait", help="check until something happens")
+    two.add_argument("plan", type=plan_number, help="the plan's number, such as 7")
+    two.add_argument("--every", type=every, default=60, help="seconds between checks, at least 15")
+    two.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    project = find_project(Path.cwd().resolve())
+    try:
+        can_read(project)
+        watcher = Watcher(project, every_plan(project) if getattr(args, "all", False) else [args.plan])
+        if args.command == "check":
+            events, _ = watcher.check()
+            show(events, args.json)
+            return 1 if events else 0
+        while True:
+            events, watching = watcher.check()
+            if events:
+                show(events, args.json)
+                return 0
+            if not watching:
+                print("nothing left to watch")
+                return 3
+            time.sleep(args.every)
+    except Unreadable as reason:
+        print("cannot check GitHub: %s" % reason)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -63,6 +63,8 @@ The request: *"add a week view to the calendar."*
 
 These limits are enforced by a hook, [`guard-verification-layer.py`](agents/hooks/guard-verification-layer.py), and not only by instructions. It refuses a sub-agent's attempts to open the Verification Layer, to run Checks, or to edit a file outside its Task's file list. It lets the sub-agent write and run its own Builder Tests.
 
+A second hook, [`guard-main.py`](agents/hooks/guard-main.py), stops the Execution Agent, its sub-agents and their `arena` and `interrogate` agents from merging into main: it refuses `gh pr merge` and any push to main, so only you bring a plan into main.
+
 ### The Execution Queue
 
 The Execution Agent first writes down everything the run will do and what each entry waits for. Entries with nothing left to wait for run at the same time.
@@ -100,6 +102,7 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
 ├── docs/                           the guides and diagrams, starting at workflow.md
 │   └── adr/                        six decision records: why it works this way
 ├── tools/
+│   ├── pr-watch                    what happened to a run's pull requests on GitHub, for /cross-execute
 │   ├── show-plan                   terminal command: a plan, its Sub-plans and all demos on one page
 │   └── show-prototype              terminal command: list saved prototypes and open one
 └── skills/
@@ -159,6 +162,7 @@ done
 ln -sf "$PWD/agents/comment-sicko/AGENT.md" ~/.claude/agents/comment-sicko.md
 ln -sf "$PWD/agents/hooks/guard-verification-layer.py" ~/.claude/hooks/cross-guard-verification-layer.py
 ln -sf "$PWD/agents/hooks/guard-cross-map.py" ~/.claude/hooks/cross-guard-map.py
+ln -sf "$PWD/agents/hooks/guard-main.py" ~/.claude/hooks/cross-guard-main.py
 ```
 
 The hooks only work in Claude Code, and only in a project folder you have trusted. In other tools the written rules are the only guard. Link `cross-guard-map.py` before you use `/cross-map`: without it, Claude Code refuses every edit and command in that chat.
