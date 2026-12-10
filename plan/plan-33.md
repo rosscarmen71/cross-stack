@@ -165,3 +165,7 @@ This project's Checks live in one set: `test/coverage/layer.md`, one Coverage Ma
 
 
 ### Road map evolution
+* 2026-12-10, finishing the late moves (#136), the user's decisions:
+  1. "Update them": plan 37's README guard (`TheReadme.test_install_has_the_three_token_lines`) and plan 34's word-for-word guard (`WordForWord.test_guard_every_line_no_rule_names_is_kept_in_order`) allow exactly plan 33's lines ("Altered for plan 33", `test/helpers/plan_33_edits.py`, in the form of plan 35's `plan_35_edits.py`) and still protect every other line as strictly. Plan 34's guard keeps its red that plan 33 did not cause.
+  2. "Yes do both": plan 33's own Checks pinned to the abc7828 table and counts follow the merged state: the sorting tables are `plan/plan-33/sorting.md` (abc7828) plus `plan/plan-33/sorting-base-32.md` (c303ea6), and counts and PR text follow the real merged numbers. A Check that passes now because plan 26 fixed its real bug records that bug row as fixed and stays. `docs/plan-files.md` gets plan 32's one-set lines back, which plan 37's merge of main had undone.
+  3. "Fine": run-only guards of finished plans stay moved unchanged.
