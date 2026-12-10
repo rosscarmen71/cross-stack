@@ -7,3 +7,4 @@ command: python3.10 -m pytest -p no:cacheprovider test
 command: python3 -m unittest discover -s test/plan_38 -t .
 command: python3 -m unittest test.plan_38.test_plan_level
 builder-tests: python3.10 -m pytest builder-tests -q
+command: python3 -m unittest test.plan_38.test_task_1_only_you_merge
