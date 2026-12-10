@@ -1,0 +1,3 @@
+Rates
+small: 60 a night
+large: 100 a night

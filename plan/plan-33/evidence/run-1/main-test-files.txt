@@ -1,0 +1,12 @@
+test/__init__.py
+test/plan-1-coverage.md
+test/plan-2-coverage.md
+test/plan_1/__init__.py
+test/plan_1/test_task_1.py
+test/plan_1/test_task_2.py
+test/plan_1/test_task_3.py
+test/plan_2/__init__.py
+test/plan_2/test_task_1.py
+test/plan_2/test_task_2.py
+test/plan_2/words_run.py
+test/test_rules.py

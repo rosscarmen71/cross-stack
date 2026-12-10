@@ -6,7 +6,7 @@ import re
 import unittest
 
 from test.helpers.base import Check, baseline, path
-from test.plan_5 import flat, h2_body, h2_headings
+from test.helpers.plan_5 import flat, h2_body, h2_headings
 from test.plan_30 import (BEST_TEMPLATE, DRAWINGS, KEPT_TEMPLATES, KINDS, LAYOUTS, METHODS, OPTIONS_TEMPLATE, RULES,
                           drawing_problems, drawings_in)
 

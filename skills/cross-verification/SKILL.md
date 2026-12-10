@@ -80,7 +80,7 @@ STEPS:
 2. Record whether a pre-existing location for verification was found. Step 3 depends on this answer as it was **at the start of this step**.
 3. If no location exists, create `project_root/test/` as the verification home.
 4. Pick the Evidence folder: the project's existing results folder if it has one, else `<verification home>/evidence/`. If it is not already ignored by git, put a `.gitignore` containing `*` inside the Evidence folder itself. Never edit the project's own `.gitignore`, since it is outside the Verification Layer and may be part of what the plan changes.
-5. **Tell the layout**, in the verification home: `coverage/layer.md` means the project uses the **one set**. `plan-<id>-coverage.md` files and no Layer File mean it is **filed by plan**. Both mean it is **half moved**: stop before writing anything, name the Layer File and every `plan-<id>-coverage.md`, and tell the user the project is half moved. Neither means it gets the one set from scratch.
+5. **Tell the layout**, in the verification home: `coverage/layer.md` means the project uses the **one set**. `plan-<id>-coverage.md` files and no Layer File mean it is **filed by plan**. A Layer File plus a `plan-<id>-coverage.md` whose Checks are only on the current branch, not in the project's main branch, mean **one late plan**, not a half move: a plan whose branch still files its Checks by plan in a project that has moved. Both mean it is **half moved**: stop before writing anything, name the Layer File and every `plan-<id>-coverage.md`, and tell the user the project is half moved. A per-plan map that is also in main (`git cat-file -e <main>:<path>` succeeds) always means half moved. Neither means it gets the one set from scratch.
 
 ## 2. Read The Plan And Tasks
 
@@ -101,6 +101,8 @@ GOALS:
 STEPS:
 1. Choose the playbook by the layout from step 1.5:
    * One set → `./playbooks/one-set.md`.
+   * One late plan, a Layer File plus a per-plan map whose Checks are only on the current branch, not in main → `./playbooks/move.md`, One late plan, first: it moves that plan's Checks into the one set in a commit of its own and tells the user in one line. Then `./playbooks/one-set.md`.
+   * Filed by plan, for a plan that asks to move the whole project into the one set → `./playbooks/move.md`, The whole project, in place of `./playbooks/from-existing.md`.
    * Filed by plan → `./playbooks/from-existing.md`, exactly as before, even when the plan or Tasks say to start from scratch, so the project is never half moved.
    * Neither → `./playbooks/from-scratch.md`, which builds the one set and sorts in any tests the project already has.
 2. Copy the playbook's steps into the to-do list and run them.

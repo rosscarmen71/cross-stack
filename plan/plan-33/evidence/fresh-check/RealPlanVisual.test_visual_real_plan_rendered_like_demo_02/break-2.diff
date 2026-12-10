@@ -1,0 +1,13 @@
+diff --git a/skills/cross-plan/tools/plan-view.html b/skills/cross-plan/tools/plan-view.html
+index 880dd34..df1e0c1 100644
+--- a/skills/cross-plan/tools/plan-view.html
++++ b/skills/cross-plan/tools/plan-view.html
+@@ -77,7 +77,7 @@ function resolve(src){
+ function demoEmbed(src,label,alt){
+   const url=esc(resolve(src));
+   const cap=`<div class="cap">${/\.html?(?:[?#].*)?$/i.test(src)?'▶ ':''}${label} · <a href="${url}" target="_blank" rel="noopener">open</a></div>`;
+-  if(/\.html?(?:[?#].*)?$/i.test(src)) return `<div class="demo">${cap}<iframe src="${url}" loading="lazy"></iframe></div>`;
++  if(/\.html?(?:[?#].*)?$/i.test(src)) return `<div class="demo">${cap}<a href="${url}">${url}</a></div>`;
+   if(/\.(png|jpe?g|gif|svg|webp)(?:[?#].*)?$/i.test(src)) return `<div class="demo">${cap}<img src="${url}" alt="${esc(alt)}"></div>`;
+   if(/\.(webm|mp4)(?:[?#].*)?$/i.test(src)) return `<div class="demo">${cap}<video src="${url}" controls></video></div>`;
+   return null;

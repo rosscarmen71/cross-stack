@@ -1,0 +1,10 @@
+Check: test.plan_3.test_task_1_template.BehaviorTestDemo.test_rule_parallel_ticks_all_children_and_succeeds_only_if_all_succeed
+Break: template skills/cross-plan/templates/decision-tree-demo.html never draws its tree (final render() call removed)
+Run: cd <scratch>/fc-6 && PYTHONDONTWRITEBYTECODE=1 python3.10 -m unittest <every repaired Check covered by this break>
+
+FAIL: test_rule_parallel_ticks_all_children_and_succeeds_only_if_all_succeed (test.plan_3.test_task_1_template.BehaviorTestDemo)
+Lint fails, tests pass: both conditions are ticked (all children), and the parallel node fails.
+
+-- run summary --
+Ran 35 tests in 38.624s
+FAILED (failures=34)

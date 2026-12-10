@@ -107,7 +107,7 @@ The Execution Agent first writes down everything the run will do and what each e
     │   ├── templates/              plan, Sub-plan and demo-playbook templates
     │   └── playbooks-demos/        how to build each kind of demo
     ├── cross-verification/         build the Verification Layer
-    │   └── playbooks/              from scratch, or from existing tests
+    │   └── playbooks/              from scratch, from existing tests, or moving old tests
     ├── cross-execute/              run a plan
     │   └── playbooks/              one file per kind of work (see below)
     ├── cross-research/             answer a Research Request with sourced findings

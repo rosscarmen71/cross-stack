@@ -9,8 +9,8 @@ import tempfile
 import unittest
 
 from test.helpers.base import FIXTURES, Check, path
-from test.plan_5 import flat, h2_body, h2_headings
-from test.plan_27.test_task_4_cross_research import dedent, snippet
+from test.helpers.plan_5 import flat, h2_body, h2_headings
+from test.cross_research.test_plan_27_task_4_cross_research import dedent, snippet
 from test.plan_30 import AGENT, BEST_SKILL, OPTIONS_SKILL, SAMPLES, SCRIPT, SKILL, sample
 
 CHATS = os.path.join(FIXTURES, "plan-30", "chats")

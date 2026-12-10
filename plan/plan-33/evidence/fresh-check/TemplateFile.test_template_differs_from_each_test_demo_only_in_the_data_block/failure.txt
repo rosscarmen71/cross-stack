@@ -1,0 +1,10 @@
+Check: test.plan_3.test_task_1_template.TemplateFile.test_template_differs_from_each_test_demo_only_in_the_data_block
+Break: restored copy 01-test-decision-tree.html drifts from the template outside its data block (--q-fill #fef3c7 -> #fde68a)
+Run: cd <scratch>/fc-3 && PYTHONDONTWRITEBYTECODE=1 python3.10 -m unittest test.plan_3.test_task_1_template.TemplateFile.test_template_differs_from_each_test_demo_only_in_the_data_block
+
+FAIL: test_template_differs_from_each_test_demo_only_in_the_data_block (test.plan_3.test_task_1_template.TemplateFile)
+Final verification: a diff of the template against each test demo, with the data block removed, is
+
+-- run summary --
+Ran 1 test in 0.002s
+FAILED (failures=1)
