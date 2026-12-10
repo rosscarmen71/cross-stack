@@ -102,6 +102,7 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
 ├── docs/                           the guides and diagrams, starting at workflow.md
 │   └── adr/                        six decision records: why it works this way
 ├── tools/
+│   ├── show-layer                  terminal command: all your tests on one page
 │   ├── pr-watch                    what happened to a run's pull requests on GitHub, for /cross-execute
 │   ├── show-plan                   terminal command: a plan, its Sub-plans and all demos on one page
 │   └── show-prototype              terminal command: list saved prototypes and open one
@@ -227,6 +228,25 @@ show-prototype todo-list-look    # open one
 ```
 
 **[See the guide: `docs/show-prototype.md`](docs/show-prototype.md)**
+
+### `show-layer`: see all your tests on one page
+
+Draws a project's tests as one page: what needs you on top, then a map of the parts, then a table of what is tested in each part, down to a card for one thing. Each thing shows ✓ Works, ✗ Broken, ? Don't know (with the reason) or ◉ Needs your eye. It reads the last run's results and never runs a test. Saying "show me my tests" in any chat opens the same page.
+
+**When to use it:** to see what is tested and what is not, part by part, or to check where things stand after a build. A finished build's last message links it too.
+
+**How to use it:** set it up once, from the root of this repo, then open a new terminal:
+
+```sh
+echo "alias show-layer='$PWD/tools/show-layer'" >> ~/.zshrc
+```
+
+In a project whose tests are in one set:
+
+```sh
+show-layer            # build the page from the last run and open it
+show-layer --plan 12  # show only what plan 12 asked for
+```
 
 ## Status
 

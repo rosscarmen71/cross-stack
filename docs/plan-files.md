@@ -121,7 +121,10 @@ Every Judge replies in the same form, saved under `verdicts/`:
 - **Breaks:** one line each: the Non-negotiable, the break tried, and the Checks that failed on it
 - **Needs your eye:** one line each: the Check, its item, the path to its picture and the path to its demo
   and one line per skill with new results since your last yes, such as /tidy-notes · 3 new · 2 pass · 1 needs your eye · test/evidence/skill-runs/tidy-notes/results.html
+- **Layer Snapshot:** at a Task's own verification and the final one: how all your tests stand after the PR, one row per part with its counts and what changed, and the problems that were already there. It goes into the PR under the Tests part
 - **Result:** pass | pass with expected failures | problem
 ```
 
 What each kind of failure leads to is drawn in [a Judge's verdict](judge-decision.md).
+
+To see all your tests, not only a verdict's, say "show me my tests" in any chat, or run `tools/show-layer` in the project. It draws the latest Run Record (`test/evidence/run-record.json`, which every run of the layer leaves) as one page, and never runs a test. A finished build's last message links the same page.

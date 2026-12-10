@@ -238,6 +238,7 @@ STEPS, for the Execution Agent:
    * the demos to compare the result against;
    * the PR link, and the link of every Task's PR, or "ready locally" for each when no PR could be opened.
    * the number of suspicions the run left, and that they are in the PRs' `## Bad news`.
+   * the picture of all the tests, as its last line. Before the Plan Branch's worktree is removed, run `../cross-verification/tools/show-layer --no-open --record <the final verification's Run Record> --out <evidence folder of the project root>/layer-view/plan-<id>.html` in that worktree. The line before the link gives its headline counts and says whether every problem was there before the plan, and asks the user to open the page and say yes, or what to change, for each `needs-human` item. The report's last line is `See all your tests: <that path>`. When the layer has no runner, there is no link, and one line says the picture will be there after the next `/cross-verification` run.
 
    It asks no approval question, and ends with: "Merge the Plan PR when you are happy with it. Merging it is your yes, and marks plan `<id>` done." Without a remote, it ends instead with: "The Plan Branch `cross/plan-<id>` is ready locally. Merge it yourself when you are happy with it; merging it is your yes, and marks plan `<id>` done."
 

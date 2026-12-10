@@ -19,6 +19,8 @@ Typed by you, the three research skills give the key points in chat and open the
 
 `/cross-execute` writes the Checks Task by Task, each Task's just before it, and its builders write Builder Tests of their own.
 
+To see how all your tests stand, say "show me my tests" in any chat. The `show-tests` part opens the Layer View, one page with what needs you on top, a map of the parts and a table of what is tested in each.
+
 **Interview skills**
 
 | Skill | What it does | From |

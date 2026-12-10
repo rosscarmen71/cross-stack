@@ -21,6 +21,8 @@ from pathlib import Path
 
 CHECKS_COLUMNS = ("Check", "Requires today", "Run", "Evidence", "Labels")
 HISTORY_COLUMNS = ("Date", "Check", "What happened", "By", "Why")
+NOT_TESTED_COLUMNS = ("Requires today", "Why not", "Labels")  # optional, between Checks and History
+AREAS_COLUMNS = ("Area", "What it is", "Uses")  # optional, in the Layer File after its bold lines
 LAYER_KEYS = ("Framework", "Run all", "List all", "Verify skill", "Evidence")
 BUILDER_TESTS_KEYS = ("Builder tests", "Run builder tests")  # optional, both or neither, as the last two lines
 
@@ -76,6 +78,7 @@ class CoverageMap:
     path: Path
     area: str = ""
     checks: list = field(default_factory=list)
+    not_tested: list = field(default_factory=list)
     history: list = field(default_factory=list)
     shape: list = field(default_factory=list)
     base: "CoverageMap" = None
@@ -101,9 +104,29 @@ def read_table(lines, at):
     return Table(columns, rows), end
 
 
+def take_section(lines, heading):
+    """Remove `heading` and the table under it from lines; return (table or None, where it was) or None."""
+    if heading not in lines:
+        return None
+    at = lines.index(heading)
+    table, end = read_table(lines, at + 1)
+    del lines[at:end]
+    return table, at
+
+
 def parse_map(path, text):
     cmap = CoverageMap(path)
     lines = [line.rstrip() for line in text.splitlines() if line.strip()]
+    not_tested = take_section(lines, "## Not tested")
+    if not_tested:
+        table, at = not_tested
+        if "## Checks" not in lines[:at] or lines[at:at + 1] != ["## History"]:
+            cmap.shape.append("the Not tested table is not between the Checks and History tables.")
+        if table is None:
+            cmap.shape.append("the Not tested table has no header row.")
+        else:
+            cmap.shape += table.problems("Not tested", NOT_TESTED_COLUMNS)
+            cmap.not_tested = table.rows
     i = 0
 
     def expect(pattern, what):
@@ -142,6 +165,13 @@ def parse_map(path, text):
         for label in labels_of(row["Labels"]) or [""]:
             if not label_match(label):
                 cmap.shape.append('"%s" has the label "%s", which is not a label.' % (row["Check"], label))
+    for n, row in enumerate(cmap.not_tested, 1):
+        for column in ("Requires today", "Why not"):
+            if column in row and not row[column]:
+                cmap.shape.append('Not tested row %d has an empty "%s".' % (n, column))
+        for label in labels_of(row.get("Labels", "")) or [""]:
+            if "Labels" in row and not label_match(label):
+                cmap.shape.append('Not tested row %d has the label "%s", which is not a label.' % (n, label))
     return cmap
 
 
@@ -149,6 +179,9 @@ def parse_layer(text):
     """The Layer File's values by key, and its shape problems."""
     lines = [line.rstrip() for line in text.splitlines() if line.strip()]
     problems, values = [], {}
+    areas = take_section(lines, "## Areas")
+    if areas and areas[1] != len(lines):
+        problems.append("the Areas table is not after the bold lines.")
     if not lines or lines[0] != "# Verification Layer":
         problems.append("does not start with `# Verification Layer`.")
     keys = []
@@ -166,6 +199,38 @@ def parse_layer(text):
     if not re.search(r"check-coverage-maps \S+$", values.get("Run all", "")):
         problems.append("Run all does not end with `check-coverage-maps <verification home>`.")
     return values, problems
+
+
+def areas_problems(text, maps):
+    """The Layer File's Areas table must list every Coverage Map once, and use only Areas that exist."""
+    found = take_section([line.rstrip() for line in text.splitlines() if line.strip()], "## Areas")
+    if not found:
+        return []
+    table = found[0]
+    if table is None:
+        return ["the Areas table has no header row."]
+    out = table.problems("Areas", AREAS_COLUMNS)
+    if out:
+        return out
+    names = [cmap.path.stem for cmap in maps]
+    listed = [row["Area"] for row in table.rows]
+    out += ['the Areas table lists "%s", which has no Coverage Map.' % a for a in listed if a not in names]
+    out += ['the Areas table does not list "%s".' % a for a in names if a not in listed]
+    out += ['the Areas table lists "%s" %d times.' % (a, listed.count(a))
+            for a in dict.fromkeys(listed) if listed.count(a) > 1]
+    for row in table.rows:
+        if not row["What it is"]:
+            out.append('the Areas table has no "What it is" for "%s".' % row["Area"])
+        if row["Uses"] == "—":
+            continue
+        for use in [u.strip() for u in row["Uses"].split(",")] if row["Uses"] else [""]:
+            area, colon, words = use.partition(":")
+            if not colon or not area.strip() or not words.strip():
+                out.append('the Areas table says "%s" uses "%s", which is not `<area>: <a few words>`.'
+                           % (row["Area"], use))
+            elif area.strip() not in names:
+                out.append('the Areas table says "%s" uses "%s", which is not an Area.' % (row["Area"], area.strip()))
+    return out
 
 
 class Git:
@@ -217,6 +282,7 @@ def load(home, base_arg):
             if p.name != "layer.md"]
     for cmap in maps:
         problems += ["✗ %s: %s" % (cmap.path.name, p) for p in cmap.shape]
+    problems += ["✗ layer.md: %s" % p for p in areas_problems(layer_file.read_text(encoding="utf-8"), maps)]
     base = base_arg or (git.default_base() if git.top else None)
     label = ""
     if git.top is None:

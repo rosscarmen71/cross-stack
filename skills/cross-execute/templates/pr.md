@@ -51,7 +51,7 @@ One per Task, from `cross/plan-<id>-task-<n>` into the Plan Branch. These `##` p
 | `## What changed` | A picture of the change itself, such as the steps with the new one marked |
 | `## Try it` | The exact steps to see it working, from the Sub-plan's `After this you can` |
 | `## Risk` | Whether it is easy to undo, and what could break |
-| `## Tests` | The judge's `Tests in plain words` block, word for word |
+| `## Tests` | The judge's `Tests in plain words` block, word for word, and under it the judge's `Layer Snapshot` block, word for word |
 | `## Not included` | What was left out, such as the part a split moved to `<task id>b` |
 | `## Choices made for you` | Each undecided choice from the builder's report, and why |
 | `## Changed since it was opened` | Each push after the PR was opened, such as a fix asked for in a comment or the catch-up after the PR below was merged, with what changed. Left out when there is none |
@@ -162,7 +162,7 @@ One last PR, from the Plan Branch `cross/plan-<id>` into the branch the run star
 | `## Why` | The plan's goal in one line |
 | `## The tour` | One picture per Task, each with its Task PR link and one line of what it gave |
 | `## Try all of it` | The exact steps to see the whole plan working |
-| `## Checked together` | The final verification's result and its `Tests in plain words` |
+| `## Checked together` | The final verification's result and its `Tests in plain words`, and under it the final verdict's `Layer Snapshot` block, word for word |
 | `## Changed since you approved` | Every fix, renumbering or change after a Task PR was approved, left out when there is none |
 | `## New words and decisions` | Each glossary entry with its meaning, and each decision record with its number and one line |
 | `## Risk` | Whether it is easy to undo, and what could break |

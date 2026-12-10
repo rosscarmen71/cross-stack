@@ -1,6 +1,6 @@
 # Sub-plan: See all your tests on one page
 
-**plan-id:** 39  ·  **task-id:** 39.2  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 39  ·  **task-id:** 39.2  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
