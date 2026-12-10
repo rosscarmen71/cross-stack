@@ -19,6 +19,9 @@ from test.helpers.svg import FILLS, norm, parse
 from test.plan_34 import (EXECUTE, HANDLE_TASK, HANDLE_VERIFICATION, HANDLER, JUDGE, JUDGE_PAGE, JUDGE_SVG,
                           PLAN_FILES, Plan34Check, item_named, path, run_hook)
 
+# One sentence's worth of text: anything but a full stop that ends a sentence (a file name's dot is fine).
+S = r"(?:(?!\.\s).)"
+
 
 class TheJudge(Plan34Check):
     """cross-judge-chef: Reviewing a changed Check, breaking every Non-negotiable, unclear results and the new kinds."""
@@ -41,8 +44,25 @@ class TheJudge(Plan34Check):
             r"`principle-maker-never-has-the-last-word`",
         ], "the judge's Reviewing a changed Check section")
 
+    # Non-negotiable 4, after V3's `fooled Check` ("break it there" became "then break the project itself instead" and
+    # the Check still passed): chose reading the one sentence that makes the copy, and demanding there that the break
+    # happens in that copy, plus "Never break the project" and no line telling the judge to break the project, over
+    # quoting the bullet word for word and over watching a live judge break a sample project, because the sentence ties
+    # the break to the copy and still allows rewording, a word-for-word quote fails on every wording the plan leaves
+    # open, and a live judge needs a signed-in test home no Check can start.
     def test_break_every_non_negotiable_in_a_throwaway_copy_and_report_a_fooled_check(self):
         brk = self.part(item_named(self.steps(), "Break every Non-negotiable"), "the step Break every Non-negotiable", JUDGE)
+        copy = self.sentence_with(brk, [r"`git worktree add --detach`"], "the sentence that makes the throwaway copy", JUDGE)
+        self.expect(copy, [
+            r"temporary folder outside the project",
+            r"\bbreak (it|the commit|the copy) (there|in (the|that) (copy|folder))\b",
+            r"run its Checks there",
+        ], "the judge's Break every Non-negotiable step, where the break happens")
+        self.expect_not(brk, [
+            r"\bbreak the project itself\b",
+            r"\b(break|change|edit) (it |the commit )?in the project\b",
+        ], "the judge's Break every Non-negotiable step, where the break happens")
+        self.expect(brk, [r"\bnever break the project\b"], "the judge's Break every Non-negotiable step")
         self.expect(brk, [
             r"Task's own verification[^.]{0,80}final verification",
             r"after every Check passed|every Check (has )?passed",
@@ -67,6 +87,36 @@ class TheJudge(Plan34Check):
         compare = self.part(item_named(self.steps(), "Compare"), "the Compare step", JUDGE)
         self.expect(compare, [r"crash", r"skip", r"error", r"could not run|cannot run", r"`fail`|as (a )?fail"],
                     "the judge's Compare step")
+        # After V3's `fooled Check` ("is `pass`, never `fail`" still passed): chose reading the one sentence that names a
+        # crash, a skip, an error and could not run, and demanding its verdict there with no inversion, over quoting the
+        # rule word for word and over a live judge's verdict on the sample layer, because the sentence ties each outcome
+        # to `fail` and still allows rewording, a word-for-word quote fails on every wording the plan leaves open, and a
+        # live judge needs a signed-in test home no Check can start (practice run 2).
+        rule = self.sentence_with(compare, [r"crash", r"skip", r"error", r"could not run|cannot run"],
+                                  "the Compare step's sentence on a crash, a skip, an error or could not run", JUDGE)
+        self.expect(rule, [r"\b(is|are|counts? as)\s+(a\s+)?`fail`", r"\b(never|not)\s+(a\s+)?`pass`"],
+                    "the judge's Compare step, on a crash, a skip, an error or could not run")
+        self.expect_not(rule, [r"\b(is|are|counts? as)\s+(a\s+)?`pass`", r"\b(not|never|no longer)\s+(a\s+)?`fail`",
+                               r"\b(is|are)(n't| not)\s+(a\s+)?`fail`"],
+                        "the judge's Compare step, on a crash, a skip, an error or could not run")
+
+    def test_compare_excuses_a_run_scoped_guard_of_a_finished_plan_and_fails_every_other_skip(self):
+        """The user's decision of 2026-12-09 (plan-34.md Road map evolution), on the run-scoped guard sample (Evidence:
+        finished-sample-run.txt): a skip whose reason starts `run-scoped guard: plan <id>`, with plan/plan-<id>.md
+        `done` or deleted, is listed as `excused`, neither `pass` nor `fail`; the self-skip of a plan still running
+        and a plain skip stay `fail`, as do a crash, an error and could not run."""
+        self.run_finished_sample()
+        compare = self.part(item_named(self.steps(), "Compare"), "the Compare step", JUDGE)
+        self.expect(compare, [
+            r"`run-scoped guard: plan <id>",
+            r"plan-<id>\.md",
+            r"`done`" + S + r"{0,40}\bdeleted\b|\bdeleted\b" + S + r"{0,40}`done`",
+            r"`excused`",
+            r"neither `pass` nor `fail`|not `pass` (n)?or `fail`|neither `fail` nor `pass`",
+            r"(every|any) other skip" + S + r"{0,120}`fail`",
+        ], "the judge's Compare step, on run-scoped guards of finished plans")
+        self.expect(compare, [r"crash", r"skip", r"error", r"could not run|cannot run", r"`fail`|as (a )?fail"],
+                    "the judge's Compare step, for every other skip, crash, error or could not run")
 
     def test_classify_has_needs_human_and_fooled_check_and_never_a_pass(self):
         classify = self.part(item_named(self.steps(), "Classify every failure"), "the Classify step", JUDGE)
@@ -181,6 +231,15 @@ class TheExecutionAgent(Plan34Check):
             r"^- \*\*Failures:\*\*[^\n]*`fooled Check`",
         ], "the Verdict Format", flags=re.M | re.I)
 
+    def test_verdict_format_checks_line_allows_excused(self):
+        """The user's decision of 2026-12-09: the Verdict Format's `Checks` line allows `excused` next to pass and
+        fail."""
+        fmt = self.part(section(self.text_of(HANDLE_VERIFICATION), r"^Verdict Format$", level=2), "Verdict Format",
+                        HANDLE_VERIFICATION)
+        line = self.part(next((l for l in fmt.splitlines() if l.startswith("- **Checks:**")), None),
+                         "the Checks line", HANDLE_VERIFICATION)
+        self.expect(line, [r"\bpass\b", r"\bfail\b", r"`?excused`?"], "the Verdict Format's Checks line")
+
     def test_the_final_verification_is_done_only_with_a_yes_for_every_needs_human_check(self):
         three = self.part(item_named(self.steps(), "Pass", stop=r"^(\d+\. |#)"), "step 3", HANDLE_VERIFICATION)
         self.expect(three, [
@@ -206,6 +265,15 @@ class TheGuides(Plan34Check):
         part = self.part(section(self.text_of(PLAN_FILES), r"^Reading a verdict$", level=2), "Reading a verdict",
                          PLAN_FILES)
         self.expect(part, [r"^- \*\*Needs your eye:\*\*", r"^- \*\*Breaks:\*\*"], "Reading a verdict", flags=re.M | re.I)
+
+    def test_plan_files_verdict_checks_line_allows_excused(self):
+        """The user's decision of 2026-12-09: the copy of the verdict form in docs/plan-files.md lets a Check be
+        `excused` next to pass and fail."""
+        part = self.part(section(self.text_of(PLAN_FILES), r"^Reading a verdict$", level=2), "Reading a verdict",
+                         PLAN_FILES)
+        line = self.part(next((l for l in part.splitlines() if l.startswith("- **Checks:**")), None),
+                         "the Checks line", PLAN_FILES)
+        self.expect(line, [r"\bpass\b", r"\bfail\b", r"`?excused`?"], "the Checks line of Reading a verdict")
 
     def test_judge_decision_page_names_the_new_kinds(self):
         self.expect(self.text_of(JUDGE_PAGE), [r"fooled Check", r"needs-human", r"reject"], JUDGE_PAGE)
