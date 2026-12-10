@@ -20,7 +20,7 @@ An agent that writes the code, writes the tests and decides whether the tests pa
 |---|---|---|---|---|
 | **Execution Agent** | Works through the queue, starts each entry when it is ready | never writes it | blocked | writes them |
 | **Execution Sub-agent** | Builds one Task on its own branch | writes it, only the files in its Task's file scope | blocked, cannot even read them | reads the plan |
-| **Helper** | One part of a Sub-agent's Task, a lookup, or one attempt or one adversary when a Sub-agent uses `arena` or `interrogate` | writes only the files in its Task's file scope, in its own worktree or a scratch folder | blocked, cannot even read them | reads the plan |
+| **Helper** | A helper a Sub-agent starts: part of its Task, a lookup, or one attempt or one adversary when it uses `arena` or `interrogate` | writes only the files in its Task's file scope, in its own worktree or a scratch folder | blocked, cannot even read them | reads the plan |
 | **Judge** | Runs the Checks, finds the cause of every failure, returns a verdict | reads it | reads and runs them | reads them |
 | **Verification Handler** | Writes the Checks, and repairs one when a verdict or you say so | blocked | writes them, never weakening one | reads the plan |
 | **Research Agent** | Carries out one Research Request from a fixed brief, for `/cross-research` | never writes it | never | never |
