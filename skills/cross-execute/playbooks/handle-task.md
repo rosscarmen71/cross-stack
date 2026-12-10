@@ -147,3 +147,13 @@ With `Task merge approval` set to `hands-on`, a fresh Execution Sub-agent contin
 2. **Comments that ask for changes:** treat each as an Actionable Item and run steps 4.2 to 4.5 for it. Then run steps 5.1 and 5.2, update the description and run the PR Review again (steps 5.3.1 and 5.3.2), push your branch so the PR updates, update its description (`./opening-a-pr.md`), and report `needs-human` again, with "review the PR at <link>".
 3. **The user asked the run to merge it:** if the Plan Branch moved since the last verification, run steps 5.1 and 5.2 first. The user is not asked again unless that verification fails and the code has to change. Then merge as in step 5.3 `hands-off`, and push the Plan Branch, which marks the PR as merged.
 4. Report as in step 5.4.
+
+### 8. When You Take Over
+
+A fresh Execution Sub-agent whose brief holds a Handover block takes over the Task from a builder that ran out of room (`principle-use-helpers-on-purpose`).
+
+1. Read the Sub-plan and the plan as in step 2.1. Work in the Task's existing worktree and branch.
+2. Check that the branch tip is the Handover's commit (`git rev-parse HEAD`). If it is not, change nothing and report `needs-human` with both commits.
+3. Rebuild your to-do list from `Left`, in order. Redo nothing under `Done`: it is committed. Keep the `Tried` lines as the attempt lines so far, and the `Choices made` for your report.
+4. Go on at step 4 with the first item left. A handover does not reset or add fix attempts: the next verification point starts with the brief's full count, as every new point does.
+5. Report as in step 5.4. Your report covers the whole Task, with the Handover's items, Builder Tests and choices as well as yours.
