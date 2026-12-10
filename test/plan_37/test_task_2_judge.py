@@ -496,7 +496,9 @@ class ThreeInARow(Task2):
             for m in ("opus", "sonnet")}
         self.judges(passing)
         code, out, err = self.tool("check", self.folder(), "--lines", "3", extra={"SKILL_RUNS_STAGE": "built"})
-        self.expect_exit(code, 3, out, err, "`check --lines 3` when every request but D passes")
+        # Only named lines count (plan: exit 0 when every named line passes): line 3 passes on all 3 requests here,
+        # and D's open line 1 is not named.
+        self.expect_exit(code, 0, out, err, "`check --lines 3` when line 3 passes on all 3 requests")
         history_path = os.path.join(self.saved("hold-back"), "history.json")
         before = open(history_path).read() if os.path.isfile(history_path) else ""
         self.judges(standard_judges())
