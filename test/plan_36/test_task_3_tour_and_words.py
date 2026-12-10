@@ -25,6 +25,7 @@ GUIDES_IN_SCOPE = ("README.md", "docs/plan-files.md", "docs/execution-settings.m
 RENUMBER_COMMIT = r"`docs\(<plan id>\): renumber decision record <old> to <new>`"
 PR = r"(pull request|\bPRs?\b)"
 OPENS = r"(\bopen(s|ed)?\b|\bcreated?\b|\bmade\b|\bgets?\b)"
+DENY = r"(\b(no|not|never|none|without|skip(s|ped|ping)?|no longer)\b|n['’]t\b)"
 
 
 def guides():
@@ -50,10 +51,15 @@ def tables(text):
     return found
 
 
+def denies_a_pr(text):
+    """A pull request, or its opening, is denied: "without a pull request", "never opens a PR", "doesn't open one",
+    "skipping the pull request", "no longer gets a PR"."""
+    return bool(re.search(DENY + r"[^|.;,:]{0,30}" + PR + "|" + DENY + r"[^|.;,:]{0,12}" + OPENS, text or "", re.I))
+
+
 def names_a_pr(text):
     """A pull request is named and not denied ("without a pull request", "no PR" do not count)."""
-    return bool(re.search(PR, text or "", re.I)) and not re.search(r"\b(no|without|not)\b[^|.;]{0,20}" + PR,
-                                                                     text or "", re.I)
+    return bool(re.search(PR, text or "", re.I)) and not denies_a_pr(text)
 
 
 def mode_columns(header):
@@ -107,7 +113,7 @@ class Words(Task3Check):
             r"glossary entries[^.]{0,80}`GLOSSARY\.md`",
             r"decision records[^.]{0,80}`docs/adr/`",
             r"Plan Branch",
-            r"final verification\W(?![^.]{0,40}\bnot\b)[^.]{0,60}wait",
+            r"final verification\W(?![^.]{0,40}" + DENY + r")[^.]{0,60}wait",
             r"`docs\(<plan id>\): new words and decisions`",
         ], "the words entry bullet of step 3.1 item 5 in %s (rule 16, spec 1 and 2)" % SKILL)
 
@@ -131,6 +137,9 @@ class Words(Task3Check):
             r"Branches|without a remote[^.]{0,160}local Plan Branches[^.]{0,80}(branch (the|its) run started from|"
             r"start branch)",
         ], "the words entry of %s numbering each record (rule 17, spec 3)" % SKILL)
+        self.expect_not(bullet, [r"\bonly\b[^.]{0,40}before its Plan PR is opened"],
+                        "the words entry of %s, which counts a Plan Branch whether or not its Plan PR is open (rule 17)"
+                        % SKILL)
 
 
 class Shipping(Task3Check):
@@ -240,8 +249,9 @@ class Guides(Task3Check):
                     continue
                 on = re.search(r"hands-on`?(.*)", sentence, re.I)
                 off = re.search(r"hands-off`?([^;]*)", sentence, re.I)
-                if (on and off and re.search(r"merg", off.group(1), re.I) and not names_a_pr(off.group(1))
-                        and not re.search(OPENS, off.group(1), re.I)
+                gives_pr = (off and not denies_a_pr(off.group(1))
+                            and re.search(PR + "|" + OPENS, off.group(1), re.I))
+                if (on and off and re.search(r"merg", off.group(1), re.I) and not gives_pr
                         and re.search(OPENS + r"[^.;|]{0,40}" + PR + "|" + PR + r"[^.;|]{0,40}" + OPENS,
                                       on.group(1).split("hands-off")[0], re.I)):
                     found.append("%s: %s" % (rel, sentence.strip()))
