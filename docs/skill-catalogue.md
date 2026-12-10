@@ -87,6 +87,6 @@ Each is pstack 0.15.36's text, changed only where it named something Cursor-only
 | `in-your-own-words` | Restate the user's goal before acting. | any agent, when it fits |
 | `create-verification-skill`, `maintain-verification-skill` | Build and maintain a per-project skill that drives the app the way a user does. | you, or a step that names it |
 
-"Only you" means you type it, and no skill tells an agent to start it. No skill in this table pushes, opens a PR or merges, except `maintain-verification-skill`, which can open one PR of corrections.
+"Only you" means you type it, and no skill tells an agent to start it. No skill in this table pushes, opens a PR or merges.
 
 Licences for third-party material are in [`skills/third-party/`](../skills/third-party).
