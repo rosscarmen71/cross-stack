@@ -6,7 +6,7 @@ Step 3 of `./handle-task.md`, every time an entry of work is broken into Actiona
 
 ## Steps
 
-1. **Read** the Sub-plan's `How`, `Current Delta` and `Final Verification`, and the code in its file scope (`principle-decompose-tasks`). If the `How` cannot be followed as written, repair the design: keep everything fixed (`./handle-task.md`, "Repairs"), add the repair as items, and say so in your report. Report `needs-human` only at a Dead End. The run never changes the plan. If the work is far larger than the Sub-plan describes, report `needs-human`. (`principle-shaping-or-settled-work`)
+1. **Read** the Sub-plan's `How`, `Current Delta` and `Final Verification`, and the code in its file scope (`principle-decompose-tasks`). If you have not studied this code, run `how` on it first, and say so in your report; skip it for code you already know. (`principle-use-helpers-on-purpose`) If the `How` cannot be followed as written, repair the design: keep everything fixed (`./handle-task.md`, "Repairs"), add the repair as items, and say so in your report. Report `needs-human` only at a Dead End. The run never changes the plan. If the work is far larger than the Sub-plan describes, report `needs-human`. (`principle-shaping-or-settled-work`)
 2. **Break the Task into Actionable Items.** Each has one outcome and is, ideally, a modular piece of code that could be tested on its own. It is one small commit or a few, and something you can see working by running the app or a throwaway script. Give each:
    * its outcome, in one sentence;
    * the files it touches, all inside the Task's file scope;

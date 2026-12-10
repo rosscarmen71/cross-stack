@@ -80,6 +80,8 @@ Comment on a pull request, or submit a review, and the build acts on it by itsel
 
 You receive the final report. It asks you nothing, and ends with "Merge the Plan PR when you are happy with it. Merging it is your yes, and marks plan `<id>` done."
 
+After the final check passes for a plan with several Tasks, the run may start a test team, one fresh tester for each thing you approved and one for older behavior; the Plan PR says how many ran and why, or why none did. In `Hands-off` the run also keeps a log of its decisions, and a reviewer on another model flags what deserves a look, in the Plan PR's `## Bad news` as `Worth your eye`.
+
 The report also says how many suspicions the run left, things the checker suspected but could not prove, and that each is a `Not proven` line in the pull requests' `## Bad news`, on its Task's pull request and on the Plan PR.
 
 - **Happy with it:** merge the Plan PR on GitHub, or say "merge it" in the chat while it is open. Merging it is your approval: the plan and its finished Tasks are already marked `done` inside it. If the Plan PR changed after you said "merge it", nothing is merged and you are asked again.

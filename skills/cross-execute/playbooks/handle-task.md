@@ -97,6 +97,10 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
 
 ### 5. Wrap Up
 
+0. **Before the Task's own verification.** (`principle-use-helpers-on-purpose`, `principle-maker-never-has-the-last-word`)
+   * **Attackers** (`interrogate`) are good when there were serious alternatives and the choice is hard to change later. The Sub-plan's `Worth attacking` line is a hint. Start its agents as `cross-runner-chef`. Fix what it proves, as any other item.
+   * **`blast-radius`** is good when the Task changes something other parts already use. Fix what it proves breaks; keep what it found for the PR's `## Risk`, in plain words.
+   Judge each yourself, and say in your report whether you used it and why.
 1. **Take in the Plan Branch.** Merge the latest Plan Branch into your branch, in your worktree (`git merge <plan branch>`). No Task running beside yours edits your files, so this should go through cleanly. If git reports a conflict, follow `./merge.md`.
 2. **Run the Task's own verification**, its `with` verification entry. It is a verification point like the others, but on the whole layer: it covers every `final verification` item of the Sub-plan, every Actionable Item is executed, and nothing is excused, so every failure is a `problem`. A verdict whose only open Checks are `needs-human` is still a pass. Act on the verdict as in step 4.5. After every fix, start again at step 5.1.
 3. **Open the Task's PR, then merge or wait**, as `Mode` in your brief says. In both modes, a Task that works opens one Task PR into the Plan Branch first (`../templates/pr.md`, `## Task PR`). A stuck Task opens no PR. A `plan` entry and an unlabeled code entry open no PR either: they go straight to the merge below. A fix branch of the final verification opens a fix PR (`## Fix PR`), titled with the plan id.
@@ -124,6 +128,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    - **Needs your eye:** <the `Needs your eye` lines of the last verdict, or "none">
    - **Choices made:** <each undecided choice you settled, and why, and each file added for a repair as `Also changed <file>, which the plan didn't list, because <why>`>
    - **Major changes made:** <each: what · why · how to undo it, or "none">
+   - **Named steps:** <for each of `how`, `arena`, `interrogate` and `blast-radius` you met: whether you used it, and why or why not>
    - **Mistakes fixed:** <one line per proven cause: kind of mistake · file:line · fix commit, or "none">. The kind of mistake is a short plain sentence about what went wrong, not where, such as "a renamed function still had an old caller".
    - **Notes for road map evolution:** <what was done, what changed, what was left unfinished and why>
    - **Needs human:** <the record fields from SKILL.md step 3.2, or "none">
