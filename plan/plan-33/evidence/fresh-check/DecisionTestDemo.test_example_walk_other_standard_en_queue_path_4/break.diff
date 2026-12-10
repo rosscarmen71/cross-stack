@@ -1,0 +1,12 @@
+diff --git a/test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/01-test-decision-tree.html b/test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/01-test-decision-tree.html
+index 9e4d0cf..e8eae6c 100644
+--- a/test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/01-test-decision-tree.html
++++ b/test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/01-test-decision-tree.html
+@@ -71,7 +71,6 @@
+   </aside>
+ </main>
+ <script type="application/json" id="tree-data">
+-{
+   "title": "Test tree: route a support ticket",
+   "style": "decision",
+   "tree": {

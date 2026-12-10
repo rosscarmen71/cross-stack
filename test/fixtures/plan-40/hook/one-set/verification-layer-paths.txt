@@ -1,0 +1,6 @@
+test/coverage
+test/reports
+test/billing
+command: python3 -m pytest
+command: check-coverage-maps test
+builder-tests: python3 -m pytest builder-tests -q

@@ -1,0 +1,10 @@
+Check: test.plan_3.test_task_1_template.DecisionTestDemo.test_visual_walks_match_test_demo_01
+Break: restored copy test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/01-test-decision-tree.html: its tree-data block made unreadable (opening brace removed)
+Run: cd <scratch>/fc-1 && PYTHONDONTWRITEBYTECODE=1 python3.10 -m unittest <every repaired Check covered by this break>
+
+ERROR: test_visual_walks_match_test_demo_01 (test.plan_3.test_task_1_template.DecisionTestDemo)
+Visual: the filled template and demo 01, side by side at the same points (start, each example walk).
+
+-- run summary --
+Ran 15 tests in 0.028s
+FAILED (errors=15)

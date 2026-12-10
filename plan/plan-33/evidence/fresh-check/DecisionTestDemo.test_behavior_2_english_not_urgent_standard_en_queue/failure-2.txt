@@ -1,0 +1,20 @@
+Check: test.plan_3.test_task_1_template.DecisionTestDemo.test_behavior_2_english_not_urgent_standard_en_queue
+Break: template skills/cross-plan/templates/decision-tree-demo.html never draws its tree (final render() call removed)
+Run: cd <scratch>/fc-6 && PYTHONDONTWRITEBYTECODE=1 python3.10 -m unittest <every repaired Check covered by this break>
+
+FAIL: test_behavior_2_english_not_urgent_standard_en_queue (test.plan_3.test_task_1_template.DecisionTestDemo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/570377581624/scratchpad/fresh-check/fc-6/test/plan_3/test_task_1_template.py", line 121, in test_behavior_2_english_not_urgent_standard_en_queue
+    self.behavior(1)
+  File "/private/tmp/claude-501/s/570377581624/scratchpad/fresh-check/fc-6/test/plan_3/test_task_1_template.py", line 115, in behavior
+    self.walk_behavior(f, d, i)
+  File "/private/tmp/claude-501/s/570377581624/scratchpad/fresh-check/fc-6/test/plan_3/__init__.py", line 163, in walk_behavior
+    probe, expected = self.walk(page, tree, answers, shot="walk.png")
+  File "/private/tmp/claude-501/s/570377581624/scratchpad/fresh-check/fc-6/test/plan_3/__init__.py", line 99, in walk
+    self.assertIn(td.label(node), probe["walkText"] or "",
+AssertionError: 'What language is the ticket in?' not found in 'WALK A CASE' : the walk card does not ask 'What language is the ticket in?' next
+
+-- run summary --
+Ran 35 tests in 38.624s
+FAILED (failures=34)

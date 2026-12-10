@@ -1,0 +1,52 @@
+- **Verified:** cross/plan-40-task-1 at d78c3cc, in /Users/carmenross/Desktop/Cross_Skills/.claude/worktrees/plan-40/.cross-worktrees/cross-plan-40-task-1
+- **Baseline:** plan/plan-40/verdicts/checks-40.1.md (68aa653)
+- **Checks:**
+  - test.plan_40.test_task_1_helpers HelperHook (9 Checks) · Target · pass
+  - test.plan_40.test_task_1_helpers AgentText (6 Checks) · Target · pass
+  - AgentText.test_helpers_do_not_count_toward_parallel_entries · Target · pass
+  - HandleTask.test_guard_every_agent_a_builder_starts_is_one_of_three_kinds · Target · pass
+  - HandleTask.test_rules_the_agents_you_start · Target · fail
+  - HandleTask.test_step_3_hand_out_parts_says_when_to_split · Target · fail
+  - HandleTask.test_step_3_each_writing_helper_gets_its_own_worktree · Target · fail
+  - HandleTask.test_step_3_a_helpers_brief_and_return · Target · fail
+  - HandleTask.test_step_3_helpers_write_builder_tests · Target · fail
+  - HandleTask.test_step_3_the_builder_reads_each_diff_then_merges_and_cleans_up · Target · fail
+  - HandleTask.test_step_3_one_task_one_check_one_pr · Target · fail
+  - HandleTask.test_step_3_side_by_side_and_a_refused_start · Target · fail
+  - HandleTask.test_step_3_a_part_too_big_an_undone_part_and_a_conflict · Target · fail
+  - HandleTask.test_step_3_a_big_search_goes_to_one_read_only_lookup_helper · Target · fail
+  - HandleTask.test_report_has_the_helpers_line · Target · fail
+  - Playbooks (5 Checks) · Target · pass
+  - Guides.test_readme_who_does_what_row · Target · pass
+  - Guides.test_readme_folder_and_status_lines_name_helpers · Target · pass
+  - Guides.test_architecture_runner_row_becomes_helper · Target · fail
+  - AgentsDrawing.test_agents_drawing_shows_helpers_under_a_sub_agent_with_no_overlap · Target · pass
+  - test.plan_40.test_plan_level.PlanLevel.test_guard_lines_no_rule_touches_stay_word_for_word_in_order · Target · pass
+  - test.plan_1.test_task_4_diagrams.Diagrams.test_guard_build_py_regenerates_every_committed_svg_unchanged · Target · pass
+  - test.plan_34.test_task_2_review.TheBuilder.test_the_rules_list_the_reviewer_one_at_a_time · Target (altered; passed at Baseline) · fail
+  - test.plan_36.test_plan_level.PlanLevel.test_guard_lines_no_rule_touches_stay_word_for_word_in_order · Target (altered) · pass
+  - test.plan_36.test_task_2_one_pr_per_task.SkillAndAgents.test_agents_open_every_task_pr_run_the_pr_review_and_fold_test_code · Target (altered) · pass
+  - test.plan_34.test_plan_level.WordForWord.test_guard_every_line_no_rule_names_is_kept_in_order · Target (altered) · fail (failed at Baseline too, only for lines of plans 35 and 36)
+  - test.plan_35.test_plan_level.PlanLevel.test_guard_lines_no_rule_touches_stay_word_for_word_in_order · Target (altered) · fail (failed at Baseline too, only for lines of plan 36)
+  - test.plan_40.test_plan_level.PlanLevel.test_words_entry_writes_the_new_words_and_the_helpers_record · Baseline · fail (failed at Baseline too; owned by the words entry)
+  - test/plan_3 (66 Checks), test.plan_2...RealPlanVisual.test_visual_real_plan_rendered_like_demo_02, test.plan_34.test_task_1_skill.StepsKeepTheirNumbers.test_steps_keep_their_numbers · Baseline · fail (failed at Baseline too)
+  - every other Check of the whole suite · Baseline · pass
+  - Whole suite at d78c3cc, in two pieces: 84 failed, 951 passed, 50 skipped. Every failing Check run twice, same result.
+- **Builder Tests:** `python3.10 -m pytest builder-tests -q` · 4 passed, 0 failed · 4 new, 1 fails without the work
+- **Failures:**
+  - HandleTask.test_rules_the_agents_you_start and test.plan_34.test_task_2_review.TheBuilder.test_the_rules_list_the_reviewer_one_at_a_time · Sub-plan How "'One agent of your own at a time' becomes '**The agents you start.**' with the three cases of the plan's How" · Task 40.1 · `problem` · no Rules bullet opens `* **The agents you start.**` · handle-task.md L17: (1) the bullet opens `* **The agents you start** (`principle-use-helpers-on-purpose`).`, period outside the bold; (2) case 2 splits "helpers and lookups as `cross-runner-chef`, side by side with each other and with that one judge, each in its own worktree" into two sentences; (3) case 3 says "one `arena`, one `interrogate` or one other skill a step names at a time" where the plan says "the agents of `arena` or `interrogate` as `cross-runner-chef`, one skill at a time"; the words "`arena` or `interrogate` at a time" need to appear in that form.
+  - HandleTask.test_step_3_hand_out_parts_says_when_to_split, test_step_3_a_helpers_brief_and_return, test_step_3_the_builder_reads_each_diff_then_merges_and_cleans_up, test_report_has_the_helpers_line · Sub-plan How "step 3 gains item 4, '**Hand out parts.**'"; rules 5, 7, 9, 12 · Task 40.1 · `problem` · item 4 does not open with `4. **Hand out parts.**` · handle-task.md L48, period outside the bold; also rule 5 says "committed on the Task Branch", L48 says "committed on your branch".
+  - HandleTask.test_step_3_each_writing_helper_gets_its_own_worktree · rule 6; plan How "`git worktree add -b <task branch>-h<k> <project root>/.cross-worktrees/<task worktree>-h<k> HEAD`" · Task 40.1 · `problem` · handle-task.md L49 and L51 use `<your branch>`/`<your worktree>` in place of `<task branch>`/`<task worktree>`.
+  - HandleTask.test_step_3_helpers_write_builder_tests · rule 8 "may run the `builder-tests:` command" · Task 40.1 · `problem` · handle-task.md L50 says "may run their command" and never names the `builder-tests:` command.
+  - HandleTask.test_step_3_one_task_one_check_one_pr · rule 10 "The builder still runs one judge or Verification Handler at a time" · Task 40.1 · `problem` · handle-task.md L52 lacks it.
+  - HandleTask.test_step_3_a_part_too_big_an_undone_part_and_a_conflict · rule 4 "the builder splits it again or does it itself" · Task 40.1 · `problem` · handle-task.md L51 never says a part too big is split again.
+  - HandleTask.test_step_3_side_by_side_and_a_refused_start · rule 11 · Task 40.1 · `problem` · "side by side", "3 to 5", "not a limit" and "never skipped for lack of a place ... it waits" are in handle-task.md L17 (the Rules), not in step 3 item 4 (L48–52).
+  - HandleTask.test_step_3_a_big_search_goes_to_one_read_only_lookup_helper · rules 5 and 6, Sub-plan How item 5 · Task 40.1 · `problem` · item 5 opens `5. **A lookup helper**`, not `5. **A big search**`; every other assertion holds for L53.
+  - Guides.test_architecture_runner_row_becomes_helper · Sub-plan How, Guides · Task 40.1 · `problem` · docs/architecture.md L23 reads "One part of a Sub-agent's Task, a lookup, ..."; it needs "part of its Task" as in the Sub-plan's README row.
+- **Breaks:** none
+- **Checks that contradict the plan:**
+  - HandleTask.test_step_3_a_big_search_goes_to_one_read_only_lookup_helper requires item 5 titled `**A big search**`; the Sub-plan names no title for item 5.
+  - HandleTask.test_step_3_side_by_side_and_a_refused_start requires rule 11's phrases inside step 3 item 4; the Sub-plan gives item 4 "as rules 5 to 10".
+- **Needs your eye:** AgentsDrawing.test_agents_drawing_shows_helpers_under_a_sub_agent_with_no_overlap · helpers under the Execution Sub-agent, no overlap · test/evidence/plan-40/task-1/test_agents_drawing_shows_helpers_under_a_sub_agent_with_no_overlap/agents.png · plan/plan-40/demos/01-one-build-with-helpers.slides.html
+- **Tests in plain words:** (abridged by the Execution Agent: the full block lists each Check in plain words; Not tested: practice run 1, the live parts of Must-haves 1 to 3, slides 2 and 3 live, each needing a signed-in session in a test home.)
+- **Result:** problem

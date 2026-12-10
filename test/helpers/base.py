@@ -1,14 +1,16 @@
 """Shared base for the Checks of the Verification Layer.
 
 Every Check reads the project through ROOT (the project root, or CROSS_CHECK_ROOT when set, which is
-how a guard Check is proven against a broken scratch copy) and writes its Evidence to
-test/evidence/plan-<id>/<task-n or plan>/<check>/ before asserting, so a reviewer can read what the
-Check saw without re-running it.
+how a guard Check is proven against a broken scratch copy) and writes its Evidence before asserting, so a
+reviewer can read what the Check saw without re-running it: a Check in an Area folder (test/<area>/, the
+Area's name with `-` written `_`, which has a Coverage Map test/coverage/<area>.md) to
+test/evidence/<area>/<check>/, and any other Check to test/evidence/plan-<id>/<task-n or plan>/<check>/.
 """
 import functools
 import os
 import re
 import shutil
+import sys
 import unittest
 
 HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))          # test/
@@ -24,6 +26,17 @@ def ensure_evidence_folder():
     if not os.path.exists(ignore):
         with open(ignore, "w") as handle:
             handle.write("*\n!.gitignore\n")
+
+
+def area_of(cls):
+    """The Area of a Check class whose module sits in an Area folder (test/<area>/ with a Coverage Map
+    test/coverage/<area>.md), else None."""
+    module = sys.modules.get(cls.__module__)
+    folder = os.path.dirname(os.path.abspath(getattr(module, "__file__", "") or ""))
+    if os.path.dirname(folder) != HOME:
+        return None
+    area = os.path.basename(folder).replace("_", "-")
+    return area if os.path.isfile(os.path.join(HOME, "coverage", area + ".md")) else None
 
 
 def path(rel):
@@ -123,7 +136,11 @@ class Check(unittest.TestCase):
     def setUp(self):
         ensure_evidence_folder()
         name = self._testMethodName
-        self.evidence_dir = os.path.join(EVIDENCE, "plan-" + self.PLAN, self.GROUP, name)
+        area = area_of(type(self))
+        if area:
+            self.evidence_dir = os.path.join(EVIDENCE, area, name)
+        else:
+            self.evidence_dir = os.path.join(EVIDENCE, "plan-" + self.PLAN, self.GROUP, name)
         if os.path.isdir(self.evidence_dir):
             shutil.rmtree(self.evidence_dir)
         os.makedirs(self.evidence_dir)
