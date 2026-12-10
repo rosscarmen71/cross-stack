@@ -19,6 +19,7 @@ from test.helpers.plan_view import SERVER, VIEW, Server, free_port, scratch_proj
 
 SERVER_REL = "skills/cross-plan/tools/serve-plan.py"
 VIEW_REL = "skills/cross-plan/tools/plan-view.html"
+RESTORED = os.path.join(ROOT, "test", "fixtures", "plan-2", "restored")
 
 
 def http_get(port, raw_path, method="GET", body=None):
@@ -377,8 +378,9 @@ class RealPlanVisual(ViewCheck):
     """Visual Check for demo 02: the real plan/plan-2.md through the real view, captured at the demo's points."""
 
     def test_visual_real_plan_rendered_like_demo_02(self):
-        server = self.serve(root=ROOT)
-        demo = os.path.join(ROOT, "plan", "plan-2", "demos", "02-rendered-plan.html")
+        # plan/plan-2.md and its demos were deleted in 4e91c8f; RESTORED holds them as they were at 4e91c8f^.
+        server = self.serve(root=RESTORED)
+        demo = os.path.join(RESTORED, "plan", "plan-2", "demos", "02-rendered-plan.html")
         with Browser() as browser:
             browser.goto("file://" + demo, settle=2.0)
             browser.screenshot(os.path.join(self.evidence_dir, "demo-02-intended.png"), full_page=True)

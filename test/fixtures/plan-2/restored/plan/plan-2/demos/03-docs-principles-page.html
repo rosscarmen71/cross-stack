@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs Principles Page</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--acc:#0969da;--quote:#59636e;--code:#f6f8fa;--stub:#fff8c5}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--acc:#4493f8;--quote:#8d96a0;--code:#1f242c;--stub:#3a3000}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;font-size:13px;color:var(--mute)}
+.bar code{color:var(--ink)}
+article{max-width:900px;margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:32px 40px}
+@media (max-width:700px){article{padding:20px 16px;margin:12px}}
+h1,h2,h3,h4{font-weight:600;line-height:1.25;margin:24px 0 16px}
+h1{font-size:2em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.5em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h3{font-size:1.25em}h4{font-size:1em;margin-bottom:8px}
+p,ul,table{margin:0 0 16px}
+ul{padding-left:2em}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:85%;background:var(--code);padding:.2em .4em;border-radius:6px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:6px 13px;text-align:left;vertical-align:top}
+th{font-weight:600}
+tr:nth-child(2n){background:var(--bg)}
+a{color:var(--acc);text-decoration:none}
+blockquote{padding:0 1em;color:var(--quote);border-left:.25em solid var(--line);margin:0 0 16px}
+.fig{border:1px solid var(--line);border-radius:6px;padding:12px;margin:8px 0 16px;background:#fff;overflow:auto}
+.fig svg{display:block;margin:0 auto;max-width:100%}
+.cap{font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+.stub{background:var(--stub);border-radius:6px;padding:10px 14px;color:var(--mute);font-size:14px;margin:0 0 16px}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+@media (max-width:700px){.ex{grid-template-columns:1fr}}
+.ex div{border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:14px}
+.ex .bad{border-color:#dc2626;background:#fee2e2;color:#1f2937}.ex .good{border-color:#16a34a;background:#dcfce7;color:#1f2937}
+.ex b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="bar">Mock of <code>docs/principles.md</code>, rendered. One full entry; the others are stubs showing the page's shape.</div>
+<article>
+<h1>Principles</h1>
+<p>Short rules the cross skills cite by name. Each one below says what the principle does, why it matters, what it asks of the agent, and how it gets that across. A skill that names a principle reads its <code>SKILL.md</code> and says so in chat (<code>📖 Applying principle-…</code>).</p>
+<p>Linked from <a href="#">skill-catalogue.md › Principles</a>.</p>
+
+<h2>Index</h2>
+<table>
+<tr><th>Principle</th><th>One line</th><th>Used by</th></tr>
+<tr><td><a href="#get-specific"><code>get-specific</code></a></td><td>Push hard until every statement is concrete; back off only when the user says it's fine.</td><td>cross-plan, grill-what</td></tr>
+<tr><td><code>get-measurable</code></td><td>Push until everything has a way to check it; back off only when the user says none exists.</td><td>cross-plan, grill-what, cross-verification</td></tr>
+<tr><td><code>get-sharp</code></td><td>Clear up jumbled wording and logic: offer precise rewordings, cut needless complexity.</td><td>cross-plan, grill-what</td></tr>
+<tr><td><code>clarify-first</code></td><td>Bias to ask. Unclear request → follow-up, and an offer of research, before acting.</td><td>cross-plan, grill-what</td></tr>
+<tr><td><code>prefer-visual-explanation</code></td><td>Explain with a visual plus text whenever a visual can be made.</td><td>cross-plan, grill-what</td></tr>
+<tr><td><code>demonstrate-understanding</code></td><td>Prove you understood by showing a demo of the result before building it.</td><td>cross-plan</td></tr>
+<tr><td><code>exhaust-the-design-space</code></td><td>Offer several candidates side by side before committing to one.</td><td>cross-plan</td></tr>
+<tr><td><code>experience-first</code></td><td>Choose the user's experience over implementation convenience.</td><td>cross-plan</td></tr>
+<tr><td><code>prefer-visual-verification</code></td><td>Verify user-facing behavior by driving the real surface and capturing what the user sees.</td><td>cross-plan, cross-verification</td></tr>
+<tr><td><code>test-behavior-not-implementation</code></td><td>Checks describe what the user gets, not how the code does it.</td><td>cross-plan, cross-verification</td></tr>
+<tr><td><code>decompose-tasks</code></td><td>Break large work into modular pieces that verify on their own.</td><td>cross-plan, cross-execute</td></tr>
+</table>
+
+<h2 id="get-specific"><code>principle-get-specific</code></h2>
+<blockquote>Push back, hard and the whole time, until every statement is concrete. Back off only when the user says it's fine.</blockquote>
+
+<h3>What it does</h3>
+<p>Whenever the user states what they want, the agent checks each statement for words that could mean more than one thing (<em>better, faster, clean, enough, nice, soon, some</em>) and asks what they mean in this case: a number, an example, a before/after, a named thing. It keeps asking on that statement until it is concrete, or until the user says <em>"it's fine, move on"</em>. Then it stops on that statement only and marks the answer 🟡 (accepted as given).</p>
+
+<h3>Why it matters</h3>
+<p>A vague requirement looks fine to the person who said it, because they can see the picture in their head. An agent cannot. It fills the gap with a guess, builds the guess, and the user finds out at review time. Every round of "that's not what I meant" costs more than the question would have. In this project, step 1.1 of cross-plan pointed at this principle while its file was empty, and the result was exactly that: one demo, "is that good enough?", and a user who had to rant to be understood.</p>
+
+<h3>What it asks of the agent</h3>
+<ul>
+<li>Scan each statement for vague words before accepting it. Name the word you're pushing on.</li>
+<li>Ask with a concrete option ready: "faster than what? Under 2 s on a phone?"</li>
+<li>Keep pushing on the same statement across turns. Don't let a change of topic reset it.</li>
+<li>Back off only on an explicit "it's fine" from the user. "ok" to a <em>question</em> is an answer, not a back-off.</li>
+<li>Mark what was accepted as given with 🟡 wherever it is recorded.</li>
+</ul>
+
+<h3>How it gets that across</h3>
+<div class="fig">
+<svg width="720" height="190" viewBox="0 0 720 190" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13">
+ <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b7280"/></marker></defs>
+ <!-- you -->
+ <rect x="10" y="20" width="150" height="44" rx="22" fill="#fef3c7" stroke="#d97706"/><text x="85" y="46" text-anchor="middle" fill="#1f2937">user states a want</text>
+ <path d="M160 42 L205 42" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+ <!-- judge -->
+ <polygon points="222,42 240,16 310,16 328,42 310,68 240,68" fill="#ede9fe" stroke="#7c3aed"/><text x="275" y="46" text-anchor="middle" fill="#1f2937">vague word?</text>
+ <path d="M328 42 L380 42" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/><text x="354" y="34" text-anchor="middle" fill="#6b7280" font-size="11">yes</text>
+ <!-- step -->
+ <rect x="385" y="20" width="160" height="44" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="465" y="40" text-anchor="middle" fill="#1f2937">ask: "X than what?"</text><text x="465" y="56" text-anchor="middle" fill="#1f2937" font-size="11">with a concrete option</text>
+ <path d="M545 42 L600 42" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+ <!-- judge 2 -->
+ <polygon points="605,42 620,16 690,16 705,42 690,68 620,68" fill="#ede9fe" stroke="#7c3aed"/><text x="655" y="46" text-anchor="middle" fill="#1f2937">answer?</text>
+ <!-- loop back concrete -->
+ <path d="M655 68 L655 110 L275 110 L275 68" fill="none" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/><text x="465" y="104" text-anchor="middle" fill="#6b7280" font-size="11">still vague → push again on the same statement</text>
+ <!-- no -->
+ <path d="M275 68 L275 150 L440 150" stroke="#6b7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/><text x="300" y="138" fill="#6b7280" font-size="11">no</text>
+ <rect x="445" y="130" width="120" height="40" rx="20" fill="#bbf7d0" stroke="#15803d"/><text x="505" y="155" text-anchor="middle" fill="#1f2937">✅ concrete</text>
+ <!-- it's fine -->
+ <path d="M705 42 L715 42 L715 150 L640 150" stroke="#6b7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/><text x="705" y="100" fill="#6b7280" font-size="11" transform="rotate(90 705 100)">"it's fine"</text>
+ <rect x="580" y="130" width="60" height="40" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="610" y="155" text-anchor="middle" fill="#1f2937">🟡 kept</text>
+</svg>
+<div class="cap">The loop a single statement goes through. The only exit without a concrete answer is the user's explicit "it's fine".</div>
+</div>
+
+<div class="ex">
+<div class="bad"><b>Accepted too early</b>"The page should load faster." → "Got it." <br>Nothing here can be checked.</div>
+<div class="good"><b>Pushed to concrete</b>"The page should load faster." → "Faster than what? Today it's ~4 s on a laptop. Under 2 s? Under 1 s?" → "Under 2 s on a 4G phone." ✅</div>
+</div>
+
+<h3>Related</h3>
+<p><code>get-measurable</code> picks up where this one stops: a concrete statement still needs a way to check it. <code>get-sharp</code> is about the wording, not the content, and never pushes the user.</p>
+
+<h2><code>principle-get-measurable</code></h2>
+<div class="stub">Same five parts: one-line rule · What it does · Why it matters · What it asks of the agent · How it gets that across (visual + good/bad example) · Related. Content to be written and approved in this plan.</div>
+
+<h2><code>principle-get-sharp</code></h2>
+<div class="stub">Same structure. Visual will likely be a before/after of a jumbled statement and its three offered rewordings.</div>
+
+<h2><code>principle-clarify-first</code></h2>
+<div class="stub">Same structure. Visual: the triggers (explain, elaborate, options, weeds, direct question, "I don't understand") → ask a follow-up + offer research.</div>
+
+<h2><code>principle-prefer-visual-explanation</code></h2>
+<div class="stub">Same structure. Visual: the decision "can this be drawn?" → table / diagram / mockup / before-after, plus text.</div>
+
+<h2><code>principle-demonstrate-understanding</code></h2>
+<div class="stub">Same structure. Visual: request → demo menu → demo → feedback, before any code.</div>
+
+<h2>Existing principles cross-plan applies</h2>
+<div class="stub"><code>exhaust-the-design-space</code> · <code>experience-first</code> · <code>prefer-visual-verification</code> · <code>test-behavior-not-implementation</code> · <code>decompose-tasks</code> — each gets the same five-part entry, written from the existing <code>SKILL.md</code>.</div>
+</article>
+</body>
+</html>

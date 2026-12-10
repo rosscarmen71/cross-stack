@@ -10,7 +10,12 @@ import unittest
 
 from test.helpers import tree_demo as td
 from test.helpers.base import path
-from test.plan_3 import TEMPLATE, TEST_BEHAVIOR, TEST_DECISION, TreeCheck, spec_of
+from test.plan_3 import TEMPLATE, TreeCheck, spec_of
+
+# The two Task 3.1 test demos were deleted from plan/plan-3/ in 4e91c8f. These are copies restored from 4e91c8f^,
+# unchanged, so the template is still filled with the same data and checked the same way.
+TEST_DECISION = "test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/01-test-decision-tree.html"
+TEST_BEHAVIOR = "test/fixtures/plan-3/restored/plan/plan-3/task-1-demos/02-test-behavior-tree.html"
 
 CONTROL = ("sequence", "fallback", "parallel", "repeat")
 

@@ -9,6 +9,20 @@ import unittest
 from test.helpers.base import path, read
 from test.plan_32 import CHECKER, LAYER_TEMPLATE, LAYERS, MAP_TEMPLATE, Plan32Check, snapshot
 
+
+def stdlib_module_names():
+    """sys.stdlib_module_names (Python 3.10+). On an older Python, the same set read from where this Python keeps its
+    standard library: its built-in modules plus the top-level modules of its stdlib and lib-dynload folders, so a
+    package installed in site-packages is still outside it."""
+    if hasattr(sys, "stdlib_module_names"):
+        return set(sys.stdlib_module_names)
+    import pkgutil
+    import sysconfig
+    stdlib = sysconfig.get_paths()["stdlib"]
+    folders = [stdlib, os.path.join(stdlib, "lib-dynload")]
+    return set(sys.builtin_module_names) | {m.name for m in pkgutil.iter_modules(folders)}
+
+
 FIX = "  History is only ever added to: put the old row back and add a new one."
 CANCEL_2H = "test/booking/test_cancel.py::test_cancel_up_to_2_hours_before"
 
@@ -130,7 +144,7 @@ class Checker(Plan32Check):
         names = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
         names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
         self.note(sorted(names))
-        self.assertEqual(sorted(names - set(sys.stdlib_module_names)), [], "imports outside the standard library")
+        self.assertEqual(sorted(names - stdlib_module_names()), [], "imports outside the standard library")
         self.assertTrue(self.require(CHECKER).startswith("#!/usr/bin/env python3\n"))
         self.assertTrue(os.access(path(CHECKER), os.X_OK), "the checker is executable")
 
