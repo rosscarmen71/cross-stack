@@ -72,6 +72,31 @@ NAMED = {
     ".claude/skills/verify-cross-skills/SKILL.md": [r"(?i)verification layer|test|check"],
 }
 
+# Altered for plan 40 (Task 40.1): plan 40's Permissions let this guard allow the old lines that plan/plan-40/task-1.md
+# (Current Delta and How) replaces, and nothing else, so it holds every other line as before. Found by what they say.
+PLAN_40_TASK_1 = {
+    "README.md": [r"^\| An `arena` or `interrogate` agent a Sub-agent starts",           # the "Who does what" row
+                  r"cross-runner-chef/\s+arena and interrogate agents"],                # the folder line
+    "agents/cross-execute-chef/AGENT.md": [r"^\| Parallel entries \|"],                 # adds "its helpers"
+    "agents/cross-runner-chef/AGENT.md": [r"^description: An agent that an Execution Sub-agent starts for one",
+                                          r"^An Execution Sub-agent of one run of `/cross-execute` started you for one"],
+    "agents/cross-execute-sub-chef/AGENT.md": [r"^The only agents you may start are one judge"],
+    "agents/hooks/guard-verification-layer.py": [
+        r"^cross-runner-chef\s+an agent an Execution Sub-agent starts",                 # the docstring's runner lines
+        r"^\s+Same rules as cross-execute-sub-chef\. Claude Code does not apply",
+        r"^\s+an agent's hook to the agents it starts, so these carry their own\.",
+        ("between", r"^def load_file_list\(", r"^def on_file_list\(")],                  # one rule in load_file_list
+    "skills/cross-execute/SKILL.md": [r"^\* \*\*Parallel entries\.\*\*"],
+    "skills/cross-execute/playbooks/handle-task.md": [r"^\* \*\*One agent of your own at a time\.\*\*"],
+    "skills/cross-execute/playbooks/feature.md": [r"^\*\*You own the design\. Plan, review, verify\.\*\*",
+                                                  r"^(<n>|\d+)\. Write the code yourself"],
+    "skills/cross-execute/playbooks/bug-fix.md": [r"^\*\*You own this task\. Plan, review, verify\.\*\*",
+                                                  r"^3\. Plan the fix\."],
+    "skills/cross-execute/playbooks/refactoring.md": [r"^5\. Move in small behavior-preserving steps"],
+}
+for _rel, _rules in PLAN_40_TASK_1.items():
+    NAMED[_rel] = NAMED[_rel] + _rules
+
 
 # Files where the plan inserts numbered steps: a step's number may change, its words may not.
 RENUMBERED = {"skills/cross-execute/playbooks/feature.md", "agents/cross-judge-chef/AGENT.md"}

@@ -97,13 +97,23 @@ def named_lines(rel, lines):
         return (whole(heading_span(lines, r"^Verdict Format$", 2))
                 | item_span(lines, steps, r"^3\. \*\*Pass:\*\*") | item_span(lines, steps, r"^5\. \*\*A Check is flaky"))
     if rel == EXECUTE:
-        return {i for i, l in enumerate(lines) if l.startswith("   * A Check is wrong:")}
+        # Altered for plan 40 (Task 40.1): plan 40's Permissions allow the line plan/plan-40/task-1.md replaces, the
+        # Parallel entries rule of step 3.2 (it adds "its helpers"), and nothing else.
+        return {i for i, l in enumerate(lines) if l.startswith("   * A Check is wrong:")
+                or l.startswith("* **Parallel entries.**")}
     if rel == PLAN_FILES:
         return whole(heading_span(lines, r"^Reading a verdict$", 2))
     if rel == JUDGE_PAGE:
         return set(range(len(lines)))
     if rel == HOOK:
-        return set()
+        # Altered for plan 40 (Task 40.1): plan 40's Permissions allow the lines plan/plan-40/task-1.md replaces, the
+        # docstring's three cross-runner-chef lines and `load_file_list` (one rule added), and nothing else.
+        runner = {i for i, l in enumerate(lines) if re.match(r"^cross-runner-chef\s+an agent an Execution Sub-agent "
+                                                             r"starts", l)}
+        runner |= {i + k for i in runner for k in (1, 2)}
+        start = next(i for i, l in enumerate(lines) if l.startswith("def load_file_list("))
+        end = next(i for i, l in enumerate(lines) if l.startswith("def on_file_list("))
+        return runner | set(range(start, end))
     raise AssertionError("no named lines for %s" % rel)
 
 

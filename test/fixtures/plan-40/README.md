@@ -6,3 +6,8 @@
 * `old-layer.sha256`: the sha256 and path of every committed file under `test/` (the old Checks, their helpers,
   fixtures and Coverage Maps) outside the Road Map's file scopes at `7c112aa`, compiled `.pyc` files and
   `test/evidence/` left out (526 files). The guard for "No other old Check may be loosened" compares with it.
+* `hook/` (Task 40.1): the samples the hook Checks of `test/plan_40/test_task_1_helpers.py` build a scratch project
+  from: `old-layout/` and `one-set/` hold a `verification-layer-paths.txt` with the layer at `test/` (a `command:`
+  that the `builder-tests:` command starts with, so only plan 35's allowance lets it run); `file-list.txt` is the file
+  list of the Task's worktree `cross-plan-7-task-1` (`reports/`, `builder-tests/`, as the Task spec's Examples say);
+  `own-file-list.txt` is the file list of the helper worktree `cross-plan-7-task-1-h2`, which keeps its own.

@@ -62,6 +62,18 @@ NAMED = {
     "README.md": [PR_WORDS],
 }
 
+# Altered for plan 40 (Task 40.1): plan 40's Permissions let this guard allow the old lines that plan/plan-40/task-1.md
+# (Current Delta and How) replaces, and nothing else, so it holds every other line as before. Found by what they say.
+PLAN_40_TASK_1 = {
+    "README.md": [r"^\| An `arena` or `interrogate` agent a Sub-agent starts",           # the "Who does what" row
+                  r"cross-runner-chef/\s+arena and interrogate agents",                 # the folder line
+                  r"^- Claude Code does not apply a sub-agent's hook"],                 # the Status line
+    "agents/cross-execute-chef/AGENT.md": [r"^\| Parallel entries \|"],                 # adds "its helpers"
+    "skills/cross-execute/SKILL.md": [r"^\* \*\*Parallel entries\.\*\*"],               # step 3.2 adds "its helpers"
+}
+for _rel, _rules in PLAN_40_TASK_1.items():
+    NAMED[_rel] = NAMED[_rel] + _rules
+
 # Files where the plan may insert numbered steps: a step's number may change, its words may not.
 RENUMBERED = {"skills/cross-execute/playbooks/handle-task.md", "skills/cross-execute/playbooks/shipping.md"}
 
