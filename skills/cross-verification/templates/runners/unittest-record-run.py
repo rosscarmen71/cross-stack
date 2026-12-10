@@ -8,6 +8,7 @@ the project root is its parent. It runs exactly what `python3 -m unittest discov
 unittest's own output, and then writes <evidence folder>/run-record.json and a copy in <evidence folder>/runs/,
 in the format of cross-verification's templates/run-record.md. It only listens to results: no Check runs
 differently because of it. Exit 0 when unittest would exit 0, else 1.
+RUN_RECORD_PATH=<file> in the environment writes the record there only, for a caller that reads it.
 Python 3.9 standard library only.
 """
 
@@ -378,7 +379,7 @@ def main():
     changed, digest = fingerprint() if commit else ([], "")
     rows = map_rows()
     evidence = evidence_folder()
-    record_path = evidence / "run-record.json"
+    record_path = Path(os.environ["RUN_RECORD_PATH"]) if os.environ.get("RUN_RECORD_PATH") else evidence / "run-record.json"
     previous = json.loads(record_path.read_text(encoding="utf-8")) if record_path.is_file() else {}
 
     tests = list(flatten(unittest.TestLoader().discover(START.name, top_level_dir=".")))
@@ -411,11 +412,12 @@ def main():
               "started": started, "finished": now(), "whole_run": whole_run,
               "command": "python3 " + " ".join(sys.argv), "checks": checks}
 
-    ignore(evidence)
     text = json.dumps(record, indent=2, ensure_ascii=False) + "\n"
     write_atomic(record_path, text)
-    stamp = started_at.strftime("%Y%m%d-%H%M%S") + ("-" + commit[:7] if commit else "")
-    write_atomic(evidence / "runs" / (stamp + ".json"), text)
+    if not os.environ.get("RUN_RECORD_PATH"):
+        ignore(evidence)
+        stamp = started_at.strftime("%Y%m%d-%H%M%S") + ("-" + commit[:7] if commit else "")
+        write_atomic(evidence / "runs" / (stamp + ".json"), text)
     print("Run Record: %s" % os.path.relpath(str(record_path), str(ROOT)))
     return 0 if ok else 1
 
