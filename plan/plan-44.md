@@ -1,6 +1,6 @@
 # Plan: Old bugs and tests that can't be trusted
 
-**id:** 44  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 44  ·  **Date:** 2026-12-09  ·  **Status:** queued
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -203,6 +203,7 @@ Line numbers are from today's text. Plans 32, 34, 35, 36, 38, 40 and 42 change s
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-10: queued until plans 34 and 42 are done in main.
 
 
 
