@@ -1,6 +1,6 @@
 # Plan: Helpers and honest checking
 
-**id:** 40  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**id:** 40  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -189,3 +189,9 @@ Line numbers are from today's text. Plans 34, 35 and 36 change some of the same 
 > Note: the `road map` field has one row per `Task`. `File scope` lists the exact files the `Task` may create, change or delete, each relative to the project root, and is the only place a `Task`'s file scope is recorded. `Parallel` is `yes` when the `Task` may run at the same time as every `Task` it does not wait for.
 
 ### Road map evolution
+- 2026-12-10: Built on branch `worktree-plan-40` in `.claude/worktrees/plan-40`, stacked on `stack/base-36` (7c112aa, plans 34 to 36 on top of main), because plans 34 to 36 are not in main yet. That branch is the Plan Branch; Task worktrees go under this worktree's `.cross-worktrees/`. The Execution Agent was itself a sub-agent, so its builders and Verification Handlers had no Agent tool: the Execution Agent starts every judge and reviewer itself, builders skip their own verification points and helpers, and Task merges and the one PR are done by the Execution Agent. No Task PRs were opened: the user asked for one PR for the plan.
+- 2026-12-10: The Verification Layer for the plan's own items is b0c7802 (Must-have 8 guard, old-Checks guard, the words-entry Check), with `.gitattributes` created in 444cf9a. A fresh reviewer found the Must-have 8 guard excused same-text lines anywhere in a file; a Verification Handler made it hold named lines by position (72da317), approved by a second reviewer. Practice runs 1 to 3, the two-judge scoring, Must-have 9 and the demos' live run are `uncovered`: they need a live signed-in Claude session in a separate test home, so they are `needs-human`.
+- 2026-12-10: Whole suite before the build, at 7c112aa: 70 failed, 925 passed, 50 skipped (66 in plan 3, 1 in plan 2, 2 in plan 34, 1 in plan 35).
+- 2026-12-10: C1 done at 39a45da after two reviewer rounds: 37 Checks for Task 40.1, and old Checks of plans 34, 35 and 36 altered to allow its lines. Round 1 rejected the change to plan 35's guard (a block excused by text) and found four weak Checks; round 2 approved both changed guards and closed every point. Known limits left from round 2: rule 11's Check does not require "A check" as the subject, the three-kinds guard accepts backticked `explore`, `Claude` and `General-Purpose`, and item 5's Check accepts "one lookup helpers".
+- 2026-12-10: Task 40.1 built and merged into the Plan Branch at 8484ae3. V1 passed after 2 of 3 fix attempts: (1) the Rules bullet, step 3 items 4 and 5 and the architecture row rewritten in the plan's words (titles with the period inside the bold, `<task branch>`/`<task worktree>`, rules 4, 8, 10 and 11); (2) the too-big sentence in rule 4's order and item 5 titled `**A big search**:`. The judge's four breaks were all caught. The agents drawing is under `Needs your eye`.
+- 2026-12-10: Choices made in 40.1: the two Checks the V1 judge said went beyond the Sub-plan (item 5's title, rule 11's sentences in step 3) were treated as problems in the code, since each asks for something within the plan; rule 11's sentences are in both the Rules and step 3 item 4; `bug-fix.md` and `refactoring.md` name `principle-use-helpers-on-purpose` in brackets, as the plan's How asks; `cross-execute-sub-chef` keeps plan 36's "including the PR Review".
