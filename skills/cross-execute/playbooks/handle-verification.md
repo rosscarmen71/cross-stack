@@ -35,9 +35,11 @@ The judge replies with exactly this:
 - **Baseline:** <the verdict file used, or baseline.md>
 - **Checks:** <one line each: name · Baseline or Target · pass, fail or excused (`excused` only for a run-scoped guard of a finished plan, judge step 5)>
 - **Builder Tests:** <command> · <n> passed, <n> failed · <n> new, <n> fail without the work
-- **Failures:** <one block each: Check · requirement · owning Task · `expected: unfinished work`, `problem`, `moved code` (with the old and new location), `flaky Check` (with what makes it unreliable) or `fooled Check` (with the break it still passed) · what the Check observed · the cause the judge found, with file and line>
+- **Failures:** <one block each: Check, or `beyond the Checks` · requirement · owning Task · `expected: unfinished work`, `problem`, `moved code` (with the old and new location), `flaky Check` (with what makes it unreliable), `fooled Check` (with the break it still passed), `cheat` or `fails at its job` (each with the command that shows it) · what the Check observed · the cause the judge found, with file and line>
 - **Breaks:** <one line each: Non-negotiable · the break tried · its folder under `<evidence folder>/breaks/` · the Checks that failed on it, or "none">
 - **Checks that contradict the plan:** <each, with the plan text it contradicts, or "none">
+- **Beyond the Checks:** <one line each: what was tried · the command · what happened · "new" when no earlier verdict tried it, or "skipped: <reason>">
+- **Suspicions:** <one plain-words line each, with its file, or "none">
 - **Needs your eye:** <one line each: Check · item · picture path · demo path, or "none">
 - **Tests in plain words:**
   - **Tested:** <one line per Target Check, in plain words: what a person would see>
