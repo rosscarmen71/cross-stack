@@ -227,7 +227,8 @@ def proof_runs_named(old_root, home_rel, files, collected_files):
         paths += [split_id(i, files)[0] or module_path(i)
                   for i in re.findall(r"(?<![\w./-])(%s(?:\.\w+)+)" % re.escape(home_rel.replace("/", ".")), text)]
         for path in dict.fromkeys(paths):
-            if path not in files or path in collected_files or not plan_of_path(path):
+            if (path not in files or path in collected_files or not plan_of_path(path)
+                    or Path(path).name == "__init__.py"):
                 continue
             names = test_names((old_root / path).read_text(encoding="utf-8"))
             items = [("%s.%s" % (path_module(path), n), path, n) for n in names] or [(path, path, "")]
