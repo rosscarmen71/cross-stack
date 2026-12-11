@@ -1,6 +1,6 @@
 # Plan: One PR for each map
 
-**id:** 45  ·  **Date:** 2026-12-09  ·  **Status:** queued
+**id:** 45  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -215,6 +215,7 @@ A `/cross-map` chat that ends with words or records the user said yes to adds th
 
 ### Road map evolution
 - 2026-12-10: queued until plans 36, 38 and 43 are done in main.
+- 2026-12-10: built without the Verification Layer or judges, at the user's request; verification to follow.
 
 
 
