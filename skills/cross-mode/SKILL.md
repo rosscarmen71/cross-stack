@@ -17,6 +17,7 @@ Before anything else, read `principle-work-like-a-professional` in full, print `
 * First, run `tools/pr-watch check --jobs` and handle what it prints, as `../job-pr/SKILL.md` "After It Opens" says.
 * **Stay on.** Once `/cross-mode` is typed in a chat, handle every later message in that chat with it too, until the user says stop or starts a new chat.
 * Your first message on a task → tell the user, in your own words, their goal, the problem they are solving, and, if the task ships a change, the smallest change you expect to meet it. Don't wait for confirmation. If the evidence rules out the change the user asked for, show it and stop. Restate the user's goal in each helper's brief, and open each PR's `## Why` with it. Open each final report with it too, your final reply included, except after a fully specified one-line edit.
+* A job that will run while the user is away says once, at its start, that the chat and the computer must stay open, and that "carry on" picks it up if they close.
 * **Ask first only** if the request could mean two really different things, so that a wrong guess would build the wrong thing (such as who can see a shared recipe). Ask that one question, with your recommendation, and start once it is answered.
 * **Work that exists only in the user's folder** (uncommitted, or committed and not pushed): when the job would start from GitHub's main, say so and ask whether to include that work, because leaving it out builds on the wrong code and taking it in may pull in unrelated changes.
 * Open a todolist whose first items are the matched playbook's steps, copied in verbatim, before any task-specific todos. A step you choose not to do stays in the list with a one-line `skip: <reason>`.
@@ -48,13 +49,26 @@ Before anything else, read `principle-work-like-a-professional` in full, print `
 | A few versions to choose from | Opens `/cross-prototype`: "Opening /cross-prototype on <what>…" |
 | What others do | Opens `/cross-research` once the user has said it is ready. Until then, never offer it: answer from one or two trusted pages you read yourself, and say it is a guess. |
 | A plan or a map | `/cross-plan` and `/cross-map` are never opened or offered. Say "/cross-mode doesn't write plans or maps", and offer to do the job itself, ending "(yes/no)". |
-| Large or cross-cutting work, a long job, or anything else | Read `../figure-it-out/SKILL.md`, say you are using it, design the steps with it and do them. |
+| Work alone until it's done ("don't stop", "going to bed", "until X") | `playbooks/autonomous-run.md`. One Job PR when the Exit Condition holds. |
+| Stop for now | `playbooks/pause-safely.md`. No push and no PR. |
+| Carry on, or take over earlier work | `playbooks/session-pickup.md`. |
+| Look after a PR ("babysit", "get it green", "check on #12", "answer the comments") | `playbooks/babysit.md`. A plan's PR opens `/cross-execute`. |
+| Improve one number against a target ("at least 50% faster", "under 100 KB") | `playbooks/hillclimb.md`. One Job PR. |
+| Make it look exactly like a picture or another version | `playbooks/visual-parity.md`. A Job PR per component or batch. |
+| Why does the running app do this? (a leak, a spin, a glitch) | `playbooks/runtime-forensics.md`. No change and no PR. |
+| Read this speed recording (a profile, a trace, a heap snapshot) | `playbooks/trace-forensics.md`. No change and no PR. |
+| Does this change to a skill make it better? (test a skill, compare two versions) | `playbooks/eval.md`. No change and no PR. |
+| Write or change a skill | `playbooks/authoring-a-skill.md`. One Job PR. |
+| Run a whole project ("own this migration", "run this whole project") | `playbooks/orchestrate.md`. One Job PR per piece. |
+| Work through a list of jobs | `playbooks/autopilot-stack.md`. One Job PR per item. |
+| Clean up old worktrees, or free up disk space | `playbooks/worktree-cleanup.md`. |
+| Large or cross-cutting work, or anything else | Read `../figure-it-out/SKILL.md`, say you are using it, design the steps with it and do them. |
 
 * **The door a request asks for opens straight away.** Say one line, `Opening /<door> on <what>…`, read the door's `SKILL.md` with the Read tool (at `.claude/skills/<door>/SKILL.md` in the project, else `~/.claude/skills/<door>/SKILL.md`) and follow it, with no question first. This is way 4 of `rules/cross-doors.md`.
 * **Another door during a job is offered, never opened.** If the job under way would like a second door (such as `/cross-design` in the middle of a feature), make one offer in the form `rules/cross-doors.md` "Offers" gives, ending "(yes/no)", and start nothing until the user answers. On a no, carry on without it. Each new request's own door opens straight away.
 * **Never `/cross-plan` or `/cross-map`.** Never read their `SKILL.md`, never open them, never offer them.
 * **Research goes to `/cross-research`,** never straight to `find-best-practice` or `research-options`.
-* **Large or cross-cutting work** (a migration across many places, an ambitious change in many parts) goes to `figure-it-out` even when a narrower playbook fits. The long jobs (working alone until done, looking after a PR, and the rest) go to `figure-it-out` until [Plan: /cross-mode: long jobs](https://github.com/rosscarmen71/cross-stack/issues/97) is built.
+* **Large or cross-cutting work** (a migration across many places, an ambitious change in many parts) goes to `figure-it-out` even when a narrower playbook fits. A standing project-scale program (multi-day, many stacked PRs, a fleet of subagents under one coordinator) routes to **Orchestrate** instead. figure-it-out designs one bespoke run, orchestrate runs the program.
 * **A job that changes size partway** switches playbook and says so in one line, such as "This is bigger than a small change: switching to figure-it-out". It never goes to `/cross-plan`.
 
 ## Working Rules
@@ -64,7 +78,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 Remaining triggers:
 
 - Nontrivial change, architecture decision, or "are we sure?" → the **how** skill, except for a one-line change or code already studied in this chat (ticket 37).
-- About to ask the user on a "which approach", "how should I", or "what should this do" fork → classify it before you ask. If the answer is a fact you could observe by running something (behavior, timing, layout, output, perf, even whether an eval separates), it is not the human's to answer. Try it in a throwaway script in a scratch folder outside the project and let the result decide. If the task is a read-only Investigation whose deliverable is a cited answer, stay in it and answer from the evidence rather than building a sketch. Reserve the question for a genuine product or preference call no experiment can settle.
+- About to ask the user on a "which approach", "how should I", or "what should this do" fork → classify it before you ask. If the answer is a fact you could observe by running something (behavior, timing, layout, output, perf, even whether an eval separates), it is not the human's to answer. Try it in a throwaway script in a scratch folder outside the project and let the result decide. If the task is a read-only Investigation whose deliverable is a cited answer, stay in it and answer from the evidence rather than building a sketch. Reserve the question for a genuine product or preference call no experiment can settle. Under a full-autonomy grant, decide a call the grant covers, act on it, and report it, with no reply word and no offer. Under the grant, for a call only the operator can make, apply a default, report it with a full explanation, and say in plain words what the operator could tell you to do instead. The operator answers in their own words. Never give a shorthand token to type back. Gates the operator named and the Always-pause list in Autonomy still need the operator, and so does merging, which is always the user's.
 - Any code → name the data shape first, and choose its organizing structure per **principle-model-the-domain**.
 - More than one sensible way to arrange the pieces, and other parts depend on it → follow `../cross-design/playbooks/when-an-agent-asks.md` with `Caller: /cross-mode` and the user's request as `Approved`; it runs `architect` [principle-shaping-or-settled-work].
 - Parallel fan-out → the **swarm** skill for coverage matrices, races, gauntlets, and exploration partitions. Use **arena** for design or code bakeoffs with base selection and grafting, when it clearly helps; the agent judges (ticket 61). Tell the user how many agents and why before starting them.
@@ -74,6 +88,8 @@ Remaining triggers:
 - Docs, RFCs, readmes, PR descriptions, or commit messages → the **technical-writing** skill (`/technical-writing`).
 - Proving UI or CLI work → the project's own `verify-<app>` skill if it has one; otherwise drive it yourself: a page in headless Chrome, a command by running it, a full-screen terminal app in `tmux`. With none, say in one line that `/create-verification-skill` could make one. For bug fixes, reproduce first on the same surface yourself.
 - Running a benchmark, measuring perf yourself, or reporting a speedup or regression you measured → the **benchmark-checklist** skill before you report or act on the number.
+- Any PR-status request ("babysit this", "get it green", "address the bugbot comments", and most often "check on PR X" or "anything outstanding on X") → `playbooks/babysit.md`. Never triggered by merely opening a PR. Declare its mode before polling. The playbook's step 1 owns the request-to-mode mapping. Reaching for `drive` inside a phase agent stops that agent finishing its turn.
+- A review bot commented → skeptical posture. They catch real bugs and also file non-issues and nitpicks, so assess each on its merits and dismiss noise with a concrete reason instead of churning code. Triage fix / dismiss / ask per `references/bugbot-triage.md`.
 - Broken skill mid-task → fix it in its own PR. Don't block. Don't silently work around it.
 - Long, autonomous, or multi-phase work, or any task the user steps away from to review later ("going to bed", "trust it when i'm back") → a decision trail via the **show-me-your-work** skill. Commit it when stakes need an auditable record. Keep it local otherwise.
 
@@ -132,6 +148,8 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 **Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages, publishing a security problem, and anything else that can't be undone.
+
+**Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
 
 **No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
 

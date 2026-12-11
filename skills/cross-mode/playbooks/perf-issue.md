@@ -20,6 +20,6 @@
 5. Put the measurement in `## What you'll see`: one number before and after, with its unit, measured the same way.
 6. Follow `playbooks/opening-a-pr.md`.
 
-Sustained improvement of one number is a long job: `figure-it-out` until [Plan: /cross-mode: long jobs](https://github.com/rosscarmen71/cross-stack/issues/97) is built.
+For sustained improvement against a metric rather than a one-off fix, use the Hillclimb playbook (`playbooks/hillclimb.md`).
 
 **Reply:** baseline number, post-fix number, delta, artifact path.

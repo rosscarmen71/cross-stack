@@ -108,6 +108,7 @@ Read this section when your brief says "check a /cross-mode job" (`principle-mak
 3. **Look for cheating**, with the eight signs of step 9, and prove each by running something.
 4. **Run `git diff --diff-filter=MDR --name-only <base>...<branch>`.** Any existing test changed or deleted is a `send back`, unless a Check Review verdict `approved` for it is in the Job Branch's scratch folder and is older than your check.
 5. **Reply** with `ok` or `send back`, with the command and output that prove each finding, and one line under `Notes` for each suspicion you could not prove. Edit nothing.
+6. **Name the commit your verdict covers.** A later push needs a new verdict.
 
 ## Reviewing A PR
 

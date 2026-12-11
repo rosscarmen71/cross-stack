@@ -9,6 +9,9 @@
     pr-watch wait 7                check every 60 seconds, and end on the first check that finds an event
     pr-watch wait 7 --every 30     the same, every 30 seconds (at least 15)
     pr-watch ... --json            the events as a JSON list
+    pr-watch check --pr 21         one line for PR 21: `#21 ready`
+    pr-watch check --pr 30 --pr 31 one line for each PR of a stack, bottom to top
+    pr-watch wait --pr 30 --pr 31  the same, checked every 60 seconds until a verdict differs from the one printed
 
 Run it anywhere inside a project. A plan's PRs are those whose head branch is `cross/plan-<id>` or starts with
 `cross/plan-<id>-`, except its Pictures Branch `cross/plan-<id>-pictures`. An event is handled once its id
@@ -23,6 +26,18 @@ Opens".
 
 Exit codes. check: 0 nothing new, 1 events printed, 2 GitHub could not be read. wait: 0 events printed,
 2 GitHub could not be read, 3 nothing left to watch.
+
+With `--pr <number>` (given once per PR, bottom to top for a stack) it prints no events. It prints one line per
+PR, `#<n> <verdict> <reason>`, from the PR's state on GitHub. The verdicts: `ready` (checks green, GitHub says
+mergeable, no unresolved review thread, no change requested), `waiting` (checks running, a review requested, or
+a merge queue holding it, reason `merge-queue`), `blocked` (a failing check, a conflict, an unresolved thread or
+a change requested, named in the reason), `advance` (a lower PR of the stack merged, so this one is now the
+frontier: `now the frontier`; a blocked or closed frontier keeps its own verdict), `complete` (every PR of a
+stack of two or more is merged; it replaces the top PR's `merged`), `merged` and `closed`. A PR GitHub does not
+know prints `#<n> not found`. Exit codes with `--pr`, for all the PRs together. check: 2 a PR was not found or
+GitHub could not be read, else 1 if any PR is `blocked` or `closed`, else 3 if any is `waiting`, else 0. wait:
+the same without the 3. `wait` prints the first pass and ends at once unless every PR is `waiting`. Then it
+prints again, and ends, when any PR's verdict differs from the one last printed.
 
 It only reads, through `gh` and `git ls-remote`: it never writes a file, never fetches and never changes a
 git ref. Python 3 standard library only.
@@ -315,6 +330,103 @@ def main_moved(project, pr, log, job=False):
     return [Event("main:%d:%s" % (pr["number"], sha) if job else "main:" + sha, "main moved", pr["number"], pr["headRefName"], base, "", "", pr.get("url") or "", "")]
 
 
+CHECK_FAILED = {"FAILURE", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
+CHECK_DONE = {"SUCCESS", "NEUTRAL", "SKIPPED"}
+THREADS_QUERY = ("query($url: URI!) { resource(url: $url) { ... on PullRequest { isInMergeQueue "
+                 "reviewThreads(first: 100) { nodes { isResolved } } } } }")
+
+
+def stack_verdict(project, number):
+    """(verdict, reason) of one PR from what GitHub says now. `not found` if GitHub has no such PR."""
+    try:
+        view = parse_json(run(["gh", "pr", "view", str(number), "--json",
+                               "number,url,state,isDraft,mergeable,mergeStateStatus,reviewDecision,reviewRequests,"
+                               "statusCheckRollup"], project))
+    except Unreadable as reason:
+        if re.search(r"Could not resolve to a PullRequest|no pull requests? found|not found", str(reason), re.I):
+            return "not found", ""
+        raise
+    if view.get("state") == "MERGED":
+        return "merged", ""
+    if view.get("state") == "CLOSED":
+        return "closed", ""
+    asked = parse_json(run(["gh", "api", "graphql", "-f", "query=" + THREADS_QUERY, "-f", "url=" + view["url"]],
+                           project))
+    found = ((asked.get("data") or {}).get("resource")) or {}
+    threads = sum(1 for t in (found.get("reviewThreads") or {}).get("nodes") or [] if not t.get("isResolved"))
+    failing, running = [], False
+    for check in view.get("statusCheckRollup") or []:
+        name = check.get("name") or check.get("context") or "check"
+        outcome = (check.get("conclusion") or check.get("state") or "").upper()
+        if outcome in CHECK_FAILED:
+            failing.append(name)
+        elif outcome not in CHECK_DONE:
+            running = True
+    blocked = ["failing check: " + name for name in failing]
+    if view.get("mergeable") == "CONFLICTING" or view.get("mergeStateStatus") == "DIRTY":
+        blocked.append("conflict")
+    if view.get("reviewDecision") == "CHANGES_REQUESTED":
+        blocked.append("change requested")
+    if threads:
+        blocked.append("unresolved review thread" + ("s" if threads > 1 else ""))
+    if blocked:
+        return "blocked", "; ".join(blocked)
+    if found.get("isInMergeQueue"):
+        return "waiting", "merge-queue"
+    if running:
+        return "waiting", "checks running"
+    if view.get("isDraft"):
+        return "waiting", "draft"
+    if view.get("reviewDecision") == "REVIEW_REQUIRED" or view.get("reviewRequests"):
+        return "waiting", "review requested"
+    if view.get("mergeable") != "MERGEABLE":
+        return "waiting", "mergeable not known yet"
+    return "ready", ""
+
+
+def stack_verdicts(project, numbers):
+    """[(pr, verdict, reason)] for the PRs given, bottom to top, with `advance` and `complete` worked out."""
+    found = [(n,) + stack_verdict(project, n) for n in numbers]
+    if len(found) > 1 and all(v == "merged" for _, v, _ in found):
+        found[-1] = (found[-1][0], "complete", "every PR is merged")
+        return found
+    for i in range(1, len(found)):
+        if found[i - 1][1] == "merged" and found[i][1] in ("ready", "waiting"):
+            found[i] = (found[i][0], "advance", "now the frontier")
+    return found
+
+
+def stack_exit(found, waiting_exit):
+    verdicts = {v for _, v, _ in found}
+    if "not found" in verdicts:
+        return 2
+    if verdicts & {"blocked", "closed"}:
+        return 1
+    return waiting_exit if "waiting" in verdicts else 0
+
+
+def show_stack(found, as_json):
+    if as_json:
+        print(json.dumps([{"pr": n, "verdict": v, "reason": r} for n, v, r in found], indent=1, ensure_ascii=False))
+    else:
+        for n, v, r in found:
+            print("#%d %s%s" % (n, v, " " + r if r else ""))
+
+
+def watch_stack(project, numbers, wait, seconds, as_json):
+    found = stack_verdicts(project, numbers)
+    show_stack(found, as_json)
+    if not wait:
+        return stack_exit(found, 3)
+    while all(v == "waiting" for _, v, _ in found):
+        time.sleep(seconds)
+        latest = stack_verdicts(project, numbers)
+        if [v for _, v, _ in latest] != [v for _, v, _ in found]:
+            show_stack(latest, as_json)
+            return stack_exit(latest, 0)
+    return stack_exit(found, 0)
+
+
 def show(events, as_json):
     if as_json:
         print(json.dumps([asdict(e) for e in events], indent=1, ensure_ascii=False))
@@ -345,11 +457,13 @@ def main(argv=None):
     which.add_argument("plan", nargs="?", type=plan_number, help="the plan's number, such as 7")
     which.add_argument("--all", action="store_true", help="every plan with a Plan Branch on origin or a log, and every Job PR")
     which.add_argument("--jobs", action="store_true", help="every Job PR (head branch cross/job-...)")
+    which.add_argument("--pr", type=int, action="append", help="a PR's number, once per PR, bottom to top; prints a verdict per PR")
     one.add_argument("--json", action="store_true")
     two = sub.add_parser("wait", help="check until something happens")
     wait_for = two.add_mutually_exclusive_group(required=True)
     wait_for.add_argument("plan", nargs="?", type=plan_number, help="the plan's number, such as 7")
     wait_for.add_argument("--jobs", action="store_true", help="every Job PR (head branch cross/job-...)")
+    wait_for.add_argument("--pr", type=int, action="append", help="a PR's number, once per PR, bottom to top; prints a verdict per PR")
     two.add_argument("--every", type=every, default=60, help="seconds between checks, at least 15")
     two.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -357,6 +471,8 @@ def main(argv=None):
     project = find_project(Path.cwd().resolve())
     try:
         can_read(project)
+        if args.pr:
+            return watch_stack(project, args.pr, args.command == "wait", getattr(args, "every", 60), args.json)
         everything = getattr(args, "all", False)
         jobs = everything or getattr(args, "jobs", False)
         plans = every_plan(project) if everything else ([] if getattr(args, "jobs", False) else [args.plan])

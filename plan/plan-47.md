@@ -1,6 +1,6 @@
 # Plan: /cross-mode: long jobs
 
-**id:** 47  ·  **Date:** 2026-12-09  ·  **Status:** queued
+**id:** 47  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -203,6 +203,7 @@ Typed with a long job, `/cross-mode` sends it where `## Where Each Request Goes`
 
 ### Road map evolution
 - 2026-12-10: queued until plans 37, 38, 43 and 46 are done in main.
+- 2026-12-10: built without the Verification Layer or judges, at the user's request; verification to follow.
 
 
 
