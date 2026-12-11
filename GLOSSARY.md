@@ -386,7 +386,7 @@ The index of one effort that has too much undecided for one chat: its `Destinati
 _Avoid_: road map (that is a plan's `Road Map`), board, backlog
 
 **Ticket**:
-One question on a `Map`, sized to be settled in one chat. It is a grill, prototype, research, plan or `Errand` ticket.
+One question on a `Map`, sized to be settled in one chat. It is a grill, prototype, research, plan, survey or `Errand` ticket. Nothing ever waits for a survey ticket.
 _Avoid_: task (that is a `Task` of a plan), issue, story
 
 **Destination**:
