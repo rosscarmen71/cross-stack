@@ -121,6 +121,7 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
 │   ├── show-layer                  terminal command: all your tests on one page
 │   ├── show-plan                   terminal command: a plan, its Sub-plans and all demos on one page
 │   ├── show-prototype              terminal command: list saved prototypes and open one
+│   ├── new-survey                  terminal command: make a new blank survey and open it, ready to edit
 │   ├── pr-watch                    what happened to a run's pull requests on GitHub, for /cross-execute
 │   ├── plan-waits                  which plans a plan waits for, and which share its files
 │   └── run-questions               the questions a run has written for you and not yet shown
@@ -261,6 +262,41 @@ show-prototype todo-list-look    # open one
 
 **[See the guide: `docs/show-prototype.md`](docs/show-prototype.md)**
 
+### `new-survey`: start a new blank survey
+
+Makes a new blank survey, `survey/<yyyy-mm-dd>-<name>.html`, and opens it in your browser, ready to edit. Everything you type is saved into that file at once. There is no Save button. It needs only Python 3 and a browser.
+
+**When to use it:** to write a survey yourself, without Claude.
+
+**How to use it:** set it up once, from the root of this repo, then open a new terminal. In zsh:
+
+```sh
+echo "alias new-survey='$PWD/tools/new-survey'" >> ~/.zshrc
+```
+
+In bash, write to `~/.bashrc` instead:
+
+```sh
+echo "alias new-survey='$PWD/tools/new-survey'" >> ~/.bashrc
+```
+
+In Windows PowerShell:
+
+```powershell
+Add-Content $PROFILE "function new-survey { python '$PWD\tools\new-survey' @args }"
+```
+
+Then, in any folder:
+
+```sh
+new-survey login    # make survey/2026-12-11-login.html and open it
+new-survey          # ask for a name first
+```
+
+In a git project, the survey goes in `survey/` in the project's top folder, even from a subfolder. Anywhere else, it goes in `survey/` in the current folder.
+
+**[See the guide: `docs/new-survey.md`](docs/new-survey.md)**
+
 ### `show-layer`: see all your tests on one page
 
 Draws a project's tests as one page: what needs you on top, then a map of the parts, then a table of what is tested in each part, down to a card for one thing. Each thing shows ✓ Works, ✗ Broken, ? Don't know (with the reason) or ◉ Needs your eye. It reads the last run's results and never runs a test. Saying "show me my tests" in any chat opens the same page.
@@ -305,6 +341,7 @@ docs/
 ├── plan-files.md           every file the stack writes in your project, and who reads it
 ├── show-plan.md            see a whole plan and its demos on one page, from your terminal
 ├── show-prototype.md       list saved prototypes and open one, from your terminal
+├── new-survey.md           make a new blank survey and open it, from your terminal
 ├── architecture.md         the skills, the agents and who may touch what
 ├── task-life-cycle.md      what happens to one Task, from Sub-plan to merge
 ├── judge-decision.md       what each Judge verdict leads to, and when a run stops for you
@@ -323,6 +360,7 @@ docs/
 | What are all these files in `plan/`? | [`plan-files.md`](docs/plan-files.md) |
 | How do I look through a plan and its demos? | [`show-plan.md`](docs/show-plan.md) |
 | How do I look at a saved prototype again? | [`show-prototype.md`](docs/show-prototype.md) |
+| How do I start a new survey by myself? | [`new-survey.md`](docs/new-survey.md) |
 | How do the pieces fit together? | [`architecture.md`](docs/architecture.md) |
 | What does an agent do with one Task? | [`task-life-cycle.md`](docs/task-life-cycle.md) |
 | What happens when a Check fails? | [`judge-decision.md`](docs/judge-decision.md) |
