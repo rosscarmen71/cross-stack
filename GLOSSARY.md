@@ -421,6 +421,10 @@ _Avoid_: trigger, hook
 A skill that runs only when the user types its slash command, such as `why` or `reflect`. Agents may mention it but never start it, not even as a step of another skill.
 _Avoid_: manual skill, `Door` (that can also open on a yes to an offer)
 
+**Survey**:
+The questions written to send to people for their views. It is never the filled-in replies that come back.
+_Avoid_: questionnaire, form
+
 ## Relationships
 
 Which work is merged where:
