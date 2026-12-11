@@ -21,8 +21,12 @@ It runs in four steps, in this order: pick, mesh, adapt, edit.
 
 ```
 You:    combine gym prices and login, for gym members about logging in to the gym app
-Claude: gym prices: [x] Opening (it already speaks to members)  [ ] Q2 Price (about cost, not logging in)
-        login:      [x] Q2 Passkeys (the decision you're making)  [ ] Q3 Remember me (not asked for)
+Claude: gym prices: [x] Opening (it already speaks to members)
+                    [x] Q1 How you get into the gym app (it is about logging in)
+                    [ ] Q2 Price (about cost, not logging in)
+        login:      [x] Q1 How you log in now (the heart of the purpose)
+                    [x] Q2 Passkeys (the decision you're making)
+                    [ ] Q3 Remember me (not asked for)
         Change the ticks, or name parts yourself.
 You:    take login Q3 too
 Claude: Login Q1 and gym Q1 both ask how you log in today. Merge them into
