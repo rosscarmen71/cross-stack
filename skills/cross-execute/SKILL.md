@@ -121,7 +121,7 @@ STEPS:
    * The words entry: if the plan has a `## New Words And Decisions` section, or a How bullet starting `New words, waiting in this plan`, one unlabeled entry that writes its glossary entries into `GLOSSARY.md` and its decision records into `docs/adr/`, on the Plan Branch. Its file list is `GLOSSARY.md` and `docs/adr/`. The final verification waits for it, and its commit is `docs(<plan id>): new words and decisions`. It opens no PR of its own: the Plan PR shows its words and records. A plan with neither gets no words entry.
      It numbers each record after the highest number in `docs/adr/` of the branch the run started from, freshly fetched (`git fetch`), and of every other Plan Branch on the remote, whether or not its Plan PR is open yet. List them with `git ls-remote --heads origin 'cross/plan-*'`, keep only `cross/plan-<id>` with nothing after the id (no `-task`, `-fix`, `-p`, `-e` or `-pictures`), and read each one's `docs/adr/` with `git ls-tree`. Without a remote, the branch the run started from and the local Plan Branches count. A number that clashes later is moved by `./playbooks/merge.md`, "Record Numbers".
    * For every entry that edits code and is not a Task, work out which files it will edit. They are its file list. Like a Task, it is carried out on its own branch and ends with its own verification of the whole layer, run `with` it. An entry that edits no code, such as shipping, has neither.
-   * Never an entry that changes the Verification Layer, other than a `checks` entry. A change to the layer only happens inside a Task (`playbooks/handle-task.md`) or after the user decides a Check is wrong (step 3.2).
+   * Never an entry that changes the Verification Layer, other than a `checks` entry and the repair of a bad Check that is an old problem (`./playbooks/old-problems.md`). A change to the layer only happens inside a Task (`playbooks/handle-task.md`) or after the user decides a Check is wrong (step 3.2).
 6. **Label the entries.** Go through the finished list and give each entry the one label that fits, or none:
    * `task`: one Task of the Road Map.
    * `checks`: writes the Checks of one Task, on that Task's branch, just before it. Its `covers` is `Checks of Task <task id>`, and its `files` is empty.
@@ -198,6 +198,7 @@ STEPS, for the Execution Agent:
    * An event on a PR of the run, from the PR Watcher: follow `playbooks/pr-events.md`, "A Change Is Asked For" for a comment, a review or a push by someone else, and "Main Moves While The Plan PR Waits" when the branch the run started from moved.
    * A Task's PR, with `Mode` set to `Hands-on`: its record says "review the PR at <link>". Look at each such PR (`gh pr view <link> --json state`). If the user merged it, follow "After The User Merges Task PRs" in `./playbooks/handle-verification.md`. If the user left comments on it, or asked the run to merge it, spawn a fresh Execution Sub-agent with `./playbooks/handle-task.md` step 7, the PR link and the Task's paths, and mark the entry `running`.
    * The user switched `Mode`: hold the new value from then on. Switching to `Hands-off` also merges, for the user, every Task PR that waits and has no change request still open: for each, spawn a fresh Execution Sub-agent with `./playbooks/handle-task.md` step 7.3, the PR link and the Task's paths, and mark the entry `running`. Switching to `Hands-on` leaves merged PRs as they are.
+   * An `only you` record about an old problem: start a fresh judge for that Check only, on the Plan Branch's tip, as `./playbooks/old-problems.md`, "Can't run, needed", says.
    * The user fixed it themselves: start a fresh judge for the entry (`handle-verification.md`).
    * A Check is wrong: start a fresh Verification Handler (`cross-verification-chef`) with the user's answer, the Check named in the verdict and the plan paths. It changes only that Check. Have its change reviewed by a fresh `cross-judge-chef` before the judge runs, as `./playbooks/handle-verification.md` step 5 says (`principle-maker-never-has-the-last-word`). Then start a fresh judge for the entry.
    * An old bug's fix PR closed without merging, or a fix the user said no to: its record is the `your choice` question of `./playbooks/old-problems.md`, "Old bug, needed". Act on the answer as "Guidance for the work" says.
@@ -231,7 +232,7 @@ When a clash with older behavior has no way to keep both (`older behavior`), the
 A `## Needs human` record has this form:
 
 ```md
-### Q<k> · T2 · Task 7.2 · <dead end | can't be done | major change | can't be undone | older behavior | your choice>
+### Q<k> · T2 · Task 7.2 · <dead end | can't be done | major change | can't be undone | older behavior | your choice | only you>
 - **Actionable Item:** <the item that is stuck, or "none" for a verification entry>
 - **Failed requirement:** <the `final verification` item, or "none">
 - **What the judge observed:** <from the last verdict, or "none">
@@ -305,6 +306,7 @@ Every unlabeled entry is carried out by a fresh Execution Sub-agent (`cross-exec
   It also holds the path to `plan/plan-<id>/prs/`, where every Task's description is saved, so it can write the tour. Save the Plan PR's description it reports as `plan/plan-<id>/prs/<plan id>.md`, and its `pr-review.md` as `plan/plan-<id>/verdicts/pr-<plan id>.md`, copied with `cp -p`.
 * **A guard:** the sub-agent runs `./playbooks/guard.md`, on a branch `cross/plan-<id>-guard-<n>`. Its brief also holds the two mistake lines, their fix commits and the branch the run started from.
 * **Any other git action:** the sub-agent runs the git playbook that fits it.
+* **A Check repair:** run `./playbooks/handle-task.md` exactly as for a `task` entry, with one Actionable Item that changes the Verification Layer: the verdict's old-problem block. Its builder never sees the Check. What happens after is in `./playbooks/old-problems.md`, "Bad Check, needed" and "Bad Check, not needed".
 * **An old bug:** run `./playbooks/handle-task.md` exactly as for a `task` entry, with the verdict's old-problem block as the sub-agent's instructions and `./playbooks/bug-fix.md` as its playbook. It opens its own PR as `./playbooks/old-problems.md` says.
 * **Anything else**, such as a code change that belongs to no Task: run `./playbooks/handle-task.md` exactly as for a `task` entry, with the entry's `covers` text as the sub-agent's instructions in place of a Sub-plan, and its branch named `cross/plan-<id>-e<n>`.
 
@@ -318,5 +320,5 @@ Read the leaf skill in full whenever you apply one. Each entry says when it appl
 * **`principle-sequence-verifiable-units`**: steps 3.1 and 3.2. Each entry of work ends in a state its verification can check before anything that waits for it starts.
 * **`principle-guard-the-context-window`**: step 3.2. The Execution Agent hands every long piece of work to a fresh agent and keeps only its report.
 * **`principle-separate-before-serializing-shared-state`**: step 3.2. One branch and one worktree per entry of work, and one writer for the shared files.
-* **`principle-never-weaken-a-check`**: steps 2 and 3.2. A failing Check is fixed in the code, never in the Check. Only a Verification Handler changes a Check: when the user decided it is wrong, or, without asking, to point it at code that moved (`moved code` in a verdict) or to make an unreliable Check reliable (`flaky Check`), changing nothing it asserts.
+* **`principle-never-weaken-a-check`**: steps 2 and 3.2. A failing Check is fixed in the code, never in the Check. Only a Verification Handler changes a Check: when the user decided it is wrong, or, without asking, to point it at code that moved (`moved code` in a verdict) or to make an unreliable Check reliable (`flaky Check`), changing nothing it asserts. A bad Check that is an old problem is repaired the same way, in its own entry, and never switched off (`./playbooks/old-problems.md`).
 * **`principle-never-block-on-the-human`**: step 3.2. An entry that needs the user never stops the entries that do not depend on it.

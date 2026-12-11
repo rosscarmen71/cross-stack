@@ -65,3 +65,58 @@ Plan 7, Waiting list, doesn't need this part: nothing in it uses photos.
 ## Found
 2026-12-09, while building plan 7, on commit 4f2a91c.
 ````
+
+## Example: a bad test
+
+Title: `Bad test: the receipts page loads`. Body:
+
+````md
+## What's broken
+The test of the receipts page passes one time and fails the next, with nothing changed.
+
+## How to see it
+```
+$ npm test -- receipts     (on 4f2a91c, twice)
+✓ the receipts page loads
+✗ the receipts page loads: timed out after 1000 ms
+```
+
+## Cause
+The test waits a fixed second for the page, instead of waiting for it to finish loading.
+
+## Checks that catch it
+- the receipts page loads
+
+## Why it wasn't fixed now
+Plan 7, Waiting list, doesn't need this part: nothing in it touches receipts. One repair and one redo were tried. Both only made the test wait longer, which would let a slow page pass, so a second agent did not approve either.
+
+## Found
+2026-12-09, while building plan 7, on commit 4f2a91c.
+````
+
+## Example: a test that can't run
+
+Title: `Test can't run: prices come from the supplier`. Body:
+
+````md
+## What's broken
+The test of supplier prices can't start: the project reads the supplier's address from a setting that no longer exists.
+
+## How to see it
+```
+$ npm test -- supplier     (on 4f2a91c)
+✗ prices come from the supplier: SUPPLIER_URL is not set
+```
+
+## Cause
+Not proven.
+
+## Checks that catch it
+- prices come from the supplier
+
+## Why it wasn't fixed now
+Plan 7, Waiting list, doesn't need this part: nothing in it uses supplier prices. For the test to run, the project must name the supplier's test address in its settings again.
+
+## Found
+2026-12-09, while building plan 7, on commit 4f2a91c.
+````

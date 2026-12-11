@@ -11,8 +11,8 @@ One question decides what happens to it: **does the plan need that part?** A par
 | What went wrong | The plan needs that part | It doesn't |
 |---|---|---|
 | The project already had a bug (`old bug`) | Fixed now, without asking, in its own entry and its own PR, before the Tasks that need it | Not fixed. One ticket, and the user is told when it is made |
-| The Check itself is bad (`bad Check`) | The plan waits for it | Not checked |
-| Something outside stops the Check (`can't run`) | The plan waits for it | Not checked |
+| The Check itself is bad (`bad Check`) | Repaired by a Verification Handler and confirmed by a Check Review, with no limit. No message | One repair and one redo. If neither is approved: a ticket, and Not checked |
+| Something outside stops the Check (`can't run`) | The user is asked right away (`only you`). The plan waits; the rest keeps building | Not checked. When only the user can sort it out, they are told right away what they could do |
 | Still not passing at the end | The plan isn't finished. No Plan PR | It doesn't hold the plan up. The Plan PR says first what wasn't checked, and why |
 
 ## Steps
@@ -52,6 +52,8 @@ An old problem found at a Task's own verification, at a verification point insid
 
 ### What Happens To Each
 
+**Never switched off.** No Check is deleted, skipped, marked as expected to fail, loosened or left out of a run to get a build through. A Check changes only through a repair that a Check Review approved, and the builder never repairs one. (`principle-never-weaken-a-check`)
+
 #### Old bug, needed: fixed now, without asking, apart from the Tasks
 
 1. **Its own entry.** Add one unlabeled code entry `E<n>` to the queue, covering `old bug O<n>: <the bug in plain words>`, with `files` from the cause's files, its own `with` verification, and `run by` `sub-agent`. Its branch is `cross/plan-<id>-e<n>`, made from the Plan Branch, named as every unlabeled entry's branch is. Put its id in the `waits-for` of every `task` entry that needs that part, and of the ship entry. Every other entry starts as usual. In the log its last two fields are `fix E<n> · open`. (`principle-fix-root-causes`)
@@ -63,10 +65,30 @@ An old problem found at a Task's own verification, at a verification point insid
 
 It is not fixed in this run. It gets one ticket ("Tickets"), the user is told with a `news` record, and it is listed as Not checked ("Finishing"). In the log its last two fields are `ticket <link> · ticket made`.
 
-#### Until a kind has its own way
+#### Bad Check, needed: repaired without asking
 
-* **`needed: no`:** nothing is fixed or repaired in this run. Its last two fields are `not checked · not checked`, and it is listed as Not checked ("Finishing").
-* **`needed: yes`:** write a `needs-human` record of kind `your choice` under `## Needs human` in the queue file (`SKILL.md` step 3.2), with the next `Q<k>`: what is broken, the judge's proof, that the plan needs it and why, and a recommendation. Its last two fields are `asked Q<k> · open`, and `answered` once the user answers. Put the record in the ship entry's `waits-for`, so no Plan PR opens before the answer. Every entry that does not need that part keeps building. (`principle-never-block-on-the-human`)
+1. **Its own entry.** Add one unlabeled code entry `E<n>` covering `repair Check O<n>: <what makes it unreliable>`, with an empty `files`, its own `with` verification, and `run by` `sub-agent`, on its branch `cross/plan-<id>-e<n>`. Put its id in the `waits-for` of every `task` entry that needs that part, and of the ship entry. In the log its last two fields are `repair E<n> · open`.
+2. **Its builder never touches the Check.** Its one Actionable Item, the verdict's old-problem block, changes the Verification Layer, so the builder starts a fresh Verification Handler (`./handle-task.md` step 4.1), which changes only what makes the Check unreliable. Plan 34's Check Review confirms that the Check still demands the same thing. A rejected repair is undone and redone by a fresh Verification Handler, each as one Tried line. There is no limit. (`principle-never-weaken-a-check`, `principle-maker-never-has-the-last-word`)
+3. **Its own verification** runs the repaired Check twice. The entry opens no PR and merges into the Plan Branch as any unlabeled code entry does. The user gets no message: the log says `repaired`, and the Plan PR lists it ("Finishing").
+4. **At a Dead End** the builder reports `needs-human` of kind `dead end`, and the plan waits for the answer.
+
+#### Bad Check, not needed: one repair, then a ticket
+
+The same entry, but no other entry waits for it except the final verification. Its builder starts one Verification Handler and, only if the Check Review rejects its repair, one redo. If no repair is approved, or the repaired Check still changes its result over two runs, the entry ends `done` with every repair commit undone and reports `repair not approved`. Then the Check gets a ticket `Bad test: …` ("Tickets"), whose `## Why it wasn't fixed now` names the repairs tried and why they were not approved, the user is told with a `news` record, and it is listed as Not checked. In the log its last two fields are `ticket <link> · ticket made`, or `repair E<n> · repaired` when a repair was approved. (`principle-never-weaken-a-check`)
+
+#### A Check of something the project no longer has
+
+When the judge says `cannot be repaired: <what is gone>` and the plan's What Changes From Before does not list that removal, no repair is tried, because a repair must demand the same thing. If the part is needed, write a `needs-human` record of kind `dead end` at once, with the judge's proof, and put it in the ship entry's `waits-for`; the log says `asked Q<k> · open`. If not, it gets one ticket `Bad test: …` for the cause, listing every Check it breaks, and is Not checked. (`principle-never-weaken-a-check`)
+
+#### Can't run, needed: asked right away
+
+Write a `needs-human` record of kind `only you` ("Telling The User"), saying what stops the Check, what only the user can do, such as "sign in to Google Calendar in the test browser", and that the plan waits for it. Put it in the ship entry's `waits-for`, and in the `waits-for` of every `task` entry that needs that part. Everything else keeps building. When nobody can sort it out now, such as an outside service that is down, the same record asks whether to wait or what to do instead. In the log its last two fields are `asked Q<k> · open`. (`principle-never-block-on-the-human`)
+
+After the answer, start a fresh judge for that Check only, on the Plan Branch's tip. If it passes, the log says `answered`. If it still can't run, write a new `only you` record.
+
+#### Can't run, not needed: Not checked
+
+It is listed as Not checked, and the plan does not wait. When only the user can sort it out, write a `news` record that says what they could do; the log says `told Q<k> · not checked`. With nothing the user can do, such as an outside server that is down, there is no record. It gets a ticket `Test can't run: …` only when something in the project must change for the Check to run, and then its `## Why it wasn't fixed now` says what must change. A Check that can't run because something of the layer is missing, such as a fixture never committed, is a `bad Check`, not `can't run`.
 
 ### Tickets
 
@@ -81,8 +103,9 @@ It is not fixed in this run. It gets one ticket ("Tickets"), the user is told wi
 
 The user hears right away, through the records under `## Needs human` in the queue file, which the main agent shows as soon as `tools/run-questions` prints them, while everything else keeps building (`SKILL.md` step 1.4). (`principle-never-block-on-the-human`)
 
-* A `needs-human` record of kind `your choice` (a refused fix) or `dead end` waits for an answer.
-* A `news` record needs no answer and stops nothing. Write one as soon as an old bug's fix PR is open, and as soon as a ticket is made or found already open.
+* A `needs-human` record of kind `only you` ("Can't run, needed"), `dead end` ("Bad Check, needed" and "A Check of something the project no longer has") or `your choice` (a refused fix) waits for an answer.
+* A `news` record needs no answer and stops nothing. Write one as soon as an old bug's fix PR is open, as soon as a ticket is made or found already open, and for a Check the plan doesn't need that only the user can get running.
+* A repaired Check gets no record: only the Check was bad.
 
 Both share the `Q<k>` numbering, so each is shown once. A `news` record never gets an `Answer` line, and nothing waits for it. It has this form:
 
@@ -92,6 +115,20 @@ Both share the `Q<k>` numbering, so each is shown once. A `news` record never ge
 - **Link:** <the PR, the ticket, or the local ticket file>
 - **What you could do:** <one line, or "nothing">
 - **What it needs from the user:** nothing
+```
+
+An `only you` record has the fields of `SKILL.md` step 3.2's record, with `What only you can do: <one thing>` in place of `What was tried`, and `Does the plan wait: yes, because <why the plan needs it>`:
+
+```md
+### Q<k> · O<n> · only you
+- **Actionable Item:** none
+- **Failed requirement:** <the item the plan needs it for>
+- **What the judge observed:** <what stops the Check>
+- **What only you can do:** <one thing, such as "sign in to Google Calendar in the test browser">
+- **Why it is stuck:** <why nobody but the user can sort it out>
+- **Does the plan wait:** yes, because <why the plan needs it>
+- **What it needs from the user:** <"done" once it is sorted out, or whether to wait or what to do instead>
+- **Recommendation:** <the pick a top professional would make, and why>
 ```
 
 In the log, a `news` record about a ticket leaves the ticket in the last-but-one field; one about a fix PR leaves `fix E<n>` there.
@@ -109,3 +146,4 @@ In the log, a `news` record about a ticket leaves the ticket in the last-but-one
    For an old bug without a remote, the ticket link is the local file `plan/plan-<id>/tickets/O<n>.md`. These lines, in the order of `old-problems.md`, are the first lines of the Plan PR's `## Bad news` (`./shipping.md`), the first thing after the goal in the run's report (`SKILL.md` step 4.4), followed there by every line of `old-problems.md`, and, when a Task's own verification passed with one, lines of that Task PR's `## Bad news`, after any `Major change made without you:` line.
 4. **An old bug fixed:** one line in the Plan PR's `## The tour`, after the Tasks: `Fixed on the way: <the bug, in plain words>, because <the Task> needed it · <PR link>`.
 5. **Tickets:** one line each in the Plan PR's `## Not included`: `Old <bug | test problem>, not fixed because the plan doesn't need it: <ticket link>`.
+6. **Only the Check was bad: no message.** Each repaired Check is one line in the Plan PR's `## Checked together`: `Repaired: <what it checks, in plain words>. It was unreliable because <why>; a second agent confirmed it still checks the same thing.`

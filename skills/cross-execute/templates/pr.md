@@ -191,7 +191,7 @@ One last PR, from the Plan Branch `cross/plan-<id>` into the branch the run star
 | `## Why` | The plan's goal in one line |
 | `## The tour` | One picture per Task, each with its Task PR link and one line of what it gave. After the Tasks, one `Fixed on the way: <the bug, in plain words>, because <the Task> needed it · <PR link>` line per old bug fixed (`../playbooks/old-problems.md`, "Finishing") |
 | `## Try all of it` | The exact steps to see the whole plan working |
-| `## Checked together` | The final verification's result and its `Tests in plain words`, and under it the final verdict's `Layer Snapshot` block, word for word |
+| `## Checked together` | The final verification's result and its `Tests in plain words`, then one `Repaired: <what it checks, in plain words>. It was unreliable because <why>; a second agent confirmed it still checks the same thing.` line per Check repaired in the run (`../playbooks/old-problems.md`, "Finishing"), and under it the final verdict's `Layer Snapshot` block, word for word |
 | `## Changed since you approved` | Every fix, renumbering or change after a Task PR was approved, left out when there is none |
 | `## New words and decisions` | Each glossary entry with its meaning, and each decision record with its number and one line |
 | `## Risk` | Whether it is easy to undo, and what could break |
