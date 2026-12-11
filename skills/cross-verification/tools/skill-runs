@@ -2,10 +2,19 @@
 """Run a skill on one request in a sealed test home, judge the result on its Quality List, and show it.
 
     skill-runs run   <skill folder> --kind <normal|hard|hold-back> [--break <name>] [--fresh]
+                     [--case <file>] [--as <name>] [--out <folder>] [--model <opus|sonnet|haiku>]
     skill-runs judge <skill folder> --kind <kind>
     skill-runs check <skill folder> --lines <n,...> [--break <name> --kind <kind>]   exit 0, 1 or 3 (needs-human)
     skill-runs page  <skill folder> [--yes <needs-human.md>]
     skill-runs lint  <skill folder>
+
+run's options, all optional (none given means run behaves as before):
+  --case   read the case from this file (templates/skill-case.md layout) instead of <kind>/case.md in the skill's
+           verification home; --kind is then optional, and without it --out is required
+  --as     name the two temporary folders <name> (the sample project's) and <name>-home inside a fresh temporary
+           parent; <name> is ^[a-z][a-z0-9-]{1,30}$ and holds none of the words the skill must not see (exit 2)
+  --out    write the Saved Result in this folder, never in the verification home, and never read one back from it
+  --model  run the skill on this model instead of the case's (the Stand-in User stays on sonnet)
 
 A Saved Result is reused until its fingerprint changes, and its verdicts until it or the Quality List changes.
 A run or judge that cannot really happen fails with its reason and exit 1, never a skip.
@@ -54,6 +63,9 @@ JUDGES = (("judge-1", "opus"), ("judge-2", "sonnet"))
 JUDGE_SECONDS = 15 * 60
 ANSWERS = ("pass", "fail", "can't tell", "n/a")
 CLAUDE_ID = re.compile(r"\bclaude-[a-z0-9]+(?:[-.][a-z0-9]+)+(?:\[[a-z0-9]+\])?", re.I)
+MODELS = ("opus", "sonnet", "haiku")
+BLIND_WORDS = ("eval", "test", "judge", "experiment", "rubric", "score", "compare", "benchmark", "candidate", "arena")
+NAME_SHAPE = re.compile(r"^[a-z][a-z0-9-]{1,30}$")
 MODEL_WORD = re.compile(r"\b(?:opus|sonnet|haiku)(?:[ -]?\d+(?:[.-]\d+)*)?\b", re.I)
 
 
@@ -324,8 +336,8 @@ def number(text: Optional[str], default, kind=int):
         return default
 
 
-def read_case(where: Where, kind: str) -> Case:
-    path = where.folder / kind / "case.md"
+def read_case(where: Where, kind: str, given: Optional[Path] = None) -> Case:
+    path = given or where.folder / kind / "case.md"
     if not path.is_file():
         raise Fail(f"{kind}: no case at {path}")
     part = sections(path.read_text())
@@ -358,7 +370,10 @@ def skill_source(where: Where, case: Case) -> Optional[Path]:
 
 
 def key_of(where: Where, path: Path) -> str:
-    return str(path.relative_to(where.repo if inside(path, where.repo) else where.stack))
+    for root in (where.repo, where.stack):
+        if inside(path, root):
+            return str(path.relative_to(root))
+    return str(path)
 
 
 def disk_of(where: Where, case: Case, key: str) -> Path:
@@ -489,10 +504,18 @@ def asks(text: str) -> bool:
 class Sealed:
     """One run: a stack copy and test home in one temporary folder, the sample project copy in another."""
 
-    def __init__(self, where: Where, case: Case, out: Path):
+    def __init__(self, where: Where, case: Case, out: Path, name: Optional[str] = None):
         self.where, self.case, self.out = where, case, out
-        self.outer = Path(tempfile.mkdtemp(prefix="cs-")).resolve()
-        self.inner = Path(tempfile.mkdtemp(prefix="cs-")).resolve()
+        if name:
+            parent = Path(tempfile.mkdtemp(prefix="cs-")).resolve()
+            self.outer, self.inner = parent / f"{name}-home", parent / name
+            self.outer.mkdir()
+            self.inner.mkdir()
+            self.parent: Optional[Path] = parent
+        else:
+            self.parent = None
+            self.outer = Path(tempfile.mkdtemp(prefix="cs-")).resolve()
+            self.inner = Path(tempfile.mkdtemp(prefix="cs-")).resolve()
         self.stack = self.outer / "stack"
         self.home = self.outer / "home"
         self.project = self.inner / "project"
@@ -509,7 +532,7 @@ class Sealed:
             folder.mkdir(parents=True)
 
     def remove(self) -> None:
-        shutil.rmtree(self.outer, ignore_errors=True)
+        shutil.rmtree(self.parent or self.outer, ignore_errors=True)
         shutil.rmtree(self.inner, ignore_errors=True)
 
     def env(self) -> dict:
@@ -779,7 +802,7 @@ def stage() -> str:
     return os.environ.get("SKILL_RUNS_STAGE") or "built"
 
 
-def sealed_run(where: Where, case: Case, out: Path, staging: Path) -> dict:
+def sealed_run(where: Where, case: Case, out: Path, staging: Path, name: Optional[str] = None) -> dict:
     if not token():
         raise Fail(f"{case.kind}: {LOGIN_FIX}")
     path = os.environ.get("PATH", "")
@@ -787,7 +810,7 @@ def sealed_run(where: Where, case: Case, out: Path, staging: Path) -> dict:
         raise Fail(f"{case.kind}: {NO_SANDBOX}")
     if case.seed and load_json(where.saved(case.seed) / "run.json").get("status") != "finished":
         raise Fail(f"{case.kind}: no Saved Result of {case.seed} to seed from")
-    run = Sealed(where, case, out)
+    run = Sealed(where, case, out, name)
     try:
         run.build_stack()
         version = run.doctor()
@@ -812,8 +835,8 @@ def lock(where: Where):
         yield
 
 
-def current(where: Where, case: Case, source: Path) -> Tuple[str, Dict[str, str], dict]:
-    saved = load_json(where.saved(case.kind) / "run.json")
+def current(where: Where, case: Case, source: Path, out: Optional[Path] = None) -> Tuple[str, Dict[str, str], dict]:
+    saved = load_json((out or where.saved(case.kind)) / "run.json")
     files = fingerprint_files(where, case, source, saved.get("read_files") or [])
     return fingerprint(files, case.model), files, saved
 
@@ -833,17 +856,20 @@ def replace_saved(out: Path, staging: Path) -> None:
 
 
 def run_or_reuse(where: Where, case: Case, source: Path, brk: Optional[str] = None,
-                 fresh: bool = False) -> Tuple[str, bool]:
+                 fresh: bool = False, out_dir: Optional[Path] = None, name: Optional[str] = None) -> Tuple[str, bool]:
     fp, files, saved = current(where, case, source)
-    out = where.saved(case.kind, brk)
-    complete = all((out / name).is_file() for name in SAVED_FILES)
-    if not brk and not fresh and complete and saved.get("status") == "finished" and saved.get("fingerprint") == fp:
+    out = out_dir or where.saved(case.kind, brk)
+    if out_dir:
+        saved = {}
+        out_dir.parent.mkdir(parents=True, exist_ok=True)
+    complete = all((out / n).is_file() for n in SAVED_FILES)
+    if not brk and not fresh and not out_dir and complete and saved.get("status") == "finished" and saved.get("fingerprint") == fp:
         return f"reused {case.kind} · fingerprint {fp[:12]} still matches (0 runs)", False
     changed = what_changed(saved, files, case.model) if saved.get("fingerprint") else []
     staging = out.parent / f".{out.name}.new"
     shutil.rmtree(staging, ignore_errors=True)
     try:
-        info = sealed_run(where, case, out, staging)
+        info = sealed_run(where, case, out, staging, name)
         files = fingerprint_files(where, case, source, info["read_files"])
         new_fp = fingerprint(files, case.model)
         write_json(staging / "run.json", {
@@ -865,10 +891,13 @@ def run_or_reuse(where: Where, case: Case, source: Path, brk: Optional[str] = No
     return line, True
 
 
-def prepare(folder_arg: str, kind: str) -> Tuple[Where, Case, Path]:
+def prepare(folder_arg: str, kind: str, case_file: Optional[Path] = None,
+            model: Optional[str] = None) -> Tuple[Where, Case, Path]:
     refuse_research(Path(folder_arg).resolve().name)
     where = locate(folder_arg)
-    case = read_case(where, kind)
+    case = read_case(where, kind, case_file)
+    if model:
+        case.model = model
     source = skill_source(where, case)
     if source is None:
         raise Fail(f"/{where.skill} does not exist yet")
@@ -876,9 +905,10 @@ def prepare(folder_arg: str, kind: str) -> Tuple[Where, Case, Path]:
 
 
 def cmd_run(args) -> int:
-    where, case, source = prepare(args.folder, args.kind)
+    where, case, source = prepare(args.folder, args.kind or "custom", args.case_file, args.model)
+    out = Path(args.out).resolve() if args.out else None
     with lock(where):
-        line, _ = run_or_reuse(where, case, source, args.brk, args.fresh)
+        line, _ = run_or_reuse(where, case, source, args.brk, args.fresh, out, args.name)
     print(line)
     return 0
 
@@ -1491,9 +1521,13 @@ def main(argv: List[str]) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="run or reuse one request")
     run.add_argument("folder")
-    run.add_argument("--kind", required=True, choices=KINDS)
+    run.add_argument("--kind", choices=KINDS)
     run.add_argument("--break", dest="brk")
     run.add_argument("--fresh", action="store_true")
+    run.add_argument("--case", dest="case_file", type=lambda v: Path(v).resolve())
+    run.add_argument("--as", dest="name")
+    run.add_argument("--out")
+    run.add_argument("--model", choices=MODELS)
     judge = commands.add_parser("judge", help="script checks, two judges, decide; reuses verdicts")
     judge.add_argument("folder")
     judge.add_argument("--kind", required=True, choices=KINDS)
@@ -1508,6 +1542,19 @@ def main(argv: List[str]) -> int:
     lint = commands.add_parser("lint", help="check the Quality List's sources and the cases")
     lint.add_argument("folder")
     args = parser.parse_args(argv)
+    if args.command == "run":
+        if not args.kind and not args.case_file:
+            parser.error("run needs --kind or --case")
+        if args.case_file and not args.kind and not args.out:
+            parser.error("--case without --kind needs --out")
+        if args.out and args.brk:
+            parser.error("--out and --break cannot be used together")
+        if args.name:
+            if not NAME_SHAPE.match(args.name):
+                parser.error(f"--as name must match {NAME_SHAPE.pattern}")
+            blind = next((w for w in BLIND_WORDS if w in args.name), None)
+            if blind:
+                parser.error(f"the name holds a word the skill must not see: {blind}")
     try:
         return {"run": cmd_run, "judge": cmd_judge, "check": cmd_check, "page": cmd_page, "lint": cmd_lint}[
             args.command](args)
