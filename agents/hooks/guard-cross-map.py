@@ -13,8 +13,8 @@ Shell commands. Checked on a best-effort basis only, so a determined command can
   - Plain writes to a refused path are refused: redirections, tee, sed -i, rm, touch, git rm, git mv, and the
     destination of cp, mv, install and ln (mv also its sources). Plain `cd` is followed. A path
     with an unexpanded $ or backtick cannot be resolved and is allowed.
-  - git commit only on a branch named research/... or prototype/..., git push only to explicit
-    research/... or prototype/... branches with no force and no delete.
+  - git commit only on a branch named prototype/..., git push only to explicit prototype/...
+    branches with no force and no delete.
   - git merge, rebase, cherry-pick, revert, am, pull, apply, restore, reset and gh pr create, new or
     merge are refused.
   - Everything else is allowed. A command that cannot be tokenised is allowed.
@@ -45,8 +45,8 @@ PUSH_REFUSED_FLAGS = {"--all", "--mirror", "--tags", "--delete", "--force", "--f
 SHELLS = {"bash", "sh", "zsh", "dash"}
 WRAPPERS = {"command", "builtin", "exec", "env", "sudo", "nohup", "time", "!", "{", "}",
             "if", "then", "else", "elif", "do", "while", "until"}
-RESEARCH_BRANCH = re.compile(r"(research|prototype)/.+")
-PUSH_TARGET = re.compile(r"(research|prototype)/[^*?\[\s]+")
+RESEARCH_BRANCH = re.compile(r"prototype/.+")
+PUSH_TARGET = re.compile(r"prototype/[^*?\[\s]+")
 OPERATOR = re.compile(r"[();<>|&]+")
 WRAPPER_VALUE_OPTIONS = {"-u", "-g", "-C", "-U"}
 SYNTAX = {char: chr(0xE000 + i) for i, char in enumerate(";<>|&()")}
@@ -58,7 +58,7 @@ NOT_CODE = (
     "cross-map never writes product code. It may change only maps/, plan/, research/, prototypes/, "
     "GLOSSARY.md, GLOSSARY-MAP.md and docs/adr/. Open a new chat to build."
 )
-GIT_RULE = "cross-map commits only research and prototype files, each to a branch of its own (research/... or prototype/...)."
+GIT_RULE = "cross-map commits only prototype files, to a branch of their own (prototype/...)."
 
 
 def deny(reason):

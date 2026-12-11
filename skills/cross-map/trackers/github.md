@@ -53,6 +53,6 @@ Pass every text with `--body-file -` and a quoted heredoc (`<<'EOF'`), so the sh
 * **`@name`:** put each `@name` in the user's words in code style, as `` `@name` ``, so that nobody gets a notification. Change nothing else.
 * **Longer than one comment:** GitHub takes at most 65,536 characters in a comment or an issue's text. Split a longer message over comments that follow each other, each starting with `Part 1 of 2` and so on, and cut it only between words. The parts put back together must give the whole message, so nothing is lost at the joins. When the ticket is new, put the first part in its text and the rest in comments.
 
-## Files that go on their own branch
+## Prototype files
 
-Link to them as `https://github.com/<owner>/<repo>/tree/<branch>/<path>`. `SKILL.md` says how to make the branch.
+Link to them as `https://github.com/<owner>/<repo>/tree/<branch>/<path>`. `/cross-prototype` makes the branch.

@@ -9,21 +9,19 @@ A decision waits for a fact from outside this project, such as documentation, an
 ## Steps
 
 1. Take the ticket before anything else.
-2. Make its branch, as `SKILL.md` says. Keep its temporary folder until step 4.
-3. Open `../../cross-research/SKILL.md` and follow it. It runs in the background and asks the user nothing. Several research tickets can run at once, each with its own call.
+2. Open `../../cross-research/SKILL.md` and follow it. It runs in the background and asks the user nothing. Several research tickets can run at once, each with its own call.
 
    ```
    Caller: cross-map
    Request: <the ticket's question>
    Context: <the map's destination and the answers this ticket relies on, pasted in>
-   Save: <the temporary folder>/research
    ```
-4. **It succeeds:** commit and push the saved file on its branch. Close the ticket without the user, as step 3.7 of `SKILL.md` says for a settled ticket, then update the rest of the map as step 3.9 says. Do this in a charting chat too.
-5. **It fails:** add notes, tell the user what went wrong, and ask whether to retry. Keep the ticket open and taken until they say yes, so that no other chat starts it again without asking.
+3. **It succeeds:** post the report text, unchanged, in the ticket as a comment headed `## Research findings`, split as `../trackers/github.md` "Longer than one comment" says. In a local map, append it to the ticket file. Close the ticket without the user, as step 3.7 of `SKILL.md` says for a settled ticket, then update the rest of the map as step 3.9 says. Do this in a charting chat too.
+4. **It fails:** add notes, tell the user what went wrong, and ask whether to retry. Keep the ticket open and taken until they say yes, so that no other chat starts it again without asking.
 
 ## Leaves Behind
 
-* **Found:** the facts as the answer, with a link to the file.
+* **Found:** the facts as the answer, with a link to the first `## Research findings` comment.
 * **Failed:** notes with what went wrong.
 
 ## Never
