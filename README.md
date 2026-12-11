@@ -123,6 +123,7 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
 │   ├── show-prototype              terminal command: list saved prototypes and open one
 │   ├── new-survey                  terminal command: make a new blank survey and open it, ready to edit
 │   ├── edit-survey                 terminal command: open a saved survey, ready to edit
+│   ├── read-survey                 terminal command: open a saved survey to read, as the email reads
 │   ├── pr-watch                    what happened to a run's pull requests on GitHub, for /cross-execute
 │   ├── plan-waits                  which plans a plan waits for, and which share its files
 │   └── run-questions               the questions a run has written for you and not yet shown
@@ -333,6 +334,42 @@ It looks in the same `survey/` folder as `new-survey`. A survey made with an old
 
 **[See the guide: `docs/edit-survey.md`](docs/edit-survey.md)**
 
+### `read-survey`: read a survey as the email reads
+
+Opens a saved survey in your browser in read mode: no editing controls, just the email as the people it goes to will read it, with "Copy email text" and "Download all pictures" to send it. The view keeps in step with the file. It never changes a file, and it needs only Python 3 and a browser.
+
+**When to use it:** to see a survey as it will be sent, or to keep a live preview beside an `edit-survey` tab.
+
+**How to use it:** set it up once, from the root of this repo, then open a new terminal. In zsh:
+
+```sh
+echo "alias read-survey='$PWD/tools/read-survey'" >> ~/.zshrc
+```
+
+In bash, write to `~/.bashrc` instead:
+
+```sh
+echo "alias read-survey='$PWD/tools/read-survey'" >> ~/.bashrc
+```
+
+In Windows PowerShell:
+
+```powershell
+Add-Content $PROFILE "function read-survey { python '$PWD\tools\read-survey' @args }"
+```
+
+Then, in any folder of your project:
+
+```sh
+read-survey login                     # open the survey whose file name has "login" in it
+read-survey                           # list every survey, newest first, and pick one
+read-survey ~/Downloads/pricing.html  # open a survey file from anywhere, as it is
+```
+
+It finds surveys the way `edit-survey` does, in the same `survey/` folder.
+
+**[See the guide: `docs/read-survey.md`](docs/read-survey.md)**
+
 ### `show-layer`: see all your tests on one page
 
 Draws a project's tests as one page: what needs you on top, then a map of the parts, then a table of what is tested in each part, down to a card for one thing. Each thing shows ✓ Works, ✗ Broken, ? Don't know (with the reason) or ◉ Needs your eye. It reads the last run's results and never runs a test. Saying "show me my tests" in any chat opens the same page.
@@ -379,6 +416,7 @@ docs/
 ├── show-prototype.md       list saved prototypes and open one, from your terminal
 ├── new-survey.md           make a new blank survey and open it, from your terminal
 ├── edit-survey.md          open a saved survey to go on editing it, from your terminal
+├── read-survey.md          open a saved survey to read, as the email reads, from your terminal
 ├── architecture.md         the skills, the agents and who may touch what
 ├── task-life-cycle.md      what happens to one Task, from Sub-plan to merge
 ├── judge-decision.md       what each Judge verdict leads to, and when a run stops for you
@@ -399,6 +437,7 @@ docs/
 | How do I look at a saved prototype again? | [`show-prototype.md`](docs/show-prototype.md) |
 | How do I start a new survey by myself? | [`new-survey.md`](docs/new-survey.md) |
 | How do I go on editing a survey I have? | [`edit-survey.md`](docs/edit-survey.md) |
+| How do I read a survey as the email it sends? | [`read-survey.md`](docs/read-survey.md) |
 | How do the pieces fit together? | [`architecture.md`](docs/architecture.md) |
 | What does an agent do with one Task? | [`task-life-cycle.md`](docs/task-life-cycle.md) |
 | What happens when a Check fails? | [`judge-decision.md`](docs/judge-decision.md) |
