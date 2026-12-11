@@ -238,16 +238,17 @@ def overview():
     d.n("plan", 1, 0, "step", "/cross-plan\ninterview, demos, Tasks")
     d.n("file", 2, 0, "file", "plan/plan-7.md\na Sub-plan and demos per Task")
     d.n("exec", 3, 0, "step", "/cross-execute")
-    d.n("pr", 4, 0, "you", "One pull request for you to approve")
+    d.n("pr", 4, 0, "you", "One Plan PR that only you merge")
     d.n("b", 0, 1, "step", "Create the Plan Branch")
-    d.n("v", 1, 1, "file", "Write the Checks, which fail at first")
-    d.n("q", 2, 1, "step", "Create the Execution Queue")
-    d.n("t", 3, 1, "step", "Run each Task on its own branch")
-    d.n("j", 4, 1, "judge", "A Judge verifies each, then the plan")
-    d.g(["b", "v", "q", "t", "j"], "One run")
+    d.n("q", 1, 1, "step", "Create the Execution Queue")
+    d.n("v", 2, 1, "file", "Write the Task's Checks, which fail at first")
+    d.n("t", 3, 1, "step", "Build it on its own branch")
+    d.n("j", 4, 1, "judge", "A Judge verifies the Task, then the plan")
+    d.g(["b", "q", "v", "t", "j"], "One run, Task by Task")
     d.e("req", "plan").e("plan", "file").e("file", "exec")
-    d.e("exec", "b", route="vhv", dxa=-20, dxb=20).e("b", "v").e("v", "q").e("q", "t").e("t", "j", both=True)
-    d.e("j", "pr", route="v")
+    d.e("exec", "b", route="vhv", dxa=-20, dxb=20).e("b", "q").e("q", "v").e("v", "t").e("t", "j", both=True)
+    d.e("j", "v", "next Task", route="under", dash=True, off=18)
+    d.e("j", "pr", "Task PRs go into\nthe Plan Branch", route="v")
     return d
 
 
@@ -299,6 +300,8 @@ def plan_steps():
         d.n(k, i, 0, kind, text)
     for a, b in zip(steps, steps[1:]):
         d.e(a[0], b[0])
+    d.n("dz", 3, -1, "muted", "may offer /cross-design", w=108, h=40)
+    d.e("dz", "s3", dash=True)
     d.e("s1", "s1", "revise the demos", route="over", dxa=-14, dxb=14, off=14)
     d.e("s4", "s4", "revise the breakdown", route="over", dxa=-14, dxb=14, off=14)
     d.e("s3", "s1", "an answer changed what you want", route="under", off=16, dxb=12)
@@ -311,7 +314,9 @@ def plan_status():
     d.n("w", 0, 0, "muted", "writing in progress").n("d", 1, 0, "muted", "draft").n("a", 2, 0, "you", "approved")
     d.n("i", 3, 0, "step", "in progress").n("done", 4, 0, "end", "done")
     d.n("p", 3, 1, "stop", "paused").n("x", 1, 1, "muted", "discarded")
+    d.n("qd", 2, 1, "muted", "queued")
     d.e("w", "d").e("d", "a", "approve").e("a", "i", "execute").e("i", "done", "you merge")
+    d.e("a", "qd", "it must wait", dash=True)
     d.e("i", "p", "you stop it / you run it again", both=True)
     d.e("d", "x", "no longer wanted", dash=True)
     return d
@@ -384,11 +389,11 @@ def task_pr():
 def requirement():
     d = Diagram("requirement", cw=158, ch=86, nw=126, nh=52, size=11.5)
     d.n("a", 0, 0, "you", "You say it in the interview").n("b", 1, 0, "you", "It is in a demo you approve")
-    d.n("c", 2, 0, "file", "Listed under Final Verification").n("e", 3, 0, "file", "A Check is written, and fails")
+    d.n("c", 2, 0, "file", "Listed under Final Verification").n("e", 3, 0, "file", "Its Task starts: the Check is written, and fails")
     d.n("f", 4, 0, "file", "Recorded in the Coverage Map")
     d.n("g", 0, 1, "step", "A Sub-agent builds it, never seeing the Check").n("h", 1, 1, "judge", "A Judge runs the Check")
     d.n("i", 2, 1, "end", "The Task merges").n("j", 3, 1, "judge", "The final Judge runs it again")
-    d.n("k", 4, 1, "you", "The pull request shows the result")
+    d.n("k", 4, 1, "you", "The Plan PR shows it; only you merge")
     d.e("a", "b").e("b", "c").e("c", "e").e("e", "f").e("f", "g", route="vhv")
     d.e("g", "h", both=True).e("h", "i", "pass").e("i", "j").e("j", "k")
     return d
@@ -406,37 +411,41 @@ def entry_status():
 
 
 def pick():
-    d = Diagram("pick-a-skill", cw=200, ch=60, nw=160, nh=44, size=11.5)
-    d.n("q1", 0, 0, "judge", "An approved plan?").n("q2", 1, 0, "judge", "Want it built by the stack?")
-    d.n("q3", 2, 0, "judge", "Just thinking: what is unclear?")
-    d.n("x", 0, 1, "cmd", "/cross-execute plan 7", w=176).n("p", 1, 1, "cmd", "/cross-plan")
-    d.n("g1", 3, 0, "cmd", "/grill-what\nwhat I want").n("g2", 3, 1, "cmd", "/grill-how\nhow to build it")
-    d.n("g3", 3, 2, "cmd", "/grill-non-negotiables\nwhat must hold")
-    d.n("n1", 0, 2, "muted", "Only want a plan's Checks written").n("v", 1, 2, "cmd", "/cross-verification")
-    d.n("n2", 0, 3, "muted", "No scripted way to drive the app").n("c", 1, 3, "cmd", "/create-verification-skill", w=196)
-    d.n("q4", 4, 0, "judge", "Need findings with sources?").n("r", 4, 1, "cmd", "/cross-research")
-    d.n("q5", 5, 0, "judge", "Easier to try than to describe?").n("t", 5, 1, "cmd", "/cross-prototype")
-    d.e("q1", "q2", "no").e("q2", "q3", "no").e("q3", "q4", "no", route="over")
-    d.e("q1", "x", "yes", route="vxa").e("q2", "p", "yes").e("q4", "r", "yes")
-    d.e("q4", "q5", "no").e("q5", "t", "yes")
-    d.e("q3", "g1").e("q3", "g2", route="hvh")
-    d.e("q3", "g3", route="hvh")
-    d.e("n1", "v").e("n2", "c")
+    d = Diagram("pick-a-skill", cw=214, ch=70, nw=196, nh=44, size=11.5)
+    d.n("q1", 0, 0, "judge", "Too much undecided for one chat?", h=52, w=190)
+    d.n("q2", 1, 0, "judge", "Already have an approved plan?", h=52, w=190)
+    d.n("q3", 2, 0, "judge", "Want it planned and approved before anything is built?", h=64, w=190)
+    d.n("q4", 3, 0, "judge", "What do you want?", h=52, w=150)
+    d.n("o1", 0, 1.5, "cmd", "/cross-map", w=150)
+    d.n("o2", 1, 1.5, "cmd", "/cross-execute", w=150)
+    d.n("o3", 2, 1.5, "cmd", "/cross-plan", w=150)
+    outs = [("o4", "/find-best-practice\nhow it is usually done"), ("o5", "/research-options\nchoose between ways"),
+            ("o6", "/cross-research\nfind out something else"), ("o7", "/cross-prototype\ntry it to choose"),
+            ("o8", "/cross-design\nhow a system is organized"), ("o9", "/cross-critique\nlist everything wrong"),
+            ("o10", "/cross-verification\nfirst or better tests"),
+            ("o11", "grilling, grill-what,\ngrill-how, grill-non-negotiables\nbe interviewed"),
+            ("o12", "/cross-mode\nany other job")]
+    for i, (k, t) in enumerate(outs):
+        d.n(k, 4, i, "cmd", t, w=214, h=60 if k == "o11" else 48)
+        d.e("q4", k, route="hvh")
+    d.e("q1", "q2", "no").e("q2", "q3", "no").e("q3", "q4", "no")
+    d.e("q1", "o1", "yes", route="v").e("q2", "o2", "yes", route="v").e("q3", "o3", "yes", route="v")
     return d
 
 
 def calls():
     d = Diagram("calls", cw=152, ch=52, nw=138, nh=38, size=11.5)
-    d.n("cp", 0, 1.5, "cmd", "/cross-plan")
-    for i, t in enumerate(["grill-what\nstep 1", "grill-how\nstep 3", "grill-non-negotiables\nstep 3", "grill-how\nsteps 4 and 5"]):
-        d.n(f"a{i}", 1, i, "you", t)
+    d.n("cp", 0, 2, "cmd", "/cross-plan")
+    for i, t in enumerate(["grill-what\nstep 1", "/cross-design\nstep 3, offered", "grill-how\nstep 3", "domain-modeling\nstep 3",
+                           "grill-non-negotiables\nstep 3", "grill-how\nsteps 4 and 5"]):
+        d.n(f"a{i}", 1, i * 0.8, "you", t)
         d.e("cp", f"a{i}", route="hvh")
-    d.n("ce", 2.15, 1.5, "cmd", "/cross-execute")
+    d.n("ce", 2.15, 2, "cmd", "/cross-execute")
     d.n("cv", 3.15, 0.5, "file", "cross-verification\nwrites the Checks")
-    d.n("pb", 3.15, 2.5, "step", "a playbook per\npiece of work")
+    d.n("pb", 3.15, 3.5, "step", "a playbook per\npiece of work")
     d.e("ce", "cv", route="hvh").e("ce", "pb", route="hvh")
-    for i, t in enumerate(["architect\nsketch the shape", "arena\nseveral attempts", "interrogate\ntry to break it", "why\nfind a bug's cause"]):
-        d.n(f"b{i}", 4.15, i, "step", t)
+    for i, t in enumerate(["arena\nseveral attempts", "interrogate\ntry to break it", "/cross-design\na shared choice"]):
+        d.n(f"b{i}", 4.15, 2.6 + i * 0.9, "step", t)
         d.e("pb", f"b{i}", route="hvh")
     return d
 

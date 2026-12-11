@@ -19,16 +19,23 @@ The repo also holds the supporting skills this relies on: interview ("grilling")
 
 ## Overview
 
-![From your request to one pull request: /cross-plan writes the plan, then one run of /cross-execute creates the Plan Branch, writes the Checks, queues and runs the Tasks, and a Judge verifies each](docs/images/overview.svg)
+![From your request to one Plan PR: /cross-plan writes the plan, then one run of /cross-execute creates the Plan Branch, writes each Task's Checks just before it, builds the Tasks, and a Judge verifies each; only you merge the Plan PR](docs/images/overview.svg)
 
-| Stage | You | It produces |
+There are three ways in, as the first three rows below; every other door does one job. [`docs/picking-a-skill.md`](docs/picking-a-skill.md) says which one to type.
+
+| Door | You | It produces |
 |---|---|---|
-| [`/cross-map`](skills/cross-map/SKILL.md), only when too much is undecided for one chat | Type it with a rough idea, then settle one ticket per chat | A **Map** of decision tickets in your issue tracker, usually ending in approved plans, and one PR for each map with its decisions and new words, which only you merge |
-| [`/cross-plan`](skills/cross-plan/SKILL.md) | Answer questions, approve demos, the Task breakdown and the plan | `plan/plan-<id>.md`, plus one **Sub-plan** and its demos for each **Task** (a separately testable unit of work) |
+| [`/cross-mode`](skills/cross-mode/SKILL.md) | Ask for almost any job or question, big or small | An answer, or the job done and proven as PRs that only you merge |
+| [`/cross-plan`](skills/cross-plan/SKILL.md), then [`/cross-execute`](skills/cross-execute/SKILL.md) | Answer questions, approve demos, the Task breakdown and the plan; then choose the settings, answer if an agent gets stuck, merge the Plan PR | `plan/plan-<id>.md`, plus one **Sub-plan** and its demos for each **Task** (a separately testable unit of work); then a **Plan Branch** holding all the work, one pull request per Task, and one last pull request, the **Plan PR**, a tour of the whole plan, which only you merge |
+| [`/cross-map`](skills/cross-map/SKILL.md) | Type it with a rough idea, then settle one ticket per chat | A **Map** of decision tickets in your issue tracker, usually ending in approved plans, and one PR for each map with its decisions and new words, which only you merge |
 | [`/cross-verification`](skills/cross-verification/SKILL.md) | Nothing; `/cross-execute` runs it, or type it in a project for its first or better tests | The **Verification Layer**: one set of Checks grouped by Area, with a **Coverage Map** per Area listing what each Check requires today and its history |
-| [`/cross-execute`](skills/cross-execute/SKILL.md) | Choose the settings, answer if an agent gets stuck, approve the result | A **Plan Branch** holding all the work, one pull request per Task, and one last pull request, the **Plan PR**, a tour of the whole plan |
 | [`/cross-research`](skills/cross-research/SKILL.md) | Answer a few questions; read the findings | The key points in chat, with a link, and the whole report as a drawn **Report Page** that opens by itself; another skill gets the text only. Saved to `research/` on request or with "save that" later, which git skips on this computer |
+| [`/find-best-practice`](skills/find-best-practice/SKILL.md) | Answer a few questions; read the findings | A report of how a thing is usually done, with the camps and a pick, given like `/cross-research`'s |
+| [`/research-options`](skills/research-options/SKILL.md) | Answer a few questions; read the findings | The strongest ways to do one thing and one pick, given like `/cross-research`'s |
 | [`/cross-prototype`](skills/cross-prototype/SKILL.md), when something is easier to try than to describe | Say go to its proposal, try the versions, pick one or none | Your pick and a note of the decision, on a side branch that is never merged |
+| [`/cross-design`](skills/cross-design/SKILL.md) | Talk through a system or architecture question | A design you agree on, as a picture plus a story; no code changes |
+| [`/cross-critique`](skills/cross-critique/SKILL.md) | Point it at some code or a skill | One parent ticket, and one ticket for each proven problem; no code changes |
+| [`grilling`](skills/third-party/matt_pocock/grilling/SKILL.md), [`/grill-what`](skills/grill-what/SKILL.md), [`/grill-how`](skills/grill-how/SKILL.md), [`/grill-non-negotiables`](skills/grill-non-negotiables/SKILL.md) | Answer questions until an idea is pinned down | A list of decisions, directions or must-haves |
 
 ## A walk-through
 
@@ -43,7 +50,7 @@ The request: *"add a week view to the calendar."*
 6. Tasks `7.1` and `7.2` touch different files, so they run side by side, each in its own copy of the project. `7.3` waits for both.
 7. Each Task's agent builds its work in small steps. It writes small Builder Tests of its own as it goes, asks a Judge for a verdict along the way, and fixes what the Judge reports, without ever seeing a Check. The Judge runs both kinds, and sends back a Builder Test that fails, proves nothing or was weakened.
 8. Before a Task merges, it takes in everything merged so far and a Judge runs every Check again. Only a passing Task reaches the Plan Branch.
-9. A final Judge verifies the whole plan, the run opens the Plan PR, and you compare the result with the demos and approve.
+9. A final Judge verifies the whole plan, the run opens the Plan PR, and you compare the result with the demos and merge it when you are happy with it. Merging is your yes.
    That last pull request, the **Plan PR**, is a tour: a picture and a link for each Task's own pull request, which every Task that works opens in every mode, and the plan's new words and decision records, written in by the **Words Entry** just before the final check. A **PR Review**, a fresh Judge, reads every pull request before you do, and the screenshots live on a **Pictures Branch** that is never merged.
 
 ## How a run works
@@ -60,10 +67,11 @@ The request: *"add a week view to the calendar."*
 | **Judge** | [`cross-judge-chef`](agents/cross-judge-chef/AGENT.md) | never | yes | never |
 | **Verification Handler** | [`cross-verification-chef`](agents/cross-verification-chef/AGENT.md) | never | yes | yes, never by weakening one |
 | **Research Agent** | [`cross-research-chef`](agents/cross-research-chef/AGENT.md) | never | never | never |
+| **Mode Helper**: one piece of a `/cross-mode` job | [`cross-mode-chef`](agents/cross-mode-chef/AGENT.md) | yes, only in the Job Branch's worktree | yes, the project's own tests | may add tests, never changes or deletes one |
 
 These limits are enforced by a hook, [`guard-verification-layer.py`](agents/hooks/guard-verification-layer.py), and not only by instructions. It refuses a sub-agent's attempts to open the Verification Layer, to run Checks, or to edit a file outside its Task's file list. It lets the sub-agent write and run its own Builder Tests.
 
-A second hook, [`guard-main.py`](agents/hooks/guard-main.py), stops the Execution Agent, its sub-agents and their `arena` and `interrogate` agents from merging into main: it refuses `gh pr merge` and any push to main, so only you bring a plan into main.
+A second hook, [`guard-main.py`](agents/hooks/guard-main.py), stops the Execution Agent, its sub-agents, their `arena` and `interrogate` agents and the Mode Helpers from merging into main: it refuses `gh pr merge` and any push to main, so only you bring a plan into main.
 
 ### The Execution Queue
 
@@ -95,17 +103,29 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
 │   ├── cross-judge-chef/           Judge
 │   ├── cross-verification-chef/    Verification Handler
 │   ├── cross-research-chef/        Research Agent
+│   ├── cross-mode-chef/            Mode Helper: one piece of a /cross-mode job
+│   ├── comment-sicko/              removes comments that don't earn their place, for no-comments
 │   └── hooks/
 │       ├── guard-verification-layer.py   keeps each agent inside its role
+│       ├── guard-main.py           stops agents from merging or pushing into main
 │       └── guard-cross-map.py      keeps a /cross-map chat from writing product code
+├── builder-tests/                  this repo's Builder Tests, written by builders for their own work
 ├── docs/                           the guides and diagrams, starting at workflow.md
-│   └── adr/                        six decision records: why it works this way
+│   └── adr/                        the decision records: why it works this way (listed below)
+├── plan/                           this repo's own plans, their demos and run records
+├── rules/
+│   └── cross-doors.md              when a door opens, and which skills are doors, parts or reference only
+├── test/                           this repo's Checks, one folder per Area, with a Coverage Map each
 ├── tools/
 │   ├── show-layer                  terminal command: all your tests on one page
-│   ├── pr-watch                    what happened to a run's pull requests on GitHub, for /cross-execute
 │   ├── show-plan                   terminal command: a plan, its Sub-plans and all demos on one page
-│   └── show-prototype              terminal command: list saved prototypes and open one
+│   ├── show-prototype              terminal command: list saved prototypes and open one
+│   ├── pr-watch                    what happened to a run's pull requests on GitHub, for /cross-execute
+│   ├── plan-waits                  which plans a plan waits for, and which share its files
+│   └── run-questions               the questions a run has written for you and not yet shown
 └── skills/
+    ├── cross-mode/                 do almost any job in your in-depth way
+    │   └── playbooks/              one per kind of job, from a bug fix to cleaning up old worktrees
     ├── cross-map/                  find the way through an effort with too much undecided
     │   ├── templates/  trackers/   what a map and a ticket hold, on GitHub or as local files
     │   └── playbooks/              one per kind of ticket
@@ -119,13 +139,18 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
     ├── job-pr/                     the shared rules for a PR without a plan
     ├── cross-research/             answer a Research Request with sourced findings
     │   └── playbooks/              one per Research Scope and per Output Type
+    ├── find-best-practice/  research-options/   the two narrower kinds of research
     ├── cross-prototype/            try small running versions before deciding
     │   ├── templates/  tools/      the page that flips between versions, the note, and saving and deleting
     │   └── playbooks/              one per kind of question
+    ├── cross-design/               decide a system or architecture question
+    ├── cross-critique/             find every problem in code or a skill, one ticket each
+    │   └── playbooks/              code, skills, and the tickets
+    ├── show-tests/                 open the picture of your tests, the Layer View
     ├── grill-*/  domain-modeling/  interview skills, and glossary and ADR upkeep
     ├── principle-*/                working principles the other skills cite
     ├── how/  why/  architect/  arena/  swarm/  ...   adapted from pstack 0.15.36
-    └── third-party/                third-party licences, and the pstack source list and conversion table
+    └── third-party/                Matt Pocock's skills, third-party licences, and the pstack source list and conversion table
 ```
 
 The playbooks of `/cross-execute`:
@@ -184,7 +209,7 @@ A big cross skill, such as `/cross-plan` or `/cross-map`, opens only when you ty
 Run `claude setup-token` once, and export `CLAUDE_CODE_OAUTH_TOKEN` in the shell that starts a build.
 Without it, every Check that runs a skill fails and says so, and is never skipped.
 
-Then, in the project you want to change: `/cross-plan`, and once the plan is approved, `/cross-execute`.
+Then, in the project you want to change, type `/cross-mode` for almost any job, or `/cross-plan` and, once the plan is approved, `/cross-execute`.
 
 ## Tools
 
@@ -255,9 +280,8 @@ show-layer --plan 12  # show only what plan 12 asked for
 
 This is a work in progress.
 
-- `/cross-execute` has not yet been run end to end on a real plan. The hook has been tested with sample calls only.
 - Claude Code does not apply a sub-agent's hook to the agents that sub-agent starts (tested on 2.1.197), so a Sub-agent's helpers, lookups and `arena` and `interrogate` agents are started as `cross-runner-chef`, which carries the hook itself. Agents starting agents three levels deep, the frontmatter hooks and the hook's `agent_type` input were confirmed by the same test.
-- `/cross-map` has not yet been used on a real effort. Its research tickets are switched off until `/cross-research` is ready (the note at the top of [`research.md`](skills/cross-map/playbooks/research.md)). Its hook does not reach agents started from the chat (tested on 2.1.197), so those are held by instructions only.
+- `/cross-map`'s research tickets are switched off until `/cross-research` is ready (the note at the top of [`research.md`](skills/cross-map/playbooks/research.md)). Its hook does not reach agents started from the chat (tested on 2.1.197), so those are held by instructions only.
 - [`merge.md`](skills/cross-execute/playbooks/merge.md) is a first adaptation of pstack's merge-conflict rules and has not been reviewed.
 - The skills adapted from pstack follow pstack 0.15.36. [`ADAPTED.md`](skills/third-party/pstack/ADAPTED.md) lists each one, who can start it, and how it differs from pstack.
 - The third-party skills, from pstack and Matt Pocock, each have one added line that reads `principle-work-like-a-professional` at their start. Nothing else in them changes.
@@ -282,7 +306,8 @@ docs/
 ├── judge-decision.md       what each Judge verdict leads to, and when a run stops for you
 ├── branches.md             the Plan Branch, the Task Branches and how they merge
 ├── execution-settings.md   the settings you choose when a run starts, and their defaults
-├── skill-catalogue.md      every skill in the repo, what it does and where it came from
+├── skill-catalogue.md      every skill in the repo, its kind, what it does and where it came from
+├── principles.md           the principles /cross-plan applies, each with a diagram and examples
 └── adr/                    why it works this way (listed below)
 ```
 
@@ -300,18 +325,56 @@ docs/
 | Which branches does a run create? | [`branches.md`](docs/branches.md) |
 | What can I change about a run? | [`execution-settings.md`](docs/execution-settings.md) |
 | Which skill does what? | [`skill-catalogue.md`](docs/skill-catalogue.md) |
+| What does a principle ask of an agent? | [`principles.md`](docs/principles.md) |
 | Why was it built this way? | [`docs/adr/`](docs/adr/), listed below |
 
 - The decision records explain why:
 
 | ADR | Decision |
 |---|---|
-| [0001](docs/adr/0001-red-first-verification-layer.md) | The Verification Layer is written before execution, and every new Check must fail first. |
-| [0002](docs/adr/0002-plan-permissions-cover-editing-not-shipping.md) | A plan's `Permissions` cover how code is edited, not how it ships. |
-| [0003](docs/adr/0003-a-fresh-judge-runs-every-verification.md) | A fresh Judge runs every verification. |
+| [0001](docs/adr/0001-red-first-verification-layer.md) | The Verification Layer is written red-first, before execution. |
+| [0002](docs/adr/0002-plan-permissions-cover-editing-not-shipping.md) | A plan's Permissions cover how code is edited, not how it ships. |
+| [0003](docs/adr/0003-a-fresh-judge-runs-every-verification.md) | A fresh judge runs every verification during execution. |
 | [0004](docs/adr/0004-run-settings-belong-to-the-execution-agent.md) | Run Settings belong to the Execution Agent, never to the plan. |
 | [0005](docs/adr/0005-only-a-verification-handler-changes-the-verification-layer.md) | Only a Verification Handler changes the Verification Layer. |
 | [0006](docs/adr/0006-problem-handling-belongs-to-the-execution-agent.md) | How a run handles problems belongs to the Execution Agent, never to the plan. |
-| [0007](docs/adr/0007-decision-tree-playbook-ships-a-tested-template.md) | The Decision Tree playbook ships a tested template instead of being hand-built each time. |
+| [0007](docs/adr/0007-decision-tree-playbook-ships-a-tested-template.md) | The Decision Tree playbook ships a tested template. |
 | [0008](docs/adr/0008-research-runs-in-a-background-agent-with-a-fixed-brief.md) | Research runs in a background Research Agent with a fixed brief. |
+| [0009](docs/adr/0009-research-rules-live-in-the-scope-playbooks-and-a-link-checker-verifies-citations.md) | Shared research rules live in the scope playbooks, and a fresh Link Checker verifies every citation. |
+| [0010](docs/adr/0010-building-to-learn-lives-in-cross-prototype-not-research.md) | Building to learn lives in /cross-prototype, not in research. |
+| [0011](docs/adr/0011-best-options-reads-arena-and-interrogate-and-proves-attacks-with-evidence.md) | /best-options reads /arena and /interrogate, and proves attacks with evidence. |
+| [0012](docs/adr/0012-plan-dependencies-are-enforced-when-cross-execute-runs.md) | Plan dependencies are enforced when /cross-execute runs. |
+| [0013](docs/adr/0013-the-run-record-is-the-seam-between-a-layer-and-its-view.md) | The Run Record is the seam between a Verification Layer and its view. |
+| [0014](docs/adr/0014-cross-verification-keeps-a-seam-map-and-decides-in-two-tiers.md) | /cross-verification keeps a Seam Map and weighs its decisions in two tiers. |
+| [0015](docs/adr/0015-a-merge-is-read-from-github-and-run-branches-are-deleted-only-when-their-tip-matches.md) | A merge is read from GitHub, and run branches are deleted only when their tip matches. |
+| [0016](docs/adr/0016-a-camp-challenger-on-a-different-model-looks-for-missed-schools-of-thought.md) | A Camp Challenger on a different model looks for missed Schools of Thought. |
+| [0017](docs/adr/0017-a-school-of-thought-is-not-a-conflict.md) | A School of Thought is not a conflict, so research names no winner. |
+| [0018](docs/adr/0018-typed-helpers-carry-inherited-rules.md) | Typed helpers carry the rules they inherit. |
+| [0019](docs/adr/0019-slot-budgets-replace-parallel-entries.md) | Slot budgets replace `Parallel entries`. |
+| [0020](docs/adr/0020-output-templates-are-separate-files-the-brief-lists.md) | Output Templates are separate files that the brief lists. |
+| [0021](docs/adr/0021-pstack-skills-are-edited-in-place-not-translated-at-run-time.md) | pstack skills are edited in place, not translated at run time. |
+| [0022](docs/adr/0022-in-cross-critique-the-fixer-writes-the-failing-test-and-a-judge-guards-it.md) | In /cross-critique the fixer writes the failing test, and a judge guards it. |
+| [0023](docs/adr/0023-coverage-maps-are-kept-per-area-and-hold-each-checks-history.md) | Coverage Maps are kept per area and hold each Check's history. |
 | [0024](docs/adr/0024-maps-live-in-the-issue-tracker.md) | Maps live in the issue tracker, while plans are local files. |
+| [0025](docs/adr/0025-cross-mode-replaces-poteto-mode.md) | /cross-mode replaces poteto-mode instead of sitting beside it. |
+| [0026](docs/adr/0026-deep-modules-lead-while-shaping-less-is-more-once-settled.md) | Deep modules lead while the shape is being worked out, less is more once it is settled. |
+| [0027](docs/adr/0027-one-set-of-checks-describes-today-and-a-plan-lists-what-it-changes.md) | One set of Checks describes the project today, and a plan lists what it changes in it. |
+| [0028](docs/adr/0028-the-maker-never-has-the-last-word.md) | The maker never has the last word. |
+| [0029](docs/adr/0029-helpers-are-used-on-purpose-with-no-limits-of-our-own.md) | Helpers are used on purpose, with no limits of our own. |
+| [0030](docs/adr/0030-one-check-like-a-person-and-the-details-from-outside-a-piece.md) | One Check works like a person, and the detailed cases test a piece from outside. |
+| [0031](docs/adr/0031-varying-results-are-judged-on-qualities-by-two-judges.md) | Results that vary are judged on their qualities, by two Judges on different models. |
+| [0032](docs/adr/0032-a-plan-waits-for-what-it-needs-and-plans-sharing-a-file-run-one-at-a-time.md) | A plan waits for what it needs, and plans that share a file run one at a time. |
+| [0033](docs/adr/0033-fixes-have-no-limit-and-a-run-asks-only-at-a-dead-end.md) | Fixes have no limit, and a run asks only at a dead end. |
+| [0034](docs/adr/0034-cross-critique-finds-problems-and-never-fixes-them.md) | /cross-critique finds problems and never fixes them. |
+| [0035](docs/adr/0035-one-narrow-task-is-one-pr.md) | One narrow Task is one PR. |
+| [0036](docs/adr/0036-checks-are-written-task-by-task-and-the-builder-adds-its-own-tests.md) | Checks are written Task by Task, and the builder adds its own tests. |
+| [0037](docs/adr/0037-best-and-standard-practice-are-one-kind-of-research.md) | Best and standard practice are one kind of research, and it says which to follow. |
+| [0038](docs/adr/0038-working-like-a-professional-is-a-principle-every-skill-follows.md) | Working like a professional is a principle every skill follows. |
+| [0039](docs/adr/0039-only-the-user-brings-a-plan-into-the-project.md) | Only the user brings a plan into the project. |
+| [0040](docs/adr/0040-what-is-specified-or-works-today-is-fixed-during-a-build.md) | What is specified, or works today, is fixed during a build. |
+| [0041](docs/adr/0041-an-old-problem-holds-up-a-plan-only-if-the-plan-needs-that-part.md) | An old problem holds up a plan only if the plan needs that part. |
+| [0042](docs/adr/0042-only-cross-skills-make-prs.md) | Only cross skills make PRs. |
+| [0043](docs/adr/0043-doors-are-locked-and-opened-by-reading-their-instructions.md) | Doors are locked, and opened by reading their instructions. |
+| [0044](docs/adr/0044-a-builders-helpers-are-cross-runner-chef-agents-in-their-own-worktrees.md) | A builder's helpers are `cross-runner-chef` agents in their own worktrees. |
+| [0045](docs/adr/0045-a-pr-shows-how-all-the-tests-stand-by-part.md) | A PR shows how all the tests stand, by part, and leaves the Task's own tests to the Tests part. |
+| [0046](docs/adr/0046-smallest-change-inside-a-module-deep-at-the-seams.md) | Smallest change inside a module, deep at the seams. |

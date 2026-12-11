@@ -1,6 +1,12 @@
 # Picking a skill
 
-Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. The other skills are the parts those two are built from, and you can call some of them on their own.
+There are three ways in:
+
+- **`/cross-mode`** for almost any job or question, big or small. It does the job itself and ends in a PR you merge, or answers.
+- **`/cross-plan`, then `/cross-execute`** for a change you want planned and approved first, then built by agents that can't grade their own work.
+- **`/cross-map`** for an idea with too much undecided for one chat. It ends in plans for `/cross-execute`.
+
+The other doors do one job each. Type one when you already know you want that job.
 
 ## Which one do I type?
 
@@ -25,12 +31,12 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 
 `/cross-execute` writes the Checks Task by Task, each Task's just before it, and its builders write Builder Tests of their own.
 
-`/cross-map`, `/cross-plan` and `/create-verification-skill` can only be started by you typing them. Claude will not start them on its own. The one exception is a plan ticket on a map you started, which follows `/cross-plan` with you.
+A door opens when you type it, name it in words, or say yes to Claude's offer, or as a step of a door you already opened, such as a plan ticket on a map you started, which follows `/cross-plan` with you. Claude offers one only when its one job clearly fits ([`rules/cross-doors.md`](../rules/cross-doors.md)).
 `/why`, `/correct`, `/reflect`, `/recall`, `/bro`, `/ketchup` and `/teach` start only when you type them.
 `/how`, `/swarm`, `/arena`, `/interrogate`, `/architect`, `/no-comments`, `/blast-radius`, `/show-me-your-work` and `/figure-it-out` start when you type them or when a step of a skill names them, never on Claude's own.
 `/cross-research` can also be started by another skill, with a `Caller:` line.
 When you type a research skill, its report comes back as the key points in chat and the whole report as a Report Page, a drawn page that opens by itself. Another skill gets the text only.
-`/cross-prototype` can too, and it builds nothing until you say go.
+`/cross-prototype` can also be started by another skill, and it builds nothing until you say go.
 
 ## What the two main skills call for you
 
@@ -45,7 +51,7 @@ Every skill, with where it came from, is listed in the [skill catalogue](skill-c
 | The change | Use |
 |---|---|
 | Several separately testable parts, where you care that the result matches what you pictured | `/cross-plan` and `/cross-execute` |
-| A one-line fix, a rename, a typo | Ask Claude directly. Planning, Checks and Judges cost more than the change |
+| A one-line fix, a rename, a typo | `/cross-mode`, or ask Claude directly. Planning, Checks and Judges cost more than the change |
 | An idea you are still shaping | A grill skill first, then `/cross-plan` once you know what you want |
 | An idea with too much undecided for one chat | `/cross-map`, which ends in plans for `/cross-execute` |
 | A project where nothing can be run or checked | Start with `/create-verification-skill`, or expect many requirements to be reported as uncovered |
