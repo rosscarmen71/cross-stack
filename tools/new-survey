@@ -146,9 +146,6 @@ def run(args):
         print("You are not in a project, so it went in survey/ in this folder.")
 
     url = start_server(path)
-    if url and args.no_open:
-        print(url)
-        return 0
     if url and webbrowser.open(url):
         print("Opened it in your browser. What you type there is saved into the file.")
         return 0
@@ -162,7 +159,6 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(prog="new-survey", description="Make a new blank survey and open it, ready to edit.")
     parser.add_argument("name", nargs="*", help="a short name for the file, such as login; leave it out to be asked")
-    parser.add_argument("--no-open", action="store_true", help="print the survey's address, but do not open a browser")
     args = parser.parse_args()
     if os.name != "nt":
         signal.signal(signal.SIGTERM, stop_on_signal)
