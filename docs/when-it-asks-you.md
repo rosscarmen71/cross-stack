@@ -32,7 +32,23 @@ The run stops for you only in the situations below. Entries that do not wait for
 | A `Major Change` the plan did not settle | only in `Hands-on` |
 | Anything that can't be undone | always |
 | A Task passed and you merge its pull request yourself | when `Mode` is set to `Hands-on` |
+| An old bug's fix pull request waits for you: something was already broken before the plan, the plan needs it, and the run fixed it in a pull request of its own | only in `Hands-on` |
+| You closed an old bug's fix pull request that the plan needs: what do you want instead? | always |
+| Only you can get a test the plan needs running, such as by signing in again | always; the rest keeps building |
+| A test the plan needs can't be repaired, such as one of something the project no longer has | always |
 | You closed a pull request without merging it: drop the Task or build it differently, or, for the Plan PR, change something, keep it for later, or drop the plan | always; nothing is deleted until you answer |
+
+### You are told, not asked
+
+Some things you hear about right away, numbered with the questions, need no answer, and nothing waits for them:
+
+| You are told | Notes |
+|---|---|
+| An old bug's fix pull request is open | With its link |
+| A ticket was made for an old bug the plan doesn't need | With its link, or the ticket file when the project has no GitHub. When a ticket for the same cause is already open, no second one is made, and you get its link |
+| Only you could get a test the plan doesn't need running | What you could do, such as signing in again. The plan does not wait, and the Plan PR lists the test first as not checked |
+
+A test that was only unreliable itself is repaired by a separate agent and confirmed by another. You are never asked or told about it: the Plan PR lists it under `## Checked together`.
 
 One case is reported but not asked: an agent that cannot run at all is retried once with a fresh agent. If that fails too, its entry is marked `failed`, everything that waits for it is `skipped`, and the final report says so.
 

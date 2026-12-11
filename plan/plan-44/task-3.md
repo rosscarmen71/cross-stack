@@ -1,6 +1,6 @@
 # Sub-plan: Tests that can't be trusted: repaired, never switched off
 
-**plan-id:** 44  ·  **task-id:** 44.3  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 44  ·  **task-id:** 44.3  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
