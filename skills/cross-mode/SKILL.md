@@ -36,6 +36,9 @@ Before anything else, read `principle-work-like-a-professional` in full, print `
 |---|---|
 | An answer about the project | `playbooks/investigation.md`. An answer with a picture plus text. No change, no branch, no PR. |
 | A bug fixed | `playbooks/bug-fix.md`. One Job PR. |
+| A change, or something new | `playbooks/feature.md`. One Job PR. |
+| Something slow | `playbooks/perf-issue.md`. One Job PR with one number before and after. |
+| Something messy that should keep working the same | `playbooks/refactoring.md`. One Job PR. |
 | A `/cross-critique` ticket | `playbooks/critique-ticket.md`, which sends it on by its kind. |
 | An approved plan built | Opens `/cross-execute`: "Opening /cross-execute on plan <id>…" |
 | Problems found in their code or skills | Opens `/cross-critique`: "Opening /cross-critique on <target>…" |
@@ -70,7 +73,7 @@ Remaining triggers:
 - Proving UI or CLI work → the project's own `verify-<app>` skill if it has one; otherwise drive it yourself: a page in headless Chrome, a command by running it, a full-screen terminal app in `tmux`. With none, say in one line that `/create-verification-skill` could make one. For bug fixes, reproduce first on the same surface yourself.
 - Running a benchmark, measuring perf yourself, or reporting a speedup or regression you measured → the **benchmark-checklist** skill before you report or act on the number.
 - Broken skill mid-task → fix it in its own PR. Don't block. Don't silently work around it.
-- Long, autonomous, or multi-phase work, or any task the user steps away from to review later ("going to bed", "trust it when i'm back", "/loop until X") → a decision trail via the **show-me-your-work** skill. Commit it when stakes need an auditable record. Keep it local otherwise.
+- Long, autonomous, or multi-phase work, or any task the user steps away from to review later ("going to bed", "trust it when i'm back") → a decision trail via the **show-me-your-work** skill. Commit it when stakes need an auditable record. Keep it local otherwise.
 
 ## Principles
 
