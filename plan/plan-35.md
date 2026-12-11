@@ -1,6 +1,6 @@
 # Plan: Tests one Task at a time
 
-**id:** 35  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**id:** 35  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 

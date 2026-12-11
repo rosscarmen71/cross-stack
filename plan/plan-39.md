@@ -1,7 +1,7 @@
 
 # Plan: The picture of your tests
 
-**id:** 39  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**id:** 39  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 

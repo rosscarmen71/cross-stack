@@ -1,6 +1,6 @@
 # Sub-plan: A PR you can read in a minute
 
-**plan-id:** 36  ·  **task-id:** 36.1  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**plan-id:** 36  ·  **task-id:** 36.1  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 
 

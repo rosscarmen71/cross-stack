@@ -1,6 +1,6 @@
 # Sub-plan: Your verify-skill fixes stay in your folder
 
-**plan-id:** 43  ·  **task-id:** 43.1  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 43  ·  **task-id:** 43.1  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 
 
