@@ -59,13 +59,15 @@ Before anything else, read `principle-work-like-a-professional` in full, print `
 | Read this speed recording (a profile, a trace, a heap snapshot) | `playbooks/trace-forensics.md`. No change and no PR. |
 | Does this change to a skill make it better? (test a skill, compare two versions) | `playbooks/eval.md`. No change and no PR. |
 | Write or change a skill | `playbooks/authoring-a-skill.md`. One Job PR. |
+| Run a whole project ("own this migration", "run this whole project") | `playbooks/orchestrate.md`. One Job PR per piece. |
+| Work through a list of jobs | `playbooks/autopilot-stack.md`. One Job PR per item. |
 | Large or cross-cutting work, or anything else | Read `../figure-it-out/SKILL.md`, say you are using it, design the steps with it and do them. |
 
 * **The door a request asks for opens straight away.** Say one line, `Opening /<door> on <what>…`, read the door's `SKILL.md` with the Read tool (at `.claude/skills/<door>/SKILL.md` in the project, else `~/.claude/skills/<door>/SKILL.md`) and follow it, with no question first. This is way 4 of `rules/cross-doors.md`.
 * **Another door during a job is offered, never opened.** If the job under way would like a second door (such as `/cross-design` in the middle of a feature), make one offer in the form `rules/cross-doors.md` "Offers" gives, ending "(yes/no)", and start nothing until the user answers. On a no, carry on without it. Each new request's own door opens straight away.
 * **Never `/cross-plan` or `/cross-map`.** Never read their `SKILL.md`, never open them, never offer them.
 * **Research goes to `/cross-research`,** never straight to `find-best-practice` or `research-options`.
-* **Large or cross-cutting work** (a migration across many places, an ambitious change in many parts) goes to `figure-it-out` even when a narrower playbook fits.
+* **Large or cross-cutting work** (a migration across many places, an ambitious change in many parts) goes to `figure-it-out` even when a narrower playbook fits. A standing project-scale program (multi-day, many stacked PRs, a fleet of subagents under one coordinator) routes to **Orchestrate** instead. figure-it-out designs one bespoke run, orchestrate runs the program.
 * **A job that changes size partway** switches playbook and says so in one line, such as "This is bigger than a small change: switching to figure-it-out". It never goes to `/cross-plan`.
 
 ## Working Rules
