@@ -58,24 +58,52 @@ def project_top(folder):
     return Path(top).resolve() if result.returncode == 0 and top else None
 
 
-def make_survey(folder, name, today):
-    """Copy the template to `folder/<today>-<name>.html`, or -2, -3 ... when taken. Returns the new file's path.
+def survey_file(folder, today, name, number):
+    """The file name a survey gets: `<today>-<name>.html`, then `-2`, `-3` ... when that is taken."""
+    return folder / ("%s-%s%s.html" % (today, name, "" if number == 1 else "-%d" % number))
 
-    The file is created with exclusive create, so an existing file is never replaced,
-    and it is removed again if anything stops the copy partway.
+
+def free_survey_file(folder, name, today):
+    """The first of `survey_file`'s names that no file has yet. Makes nothing."""
+    number = 1
+    while survey_file(folder, today, name, number).exists():
+        number += 1
+    return survey_file(folder, today, name, number)
+
+
+def survey_folder(here):
+    """(the project's top folder or None, the survey/ folder to use) for a command run in `here`."""
+    top = project_top(here)
+    return top, (top or here) / "survey"
+
+
+def shown_path(path, here):
+    """`path` as the user is shown it: relative to `here` when it can be."""
+    try:
+        return os.path.relpath(str(path), str(here))
+    except ValueError:
+        return str(path)
+
+
+def make_survey(folder, name, today, source=TEMPLATE):
+    """Copy `source` (the template unless given) to `folder/<today>-<name>.html`, or -2, -3 ... when taken.
+
+    Returns the new file's path. The file is created with exclusive create, so an
+    existing file is never replaced, and it is removed again if anything stops the
+    copy partway.
     """
     folder.mkdir(exist_ok=True)
     number = 1
     while True:
-        path = folder / ("%s-%s%s.html" % (today, name, "" if number == 1 else "-%d" % number))
+        path = survey_file(folder, today, name, number)
         try:
             out = open(str(path), "xb")
         except FileExistsError:
             number += 1
             continue
         try:
-            with out, open(str(TEMPLATE), "rb") as template:
-                shutil.copyfileobj(template, out)
+            with out, open(str(source), "rb") as original:
+                shutil.copyfileobj(original, out)
         except BaseException:
             try:
                 path.unlink()
@@ -130,18 +158,13 @@ def run(args):
         raise Stop("new-survey: the survey template is missing: %s" % TEMPLATE)
 
     here = Path.cwd().resolve()
-    top = project_top(here)
-    folder = (top or here) / "survey"
+    top, folder = survey_folder(here)
     if folder.exists() and not folder.is_dir():
         raise Stop("new-survey: %s is a file, not a folder, so nothing was made." % folder)
 
     path = make_survey(folder, name, datetime.date.today().isoformat())
 
-    try:
-        shown = os.path.relpath(str(path), str(here))
-    except ValueError:
-        shown = str(path)
-    print("Made %s%s" % (shown, "   (in your project's top folder)" if top and top != here else ""))
+    print("Made %s%s" % (shown_path(path, here), "   (in your project's top folder)" if top and top != here else ""))
     if top is None:
         print("You are not in a project, so it went in survey/ in this folder.")
 
