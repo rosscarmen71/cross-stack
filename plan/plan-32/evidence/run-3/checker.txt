@@ -1,9 +1,0 @@
-== cross/plan-3: check-coverage-maps test (exit 0) ==
-✓ 2 Areas, 7 Checks, maps match
-
-== cross/plan-4: check-coverage-maps test (exit 0) ==
-✓ 2 Areas, 8 Checks, maps match
-
-== main: check-coverage-maps test (exit 0) ==
-✓ 2 Areas, 7 Checks, maps match
-

@@ -1,6 +1,0 @@
-A	plan/plan-4.md
-A	plan/plan-4/sorting.md
-A	plan/plan-4/task-2.md
-A	test/booking/test_plan_4_task_1.py
-A	test/booking/test_plan_4_task_2.py
-M	test/coverage/booking.md

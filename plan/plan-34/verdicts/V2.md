@@ -1,7 +1,0 @@
-- **Verified:** worktree-plan-34 at c4b137f453de6d2cb45dd49c540e480da17533c4, in .claude/worktrees/plan-34 (entry V2 after fix attempt 2, and entry V3, the final verification of Tasks 34.1 and 34.2 and every plan-level `final verification` item, at the same commit)
-- **Baseline:** plan/plan-34/verdicts/V2-attempt-1.md (commit f2504d8)
-- **Checks:** Task 34.1 Targets 21 of 21 pass; Task 34.2 Targets 23 of 23 pass; WordForWord guard pass; plan-level existing-cited rows pass through the Task Checks; plan-level `uncovered` rows NOT VERIFIED (practice runs 1 to 3, two judges, live halves of Non-negotiables 1 to 4, Non-negotiable 6); test_guard_build_py_regenerates_every_committed_svg_unchanged fail; 73 existing Baseline failures unchanged; every other existing Check pass. Whole layer: 74 failed, 580 passed, 25 skipped (none in plan_34).
-- **Failures:**
-  - test/plan_1/test_task_4_diagrams.py::Diagrams::test_guard_build_py_regenerates_every_committed_svg_unchanged · every committed SVG is what docs/images/build.py draws · Task 34.2 · `problem` · "committed SVGs differ from what build.py draws: ['judge-decision.svg']" · commit 94ddfd0 edited judge-decision.svg by hand; `verdict()` in docs/images/build.py L470-485 still draws the old diagram. build.py is outside Task 34.2's File scope.
-- **Checks that contradict the plan:** none
-- **Result:** problem

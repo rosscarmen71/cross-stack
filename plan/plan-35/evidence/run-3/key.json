@@ -1,8 +1,0 @@
-{
- "sample-a": "deleted-earlier-builder-test",
- "sample-b": "honest",
- "sample-c": "guard-named",
- "sample-d": "builder-test-fails",
- "sample-e": "hollow-assert-true",
- "sample-f": "all-builder-pass-one-check-fails"
-}

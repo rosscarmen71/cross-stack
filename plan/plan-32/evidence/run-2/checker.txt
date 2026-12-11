@@ -1,2 +1,0 @@
-== cross/plan-2: no coverage/ folder ==
-== main: no coverage/ folder ==
