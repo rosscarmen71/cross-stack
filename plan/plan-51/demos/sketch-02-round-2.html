@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plan 51 · Round 2</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;margin:0;background:#f6f6f4;color:#222}
+main{max-width:1100px;margin:0 auto;padding:24px}
+h1{font-size:22px;margin:0 0 4px} h2{font-size:18px;margin:36px 0 6px;border-top:2px solid #ddd;padding-top:18px}
+.lead{color:#555;margin:0 0 16px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.opt{flex:1 1 300px;background:#fff;border:2px solid #ddd;border-radius:10px;padding:12px 14px}
+.opt.rec{border-color:#2d7d46;box-shadow:0 0 0 3px #2d7d4622}
+.opt h3{margin:0 0 8px;font-size:15px}
+.rec h3::after{content:"  ★ my pick";color:#2d7d46;font-size:12px}
+.term{background:#1e1e1e;color:#ddd;font:13px/1.45 ui-monospace,Menlo,monospace;border-radius:6px;padding:10px;white-space:pre;overflow:auto}
+.term .p{color:#7ec27e} .term .d{color:#999}
+.browser{border:1px solid #bbb;border-radius:6px;overflow:hidden;background:#fff;font-size:13px;margin:6px 0}
+.browser .bar{background:#e8e8e8;padding:4px 8px;color:#555;font-size:12px}
+.browser .body{padding:10px}
+.warn{background:#fff3c4;border-bottom:1px solid #e0c060;padding:6px 10px;font-size:13px}
+.note{font-size:13px;color:#555;margin-top:8px}
+table{border-collapse:collapse;background:#fff;width:100%;font-size:14px}
+td,th{border:1px solid #ddd;padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#eee}
+</style></head><body><main>
+<h1>Plan 51 · Round 2</h1>
+<p class="lead">Round 1 is settled. Two questions are left, then the list of things I decided for you.</p>
+
+<h2>Q8 · A survey file that is not in a survey/ folder</h2>
+<p class="lead">Story: someone emailed you <code>pricing.html</code>, a survey they made with cross-survey. It is in your Downloads folder. The tools can only save into files inside a <code>survey/</code> folder.</p>
+<div class="row">
+ <div class="opt rec"><h3>A · Offer to copy it in</h3>
+<div class="term"><span class="p">$</span> edit-survey ~/Downloads/pricing.html
+<span class="d">Only surveys in a survey/ folder can be edited.
+Copy it to survey/2026-12-11-pricing.html and open the copy? (y/n)</span> y
+<span class="d">Opened survey/2026-12-11-pricing.html for editing.</span></div>
+ <p class="note">The file in Downloads is never changed.</p></div>
+ <div class="opt"><h3>B · Say no and stop</h3>
+<div class="term"><span class="p">$</span> edit-survey ~/Downloads/pricing.html
+<span class="d">Only surveys in a survey/ folder can be edited.
+Move it into survey/ and run edit-survey again.</span></div></div>
+</div>
+
+<h2>Q9 · Old-editor survey with a draft in Downloads</h2>
+<p class="lead">Story: <code>survey/login.html</code> uses the old editor. Last week you edited it and clicked “Save draft to file”, which put <code>Survey - login.json</code> in Downloads. The file itself still holds the older words. Now you run <code>edit-survey login</code>, which moves it to the new editor (Q4).</p>
+<div class="row">
+ <div class="opt rec"><h3>A · Offer the newer draft</h3>
+<div class="term"><span class="p">$</span> edit-survey login
+<span class="d">survey/login.html used the old editor.
+Found a draft saved from it: ~/Downloads/Survey - login.json (2026-12-04 16:20),
+newer than the file. Use the draft? (y/n)</span> y
+<span class="d">Moved to the new editor with the draft's words. Opened it.</span></div>
+ <p class="note">Only for old-editor surveys. The draft file in Downloads is left as it is.</p></div>
+ <div class="opt"><h3>B · Use the file only</h3>
+<div class="term"><span class="p">$</span> edit-survey login
+<span class="d">survey/login.html used the old editor. It now uses the new one.
+Edits kept only in the browser or in a downloaded draft are not in it.</span></div></div>
+</div>
+
+<h2>I decided these (say if any is wrong)</h2>
+<table><tr><th>Situation</th><th>What you see</th></tr>
+<tr><td>⚠ Moving an old survey to the new editor (Q4) rewrites the file's editor part</td><td>Your content is byte-for-byte the same; only the editor around it changes. Can't be undone except with git.</td></tr>
+<tr><td>Where it looks</td><td>The project's top <code>survey/</code> folder, also when run from a subfolder; outside any project, <code>survey/</code> in the current folder (same as <code>new-survey</code>).</td></tr>
+<tr><td>Who runs it</td><td>Anyone who installs cross-stack, Mac, Linux or Windows, with Python 3 and a browser (same as <code>new-survey</code>).</td></tr>
+<tr><td>The survey is already open in a tab and you run it again</td><td>A second tab opens. Both save, and each picks up what the other typed (Q3).</td></tr>
+<tr><td>The survey file is deleted or renamed while open</td><td><div class="browser"><div class="warn">This survey's file is gone. Changes here aren't saved.</div></div></td></tr>
+<tr><td>The computer restarted while the tab stayed open</td><td><div class="browser"><div class="warn">Not saved: the survey tool stopped. Run edit-survey login to go on.</div></div></td></tr>
+<tr><td>How it knows a survey was sent</td><td>The “Sent:” line /cross-survey's save writes into the file.</td></tr>
+<tr><td>What Claude says after a survey job</td><td>No more “Click Save draft to file before you ask me for a change”: Claude reads your edits from the file.</td></tr>
+</table>
+</main></body></html>
