@@ -39,6 +39,8 @@ Before anything else, read `principle-work-like-a-professional` in full, print `
 | A change, or something new | `playbooks/feature.md`. One Job PR. |
 | Something slow | `playbooks/perf-issue.md`. One Job PR with one number before and after. |
 | Something messy that should keep working the same | `playbooks/refactoring.md`. One Job PR. |
+| One broken test | `playbooks/broken-test.md`. One Job PR. |
+| PRs for what `/correct` left in the folder, when the user asks | `playbooks/correct-prs.md`. One Job PR per mistake. |
 | A `/cross-critique` ticket | `playbooks/critique-ticket.md`, which sends it on by its kind. |
 | An approved plan built | Opens `/cross-execute`: "Opening /cross-execute on plan <id>…" |
 | Problems found in their code or skills | Opens `/cross-critique`: "Opening /cross-critique on <target>…" |
