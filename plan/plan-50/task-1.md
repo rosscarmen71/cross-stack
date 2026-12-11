@@ -1,6 +1,6 @@
 # Sub-plan: The cross-survey skill
 
-**plan-id:** 50  ·  **task-id:** 50.1  ·  **Date:** 2026-12-11  ·  **Status:** in progress
+**plan-id:** 50  ·  **task-id:** 50.1  ·  **Date:** 2026-12-11  ·  **Status:** done
 
 
 **depends-on:** none (plan 49 and the edit-tool plan must be done in main first; see the plan's Depends-on Plans)

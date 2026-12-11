@@ -4,17 +4,21 @@ Survey editor template. The layout of the Evonics survey prototype, with its con
 
 Fill in only the block marked "SURVEY CONTENT" in the script. Everything else is the layout:
   - Left: every page (subject line, text pages, sections, numbered questions, preview).
-  - Top bar: Back, Next, Preview email, Copy email text, Download all pictures,
-    Save draft to file, Load draft from file.
+  - Top bar: Back, Next, Preview email, Copy email text, Download all pictures, and whether it saved.
   - Each page: "Include this in the survey", add a question or section before or after, delete.
   - Each question: Elaboration, wording options, pictures for the elaboration, Background,
     pictures below it, picture options, text after the pictures, choice prompt, options to tick,
     answer prompt, more questions, "What I've read".
   - Preview shows the email; "Copy email text" gives plain text with [Picture: attach ...] lines.
-  - Edits are saved in the browser under STORE_KEY. Change STORE_KEY for each new survey,
-    or the browser keeps showing the old draft. "Save draft to file" keeps a copy outside the browser.
+  - Saving: opened through the survey server (skills/cross-survey/tools/serve-survey.py), every edit
+    is written into this file at once: the server replaces only the `const SURVEY=...;` statement
+    and leaves every other byte. Opened from disk, it shows "Changes here aren't saved" and keeps
+    nothing. The browser keeps no copy, so each survey shows only its own file.
+  - An empty box shows a grey hint from HINTS, in the layout part. Hints never go out in the email.
+  The template's own content is the blank survey: empty boxes, ready-made wording, no examples.
 
 Item types in SURVEY.items:
+  Every item may also have keep:false, left out of the email (the editor writes keep on each).
   {type:'text', id, title, body, pics:[], answer:false}
       A page of text. body: blank line = new paragraph, "- " = bullet, **bold**.
       answer:true adds an empty answer box under it.
@@ -22,7 +26,7 @@ Item types in SURVEY.items:
       A section heading. "Part N:" is renumbered by itself.
   {type:'question', id, title, elab, background, after, choose, options:[], ask, extra:[], sources:[],
    pics:{elab:[], bg:[]}}
-      options, extra and sources are lists of strings.
+      options, extra and sources are lists of strings, or of {t, keep} as the editor saves them.
       A picture is {pic:'<key in FIGURES>'} or {img:'data:image/...'}.
 
 OPTIONS[<question id>] (optional) offers choices under a question:
@@ -38,6 +42,7 @@ svg(w,h,body,false) leaves it out. Keep the SVG valid XML (no repeated attribute
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <title>Survey editor</title>
 <style>
 body{margin:0;font:14px/1.5 -apple-system,system-ui,sans-serif;color:#1d1d1f;background:#f0ebf8;height:100vh;display:flex}
@@ -64,12 +69,16 @@ textarea:focus,input[type=text]:focus{outline:none;border-bottom:2px solid #673a
 .opt{border:1px solid #e3dcef;border-radius:8px;padding:10px 12px;margin:10px 0}.ohd{font-size:13px;margin-bottom:4px}
 .kind{font-size:11px;color:#673ab7;border:1px solid #d6c8ef;border-radius:4px;padding:0 5px;margin-left:4px}.why{font-size:12px;color:#62626a;margin-bottom:4px}
 .picitem{border:1px solid #eee;border-radius:8px;padding:8px;margin:6px 0}
+textarea::placeholder,input[type=text]::placeholder{color:#a4a4ac}
+nav div.empty:not(.cur){color:#a4a4ac}
+.warn{max-width:720px;margin:0 auto 12px;background:#fff4c2;border:1px solid #e6c84f;border-radius:8px;padding:10px 14px}
+.saved{font-size:13px;color:#2e7d32}.saved.no{color:#b3372f}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:6px 14px;border-radius:6px;display:none}
 </style>
 </head>
 <body>
 <nav id="nav"></nav>
-<main><div class="bar"><span class="where" id="where"></span><button id="prev">← Back</button><button id="next">Next →</button><button id="pv">Preview email</button><button id="copy">Copy email text</button><button id="all">Download all pictures</button><button id="saveF">Save draft to file</button><button id="loadF">Load draft from file</button><input type="file" id="lf" accept=".json,application/json" hidden></div><div id="body">Loading…</div></main>
+<main><div id="warn"></div><div class="bar"><span class="where" id="where"></span><button id="prev">← Back</button><button id="next">Next →</button><button id="pv">Preview email</button><button id="copy">Copy email text</button><button id="all">Download all pictures</button><span class="saved" id="saved"></span></div><div id="body">Loading…</div></main>
 <div class="toast" id="toast"></div>
 <script>
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -92,35 +101,35 @@ function chart(o){const W=o.w||320,H=o.h||220,L=46,R=o.r??88,T=34,B=40,pw=W-L-R,
  return s}
 
 /* ===================== SURVEY CONTENT: fill in this block ===================== */
-const STORE_KEY='survey-draft-CHANGE-ME';
-const SURVEY={subject:'Survey: <what you are asking about>',items:[
- {type:'text',id:'opening',title:'Opening',body:`Hi [name],
-
-<Who you are, why you are writing to them, and how long the survey takes.>`},
- {type:'text',id:'how',title:'How to answer',body:`<How to reply: type under each question, tick options, attach pictures or photos of hand-written notes. Every question is optional.>`},
- {type:'text',id:'context',title:'<The project in short>',body:`<Background the reader needs before the questions.>`},
- {type:'part',id:'p1',title:'Part 1: <Section name>'},
- {type:'question',id:'q1',title:'<The question>',elab:'',background:`<What you know so far, and why the choice matters.>`,after:'',
-  choose:'Which would you choose?',options:['<Option a>','<Option b>','Other / it depends: ______'],ask:'Why?',
-  extra:['<A follow-up question>'],sources:['<A source: author, title, link>'],pics:{elab:[],bg:[]}},
+const SURVEY={subject:'',items:[
+ {type:'text',id:'opening',title:'Opening',body:''},
+ {type:'text',id:'how',title:'How to answer',body:''},
+ {type:'text',id:'context',title:'',body:''},
+ {type:'part',id:'p1',title:''},
+ {type:'question',id:'q1',title:'',elab:'',background:'',after:'',
+  choose:'Which would you choose?',options:['','','Other / it depends: ______'],ask:'Why?',
+  extra:[''],sources:[''],pics:{elab:[],bg:[]}},
  {type:'text',id:'else',title:'Anything else?',body:`Is there something I haven't asked about that you'd want to tell me?`,answer:true},
  {type:'text',id:'you',title:'About you (optional)',body:`- Your background (for example: course, research, industry)`,answer:true},
  {type:'text',id:'signoff',title:'Sign-off',body:`Thank you very much for your time.
 
 [your name]`}]};
-const FIGURES={
- example:()=>svg(420,90,tx(0,18,'Example picture','font-weight="bold" font-size="13"')+box(0,34,140,36,'a step')+arrow(140,52,180,52)+box(180,34,140,36,'the next step'),false)};
-const OPTIONS={
- q1:{texts:[{label:'Short',text:'<One plain sentence: what you are asking.>'},
-            {label:'With an example',text:'<A concrete case that shows the choice.>'},
-            {label:'As the decision',text:'<Why you must choose, and what you want to learn from them.>'}],
-     pics:[{key:'example',title:'Example picture option',kind:'diagram',why:'<What this picture helps the reader see.>'}]}};
+const FIGURES={};
+const OPTIONS={};
 /* ===================== END OF SURVEY CONTENT ===================== */
 
-const store={get(){try{return localStorage.getItem(STORE_KEY)}catch(e){return null}},set(v){try{localStorage.setItem(STORE_KEY,v)}catch(e){}}};
-function fresh(){const s=JSON.parse(JSON.stringify(SURVEY)),L=a=>(a||[]).map(t=>({t,keep:true}));
- s.items.forEach(it=>{it.keep=true;if(it.type=='text')it.pics=it.pics||[];if(it.type=='question'){it.pics=it.pics||{elab:[],bg:[]};it.options=L(it.options);it.extra=L(it.extra);it.sources=L(it.sources)}});return s}
-let sv;{const s=store.get();sv=s?JSON.parse(s):fresh()}
+const HINTS={subject:'Survey: what you are asking about',
+ title:{context:'The project in short',part:'Part N: Section name',question:'The question'},
+ body:{opening:'Hi [name],\n\nWho you are, why you are writing to them, and how long the survey takes.',
+  how:'How to reply: type under each question, tick options, attach pictures or photos of hand-written notes. Every question is optional.',
+  context:'Background the reader needs before the questions.'},
+ background:'What you know so far, and why the choice matters.',
+ options:['Option a','Option b'],extra:['A follow-up question'],sources:['A source: author, title, link']};
+function titleHint(it){const h=HINTS.title[it.id]||HINTS.title[it.type]||'';if(it.type!='part')return h;
+ const i=sv.items.indexOf(it);return h.replace('N',sv.items.slice(0,i+1).filter(x=>x.type=='part'&&x.keep).length||1)}
+function fresh(){const s=JSON.parse(JSON.stringify(SURVEY)),L=a=>(a||[]).map(t=>typeof t=='string'?{t,keep:true}:{t:t.t||'',keep:t.keep!==false});
+ s.subject=s.subject||'';s.items.forEach(it=>{it.keep=it.keep!==false;if(it.type=='text')it.pics=it.pics||[];if(it.type=='question'){it.pics=it.pics||{elab:[],bg:[]};it.options=L(it.options);it.extra=L(it.extra);it.sources=L(it.sources)}});return s}
+let sv=fresh();
 
 const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const md=t=>(t||'').split(/\n\s*\n/).map(p=>{const l=p.split('\n');return l.every(x=>x.startsWith('- '))?'<ul>'+l.map(x=>'<li>'+inl(x.slice(2))+'</li>').join('')+'</ul>':'<p>'+inl(p).replace(/\n/g,'<br>')+'</p>'}).join('');
@@ -139,11 +148,11 @@ function downloadFig(p){const h=figHTML(p);if(!h)return;const a=document.createE
 
 let cur=-1,showPv=false;
 function renumber(){let n=0;for(const x of sv.items)if(x.type=='part'&&x.keep&&/^Part \d+:/.test(x.title))x.title=x.title.replace(/^Part \d+:/,'Part '+(++n)+':')}
-function save(redraw){renumber();store.set(JSON.stringify(sv));nav();if(redraw)draw()}
-function field(host,name,obj,key,line){host.append(el('label','f',esc(name)));const e=el(line?'input':'textarea');if(line)e.type='text';
- e.value=obj[key]||'';if(!line)e.rows=Math.min(16,Math.max(2,(e.value.match(/\n/g)||[]).length+2));e.oninput=()=>{obj[key]=e.value;save()};host.append(e)}
-function rows(host,name,arr,neu){host.append(el('label','f',esc(name)));arr.forEach(o=>{const r=el('div','row');const cb=el('input');cb.type='checkbox';cb.checked=o.keep;cb.title='Keep in the survey';
- cb.onchange=()=>{o.keep=cb.checked;save(true)};const t=el('input');t.type='text';t.value=o.t;if(!o.keep)t.style.cssText='text-decoration:line-through;color:#aaa';t.oninput=()=>{o.t=t.value;save()};r.append(cb,t);host.append(r)});
+function save(redraw){renumber();persist();nav();if(redraw)draw()}
+function field(host,name,obj,key,line,hint){host.append(el('label','f',esc(name)));const e=el(line?'input':'textarea');if(line)e.type='text';
+ e.value=obj[key]||'';e.placeholder=hint||'';if(!line)e.rows=Math.min(16,Math.max(2,((e.value||e.placeholder).match(/\n/g)||[]).length+2));e.oninput=()=>{obj[key]=e.value;save()};host.append(e)}
+function rows(host,name,arr,neu,hints){host.append(el('label','f',esc(name)));arr.forEach((o,i)=>{const r=el('div','row');const cb=el('input');cb.type='checkbox';cb.checked=o.keep;cb.title='Keep in the survey';
+ cb.onchange=()=>{o.keep=cb.checked;save(true)};const t=el('input');t.type='text';t.value=o.t;t.placeholder=(hints||[])[i]||'';if(!o.keep)t.style.cssText='text-decoration:line-through;color:#aaa';t.oninput=()=>{o.t=t.value;save()};r.append(cb,t);host.append(r)});
  const a=el('button','add','+ Add');a.onclick=()=>{arr.push({t:neu,keep:true});save(true)};host.append(a)}
 function picList(host,L,lbl){host.append(el('label','f',lbl));if(!L.length)host.append(el('div','none','No pictures yet'));
  L.forEach((p,n)=>{const w=el('div','picitem');w.innerHTML='<div class="pic">'+(figHTML(p)||'<div class="none">Picture missing</div>')+'</div>';const r=el('div','picbar');const btn=(t,f)=>{const b=el('button','',t);b.onclick=f;r.append(b);return b};
@@ -163,39 +172,39 @@ function picOptions(host,it){const o=OPTIONS[it.id];if(!o||!o.pics||!o.pics.leng
 const blank=()=>({type:'question',id:'n'+Date.now(),keep:true,title:'New question',elab:'',background:'',after:'',choose:'Which would you choose?',options:[{t:'Option 1',keep:true},{t:'Other / it depends: ______',keep:true}],ask:'Why?',extra:[],sources:[],pics:{elab:[],bg:[]}});
 const blankPart=()=>({type:'part',id:'p'+Date.now(),keep:true,title:'Part 0: New section'});
 function ins(t,at,mk){const x=el('button','',t);x.onclick=()=>{sv.items.splice(at,0,mk());save();go(at)};return x}
-function label(it,i){return it.type=='question'?'Q'+sv.items.slice(0,i+1).filter(x=>x.type=='question'&&x.keep).length+'. '+it.title:it.title}
+function label(it,i){const t=it.title||titleHint(it);return it.type=='question'?'Q'+sv.items.slice(0,i+1).filter(x=>x.type=='question'&&x.keep).length+'. '+t:t}
 function nav(){const n=document.getElementById('nav');n.innerHTML='';const s=el('div',cur<0&&!showPv?'cur':'','Subject line');s.onclick=()=>go(-1);n.append(s);
- sv.items.forEach((it,i)=>{const e=el('div',(i==cur&&!showPv?'cur ':'')+(it.keep?'':'off ')+(it.type=='part'?'part':''));e.textContent=it.keep||it.type!='question'?label(it,i):'(cut) '+it.title;e.onclick=()=>go(i);n.append(e)});
+ sv.items.forEach((it,i)=>{const e=el('div',(i==cur&&!showPv?'cur ':'')+(it.keep?'':'off ')+(it.title?'':'empty ')+(it.type=='part'?'part':''));e.textContent=it.keep||it.type!='question'?label(it,i):'(cut) '+(it.title||titleHint(it));e.onclick=()=>go(i);n.append(e)});
  const p=el('div',showPv?'cur':'','▶ Preview the whole email');p.onclick=()=>{showPv=true;draw()};n.append(p)}
 function go(i){cur=Math.max(-1,Math.min(sv.items.length-1,i));showPv=false;draw();document.querySelector('main').scrollTop=0}
 function draw(){const b=document.getElementById('body');nav();b.innerHTML='';document.getElementById('where').textContent=showPv?'Preview':(cur+2)+' of '+(sv.items.length+1);
  if(showPv){const c=el('div','card mail');c.innerHTML=preview();b.append(c);return}
  const c=el('div','card');b.append(c);
- if(cur<0){field(c,'Subject line',sv,'subject',true);return}
+ if(cur<0){field(c,'Subject line',sv,'subject',true,HINTS.subject);return}
  const it=sv.items[cur];{const a=el('div','bar');a.append(ins('+ Add a question before this',cur,blank),ins('+ Add a section before this',cur,blankPart));b.insertBefore(a,c)}
  const k=el('label','keep');const cb=el('input');cb.type='checkbox';cb.checked=it.keep;cb.onchange=()=>{it.keep=cb.checked;save(true)};k.append(cb,'Include this in the survey');c.append(k);
- field(c,it.type=='part'?'Part heading':it.type=='question'?'Question':'Heading',it,'title',true);
- if(it.type=='text'){field(c,'Text  (blank line = new paragraph, "- " = bullet, **bold**)',it,'body');picList(c,it.pics,'Pictures')}
+ field(c,it.type=='part'?'Part heading':it.type=='question'?'Question':'Heading',it,'title',true,titleHint(it));
+ if(it.type=='text'){field(c,'Text  (blank line = new paragraph, "- " = bullet, **bold**)',it,'body',false,HINTS.body[it.id]);picList(c,it.pics,'Pictures')}
  if(it.type=='question'){field(c,'Elaboration  (what exactly you mean by the question, and anything to clarify)',it,'elab');textOptions(c,it);picList(c,it.pics.elab,'Pictures for the elaboration');
-  field(c,'Background',it,'background');picList(c,it.pics.bg,'Pictures below the background');picOptions(c,it);field(c,'Text after the pictures',it,'after');
-  field(c,'Choice prompt',it,'choose',true);rows(c,'Options to tick',it.options,'New option');field(c,'Answer prompt',it,'ask',true);
-  rows(c,'More questions (optional)',it.extra,'New question');rows(c,"What I've read",it.sources,'New source')}
+  field(c,'Background',it,'background',false,HINTS.background);picList(c,it.pics.bg,'Pictures below the background');picOptions(c,it);field(c,'Text after the pictures',it,'after');
+  field(c,'Choice prompt',it,'choose',true);rows(c,'Options to tick',it.options,'New option',HINTS.options);field(c,'Answer prompt',it,'ask',true);
+  rows(c,'More questions (optional)',it.extra,'New question',HINTS.extra);rows(c,"What I've read",it.sources,'New source',HINTS.sources)}
  const a=el('div','bar');a.style.marginTop='16px';a.append(ins('+ Add a question after this',cur+1,blank),ins('+ Add a section after this',cur+1,blankPart));
  const del=el('button','',it.type=='part'?'Delete this section':'Delete this page');del.style.cssText='margin-left:auto;color:#b3372f';
- del.onclick=()=>{if(confirm('Delete "'+it.title+'" for good? To only leave it out of the email, untick "Include this in the survey" instead.')){sv.items.splice(cur,1);save();go(Math.min(cur,sv.items.length-1))}};a.append(del);b.append(a)}
-function preview(){const k=a=>a.filter(x=>x.keep);let qn=0,h='<div style="color:#62626a"><b>Subject:</b> '+esc(sv.subject)+'</div>';
+ del.onclick=()=>{if(confirm('Delete "'+(it.title||titleHint(it))+'" for good? To only leave it out of the email, untick "Include this in the survey" instead.')){sv.items.splice(cur,1);save();go(Math.min(cur,sv.items.length-1))}};a.append(del);b.append(a)}
+function preview(){const k=a=>a.filter(x=>x.keep&&x.t.trim());let qn=0,h='<div style="color:#62626a"><b>Subject:</b> '+esc(sv.subject)+'</div>';
  for(const it of sv.items){if(!it.keep)continue;
-  if(it.type=='part')h+='<h2>'+esc(it.title)+'</h2>';
-  else if(it.type=='text')h+='<h3>'+esc(it.title)+'</h3>'+md(it.body)+picsHTML(it.pics)+(it.answer?'<div class="box"></div>':'');
+  if(it.type=='part'){if(it.title)h+='<h2>'+esc(it.title)+'</h2>'}
+  else if(it.type=='text')h+=(it.title?'<h3>'+esc(it.title)+'</h3>':'')+md(it.body)+picsHTML(it.pics)+(it.answer?'<div class="box"></div>':'');
   else h+='<h3>Question '+(++qn)+'. '+esc(it.title)+'</h3>'+(it.elab?'<h4>Elaboration</h4>'+md(it.elab):'')+picsHTML(it.pics.elab)+(it.background?'<h4>Background</h4>'+md(it.background):'')+picsHTML(it.pics.bg)+md(it.after)+
    '<h4>'+esc(it.choose)+'</h4>'+k(it.options).map(x=>'<div>[ ] '+esc(x.t)+'</div>').join('')+'<h4>'+esc(it.ask)+'</h4><div class="box"></div>'+
    (k(it.extra).length?'<h4>More questions (optional)</h4><ol>'+k(it.extra).map(x=>'<li>'+esc(x.t)+'</li>').join('')+'</ol>':'')+
    (k(it.sources).length?"<h4>What I've read</h4><ul>"+k(it.sources).map(x=>'<li>'+esc(x.t)+'</li>').join('')+'</ul>':'')}
  return h}
-function toText(){const o=['Subject: '+sv.subject,''];let qn=0;const k=a=>a.filter(x=>x.keep);
+function toText(){const o=['Subject: '+sv.subject,''];let qn=0;const k=a=>a.filter(x=>x.keep&&x.t.trim());
  for(const it of sv.items){if(!it.keep)continue;
-  if(it.type=='part')o.push('','==== '+it.title.toUpperCase()+' ====','');
-  else if(it.type=='text'){o.push('--- '+it.title+' ---','',plain(it.body),'');picsText(o,it.pics);if(it.answer)o.push('Your answer:','','')}
+  if(it.type=='part'){if(it.title)o.push('','==== '+it.title.toUpperCase()+' ====','')}
+  else if(it.type=='text'){if(it.title)o.push('--- '+it.title+' ---','');if(it.body)o.push(plain(it.body),'');picsText(o,it.pics);if(it.answer)o.push('Your answer:','','')}
   else{qn++;o.push('QUESTION '+qn+'. '+it.title,'');if(it.elab)o.push('Elaboration:',plain(it.elab),'');picsText(o,it.pics.elab);if(it.background)o.push('Background:',plain(it.background),'');picsText(o,it.pics.bg);if(it.after)o.push(plain(it.after),'');
    o.push(it.choose,...k(it.options).map(x=>'[ ] '+x.t),'',it.ask,'','Your answer:','','');
    if(k(it.extra).length)o.push('More questions (optional):',...k(it.extra).map((x,j)=>(j+1)+'. '+x.t),'Your answers:','','');
@@ -207,13 +216,21 @@ document.getElementById('prev').onclick=()=>go(showPv?sv.items.length-1:cur-1);
 document.getElementById('next').onclick=()=>{if(cur>=sv.items.length-1){showPv=true;draw()}else go(cur+1)};
 document.getElementById('pv').onclick=()=>{showPv=!showPv;draw()};
 document.getElementById('all').onclick=()=>{let t=0;sv.items.forEach(it=>{if(it.keep)allPics(it).forEach(p=>{if(figHTML(p))setTimeout(()=>downloadFig(p),400*t++)})})};
-document.getElementById('saveF').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(sv,null,1)],{type:'application/json'}));
- a.download=((sv.subject||'survey').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'survey')+'.json';a.click();toast('Saved the draft to a file')};
-const lf=document.getElementById('lf');document.getElementById('loadF').onclick=()=>{lf.value='';lf.click()};
-lf.onchange=()=>{const f=lf.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{let s;try{s=JSON.parse(fr.result)}catch(e){alert('That file is not a saved draft.');return}
- if(!s||!Array.isArray(s.items)){alert('That file is not a saved draft.');return}
- if(!confirm('Replace what is on screen with the draft in "'+f.name+'"?'))return;sv=s;save();go(-1);toast('Loaded the draft')};fr.readAsText(f)};
-renumber();draw();
+const Q=new URLSearchParams(location.search),PATH=Q.get('path'),TOKEN=Q.get('token'),SESSION=Math.random().toString(36).slice(2);
+let live=false,dirty=false,busy=false,seq=0;
+function saved(t,bad){const e=document.getElementById('saved');e.textContent=t;e.className='saved'+(bad?' no':'')}
+function saveBody(){return JSON.stringify({path:PATH,token:TOKEN,session:SESSION,seq:++seq,survey:sv})}
+function persist(){dirty=true;flush()}
+async function flush(){if(!live||busy||!dirty)return;busy=true;dirty=false;let ok=false;
+ try{const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:saveBody()});const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.ok){ok=true;saved('Saved ✓')}else saved('Not saved: '+(j.error||'the survey server said no ('+r.status+')'),true)}
+ catch(e){saved('Not saved: the survey server is not answering. Keep this tab open and start it again.',true)}
+ busy=false;if(!ok)dirty=true;if(dirty)setTimeout(flush,ok?0:2000)}
+addEventListener('pagehide',()=>{if(live&&(dirty||busy))navigator.sendBeacon('/api/save',new Blob([saveBody()],{type:'text/plain'}))});
+async function hello(){if(/^https?:$/.test(location.protocol)&&PATH&&TOKEN){try{const r=await fetch('/api/hello',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:PATH,token:TOKEN})});live=r.ok&&(await r.json()).ok===true}catch(e){}}
+ if(live){saved('Saves as you type');flush()}
+ else document.getElementById('warn').innerHTML='<div class="warn">⚠ <b>Changes here aren\'t saved.</b> To edit it, open it with the edit tool.</div>'}
+renumber();draw();hello();
 </script>
 </body>
 </html>

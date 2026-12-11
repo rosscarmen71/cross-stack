@@ -1,6 +1,6 @@
 # Plan: The cross-survey skill
 
-**id:** 50  ·  **Date:** 2026-12-11  ·  **Status:** in progress
+**id:** 50  ·  **Date:** 2026-12-11  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -174,6 +174,7 @@ none
 - 2026-12-11 · Q1 answered "Allow survey/ (Recommended)". The approved hook change was made in the main chat on `cross/plan-50-task-3` at 6fbca2a (ALLOWED_PATHS and NOT_CODE take `survey/`; the test's allowed list gains `survey/login.html`, its refused list `src/survey/s.html` and `surveys/s.html`), not run. A fresh T3 builder finishes step 5.3 from there.
 - 2026-12-11 · T3 done: Task 50.3's Survey ticket type in `/cross-map` (SKILL.md, playbooks/survey.md, both trackers) and the hook change, PR #164 merged into the Plan Branch at 4875679 (Hands-off, unverified). The PR Review sent it back once; 4875679 fixed two wording mistakes in playbooks/survey.md ("When To Use" covers "Make One"; a saved survey adds nothing to Decisions so far). Reviewer notes left for the user: SKILL.md step 3.7's rows and step 3.9's "close any ticket the answer made pointless" don't name Survey tickets, line 59 reads clipped, step 3.4 says "survey" in lowercase.
 - 2026-12-11 · Closing: E1, E2, T1, T2, T3 done; E3 ships the Plan PR, never merged by the run. Nothing was verified, at the user's request, and plan and Task statuses stay `in progress` in the Plan PR. The decision log's sonnet review raised 8 flags (one, that NOT_CODE lacks survey/, was wrong: guard-cross-map.py:68 names it).
+- 2026-12-11 · E3 done: Plan PR #165 opened from `cross/plan-50` (tip 248e445, records commit) into main, not merged. Statuses stay `in progress`.
 
 
 ## New Words And Decisions
