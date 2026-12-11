@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 01: new-survey, making a new blank survey</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,system-ui,sans-serif;color:#1d1d1f;background:#e9e7e2;padding:16px}
+h1{font-size:18px;margin:0 0 2px}.sub{color:#62626a;font-size:13px;margin-bottom:12px}
+.wrap{display:grid;grid-template-columns:420px 1fr;gap:14px;align-items:start}
+.panel{background:#fff;border-radius:10px;box-shadow:0 1px 3px #0002;overflow:hidden}
+.ph{background:#f3f2ef;border-bottom:1px solid #ddd;padding:6px 10px;font-size:12px;color:#62626a;display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+#term{background:#1d1d1f;color:#e8e8e8;font:12.5px/1.55 ui-monospace,Menlo,monospace;height:300px;overflow:auto;padding:10px 12px;white-space:pre-wrap}
+#term .y{color:#9fe2a1}#term .d{color:#8f8f96}#term .r{color:#ff8f86}#term .c{color:#8fc7ff}
+.inrow{display:flex;background:#1d1d1f;border-top:1px solid #333;padding:6px 10px;gap:6px;align-items:center;font:12.5px ui-monospace,Menlo,monospace;color:#8fc7ff}
+.inrow input{flex:1;background:transparent;border:0;color:#fff;font:inherit;outline:none}
+.ctl{padding:10px 12px;font-size:13px}
+.ctl h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#62626a;margin:10px 0 4px}
+.ctl h3:first-child{margin-top:0}
+button{font:inherit;font-size:12.5px;border:1px solid #c8c8c4;background:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;margin:2px 2px 2px 0}
+button.on{background:#673ab7;color:#fff;border-color:#673ab7}
+.files{font:12px/1.6 ui-monospace,Menlo,monospace;background:#f2f0f7;border-radius:6px;padding:8px 10px;white-space:pre;min-height:40px}
+.files .n{color:#673ab7;font-weight:600;cursor:pointer;text-decoration:underline dotted}
+/* browser */
+.tabs{display:flex;gap:4px;background:#dedcd7;padding:6px 8px 0;min-height:34px}
+.tab{background:#efeeea;border-radius:7px 7px 0 0;padding:5px 10px;font-size:12px;cursor:pointer;display:flex;gap:6px;align-items:center;max-width:230px;white-space:nowrap;overflow:hidden}
+.tab.cur{background:#fff}.tab .x{color:#888}.tab .x:hover{color:#b3372f}
+.addr{background:#fff;border-bottom:1px solid #ddd;padding:5px 10px;font:12px ui-monospace,Menlo,monospace;color:#3a3a40}
+.empty{height:520px;display:flex;align-items:center;justify-content:center;color:#9a9aa2;flex-direction:column;gap:6px}
+.ed{display:flex;height:560px;background:#f0ebf8}
+nav{width:200px;overflow:auto;background:#fff;border-right:1px solid #ddd;padding:8px 0;flex:none}
+nav div{padding:4px 12px;cursor:pointer;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav div:hover{background:#f4f1fa}nav div.cur{background:#673ab7;color:#fff}nav div.part{font-weight:600;margin-top:5px}
+main{flex:1;overflow:auto;padding:14px}
+.bar{max-width:640px;margin:0 auto 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bar .where{margin-right:auto;color:#62626a;font-size:12.5px}
+.saved{font-size:12px;color:#1d7a3a}.saved.no{color:#b3372f}
+.warn{max-width:640px;margin:0 auto 10px;background:#fff3cd;border:1px solid #e0c060;border-radius:8px;padding:8px 12px;font-size:13px}
+.card{max-width:640px;margin:0 auto;background:#fff;border-radius:10px;border-top:8px solid #673ab7;padding:14px 20px;box-shadow:0 1px 3px #0002}
+label.f{display:block;font-size:11.5px;font-weight:600;color:#673ab7;margin:12px 0 3px}
+textarea,input.t{width:100%;font:inherit;border:0;border-bottom:1px solid #ccc;background:#fafafa;padding:5px 8px;resize:vertical}
+textarea::placeholder,input.t::placeholder{color:#aaa}
+textarea:focus,input.t:focus{outline:none;border-bottom:2px solid #673ab7}
+.note{font-size:12px;color:#62626a;margin-top:10px}
+.mail{white-space:pre-wrap;font-size:13px}
+.hl{outline:3px solid #f2b300;outline-offset:2px;border-radius:4px}
+.legend{font-size:12px;color:#62626a;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>Demo 01 · <code>new-survey</code>: making a new blank survey</h1>
+<div class="sub">A mock-up, not the real tool. Left: your terminal and your files. Right: your browser. Type in the terminal, or use the buttons. Nothing leaves this page.</div>
+
+<div class="wrap">
+<div>
+ <div class="panel">
+  <div class="ph"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>&nbsp;Terminal</div>
+  <div id="term"></div>
+  <div class="inrow"><span id="prompt"></span><input id="cmd" autocomplete="off" spellcheck="false" placeholder="new-survey login"></div>
+ </div>
+ <div class="panel ctl" style="margin-top:12px">
+  <h3>Try a command</h3>
+  <button data-run="new-survey login">new-survey login</button>
+  <button data-run="new-survey">new-survey (no name)</button>
+  <button data-run='new-survey "Login &amp; 2FA?"'>new-survey "Login &amp; 2FA?"</button>
+  <button data-run="new-survey gym-prices">new-survey gym-prices</button>
+  <button data-run="git status">git status</button>
+  <h3>Where you are</h3>
+  <button data-cwd="app" class="on">~/my-app</button>
+  <button data-cwd="src">~/my-app/src</button>
+  <button data-cwd="home">~ (no project)</button>
+  <h3>Browser</h3>
+  <button id="nobrowser">No browser (e.g. over SSH): off</button>
+  <h3>Your files (Finder)</h3>
+  <div class="files" id="files"></div>
+  <div class="legend">Click a survey file to double-click it in Finder.</div>
+ </div>
+</div>
+
+<div class="panel">
+ <div class="tabs" id="tabs"></div>
+ <div class="addr" id="addr">&nbsp;</div>
+ <div id="view"></div>
+</div>
+</div>
+
+<script>
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TODAY='2026-12-11';
+// Ready-made wording stays as text; every <...> placeholder becomes an empty box with a grey hint.
+function blank(){return {subject:'',items:[
+ {type:'text',id:'opening',title:'Opening',body:'',hint:'Hi [name],\n\nWho you are, why you are writing to them, and how long the survey takes.'},
+ {type:'text',id:'how',title:'How to answer',body:'',hint:'How to reply: type under each question, tick options, attach pictures or photos of hand-written notes. Every question is optional.'},
+ {type:'text',id:'context',title:'',titleHint:'The project in short',body:'',hint:'Background the reader needs before the questions.'},
+ {type:'part',id:'p1',title:'',titleHint:'Part 1: Section name'},
+ {type:'question',id:'q1',title:'',titleHint:'The question',background:'',bgHint:'What you know so far, and why the choice matters.',
+  choose:'Which would you choose?',options:['','','Other / it depends: ______'],optHints:['Option a','Option b',''],ask:'Why?',extra:'',extraHint:'A follow-up question'},
+ {type:'text',id:'else',title:'Anything else?',body:"Is there something I haven't asked about that you'd want to tell me?"},
+ {type:'text',id:'you',title:'About you (optional)',body:'- Your background (for example: course, research, industry)'},
+ {type:'text',id:'signoff',title:'Sign-off',body:'Thank you very much for your time.\n\n[your name]'}]}}
+
+const DIRS={app:{p:'~/my-app',proj:'~/my-app',rel:''},src:{p:'~/my-app/src',proj:'~/my-app',rel:'../'},home:{p:'~',proj:null,rel:''}};
+let cwd='app',noBrowser=false,asking=false;
+const disk={}; // path -> survey data (the "file")
+let tabs=[],cur=-1;
+
+const term=document.getElementById('term'),cmd=document.getElementById('cmd');
+function out(h){term.innerHTML+=h+'\n';term.scrollTop=1e9}
+function prompt(){document.getElementById('prompt').textContent=asking?'Name for the survey:':DIRS[cwd].p+' $'}
+function slug(n){return n.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+function surveyDir(){const d=DIRS[cwd];return d.proj?d.proj+'/survey':d.p+'/survey'}
+
+function make(name){
+ const s=slug(name);
+ if(!s){out('<span class="r">That name has no letters or digits. Try again, for example: new-survey login</span>');return}
+ const dir=surveyDir();let f=`${TODAY}-${s}.html`,n=2;
+ while(disk[dir+'/'+f])f=`${TODAY}-${s}-${n++}.html`;
+ const path=dir+'/'+f;disk[path]=blank();
+ const shown=DIRS[cwd].proj?(cwd==='src'?'../survey/'+f+'   (in your project\'s top folder)':'survey/'+f):'survey/'+f;
+ out(`<span class="y">Made ${esc(shown)}</span>`);
+ if(!DIRS[cwd].proj)out('<span class="d">You are not in a project, so it went in survey/ in this folder.</span>');
+ if(noBrowser){out('<span class="r">Couldn\'t open a browser.</span> Open it with:\n  <span class="c">edit-survey '+esc(path)+'</span>\n<span class="d">(the edit tool, from its own plan)</span>')}
+ else{out('<span class="d">(opening it in your browser…)</span>');openTab(path,true)}
+ drawFiles()
+}
+function run(line){
+ line=line.trim();out(`<span class="c">${esc(asking?'Name for the survey: ':DIRS[cwd].p+' $ ')}</span>${esc(line)}`);
+ if(asking){asking=false;prompt();if(!line){out('<span class="r">No name given. Nothing was made.</span>');return}make(line);return}
+ if(!line)return;
+ if(line==='git status'){const fs=Object.keys(disk).filter(p=>p.startsWith('~/my-app/'));
+  if(!DIRS[cwd].proj){out('<span class="r">fatal: not a git repository</span>');return}
+  out(fs.length?'Untracked files:\n'+fs.map(p=>'<span class="r">  '+esc(p.replace('~/my-app/',cwd==='src'?'../':''))+'</span>').join('\n'):'nothing to commit, working tree clean');return}
+ const m=line.match(/^new-survey(?:\s+(.*))?$/);
+ if(!m){out('<span class="d">(this demo only knows new-survey and git status)</span>');return}
+ let name=(m[1]||'').trim().replace(/^["']|["']$/g,'');
+ if(!name){asking=true;prompt();cmd.focus();return}
+ make(name)
+}
+cmd.addEventListener('keydown',e=>{if(e.key==='Enter'){run(cmd.value);cmd.value=''}});
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{if(asking){asking=false;prompt()}run(b.dataset.run)});
+document.querySelectorAll('[data-cwd]').forEach(b=>b.onclick=()=>{cwd=b.dataset.cwd;document.querySelectorAll('[data-cwd]').forEach(x=>x.classList.toggle('on',x===b));out(`<span class="d">cd ${DIRS[cwd].p}</span>`);prompt()});
+const nb=document.getElementById('nobrowser');nb.onclick=()=>{noBrowser=!noBrowser;nb.textContent='No browser (e.g. over SSH): '+(noBrowser?'on':'off');nb.classList.toggle('on',noBrowser)};
+
+function drawFiles(){const ps=Object.keys(disk).sort();const el=document.getElementById('files');
+ if(!ps.length){el.innerHTML='<span style="color:#888">no surveys yet</span>';return}
+ const by={};ps.forEach(p=>{const d=p.slice(0,p.lastIndexOf('/'));(by[d]=by[d]||[]).push(p)});
+ el.innerHTML=Object.entries(by).map(([d,l])=>esc(d)+'/\n'+l.map(p=>'  └ <span class="n" data-p="'+esc(p)+'">'+esc(p.slice(d.length+1))+'</span>').join('\n')).join('\n');
+ el.querySelectorAll('.n').forEach(s=>s.onclick=()=>openTab(s.dataset.p,false))}
+
+// a tab holds its own copy; only a tab opened by the tool writes back to the file
+function openTab(path,live){tabs.push({path,live,data:JSON.parse(JSON.stringify(disk[path])),page:'subject',dirty:false});cur=tabs.length-1;draw()}
+function closeTab(i){tabs.splice(i,1);cur=Math.min(cur,tabs.length-1);draw()}
+function save(){const t=tabs[cur];if(t.live){disk[t.path]=JSON.parse(JSON.stringify(t.data));t.when=Date.now()}else t.dirty=true;drawBar()}
+
+function pages(d){const L=[{id:'subject',label:'Subject line'}];let q=0;
+ d.items.forEach(it=>L.push({id:it.id,label:it.type==='question'?(++q)+'. '+(it.title||it.titleHint):(it.title||it.titleHint),part:it.type==='part'}));
+ L.push({id:'preview',label:'Preview email'});return L}
+function draw(){
+ const T=document.getElementById('tabs');T.innerHTML='';
+ tabs.forEach((t,i)=>{const d=document.createElement('div');d.className='tab'+(i===cur?' cur':'');
+  d.innerHTML=(t.live?'✏️ ':'📄 ')+esc(t.path.split('/').pop())+' <span class="x" title="Close tab">✕</span>';
+  d.onclick=e=>{if(e.target.classList.contains('x')){closeTab(i)}else{cur=i;draw()}};T.append(d)});
+ const V=document.getElementById('view'),A=document.getElementById('addr');
+ if(cur<0){A.innerHTML='&nbsp;';V.innerHTML='<div class="empty"><div style="font-size:28px">🌐</div>No survey open. Run <code>new-survey login</code> on the left.</div>';return}
+ const t=tabs[cur];
+ A.textContent=t.live?'✏️ Edit mode · '+t.path+' · what you type is saved into this file':'file://'+t.path.replace('~','/Users/you')+'   (double-clicked in Finder)';
+ const P=pages(t.data);
+ V.innerHTML='<div class="ed"><nav id="nav"></nav><main><div id="warn"></div><div class="bar"><span class="where" id="where"></span><button id="prev">← Back</button><button id="next">Next →</button><button id="pv">Preview email</button><button id="copy">Copy email text</button><span class="saved" id="saved"></span></div><div class="card" id="card"></div></main></div>';
+ const nav=document.getElementById('nav');P.forEach(p=>{const d=document.createElement('div');d.textContent=p.label;d.className=(p.part?'part ':'')+(p.id===t.page?'cur':'');d.onclick=()=>{t.page=p.id;draw()};nav.append(d)});
+ const ix=P.findIndex(p=>p.id===t.page);document.getElementById('where').textContent=`Page ${ix+1} of ${P.length}`;
+ const go=k=>{t.page=P[Math.max(0,Math.min(P.length-1,ix+k))].id;draw()};
+ document.getElementById('prev').onclick=()=>go(-1);document.getElementById('next').onclick=()=>go(1);
+ document.getElementById('pv').onclick=()=>{t.page='preview';draw()};
+ document.getElementById('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(emailText(t.data));alert('Copied the email text:\n\n'+emailText(t.data))};
+ if(!t.live)document.getElementById('warn').innerHTML='<div class="warn">⚠ <b>Changes here aren\'t saved.</b> To edit it, open it with the edit tool.</div>';
+ drawCard(t);drawBar();
+ if(t.page==='subject'){const s=document.querySelector('#card input');if(s)s.focus()}
+}
+function drawBar(){const s=document.getElementById('saved');if(!s)return;const t=tabs[cur];
+ if(t.live){s.className='saved';s.textContent=t.when?'Saved ✓':'Saves as you type'}
+ else{s.className='saved no';s.textContent=t.dirty?'Not saved':''}}
+function field(host,label,obj,key,hint,line){const l=document.createElement('label');l.className='f';l.textContent=label;host.append(l);
+ const e=document.createElement(line?'input':'textarea');if(line){e.className='t';e.type='text'}else e.rows=Math.max(2,String(obj[key]||hint||'').split('\n').length+1);
+ e.value=obj[key]||'';e.placeholder=hint||'';e.oninput=()=>{obj[key]=e.value;save();if(label==='Title'||label==='Question')refreshNav()};host.append(e);return e}
+function refreshNav(){const t=tabs[cur],P=pages(t.data);[...document.getElementById('nav').children].forEach((d,i)=>d.textContent=P[i].label)}
+function drawCard(t){const c=document.getElementById('card'),d=t.data;c.innerHTML='';
+ if(t.page==='subject'){field(c,'Subject line',d,'subject','The email\'s subject',true);
+  c.insertAdjacentHTML('beforeend','<div class="note">Every box is empty. Grey text is only a hint: it vanishes when you type, and it never goes out in the email.</div>');return}
+ if(t.page==='preview'){c.innerHTML='<div class="mail">'+esc(emailText(d))+'</div>';return}
+ const it=d.items.find(x=>x.id===t.page);
+ if(it.type==='part'){field(c,'Title',it,'title',it.titleHint,true);return}
+ if(it.type==='text'){if(it.titleHint)field(c,'Title',it,'title',it.titleHint,true);else c.insertAdjacentHTML('beforeend','<h3 style="margin:0">'+esc(it.title)+'</h3>');field(c,'Text',it,'body',it.hint);return}
+ field(c,'Question',it,'title',it.titleHint,true);field(c,'Background',it,'background',it.bgHint);
+ field(c,'Choice prompt',it,'choose','',true);
+ const l=document.createElement('label');l.className='f';l.textContent='Options to tick';c.append(l);
+ it.options.forEach((o,i)=>{const e=document.createElement('input');e.className='t';e.style.margin='2px 0';e.value=o;e.placeholder=it.optHints[i]||'';e.oninput=()=>{it.options[i]=e.value;save()};c.append(e)});
+ field(c,'Answer prompt',it,'ask','',true);field(c,'Follow-up question',it,'extra',it.extraHint,true)}
+function emailText(d){const L=[];L.push('Subject: '+(d.subject||''));L.push('');let q=0;
+ d.items.forEach(it=>{if(it.type==='part'){if(it.title)L.push('== '+it.title+' ==','');return}
+  if(it.type==='text'){if(it.title)L.push(it.title);if(it.body)L.push(it.body);L.push('');return}
+  L.push((++q)+'. '+(it.title||''));if(it.background)L.push(it.background);L.push(it.choose);it.options.filter(Boolean).forEach(o=>L.push('[ ] '+o));L.push(it.ask,'');if(it.extra)L.push(it.extra,'')});
+ return L.join('\n')}
+prompt();drawFiles();draw();
+out('<span class="d">This is a mock-up of the finished tool. Try: new-survey login</span>');
+</script>
+</body>
+</html>

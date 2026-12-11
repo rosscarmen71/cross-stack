@@ -1,0 +1,97 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 2: making a new blank survey</title><style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;color:#1d1d1f;background:#f6f5f2;margin:0;padding:24px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#62626a;margin-bottom:22px}
+.q{background:#fff;border-radius:12px;padding:18px 22px;margin:0 0 22px;box-shadow:0 1px 3px #0002;max-width:1100px}
+.q h2{font-size:17px;margin:0 0 6px}.q h2 b{color:#673ab7}
+.story{color:#3a3a40;margin-bottom:12px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.o{flex:1;min-width:250px;border:1px solid #ddd;border-radius:10px;padding:12px 14px;background:#fcfcfb}
+.o.rec{border:2.5px solid #673ab7;background:#faf7ff}
+.o h3{font-size:14px;margin:0 0 8px}.o.rec h3:after{content:"  ← my pick";color:#673ab7;font-weight:600}
+.term{background:#1d1d1f;color:#e8e8e8;font:12px/1.5 ui-monospace,Menlo,monospace;border-radius:6px;padding:8px 10px;white-space:pre;overflow-x:auto}
+.term .y{color:#9fe2a1}.term .d{color:#8f8f96}
+.files{font:12.5px/1.6 ui-monospace,Menlo,monospace;background:#f2f0f7;border-radius:6px;padding:8px 10px;white-space:pre}
+.files .n{color:#673ab7;font-weight:600}
+.good{color:#1d7a3a;font-size:13px;margin-top:6px}.bad{color:#b3372f;font-size:13px;margin-top:2px}
+.why{margin-top:10px;font-size:13.5px;background:#fff8e6;border-left:3px solid #e0a800;padding:6px 10px}
+.card{border:1px solid #e3dcef;border-top:6px solid #673ab7;border-radius:8px;background:#fff;padding:8px 10px;font-size:12.5px}
+.card .l{font-size:11px;font-weight:600;color:#673ab7;margin-top:6px}
+.card .f{border-bottom:1px solid #ccc;background:#fafafa;padding:3px 6px;min-height:16px}
+.card .ph{color:#aaa}.card .lit{color:#1d1d1f}
+</style></head><body>
+<h1>Round 2: the tool that makes a new blank survey</h1>
+<div class="sub">Same running example: a survey asking people how they'd like to log in to your app. Purple outline = my pick. Answer in chat, any order.</div>
+
+<div class="q"><h2><b>Q3b</b> · Is <code>survey/</code> committed? (asked again)</h2>
+<div class="story">You made the login survey. Later you type <code>git status</code>.</div>
+<div class="opts">
+<div class="o rec"><h3>A · You choose, like plan/ today</h3><div class="term">$ git status
+<span class="y">?? survey/2026-12-11-login.html</span></div>It shows up as new. Commit it or not, your call.<div class="bad">Commit it in a public repo and it's public.</div></div>
+<div class="o"><h3>B · Kept out of git by default</h3><div class="term">$ git status
+<span class="d">nothing to commit</span></div>The tool adds <code>survey/</code> to the project's ignore list. Nothing goes public by accident.<div class="bad">Not backed up by git either.</div></div>
+</div></div>
+
+<div class="q"><h2><b>Q8</b> · Right after you press Enter (asked again)</h2>
+<div class="opts">
+<div class="o rec"><h3>A · It opens, ready to edit</h3><div class="term">$ new-survey login
+<span class="y">Made survey/2026-12-11-login.html</span>
+<span class="d">(opening it in your browser…)</span></div></div>
+<div class="o"><h3>B · It only makes the file</h3><div class="term">$ new-survey login
+<span class="y">Made survey/2026-12-11-login.html</span></div>You open it with the edit tool when you're ready.</div>
+</div></div>
+
+<div class="q"><h2><b>Q9</b> · In that first tab, is your typing saved into the file?</h2>
+<div class="story">You run <code>new-survey login</code>, type the subject "How should you log in?", close the tab, and open the file again.</div>
+<div class="opts">
+<div class="o rec"><h3>A · Yes, from the first keystroke</h3>The subject is there. This plan builds "saved as you type"; the edit-tool plan then only adds opening a survey you already have.</div>
+<div class="o"><h3>B · Not until the edit tool exists</h3>Until that plan is built, the subject is gone.<div class="bad">Breaks your Q5 answer for every brand-new survey.</div></div>
+</div></div>
+
+<div class="q"><h2><b>Q10</b> · You double-click the file in Finder instead</h2>
+<div class="story">The browser opens it straight from the folder, not through the tool. Typing there can't reach the file.</div>
+<div class="opts">
+<div class="o rec"><h3>A · It opens, with a warning on top</h3><div class="card"><div class="f" style="background:#fff3cd">⚠ Changes here aren't saved. To edit it, open it with the edit tool.</div><div class="l">Subject</div><div class="f lit">How should you log in?</div></div>You can still read it. Nothing is lost by surprise.</div>
+<div class="o"><h3>B · It opens with no warning</h3>Looks the same as the tool's tab.<div class="bad">You type for ten minutes, close it, and it's all gone.</div></div>
+<div class="o"><h3>C · Leave it to the edit and read plans</h3>This plan only makes the file; plans 158/159 decide what a double-click shows.</div>
+</div></div>
+
+<div class="q"><h2><b>Q11</b> · Where does it go when you're not in the top folder?</h2>
+<div class="opts">
+<div class="o rec"><h3>A · Always the project's top folder</h3><div class="files">my-app/            <span class="d">← top folder (git)</span>
+├── <span class="n">survey/2026-12-11-login.html</span>
+└── src/            <span class="d">← you are here</span></div>Outside any project (say in your home folder): <code>survey/</code> in the folder you're in, and it tells you so.</div>
+<div class="o"><h3>B · The folder you're in</h3><div class="files">my-app/
+└── src/            <span class="d">← you are here</span>
+    └── <span class="n">survey/2026-12-11-login.html</span></div><div class="bad">Surveys end up scattered.</div></div>
+</div></div>
+
+<div class="q"><h2><b>Q12</b> · Does the name fill anything in?</h2>
+<div class="story"><code>new-survey "Login &amp; 2FA?"</code>. The file is <code>2026-12-11-login-2fa.html</code> either way (letters, digits and dashes only).</div>
+<div class="opts">
+<div class="o rec"><h3>A · Only the file name</h3><div class="card"><div class="l">Subject line</div><div class="f ph">The email's subject</div></div>The name is a short label; the subject is a sentence you write.</div>
+<div class="o"><h3>B · Also the subject line</h3><div class="card"><div class="l">Subject line</div><div class="f lit">Login &amp; 2FA?</div></div><div class="bad">Easy to send "Login &amp; 2FA?" as the subject by mistake.</div></div>
+</div></div>
+
+<div class="q"><h2><b>Q13</b> · What must never happen? (failure)</h2>
+<div class="story">My list. Say yes, cross some out, or add your own.</div>
+<div class="opts"><div class="o rec"><h3>Never</h3>
+1. Writes over a survey that already exists.<br>
+2. A new survey shows text from an older one. (Today every survey shares one browser memory, so a new tab can show last week's draft.)<br>
+3. A grey hint goes out in the email text.<br>
+4. Needs the internet, an account or Claude to work.<br>
+5. Leaves a half-made file behind if it stops partway.</div></div></div>
+
+<div class="q"><h2><b>Q14</b> · When there's no browser to open (edge case)</h2>
+<div class="story">You run it over SSH on a server, or the browser can't be found.</div>
+<div class="opts">
+<div class="o rec"><h3>A · Makes it anyway and says how to open it</h3><div class="term">$ new-survey login
+<span class="y">Made survey/2026-12-11-login.html</span>
+Couldn't open a browser. Open it with: …</div></div>
+<div class="o"><h3>B · Stops with an error, makes nothing</h3></div>
+</div></div>
+
+<div class="q"><h2><b>Q15</b> · How fast is "done"? (success)</h2>
+<div class="story">You press Enter on <code>new-survey login</code>.</div>
+<div class="opts"><div class="o rec"><h3>Within 3 seconds</h3>The file exists and the tab is open on the subject line, on a normal laptop with nothing else running.</div>
+<div class="o"><h3>No number</h3>"Fast", judged by eye.</div></div></div>
+</body></html>

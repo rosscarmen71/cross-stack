@@ -1,6 +1,6 @@
 # Sub-plan: Survey tickets on maps
 
-**plan-id:** 50  ·  **task-id:** 50.3  ·  **Date:** 2026-12-11  ·  **Status:** in progress
+**plan-id:** 50  ·  **task-id:** 50.3  ·  **Date:** 2026-12-11  ·  **Status:** done
 
 
 **depends-on:** 50.1

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 1: making a new blank survey</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;color:#1d1d1f;background:#f6f5f2;margin:0;padding:24px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#62626a;margin-bottom:22px}
+.q{background:#fff;border-radius:12px;padding:18px 22px;margin:0 0 22px;box-shadow:0 1px 3px #0002;max-width:1100px}
+.q h2{font-size:17px;margin:0 0 6px}.q h2 b{color:#673ab7}
+.story{color:#3a3a40;margin-bottom:12px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.o{flex:1;min-width:250px;border:1px solid #ddd;border-radius:10px;padding:12px 14px;background:#fcfcfb}
+.o.rec{border:2.5px solid #673ab7;background:#faf7ff}
+.o h3{font-size:14px;margin:0 0 8px}.o.rec h3:after{content:"  ← my pick";color:#673ab7;font-weight:600}
+.term{background:#1d1d1f;color:#e8e8e8;font:12px/1.5 ui-monospace,Menlo,monospace;border-radius:6px;padding:8px 10px;white-space:pre;overflow-x:auto}
+.term .y{color:#9fe2a1}.term .d{color:#8f8f96}
+.files{font:12.5px/1.6 ui-monospace,Menlo,monospace;background:#f2f0f7;border-radius:6px;padding:8px 10px;white-space:pre}
+.files .n{color:#673ab7;font-weight:600}
+.good{color:#1d7a3a;font-size:13px;margin-top:6px}.bad{color:#b3372f;font-size:13px;margin-top:2px}
+.why{margin-top:10px;font-size:13.5px;background:#fff8e6;border-left:3px solid #e0a800;padding:6px 10px}
+.card{border:1px solid #e3dcef;border-top:6px solid #673ab7;border-radius:8px;background:#fff;padding:8px 10px;font-size:12.5px}
+.card .l{font-size:11px;font-weight:600;color:#673ab7;margin-top:6px}
+.card .f{border-bottom:1px solid #ccc;background:#fafafa;padding:3px 6px;min-height:16px}
+.card .ph{color:#aaa}.card .lit{color:#1d1d1f}
+</style></head><body>
+<h1>Round 1: the tool that makes a new blank survey</h1>
+<div class="sub">One running example in every question: you want to ask a few people how they'd like to log in to your app. Purple outline = what I'd pick. Answer in chat, any order. "Explain" or "show an example" works for any of them.</div>
+
+<div class="q"><h2><b>Q1</b> · Plan title</h2>
+<div class="story">The plan needs a name. The map ticket is called "Tool to make a new blank survey".</div>
+<div class="opts"><div class="o rec"><h3>"Tool to make a new blank survey"</h3>Same as the ticket, so the two are easy to match.</div></div>
+</div>
+
+<div class="q"><h2><b>Q2</b> · Who runs this tool?</h2>
+<div class="story">The repo is public. Someone else could install cross-stack and type the same command.</div>
+<div class="opts">
+<div class="o"><h3>A · Only you, on your Mac</h3>It only has to work on your machine.<div class="bad">Anyone else who tries it may hit a wall.</div></div>
+<div class="o rec"><h3>B · Anyone who installs cross-stack</h3>Works on Mac, Linux and Windows, and needs nothing but a browser and what cross-stack already needs (Python 3).<div class="good">Same rule as the Plan View tool today.</div></div>
+</div><div class="why">And why: is this mainly for you, or something you want others to use too?</div></div>
+
+<div class="q"><h2><b>Q3</b> · Where do your surveys live?</h2>
+<div class="story">You made the login survey last week. Today you want to find it again.</div>
+<div class="opts">
+<div class="o rec"><h3>A · In the project you're working on</h3>
+<div class="files">my-app/
+├── plan/
+└── <span class="n">survey/
+    └── 2026-12-11-login.html</span></div>
+<div class="good">Sits beside the plans and maps it came from.</div>
+<div class="bad">⚠ In a public repo, it goes public too if you commit it. (Q4b)</div></div>
+<div class="o"><h3>B · One folder for all your surveys</h3>
+<div class="files">~/Surveys/
+├── 2026-11-02-gym-prices.html
+└── <span class="n">2026-12-11-login.html</span></div>
+<div class="good">All in one place, never in a repo.</div>
+<div class="bad">Far from the project the question came from.</div></div>
+<div class="o"><h3>C · Wherever you pick each time</h3>A "Save as" box asks you every time.<div class="bad">Easy to lose track: today the editor drops drafts in Downloads.</div></div>
+</div>
+<div style="margin-top:12px"><b>Q3b</b>, only if A: a survey goes in the repo like any other file, and you choose whether to commit it. Or should the <code>survey/</code> folder be kept out of git by default, so nothing goes public by accident?<br>➡️ My pick: <b>you choose</b>. Same as <code>plan/</code> today.</div>
+<div class="why">And why that place?</div></div>
+
+<div class="q"><h2><b>Q4</b> · What is one saved survey, as you see it in the folder?</h2>
+<div class="story">You open the <code>survey/</code> folder in Finder and look at the login survey.</div>
+<div class="opts">
+<div class="o rec"><h3>A · One .html file</h3><div class="files"><span class="n">2026-12-11-login.html</span></div>Pictures are inside the file. Double-click it and it opens in the browser. You can attach the one file to an email or move it anywhere.</div>
+<div class="o"><h3>B · A folder per survey</h3><div class="files"><span class="n">2026-12-11-login/</span>
+├── survey.json
+└── pictures/
+    ├── flow.png
+    └── screen.png</div>Pictures are separate files you can see and swap.<div class="bad">Several files to keep together.</div></div>
+<div class="o"><h3>C · One data file</h3><div class="files"><span class="n">2026-12-11-login.json</span></div>Like "Save draft to file" today. Only the tools can open it; double-clicking shows code.</div>
+</div><div class="why">And why?</div></div>
+
+<div class="q"><h2><b>Q5</b> · How are your edits kept?</h2>
+<div class="story">You make the survey, type the subject "How should you log in?", change question 1, then close your laptop. The next morning you open the survey again.</div>
+<div class="opts">
+<div class="o rec"><h3>A · Saved into the file as you type</h3>Your changes are all there the next morning. There is no Save button to forget.<div class="bad">Edits save only while the survey was opened with the tool. That part belongs to the plan for the edit tool.</div></div>
+<div class="o"><h3>B · A Save button that writes the file</h3>Changes reach the file only when you press Save.<div class="bad">Close without saving and the changes are gone.</div></div>
+<div class="o"><h3>C · Like today</h3>The browser remembers your edits. "Save draft to file" downloads a copy.<div class="bad">Clearing browser data or switching browsers loses the draft. The file in the folder never changes.</div></div>
+</div><div class="why">And why?</div></div>
+
+<div class="q"><h2><b>Q6</b> · What does "blank" look like when it opens?</h2>
+<div class="story">You run the tool. The new login survey opens on its first page.</div>
+<div class="opts">
+<div class="o"><h3>A · The pages, with &lt;hints&gt; to type over</h3><div class="card"><div class="l">Question</div><div class="f lit">&lt;The question&gt;</div><div class="l">Background</div><div class="f lit">&lt;What you know so far, and why the choice matters.&gt;</div></div><div class="bad">Forget one and "&lt;The question&gt;" goes out in the email.</div></div>
+<div class="o rec"><h3>B · The pages, with grey hints that vanish</h3><div class="card"><div class="l">Question</div><div class="f ph">The question</div><div class="l">Background</div><div class="f ph">What you know so far, and why the choice matters.</div></div>The same pages (Opening, How to answer, Part 1 with one question, Anything else?, About you, Sign-off). Every box is really empty, with a grey hint inside.</div>
+<div class="o"><h3>C · Almost nothing</h3><div class="card"><div class="l">Subject line</div><div class="f"></div></div>Only a subject line. You add every page yourself.</div>
+</div>
+<div style="margin-top:12px"><b>Q6b</b>: the template also has one example picture and example wording options under question 1. Should a blank survey leave them out?<br>➡️ My pick: <b>leave them out</b>. They are there to show how the template works.</div>
+<div class="why">And why?</div></div>
+
+<div class="q"><h2><b>Q7</b> · How do you start it, and what is the file called?</h2>
+<div class="story">You're in your app's folder in the terminal.</div>
+<div class="opts">
+<div class="o rec"><h3>A · You give a short name</h3><div class="term">$ new-survey login
+<span class="y">Made survey/2026-12-11-login.html</span>
+<span class="d">(opening it in your browser…)</span></div>Leave the name out and it asks for one. If <code>2026-12-11-login.html</code> already exists, the new one is <code>…-login-2.html</code>. It never writes over a survey.</div>
+<div class="o"><h3>B · Numbered, like plans</h3><div class="term">$ new-survey
+<span class="y">Made survey/survey-4.html</span></div><div class="bad">"survey-4" doesn't say what it's about.</div></div>
+</div></div>
+
+<div class="q"><h2><b>Q8</b> · Right after it's made</h2>
+<div class="story">You pressed Enter. What do you see next?</div>
+<div class="opts">
+<div class="o rec"><h3>A · It opens, ready to edit</h3>A browser tab opens on the subject line of the new survey in edit mode.</div>
+<div class="o"><h3>B · It just makes the file</h3>It prints where the file is. You open it with the edit tool when you're ready.</div>
+</div></div>
+</body></html>
