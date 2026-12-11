@@ -1,6 +1,6 @@
 # Sub-plan: The read-survey command
 
-**plan-id:** 52  ·  **task-id:** 52.2  ·  **Date:** 2026-12-11  ·  **Status:** in progress
+**plan-id:** 52  ·  **task-id:** 52.2  ·  **Date:** 2026-12-11  ·  **Status:** done
 
 **depends-on:** 52.1
 

@@ -1,6 +1,6 @@
 # Sub-plan: Read mode in the survey page and server
 
-**plan-id:** 52  ·  **task-id:** 52.1  ·  **Date:** 2026-12-11  ·  **Status:** in progress
+**plan-id:** 52  ·  **task-id:** 52.1  ·  **Date:** 2026-12-11  ·  **Status:** done
 
 **depends-on:** none
 
