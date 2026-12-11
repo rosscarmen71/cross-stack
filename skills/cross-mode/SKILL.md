@@ -61,6 +61,7 @@ Before anything else, read `principle-work-like-a-professional` in full, print `
 | Write or change a skill | `playbooks/authoring-a-skill.md`. One Job PR. |
 | Run a whole project ("own this migration", "run this whole project") | `playbooks/orchestrate.md`. One Job PR per piece. |
 | Work through a list of jobs | `playbooks/autopilot-stack.md`. One Job PR per item. |
+| Clean up old worktrees, or free up disk space | `playbooks/worktree-cleanup.md`. |
 | Large or cross-cutting work, or anything else | Read `../figure-it-out/SKILL.md`, say you are using it, design the steps with it and do them. |
 
 * **The door a request asks for opens straight away.** Say one line, `Opening /<door> on <what>…`, read the door's `SKILL.md` with the Read tool (at `.claude/skills/<door>/SKILL.md` in the project, else `~/.claude/skills/<door>/SKILL.md`) and follow it, with no question first. This is way 4 of `rules/cross-doors.md`.

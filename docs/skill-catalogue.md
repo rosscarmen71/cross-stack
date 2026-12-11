@@ -14,7 +14,7 @@
 | [`research-options`](../skills/research-options/SKILL.md) | Finds the 2 to 4 strongest, really different ways to do one thing, with sources, and picks one. Gives the same report as `cross-research`. |
 | [`cross-prototype`](../skills/cross-prototype/SKILL.md) | Shows how something could look or work in small versions that really run. Asks before it builds, and keeps only your pick and a note, on a side branch. Adapted from Matt Pocock's `prototype`. |
 | [`cross-design`](../skills/cross-design/SKILL.md) | Helps decide any system or architecture question that other parts depend on: something new, something that exists, or one decision. Ends on a design you agree on, as a picture plus a story. Changes no code and keeps nothing. |
-| [`cross-mode`](../skills/cross-mode/SKILL.md) | Does almost any job in your in-depth way: answers questions, fixes, changes, builds, speeds up and tidies, each as one PR you merge, and opens the other cross skills when a request asks for them. Never writes plans. Adapted from pstack's poteto-mode. |
+| [`cross-mode`](../skills/cross-mode/SKILL.md) | Does almost any job in your in-depth way: answers questions, fixes, changes, builds, speeds up and tidies, each as one PR you merge, and opens the other cross skills when a request asks for them. Also does long jobs, such as working alone overnight, looking after a PR, improving one number, running a big project or a list of jobs, and cleaning up old worktrees. Never writes plans. Adapted from pstack's poteto-mode. |
 
 Typed by you, the three research skills give the key points in chat and open the whole report as a Report Page, a drawn page with the camps side by side. Another skill gets the text only.
 
