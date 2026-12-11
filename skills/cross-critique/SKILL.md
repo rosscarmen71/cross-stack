@@ -29,7 +29,7 @@ Rip the target to shreds trying to break it. Find three kinds of problem, prove 
 * **It asks only two things.** What to look at, when nothing is named and nothing changed. And the test team, before any tester starts. Nothing else during a run.
 * **Organization questions go to `/cross-design`.** Never a 🏗️ sub-issue without its "it is a problem". Never ask it about a plain bug.
 * **Never a contest.** It never runs `arena` to pick a winner. `interrogate` borrows some of arena's steps, and that is fine.
-* **No research run.** It never opens `/cross-research` until the user says research is ready. A 💡 source comes from its own quick look at the tool maker's guide or another trusted source.
+* **Research only on a yes.** It may offer `/cross-research` from the chat, and never opens it without the user's yes. Its helper agents never open it. A 💡 source comes from its own quick look at the tool maker's guide or another trusted source.
 
 ## The steps
 

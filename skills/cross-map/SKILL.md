@@ -58,7 +58,7 @@ A session **claims** a ticket, or takes it, by assigning it to the dev driving t
 
 Blocking, or what a ticket waits for, uses the tracker's **native** dependency relationship: essential because it renders the frontier _visually_ in the tracker's own UI, so the human sees what's takeable without opening the map. Only a tracker that lacks native blocking falls back to a body convention, as local files do. A ticket is **unblocked** when every ticket blocking it is closed; the **frontier** is the open, unblocked, unclaimed children, the edge of the known.
 
-A ticket on the frontier is **ready**, with two exceptions. A prototype ticket is not ready while the `cross-prototype` skill is not installed, and a research ticket is not ready while `playbooks/research.md` says research is switched off. Tell the user what those wait for.
+A ticket on the frontier is **ready**. A prototype or research ticket still starts only on the user's yes to the offer in its playbook.
 
 The answer isn't part of the body; it's recorded on resolution (see [Work One Ticket](#3-work-one-ticket)). Assets created while resolving a ticket are linked from the ticket, not pasted in.
 
@@ -80,8 +80,8 @@ Every ticket is either **HITL** (human in the loop, worked _with_ a human who sp
 Each type has its own playbook, which says how to resolve it. Read only the one you need.
 
 - **Grill** (HITL), `playbooks/grill.md`: Conversation. The default case. Always open the interview's `SKILL.md` and follow it, and call the Skill tool for "domain-modeling".
-- **Prototype** (HITL), `playbooks/prototype.md`: Raise the fidelity of the discussion by making a cheap, rough, concrete artifact to react to (an outline, a rough take, a stub, or UI/logic code) by opening `cross-prototype`'s `SKILL.md` and following it. Links the prototype as an asset. Use when "how should it look" or "how should it behave" is the key question.
-- **Research** (AFK), `playbooks/research.md`: Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved in the background by opening `cross-research`'s `SKILL.md` and following it. Use when knowledge outside the current working directory is required.
+- **Prototype** (HITL), `playbooks/prototype.md`: Raise the fidelity of the discussion by making a cheap, rough, concrete artifact to react to (an outline, a rough take, a stub, or UI/logic code) by offering `/cross-prototype` and, on the user's yes, opening its `SKILL.md` and following it. Links the prototype as an asset. Use when "how should it look" or "how should it behave" is the key question.
+- **Research** (AFK), `playbooks/research.md`: Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Offered to the user first, then, on their yes, resolved in the background by opening `cross-research`'s `SKILL.md` and following it. Use when knowledge outside the current working directory is required.
 - **Plan** (HITL), `playbooks/plan.md`: Write one plan with the user by following `/cross-plan`. Use when a part of the map is ready to plan. Resolved when the user approves the plan.
 - **Errand** (HITL or AFK), `playbooks/errand.md`: Manual work that must happen before a _decision_ can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. This is the one type that _does_ rather than decides, and it earns its place by unblocking a decision, not by delivering the destination. The agent drives it alone where it can (AFK); otherwise it hands the human a precise checklist (HITL). Resolved when the work is done; the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later tickets depend on.
 
@@ -142,7 +142,7 @@ GOALS:
 STEPS:
 1. **Read the map** and the list of its tickets. Read a ticket in full only when you need it. Follow the map's Notes, including the skills they name.
 2. **Taken tickets.** If any open tickets are taken, list them by name and ask which to free up. Wait for the answer. Never free one without it: another chat may be working on it.
-3. **Start research** that is ready, following `playbooks/research.md`.
+3. **Offer research** that is ready, following `playbooks/research.md`.
 4. **Choose the ticket:** the one the user named, or the first ready one in map order that is not research. If none is ready, or the named one is not, say what it is waiting for and stop. If no open ticket is left, go to step 4.
 5. **Take it** before any other work on it.
 6. **Work on it** with the user, following the playbook for its type (see [Ticket Types](#ticket-types)). Read the whole ticket first, its text and every comment, before you ask anything. Open with a few lines on what the user wants and why, in the reasons they gave, together with your first questions in the same message, so they can correct you right away. Keep their words as [The user's words](#the-users-words) says.
@@ -157,7 +157,7 @@ STEPS:
    | It no longer matters | Close it with the reason |
 
 8. **Re-check, if this ticket was a reopened decision.** Once it is decided again, ask about each closed decision that relied on it, directly or through another one, whether it still holds. On yes, add the re-check to that ticket. On no, reopen it.
-9. **Update the rest of the map.** Place every new question, and graduate any fog that is now exact (see [Fog of war](#fog-of-war) and [Out of scope](#out-of-scope)). Name any ticket that the answer made pointless, and close it with the reason if the user agrees. Start research that is now ready.
+9. **Update the rest of the map.** Place every new question, and graduate any fog that is now exact (see [Fog of war](#fog-of-war) and [Out of scope](#out-of-scope)). Name any ticket that the answer made pointless, and close it with the reason if the user agrees. Offer research that is now ready.
 10. **If no open ticket is left, go to step 4. Otherwise stop.** Say what was recorded, name the tickets that are ready, and say to open a new chat with `/cross-map <map>` for the next one. If research is running, ask the user to keep this chat open until it is done.
 
 ## 4. Finish The Map

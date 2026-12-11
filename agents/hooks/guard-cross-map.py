@@ -7,7 +7,9 @@ Usage, from the skill's frontmatter, with the matcher "Edit|Write|MultiEdit|Note
 File writes. A target's roots are the nearest folder at or above it (after ~, .. and symlinks are
 resolved) that holds a .git entry, and CLAUDE_PROJECT_DIR when the target is inside it: a project
 can be a subfolder of a repository. A target outside any root is allowed. Inside a root only the
-paths in ALLOWED_PATHS may change.
+paths in ALLOWED_PATHS may change. The /cross-prototype working folder ($CROSS_PROTOTYPE_HOME, or
+~/.cache/cross-prototype) is always allowed, also when a .git above it, such as one in the home folder,
+makes it look like part of a project.
 
 Shell commands. Checked on a best-effort basis only, so a determined command can get past them.
   - Plain writes to a refused path are refused: redirections, tee, sed -i, rm, touch, git rm, git mv, and the
@@ -91,8 +93,15 @@ def project_roots(path):
     return roots
 
 
+def prototype_home():
+    return os.path.realpath(os.environ.get("CROSS_PROTOTYPE_HOME") or os.path.expanduser("~/.cache/cross-prototype"))
+
+
 def check_write(path, cwd):
     target = resolve(path, cwd)
+    home = prototype_home()
+    if target and (target == home or target.startswith(home + os.sep)):
+        return
     roots = project_roots(target) if target else []
     inside = [os.path.relpath(target, root).replace(os.sep, "/") for root in roots]
     if inside and not any(allowed.fullmatch(rel) for allowed in ALLOWED_PATHS for rel in inside):

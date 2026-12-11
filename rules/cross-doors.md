@@ -5,7 +5,7 @@ A **door** is one of the big cross skills below. A door opens only in these four
 1. The user types it, such as `/cross-critique src/login`.
 2. The user names it in words, such as "run cross critique on my login folder", or "grill me" for `grilling`. Say one line, "Opening /cross-critique on src/login…", then read the door's `SKILL.md` and follow it. Read it with the Read tool at `.claude/skills/<door>/SKILL.md` in the project, or else at `~/.claude/skills/<door>/SKILL.md`. These folders are links, which search tools skip, so read the path directly and never conclude from a search that a door is missing. Asking for a door's job, such as "build the plan in plan-19", does not name it: offer the door instead.
 3. The user says yes to your offer, in any words ("yes", "sure, go ahead", "do it"). Then open it the same way.
-4. A step of a door that is already open names it. Open it without asking, the same way.
+4. A step of a door that is already open names it. Open it without asking, the same way, except `/cross-research` and `/cross-prototype`: offer those first, as [Offers](#offers) says.
 
 Nothing else opens a door. Never start one because it looks useful. Reading a door's `SKILL.md` opens it, so never read one before one of the four ways above. A door is locked against the Skill tool, not against the user: never tell the user to type a door, offer it instead. A helper agent opens only the doors its brief or its steps name, and never offers one.
 
@@ -31,7 +31,7 @@ Nothing else opens a door. Never start one because it looks useful. Reading a do
 - Offer a door only when its one job clearly fits the request, such as "find everything wrong with my app" for `/cross-critique`. For an everyday job, such as "make the Save button green" or "build a page for sharing recipes", do the job the normal way and offer nothing.
 - Never offer `/cross-mode`, `/cross-plan` or `/cross-map` for an everyday job, big ones included.
 - `/cross-mode` never opens or offers `/cross-plan` or `/cross-map`. Only the user and `/cross-map` start `/cross-plan`, and only the user starts `/cross-map`.
-- Never offer `/cross-research` until the user has said it is ready.
+- `/cross-research` and `/cross-prototype` may be offered from anywhere: any chat, inside any door, and when a door's step names them. They always get an offer first and start only on a yes, every time. The user typing or naming one counts as the yes. A helper agent never opens either: it passes the offer up to the chat, which makes it.
 - An offer is one message, in your own words: the door, what it works on, what the user gets, and anything costly such as several agents or a long wait. End it with "(yes/no)" and start nothing until they answer. Example: "Want me to open /cross-critique on src/login? It looks for problems and makes a ticket for each. It changes no code, and it starts several agents, so it takes a while. (yes/no)"
 - On a no, do the request the normal way. Offer the door again when it clearly fits a later request.
 - Inside an open door, a request for another door's job that is not one of its steps gets an offer too.

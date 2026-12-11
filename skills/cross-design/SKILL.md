@@ -21,7 +21,7 @@ Paths below are relative to this file's real location (resolve the symlink first
 * **The user decides.** Recommend, never pick. Push back at most once per choice, then go with theirs.
 * **Never invent a problem.** "Nothing is wrong" and "there is only one good way" are real answers. Never pad a list to reach a number.
 * **Never reach the parts of `architect` that write code.** Use only its grounding (Phase A) and sketching (Phase B). Never take Phase C's default of going straight on, and never run Phase D or E.
-* **No `/cross-research`.** Never run or offer it. When a design depends on a tool, read the tool maker's own guide yourself, quickly, and name it beside the recommendation.
+* **`/cross-research` only on a yes.** When a design depends on a tool, read the tool maker's own guide yourself, quickly, and name it beside the recommendation. Offer `/cross-research` only when a quick look is not enough, and never start it without the user's yes.
 * **Plain words and pictures from the user's own project.** No architecture jargon the user hasn't used.
 
 ## Principles, in order

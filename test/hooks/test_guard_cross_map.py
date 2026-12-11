@@ -115,6 +115,16 @@ class FileWrites(HookCase):
                 with self.subTest(tool=tool, rel=rel):
                     self.assert_product_refused(self.write(rel, tool), rel)
 
+    def test_prototype_working_folder_is_allowed_under_a_home_repository(self):
+        home = os.path.join(self.root, ".cache", "cross-prototype")
+        self.assert_allowed(self.write(os.path.join(home, "p/versions/a/index.html"), HOME=self.root))
+        self.assert_allowed(self.bash("mkdir -p x && echo y > " + os.path.join(home, "p/scratch/t.sh"), HOME=self.root))
+        self.assert_product_refused(self.write(os.path.join(self.root, ".cache/other/x.py"), HOME=self.root))
+        self.assert_product_refused(self.write(os.path.join(home + "-not", "x.py"), HOME=self.root))
+        custom = os.path.join(self.root, "proto-home")
+        self.assert_allowed(self.write(os.path.join(custom, "p/a.html"), CROSS_PROTOTYPE_HOME=custom))
+        self.assert_product_refused(self.write(os.path.join(home, "p/a.html"), HOME=self.root, CROSS_PROTOTYPE_HOME=custom))
+
     def test_dot_dot_is_resolved_before_comparing(self):
         self.assert_product_refused(self.write("plan/../src/app.py"))
         self.assert_allowed(self.write("src/../plan/new.md"))

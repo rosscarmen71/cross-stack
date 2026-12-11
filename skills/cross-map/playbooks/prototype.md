@@ -6,8 +6,8 @@ The ticket's question is easier to react to than to describe: how something shou
 
 ## Steps
 
-1. Check that the `cross-prototype` skill is installed. If it is not, this ticket is not ready: say that it waits for that skill. Never prototype in another way.
-2. Open `../../cross-prototype/SKILL.md` and follow it:
+1. **Ask first, every time.** Offer it in one message ending with "(yes/no)": the ticket's name, and that `/cross-prototype` will propose a few rough versions to try before it builds anything. Start nothing until they answer. On a no, free the ticket, leave it open, and say so. Never prototype in another way.
+2. On a yes, read `../../cross-prototype/SKILL.md` directly (the folder is a link, which search tools skip) and follow it:
 
    ```
    Caller: cross-map
