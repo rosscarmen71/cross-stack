@@ -88,7 +88,6 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
 .
 ├── README.md
 ├── GLOSSARY.md                     the vocabulary every cross skill uses
-├── TODO.md                         what still needs a decision
 ├── agents/
 │   ├── cross-execute-chef/         Execution Agent, and the default Run Settings
 │   ├── cross-execute-sub-chef/     Execution Sub-agent
@@ -142,10 +141,13 @@ The playbooks of `/cross-execute`:
 
 From the root of this repo. Everything is linked, not copied, so edits here take effect at once.
 
-**Skills.** This replaces any skill of the same name already in `~/.claude/skills/`.
+**Skills.** This replaces any skill of the same name already in `~/.claude/skills/`. The first loop removes each link in `~/.claude/skills/` that points into this repo at a skill that no longer exists; it never touches a working link, a link that points elsewhere, or a real folder.
 
 ```sh
 mkdir -p ~/.claude/skills
+for l in ~/.claude/skills/*; do
+  [ -L "$l" ] && [ ! -e "$l" ] && case "$(readlink "$l")" in "$PWD"/*) rm "$l" ;; esac
+done
 for s in skills/*/ skills/third-party/*/*/; do
   [ -f "$s/SKILL.md" ] && ln -sfn "$PWD/${s%/}" ~/.claude/skills/"$(basename "$s")"
 done
@@ -260,8 +262,6 @@ This is a work in progress.
 - The skills adapted from pstack follow pstack 0.15.36. [`ADAPTED.md`](skills/third-party/pstack/ADAPTED.md) lists each one, who can start it, and how it differs from pstack.
 - The third-party skills, from pstack and Matt Pocock, each have one added line that reads `principle-work-like-a-professional` at their start. Nothing else in them changes.
 - `/cross-mode` also does long jobs: working alone until done, pausing and picking up, looking after a PR, improving one number, finding a cause, matching a picture, testing and writing skills, running a big project, working through a list of jobs, and cleaning up old working copies. Every job that changes your project still ends in PRs that only you merge.
-
-Open decisions are tracked in [`TODO.md`](TODO.md).
 
 ## Where to read more
 

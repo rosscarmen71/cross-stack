@@ -17,7 +17,7 @@ pstack skills use Cursor names. In Claude Code, read this file once per session,
 | Cursor | Claude Code |
 | --- | --- |
 | `subagent_type: generalPurpose` | `subagent_type: "general-purpose"` |
-| `poteto-agent` | `general-purpose`. This stack has no `poteto-agent`. |
+| `poteto-agent` | `cross-mode-chef`, installed from this stack's `agents/`. |
 | `comment-sicko` | `comment-sicko`, installed from this stack's `agents/`. |
 | `readonly: true` | `subagent_type: "Explore"`. It keeps `Bash`, so the brief also says "do not edit files", and you check `git status` afterward. |
 | `readonly: false` | `general-purpose`. It keeps the session's MCP servers. |

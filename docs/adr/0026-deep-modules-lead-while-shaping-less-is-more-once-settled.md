@@ -6,11 +6,11 @@ status: accepted
 
 Two philosophies pull against each other: Matt Pocock's deep modules, and pstack's "smallest change that solves the problem". The kind of work decides which one leads. While the shape is being worked out (making something new, designing, organizing), deep modules lead: the better-organized way is listed first and recommended, and the user always chooses. Once the shape is settled (fixing a bug, building an approved design, a quick implementation), less is more: the smallest change that really solves it, with nothing reorganized. We chose this because the user plans and designs so much up front precisely so that a run can then work by itself.
 
-This supersedes [ADR 0013](0013-smallest-change-inside-a-module-deep-at-the-seams.md), which split the two by where a change lands: inside one module, or between modules.
+This supersedes [ADR 0046](0046-smallest-change-inside-a-module-deep-at-the-seams.md), which split the two by where a change lands: inside one module, or between modules.
 
 ## Considered Options
 
-- **Split by where the change lands (ADR 0013).** It brings design questions into bug fixes and builds, and stops a run for every change between modules that its plan did not decide.
+- **Split by where the change lands (ADR 0046).** It brings design questions into bug fixes and builds, and stops a run for every change between modules that its plan did not decide.
 - **Stop a run whenever its design cannot be followed as written.** Safe, but it wastes the planning when the repair is easy.
 - **Let a run redesign freely.** It never stops, but it can undo choices the user made.
 
