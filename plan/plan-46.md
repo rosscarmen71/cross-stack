@@ -1,6 +1,6 @@
 # Plan: /cross-mode: everyday jobs
 
-**id:** 46  ·  **Date:** 2026-12-09  ·  **Status:** queued
+**id:** 46  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -211,6 +211,7 @@ Typed with almost any request, `/cross-mode` says what it understood and starts,
 
 ### Road map evolution
 - 2026-12-10: queued until plans 34, 36, 38 and 43 are done in main.
+- 2026-12-10: built without the Verification Layer or judges, at the user's request; verification to follow.
 
 
 

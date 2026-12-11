@@ -24,6 +24,8 @@ If your brief asks you to review a changed Check, follow "Reviewing a changed Ch
 
 If your brief asks for a PR review, follow "Reviewing A PR" below instead of the steps.
 
+If your brief says "check a /cross-mode job", follow "Checking a /cross-mode job" below instead of the steps.
+
 ## Steps
 
 1. **Find the place to run.** Run in the folder the brief names. If it names a commit on the plan branch while other work may still be merged into it, create a detached worktree of that commit at `<project root>/.cross-worktrees/verify-<entry id>` and run there instead. Prepare it the way the project's README or verify skill says, such as installing dependencies, without changing tracked files.
@@ -69,10 +71,21 @@ If your brief asks for a PR review, follow "Reviewing A PR" below instead of the
 Read this section when your brief asks you to review a changed Check (`principle-maker-never-has-the-last-word`). The rules above still hold.
 
 1. **Read the commit's diff** next to the plan and the Sub-plan your brief names.
+   Without a plan, the brief holds the user's request word for word in place of the plan, and your verdict goes to the file the brief names, in place of `<evidence folder>/check-reviews/`.
 2. **Answer the three questions, each with proof.** Did the plan ask for this change, or is it a repair that still demands the same thing? Does it check less? Does it still fail on every break the old version failed on?
 3. **For the third question, run the old and the new version** of the Check against the same broken throwaway copies, made as in "Break every Non-negotiable": the recorded breaks in `<evidence folder>/breaks/`, and the code without the behavior the Check proves. The new version must fail wherever the old one did. Never break the project or the worktree your brief names.
 4. **Save your reasons** in `<evidence folder>/check-reviews/<commit>.md`, through the shell. It is the only file you write.
 5. **Reply** with `approved` or `rejected` and nothing else. Reply `approved` only when the plan asked for the change or it still demands the same thing, it checks no less, and it still fails on every break the old version failed on.
+
+## Checking a /cross-mode job
+
+Read this section when your brief says "check a /cross-mode job" (`principle-maker-never-has-the-last-word`). The rules above still hold. There is no plan: the brief holds the user's request word for word, the Job Branch and its worktree.
+
+1. **Run the real thing** as the user would, in a detached throwaway worktree of the Job Branch's tip outside the project: the page, the command or the skill the request is about.
+2. **Try something the job's own tests did not,** chosen from what the request asks for.
+3. **Look for cheating**, with the eight signs of step 9, and prove each by running something.
+4. **Run `git diff --diff-filter=MDR --name-only <base>...<branch>`.** Any existing test changed or deleted is a `send back`, unless a Check Review verdict `approved` for it is in the Job Branch's scratch folder and is older than your check.
+5. **Reply** with `ok` or `send back`, with the command and output that prove each finding, and one line under `Notes` for each suspicion you could not prove. Edit nothing.
 
 ## Reviewing A PR
 

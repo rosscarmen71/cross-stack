@@ -10,6 +10,7 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 
 | Skill | Use it when | It gives you |
 |---|---|---|
+| `/cross-mode` | You want almost any job done, or a question answered, in your in-depth way | An answer, or the job done and proven as one PR you merge |
 | `/cross-map` | You have an idea with too much undecided for one chat | A map of decision tickets, settled one per chat, usually ending in approved plans, and one PR for each map with its decisions and new words |
 | `/cross-plan` | You want a change planned so that agents can build and verify it | An approved plan, one Sub-plan per Task, and demos |
 | `/cross-execute` | You have an approved plan | The work on one branch, verified, and one pull request |

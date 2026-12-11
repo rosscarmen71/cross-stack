@@ -158,7 +158,7 @@ mkdir -p ~/.claude/agents ~/.claude/hooks
 for a in cross-research-chef; do
   ln -sf "$PWD/agents/$a/AGENT.md" ~/.claude/agents/$a.md
 done
-for a in cross-execute-chef cross-execute-sub-chef cross-runner-chef cross-judge-chef cross-verification-chef; do
+for a in cross-execute-chef cross-execute-sub-chef cross-runner-chef cross-judge-chef cross-verification-chef cross-mode-chef; do
   ln -sf "$PWD/agents/$a/AGENT.md" ~/.claude/agents/$a.md
 done
 ln -sf "$PWD/agents/comment-sicko/AGENT.md" ~/.claude/agents/comment-sicko.md
@@ -259,7 +259,7 @@ This is a work in progress.
 - [`merge.md`](skills/cross-execute/playbooks/merge.md) is a first adaptation of pstack's merge-conflict rules and has not been reviewed.
 - The skills adapted from pstack follow pstack 0.15.36. [`ADAPTED.md`](skills/third-party/pstack/ADAPTED.md) lists each one, who can start it, and how it differs from pstack.
 - The third-party skills, from pstack and Matt Pocock, each have one added line that reads `principle-work-like-a-professional` at their start. Nothing else in them changes.
-- `skills/cross-mode/SKILL.md` is empty.
+- `/cross-mode`'s long jobs (working alone until done, looking after a PR and the rest) are not written yet; it uses `figure-it-out` for them.
 
 Open decisions are tracked in [`TODO.md`](TODO.md).
 

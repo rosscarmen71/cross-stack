@@ -1,6 +1,6 @@
 # Sub-plan: Changes, new things, slow things and tidying, each as a PR
 
-**plan-id:** 46  ·  **task-id:** 46.3  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 46  ·  **task-id:** 46.3  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
