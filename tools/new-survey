@@ -113,15 +113,16 @@ def make_survey(folder, name, today, source=TEMPLATE):
         return path
 
 
-def start_server(path):
-    """The survey's edit URL from the survey server, starting the server if needed. None if it did not answer."""
+def start_server(path, read=False):
+    """The survey's edit URL (its read link with `read`) from the survey server, starting it if needed. None if it did not answer."""
     options = {}
     if os.name == "nt":
         options["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
     else:
         options["start_new_session"] = True
+    command = [sys.executable, str(SERVER), str(path), "--no-open"] + (["--read"] if read else [])
     try:
-        process = subprocess.Popen([sys.executable, str(SERVER), str(path), "--no-open"], stdin=subprocess.DEVNULL,
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL,
                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, **options)
     except OSError:
         return None
