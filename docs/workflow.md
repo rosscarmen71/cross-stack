@@ -1,6 +1,8 @@
 # Workflow: using the stack, step by step
 
-This page follows one change from idea to merged pull request and shows what you do at each point. The running example is the one from the main README: *"add a week view to the calendar"*, planned as plan `7` with three Tasks.
+This page follows a planned change, from idea to merged pull request, with `/cross-plan` and `/cross-execute`. For almost any other job, type `/cross-mode`, and for an idea with too much undecided for one chat, start with `/cross-map`: [picking a skill](picking-a-skill.md) says which to type.
+
+It shows what you do at each point. The running example is the one from the main README: *"add a week view to the calendar"*, planned as plan `7` with three Tasks.
 
 - [The whole journey](#the-whole-journey)
 - [Before you start](#before-you-start)
@@ -83,7 +85,7 @@ Before anything runs you are asked three things: how many Tasks may run at once,
 
 ![Inside a run: Tasks 7.1 and 7.2 are built side by side, each judged and merged, then Task 7.3, the final Judge and one pull request](images/run.svg)
 
-Each `build ▶ Judge` is a loop: when the Judge reports a problem, the Task is fixed from the verdict and judged again, three times by default before it stops and asks you. The loop is drawn in [task life cycle](task-life-cycle.md) and [a Judge's verdict](judge-decision.md).
+Each `build ▶ Judge` is a loop: when the Judge reports a problem, the Task is fixed from the verdict and judged again, with no limit on fixes: a fix that did not help is undone and a fresh builder takes over, and the Task asks you only at a dead end. The loop is drawn in [task life cycle](task-life-cycle.md) and [a Judge's verdict](judge-decision.md).
 
 Three rules explain most of what you will see:
 

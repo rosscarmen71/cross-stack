@@ -1,6 +1,6 @@
 # Plan: Guides and clean-up
 
-**id:** 48  ·  **Date:** 2026-12-09  ·  **Status:** queued
+**id:** 48  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -189,6 +189,7 @@ A new reader opens `docs/picking-a-skill.md` and sees three ways in (almost any 
 
 ### Road map evolution
 - 2026-12-10: queued until plans 31 to 47 are done in main.
+- 2026-12-10: built without the Verification Layer or judges, at the user's request; verification to follow.
 
 
 
