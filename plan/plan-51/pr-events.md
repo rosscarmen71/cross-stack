@@ -1,0 +1,3 @@
+- 2026-12-11 · merged:169 · #169 cross/plan-51-task-1 → cross/plan-51 · merged by the run (Hands-off) at 0477e16 · nothing to do
+- 2026-12-11 · merged:170 · #170 cross/plan-51-task-2 → cross/plan-51 · merged by the run (Hands-off) at 7d204a6 · nothing to do
+- 2026-12-11 · merged:171 · #171 cross/plan-51-task-3 → cross/plan-51 · merged by the run (Hands-off) at 335fe90 · nothing to do

@@ -19,6 +19,7 @@
 * [Show A Plan From Your Terminal](show-plan.md)
 * [Show A Saved Prototype Again](show-prototype.md)
 * [Start A New Survey From Your Terminal](new-survey.md)
+* [Edit A Saved Survey From Your Terminal](edit-survey.md)
 
 ## How It Works
 * [Architecture](architecture.md)

@@ -118,5 +118,5 @@ No name given. Nothing was made.
 | `Couldn't open a browser. Open it with:` and a command | The survey was made. Run the command it prints, or open the address it prints in any browser |
 | `That name has no letters or digits` | Give a name with at least one letter or digit, such as `new-survey login` |
 | `You are not in a project` and you expected one | You ran it outside your project's folder. Go to a folder inside the project and run it again. The survey it made stays in `survey/` in the folder you were in |
-| The survey shows "Changes here aren't saved. To edit it, open it with the edit tool." | You opened the file straight from disk, such as by double-clicking it. What you type there is not saved. To edit it, run `python3 /path/to/this/repo/skills/cross-survey/tools/serve-survey.py /path/to/survey/2026-12-11-login.html` |
+| The survey shows "Changes here aren't saved. To edit it, run edit-survey <name>." | You opened the file straight from disk, such as by double-clicking it. What you type there is not saved. To edit it, run the command it names, such as `edit-survey 2026-12-11-login` ([`edit-survey`](edit-survey.md)) |
 | A tab says it is from an older survey server | The server was stopped, for example by a restart. Open the survey again with the command above |

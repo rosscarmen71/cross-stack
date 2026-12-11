@@ -1,0 +1,424 @@
+#!/usr/bin/env python3
+"""Open a saved survey in the browser, ready to edit, saving every edit into its file.
+
+    edit-survey login                       open the survey whose file name has "login" in it
+    edit-survey                             list every survey, newest first, and pick one
+    edit-survey survey/2026-12-11-login.html    open that file
+
+It looks in the same `survey/` folder as new-survey: the one in the project's top
+folder, even from a subfolder, or else the one in the current folder. A word
+matches a survey when its file name contains the word, ignoring case; an exact
+name wins (`login` is the exact name of 2026-12-11-login.html, as new-survey names
+it). When several match, it lists them and asks which one.
+
+Before it opens a survey it may change that one file, and only in these ways:
+  - A survey made with an older editor (one that keeps edits in the browser under
+    STORE_KEY, or one that cannot keep in step with its file) gets the current
+    editor around its SURVEY CONTENT block, which is kept byte for byte except the
+    STORE_KEY line. For the oldest editor it offers a newer "Save draft to file"
+    download from Downloads in place of the file's words. It writes a temporary
+    file and renames it over the survey, so a stop partway leaves the old file whole.
+  - A file outside any survey/ folder is never changed: it offers to copy it into
+    survey/ under new-survey's next free name, and opens the copy.
+
+It opens the survey through the survey server, as new-survey does.
+Python 3 standard library only.
+"""
+
+import argparse
+import datetime
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import signal
+import sys
+import webbrowser
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+
+def load(name, path):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(name, loader))
+    loader.exec_module(module)
+    return module
+
+
+new_survey = load("new_survey", Path(__file__).resolve().parent / "new-survey")
+serve = load("serve_survey", new_survey.SERVER)
+Stop = new_survey.Stop
+
+NAME_DATE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
+STORE_KEY = re.compile(r"^[ \t]*const STORE_KEY\s*=", re.M)
+SUBJECT = re.compile(r"\bsubject\s*:\s*(['\"`])")
+KEEPS_IN_STEP = "/api/load"
+WINDOWS_DOWNLOADS = "{374DE290-123F-4565-9164-39C4925E467B}"
+NUMBER_WORDS = "Two Three Four Five Six Seven Eight Nine Ten".split()
+
+
+# ---------- which survey ----------
+
+def surveys_in(folder):
+    """The survey files directly in `folder`, newest first: by the date in the name, then by change time."""
+    try:
+        files = [p for p in folder.iterdir()
+                 if p.suffix.lower() == ".html" and not p.name.startswith(".") and p.is_file()]
+    except OSError:
+        return []
+
+    def newest(path):
+        found = NAME_DATE.match(path.name)
+        try:
+            changed = path.stat().st_mtime
+        except OSError:
+            changed = 0
+        return (found.group(1) if found else "", changed)
+    return sorted(files, key=newest, reverse=True)
+
+
+def ask(prompt):
+    try:
+        return input(prompt).strip()
+    except EOFError:
+        print(flush=True)
+        return None
+
+
+def ask_yes_no(prompt):
+    """True for y, False for n; asks again for anything else. Raises Stop when there is no answer."""
+    while True:
+        answer = ask(prompt)
+        if answer is None:
+            raise Stop("No answer. Nothing was changed or opened.")
+        if answer.lower() in ("y", "yes"):
+            return True
+        if answer.lower() in ("n", "no"):
+            return False
+        print("Please type y or n.")
+
+
+def pick_from(header, surveys):
+    print(header)
+    for number, path in enumerate(surveys, 1):
+        print("  %d  %s" % (number, path.name))
+    answer = ask("Which one? (1-%d): " % len(surveys))
+    if not answer:
+        raise Stop("No survey picked. Nothing was opened.")
+    if not answer.isdigit() or not 1 <= int(answer) <= len(surveys):
+        raise Stop('"%s" is not a number from 1 to %d. Nothing was opened.' % (answer, len(surveys)))
+    return surveys[int(answer) - 1]
+
+
+def how_many(count):
+    return NUMBER_WORDS[count - 2] if 2 <= count <= len(NUMBER_WORDS) + 1 else str(count)
+
+
+def find_survey(raw, here, top, folder):
+    """The file the user means by `raw`: a path to a file, or a word from a survey's name, or a pick from a list."""
+    shown_folder = new_survey.shown_path(folder, here).rstrip(os.sep) + "/"
+    surveys = surveys_in(folder)
+    if not raw:
+        if not surveys:
+            raise Stop("There are no surveys in %s yet. Make one with: new-survey <name>" % shown_folder)
+        return pick_from("Surveys in %s, newest first:" % shown_folder, surveys)
+
+    given = Path(os.path.expanduser(raw))
+    for candidate in ([given] if given.is_absolute() else [here / given] + ([top / given] if top else [])):
+        if candidate.is_file():
+            return Path(os.path.abspath(str(candidate)))
+
+    word = raw.lower()
+    exact = [p for p in surveys if word in (p.name.lower(), p.stem.lower(), NAME_DATE.sub("", p.stem).lstrip("-").lower())]
+    if len(exact) == 1:
+        return exact[0]
+    if exact:
+        return pick_from('%s surveys are named "%s":' % (how_many(len(exact)), raw), exact)
+    matches = [p for p in surveys if word in p.name.lower()]
+    if len(matches) == 1:
+        return matches[0]
+    if matches:
+        return pick_from('%s surveys match "%s":' % (how_many(len(matches)), raw), matches)
+    if os.sep in raw or "/" in raw:
+        raise Stop("No such file: %s. Nothing was opened." % raw)
+    if not surveys:
+        raise Stop('No survey matches "%s". There are no surveys in %s yet.' % (raw, shown_folder))
+    listed = "\n".join("  %s" % p.name for p in surveys)
+    raise Stop('No survey matches "%s". Surveys in %s:\n%s\nNothing was opened.' % (raw, shown_folder, listed))
+
+
+def read_text(path):
+    with open(str(path), "rb") as handle:
+        data = handle.read()
+    try:
+        return data, serve.as_text(data)
+    except ValueError:
+        raise Stop("%s is not a survey: it is not text. Nothing was opened." % path)
+
+
+def check_is_survey(path, here):
+    shown = new_survey.shown_path(path, here)
+    if path.suffix.lower() != ".html":
+        raise Stop("%s is not a survey: a survey is an .html file. Nothing was opened." % shown)
+    if serve.content_block(read_text(path)[1]) is None:
+        raise Stop("%s is not a survey: it has no survey content in it. Nothing was opened." % shown)
+
+
+def copy_in(path, here, top, folder):
+    """Offer to copy a survey from outside any survey/ folder into `folder`. The copy's path, or None for no."""
+    stem = NAME_DATE.sub("", path.stem).lstrip("-_ ")
+    name = new_survey.slug(stem) or "survey"
+    today = datetime.date.today().isoformat()
+    if folder.exists() and not folder.is_dir():
+        raise Stop("%s is a file, not a folder, so nothing was copied." % folder)
+    print("Only surveys in a survey/ folder can be edited.")
+    target = new_survey.free_survey_file(folder, name, today)
+    if not ask_yes_no("Copy it to %s and open the copy? (y/n): " % new_survey.shown_path(target, here)):
+        return None
+    copy = new_survey.make_survey(folder, name, today, source=path)
+    if top is None:
+        print("You are not in a project, so the copy went in survey/ in this folder.")
+    return copy
+
+
+# ---------- moving to the new editor ----------
+
+def block_span(text):
+    """(start, end) of the inside of the SURVEY CONTENT block, or None."""
+    start = serve.BLOCK_START.search(text)
+    end = serve.BLOCK_END.search(text, start.end()) if start else None
+    return (start.end(), end.start()) if start and end else None
+
+
+def without_store_key(block):
+    """`block` without its `const STORE_KEY=...;` line; every other byte kept."""
+    while True:
+        found = STORE_KEY.search(block)
+        if not found:
+            return block
+        end = serve.statement_end(block, found.end())
+        if end < 0:
+            raise ValueError("its STORE_KEY line has no end")
+        rest = re.compile(r"[ \t]*(\r?\n)?").match(block, end).end()
+        block = block[:found.start()] + block[rest:]
+
+
+def editor_age(text):
+    """"old" (keeps edits in the browser), "no-step" (cannot keep in step with its file) or None (current)."""
+    span = block_span(text)
+    if span is None:
+        if STORE_KEY.search(text):
+            raise ValueError("its SURVEY CONTENT markers are missing")
+        return None
+    if STORE_KEY.search(text[span[0]:span[1]]):
+        return "old"
+    if KEEPS_IN_STEP not in text[:span[0]] + text[span[1]:]:
+        return "no-step"
+    return None
+
+
+def with_new_editor(text, template, draft=None):
+    """The survey `text` with the current editor (`template`) around its content block; with `draft` as SURVEY if given."""
+    old = block_span(text)
+    new = block_span(template)
+    if new is None:
+        raise ValueError("the survey template has no SURVEY CONTENT block")
+    moved = template[:new[0]] + without_store_key(text[old[0]:old[1]]) + template[new[1]:]
+    return serve.replace_survey(moved, draft) if draft is not None else moved
+
+
+def js_string(text, start, quote):
+    """The JavaScript string literal opening at `start` (just after `quote`), unescaped, or None."""
+    out = []
+    i = start
+    while i < len(text):
+        c = text[i]
+        if c == quote:
+            return "".join(out)
+        if c == "\\" and i + 1 < len(text):
+            nxt = text[i + 1]
+            hexed = re.compile(r"u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})").match(text, i + 1)
+            if hexed:
+                out.append(chr(int(next(g for g in hexed.groups() if g), 16)))
+                i = hexed.end()
+                continue
+            out.append({"n": "\n", "t": "\t", "r": "\r", "\n": ""}.get(nxt, nxt))
+            i += 2
+            continue
+        if quote == "`" and text.startswith("${", i):
+            return None
+        out.append(c)
+        i += 1
+    return None
+
+
+def survey_subject(text):
+    """The subject line written in the survey's SURVEY statement, or ''."""
+    found = list(serve.SURVEY_START.finditer(text))
+    if len(found) != 1:
+        return ""
+    subject = SUBJECT.search(text, found[0].end())
+    if not subject:
+        return ""
+    return js_string(text, subject.end(), subject.group(1)) or ""
+
+
+def draft_name(subject):
+    """The file name the old editor's "Save draft to file" gave a draft of this subject, without `.json`."""
+    name = re.sub(r"[^A-Za-z0-9_-]+", "-", subject or "survey")
+    return re.sub(r"^-+|-+$", "", name)[:60] or "survey"
+
+
+def downloads_folder():
+    """The user's Downloads folder."""
+    home = Path.home()
+    if os.name == "nt":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as key:
+                return Path(os.path.expandvars(winreg.QueryValueEx(key, WINDOWS_DOWNLOADS)[0]))
+        except (OSError, ImportError):
+            return home / "Downloads"
+    if sys.platform != "darwin":
+        config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "user-dirs.dirs"
+        try:
+            for line in config.read_text(encoding="utf-8").splitlines():
+                found = re.match(r'\s*XDG_DOWNLOAD_DIR\s*=\s*"(.*)"\s*$', line)
+                if found:
+                    return Path(found.group(1).replace("$HOME", str(home)))
+        except OSError:
+            pass
+    return home / "Downloads"
+
+
+def newer_draft(text, path):
+    """(the draft's path, its survey) for the newest "Save draft to file" download of this survey newer than the file, or None."""
+    folder = downloads_folder()
+    base = re.escape(draft_name(survey_subject(text)))
+    named = re.compile(r"^%s(?: ?\(\d+\)|-\d+)?\.json$" % base, re.I)
+    try:
+        since = path.stat().st_mtime
+        found = [p for p in folder.iterdir() if named.match(p.name) and p.is_file() and p.stat().st_mtime > since]
+    except OSError:
+        return None
+    for draft in sorted(found, key=lambda p: p.stat().st_mtime, reverse=True):
+        try:
+            survey = json.loads(draft.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if serve.valid_survey(survey):
+            return draft, survey
+    return None
+
+
+def home_short(path):
+    home = str(Path.home())
+    text = str(path)
+    return "~" + text[len(home):] if text.startswith(home + os.sep) else text
+
+
+def move_to_new_editor(path, here):
+    """Give the survey at `path` the current editor if it has an older one, saying so. Returns nothing."""
+    shown = new_survey.shown_path(path, here)
+    for _ in range(3):
+        data, text = read_text(path)
+        try:
+            age = editor_age(text)
+        except ValueError as error:
+            raise Stop("%s uses the old editor, but it can't be moved to the new one: %s. Nothing was changed or opened."
+                       % (shown, error))
+        if age is None:
+            return
+        template = new_survey.TEMPLATE.read_text(encoding="utf-8")
+        draft = newer_draft(text, path) if age == "old" else None
+        use_draft = False
+        if draft:
+            when = datetime.datetime.fromtimestamp(draft[0].stat().st_mtime).strftime("%Y-%m-%d %H:%M")
+            print("%s used the old editor.\nFound a draft saved from it: %s\n(%s), newer than the file."
+                  % (shown, home_short(draft[0]), when))
+            use_draft = ask_yes_no("Use the draft? (y/n): ")
+        try:
+            moved = with_new_editor(text, template, draft[1] if use_draft else None)
+        except ValueError as error:
+            raise Stop("%s can't be moved to the new editor: %s. Nothing was changed or opened." % (shown, error))
+        if read_text(path)[0] != data:
+            continue
+        serve.write_atomically(str(path), moved.encode("utf-8"))
+        if use_draft:
+            print("It now uses the new editor, with the draft's words. The draft in Downloads is unchanged.")
+        elif draft:
+            print("It now uses the new one: your questions, pictures and wording are unchanged.")
+        elif age == "old":
+            print("%s used the old editor. It now uses the new one: your questions, pictures and wording are unchanged."
+                  % shown)
+        else:
+            print("%s used an older editor that can't keep in step with changes made outside its tab.\n"
+                  "It now uses the new one: your questions, pictures and wording are unchanged." % shown)
+        return
+    raise Stop("%s kept changing while it was being moved to the new editor. Nothing was changed or opened. Try again."
+               % shown)
+
+
+# ---------- opening ----------
+
+def open_survey(path, here):
+    shown = new_survey.shown_path(path, here)
+    url = new_survey.start_server(path)
+    if url and webbrowser.open(url):
+        print("Opened %s for editing." % shown)
+        return 0
+    if url:
+        print("Couldn't open a browser. Open this link to edit %s:\n  %s" % (shown, url))
+    else:
+        print("Couldn't start the survey server. Open %s with:\n  %s"
+              % (shown, new_survey.command_line(str(new_survey.SERVER), str(path))))
+    return 1
+
+
+def run(args):
+    if not new_survey.TEMPLATE.is_file():
+        raise Stop("edit-survey: the survey template is missing: %s" % new_survey.TEMPLATE)
+    here = Path.cwd().resolve()
+    top, folder = new_survey.survey_folder(here)
+    raw = " ".join(args.survey).strip()
+    path = find_survey(raw, here, top, folder)
+    check_is_survey(path, here)
+    original = None
+    if serve.path_shape_problem(str(path)):
+        copy = copy_in(path, here, top, folder)
+        if copy is None:
+            print("Nothing was copied or opened.")
+            return 0
+        original, path = path, copy
+    move_to_new_editor(path, here)
+    status = open_survey(path, here)
+    if original is not None:
+        print("(%s is unchanged.)" % home_short(original))
+    return status
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="edit-survey", description="Open a saved survey, ready to edit.")
+    parser.add_argument("survey", nargs="*", help="a word from the survey's file name, or a path to it; "
+                                                  "leave it out to pick from a list")
+    args = parser.parse_args()
+    if os.name != "nt":
+        signal.signal(signal.SIGTERM, new_survey.stop_on_signal)
+    try:
+        return run(args)
+    except Stop as stop:
+        print(stop, file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("\nStopped.", file=sys.stderr)
+        return 130
+    except OSError as error:
+        print("edit-survey: %s" % error, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

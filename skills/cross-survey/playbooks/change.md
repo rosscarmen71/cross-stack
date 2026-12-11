@@ -9,7 +9,7 @@ Opened by step 2 of `SKILL.md` to edit a survey, and by `playbooks/combine.md` f
 1. **Find the survey** and read it as it stands (`SKILL.md` step 3, items 2 and 5).
 2. **A saved survey** (Rule 6): ask "Overwrite it, or save the change as a new copy?" now, and wait for the answer.
 3. **Private details** (Rule 5): when the request brings in a private detail, list it and ask before writing.
-4. **Make the change** the user asked for, and only that. What is new or reworded stays fair (Rule 2), fits the readers (Rule 3) and holds only checked facts (Rule 1). When the change adds or removes questions, update how long it takes in the opening (Rule 4). Write the file with a new `STORE_KEY` (`SKILL.md` step 3, item 4): the survey itself when it is not saved or the answer was "overwrite", or the new copy.
+4. **Make the change** the user asked for, and only that. What is new or reworded stays fair (Rule 2), fits the readers (Rule 3) and holds only checked facts (Rule 1). When the change adds or removes questions, update how long it takes in the opening (Rule 4). Write it into the file (`SKILL.md` step 3, item 4): the survey itself when it is not saved or the answer was "overwrite", or the new copy.
 5. **Open it** for the user (`SKILL.md` step 3, item 6), and list every change, one line each, then "Nothing else changed.":
    * `Changed:` what, with before and after in short, such as `Changed: Q3 cut from 80 to 35 words.`
    * `Added:` what and where.
@@ -24,7 +24,7 @@ Opened by step 2 of `SKILL.md` to edit a survey, and by `playbooks/combine.md` f
 You:    make question 3 shorter, and drop question 5
 Claude: login is saved (sent 11 Dec). Overwrite it, or save the change as a new copy?
 You:    new copy
-Claude: Saved as a new copy, login-2, and open in the editor.
+Claude: Saved as a new copy, 2026-12-11-login-2, and open in the editor.
         Changed: Q3 cut from 80 to 35 words.
         Deleted: Q5 "Codes sent by text message".
         Nothing else changed.

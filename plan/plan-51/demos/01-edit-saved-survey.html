@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Demo 01 · edit-survey</title>
+<style>
+*{box-sizing:border-box}
+body{font:14px/1.5 -apple-system,system-ui,sans-serif;margin:0;background:#f3f3f0;color:#222}
+header{padding:14px 20px 6px}
+h1{font-size:20px;margin:0}
+.sub{color:#555;margin:2px 0 0}
+#stories{display:flex;flex-wrap:wrap;gap:6px;padding:8px 20px}
+#stories button{border:1px solid #bbb;background:#fff;border-radius:16px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}
+#stories button.on{background:#2d7d46;color:#fff;border-color:#2d7d46}
+#story{padding:0 20px 6px;color:#444;min-height:24px}
+.wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;padding:8px 20px 20px}
+.term{background:#1e1e1e;color:#ddd;font:13px/1.5 ui-monospace,Menlo,monospace;border-radius:8px;padding:12px;min-height:360px;white-space:pre-wrap}
+.term .p{color:#7ec27e}.term .d{color:#aaa}.term .u{color:#fff}
+.choices{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.choices button{background:#2d7d46;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer;font:12px ui-monospace,Menlo,monospace}
+.next{margin-top:10px;background:#555;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer}
+.browser{background:#fff;border:1px solid #bbb;border-radius:8px;overflow:hidden;min-height:360px}
+.bar{background:#e6e6e6;padding:6px 10px;font-size:12px;color:#555;display:flex;justify-content:space-between}
+.banner{padding:7px 12px;font-size:13px;border-bottom:1px solid}
+.banner.info{background:#dcefff;border-color:#8bbbe0}
+.banner.warn{background:#fff3c4;border-color:#e0c060}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #eee;font-size:13px}
+.saved{color:#2d7d46;font-size:12px}
+.saved.off{color:#a33}
+.doc{padding:12px}
+.q{border:1px solid #e3e3e3;border-radius:6px;padding:8px 10px;margin:8px 0}
+.q.new{border-color:#2d7d46;background:#f0faf3}
+.q input{font:inherit;width:100%;border:1px solid #ccc;border-radius:4px;padding:3px 6px}
+.empty{color:#999;text-align:center;padding:120px 20px}
+.file{grid-column:1/3;background:#fff;border:1px dashed #aaa;border-radius:8px;padding:8px 12px;font:12px ui-monospace,Menlo,monospace;color:#444}
+.file b{font-family:-apple-system,system-ui,sans-serif}
+.flash{animation:fl 1s}
+@keyframes fl{from{background:#d7f5df}to{background:#fff}}
+</style></head><body>
+<header><h1>edit-survey: open a saved survey to edit it</h1>
+<p class="sub">Pick a story, then press <b>Next</b> (or a green answer) to step through it. In the tab, type in question 1 to see it save into the file.</p></header>
+<div id="stories"></div>
+<div id="story"></div>
+<div class="wrap">
+ <div><div class="term" id="term"></div><div class="choices" id="choices"></div><button class="next" id="next">Next ▸</button></div>
+ <div class="browser" id="browser"></div>
+ <div class="file" id="file"></div>
+</div>
+<script>
+const today='2026-12-11';
+const base={qs:['Which way of logging in would you choose?','How often do you forget a password?','Would you use a passkey?']};
+let S={}; // state
+function survey(over){return Object.assign({name:'2026-12-11-login.html',path:'survey/2026-12-11-login.html',qs:[...base.qs],newQ:-1,banner:null,saving:true},over||{})}
+const STORIES=[
+{id:'open',label:'1 · Open by name',text:'You made login yesterday and closed the tab. Now you go on editing it.',
+ steps:[
+  {in:'edit-survey login'},
+  {out:'Opened survey/2026-12-11-login.html for editing.',tab:survey()}
+ ]},
+{id:'pick',label:'2 · Several match',text:'You type only "log", and two surveys match.',
+ steps:[
+  {in:'edit-survey log'},
+  {out:'Two surveys match "log":\n  1  2026-12-11-login.html\n  2  2026-12-14-login-2fa.html\nWhich one? (1-2):',choices:[
+   {label:'2',then:[{out:'Opened survey/2026-12-14-login-2fa.html for editing.',tab:survey({name:'2026-12-14-login-2fa.html',path:'survey/2026-12-14-login-2fa.html',qs:['Would you turn on a second step when you log in?','Text message or app?']})}]},
+   {label:'1',then:[{out:'Opened survey/2026-12-11-login.html for editing.',tab:survey()}]}]}
+ ]},
+{id:'list',label:'3 · No name',text:'You don\'t remember the name, so you type just the command.',
+ steps:[
+  {in:'edit-survey'},
+  {out:'Surveys in survey/, newest first:\n  1  2026-12-14-login-2fa.html\n  2  2026-12-11-login.html\n  3  2026-12-02-pricing.html\nWhich one? (1-3):',choices:[
+   {label:'2',then:[{out:'Opened survey/2026-12-11-login.html for editing.',tab:survey()}]},
+   {label:'3',then:[{out:'Opened survey/2026-12-02-pricing.html for editing.',tab:survey({name:'2026-12-02-pricing.html',path:'survey/2026-12-02-pricing.html',qs:['Which price would you pay?','Monthly or yearly?']})}]}]}
+ ]},
+{id:'nomatch',label:'4 · No match',text:'You type a name no survey has.',
+ steps:[
+  {in:'edit-survey signup'},
+  {out:'No survey matches "signup". Surveys in survey/:\n  2026-12-14-login-2fa.html\n  2026-12-11-login.html\n  2026-12-02-pricing.html\nNothing was opened.',tab:null}
+ ]},
+{id:'claude',label:'5 · Claude changes it while open',text:'login is open in your tab. You ask Claude to add a question about passwords. Claude writes question 4 into the file.',
+ steps:[
+  {in:'edit-survey login'},
+  {out:'Opened survey/2026-12-11-login.html for editing.',tab:survey()},
+  {note:'(In the chat) You: "add a question about how people reset passwords". Claude writes Q4 into the file.',file:'changed'},
+  {note:'Within a couple of seconds the tab shows Q4, with a note. Type in Q1 now: it saves on top of Claude\'s change, and Q4 stays.',tab:survey({qs:[...base.qs,'How would you like to reset a forgotten password?'],newQ:3,banner:['info','Updated: this survey was changed outside this tab.']})}
+ ]},
+{id:'old',label:'6 · Old-editor survey',text:'survey/login.html was made before the new editor. Last week you clicked "Save draft to file", which put a newer draft in Downloads.',
+ steps:[
+  {in:'edit-survey login'},
+  {out:'survey/login.html used the old editor.\nFound a draft saved from it: ~/Downloads/Survey - how people log in.json\n(2026-12-04 16:20), newer than the file. Use the draft? (y/n)',choices:[
+   {label:'y',then:[{out:'Moved to the new editor with the draft\'s words. Opened it.',tab:survey({name:'login.html',path:'survey/login.html',qs:[...base.qs,'Anything that annoys you about logging in today?'],newQ:3})}]},
+   {label:'n',then:[{out:'Moved to the new editor. Your questions, pictures and wording are unchanged. Opened it.',tab:survey({name:'login.html',path:'survey/login.html'})}]}]}
+ ]},
+{id:'sent',label:'7 · Already sent',text:'You sent login to five people on 2026-12-04, and /cross-survey marked it as sent.',
+ steps:[
+  {in:'edit-survey login'},
+  {out:'Opened survey/2026-12-11-login.html for editing.',tab:survey({banner:['info','Sent on 2026-12-04. Changes here change the copy you sent.']})}
+ ]},
+{id:'outside',label:'8 · File in Downloads',text:'Someone emailed you pricing.html. It sits in Downloads, not in a survey/ folder.',
+ steps:[
+  {in:'edit-survey ~/Downloads/pricing.html'},
+  {out:'Only surveys in a survey/ folder can be edited.\nCopy it to survey/'+today+'-pricing.html and open the copy? (y/n)',choices:[
+   {label:'y',then:[{out:'Opened survey/'+today+'-pricing.html for editing.\n(~/Downloads/pricing.html is unchanged.)',tab:survey({name:today+'-pricing.html',path:'survey/'+today+'-pricing.html',qs:['Which price would you pay?','Monthly or yearly?']})}]},
+   {label:'n',then:[{out:'Nothing was copied or opened.',tab:null}]}]}
+ ]},
+{id:'gone',label:'9 · File deleted / tool stopped',text:'The tab is open. First the file is renamed in Finder; then, another day, the computer restarted with the tab still open.',
+ steps:[
+  {in:'edit-survey login'},
+  {out:'Opened survey/2026-12-11-login.html for editing.',tab:survey()},
+  {note:'You rename the file in Finder.',tab:survey({saving:false,banner:['warn','This survey\'s file is gone. Changes here aren\'t saved.']})},
+  {note:'Another day: the computer restarted and the tab came back.',tab:survey({saving:false,banner:['warn','Not saved: the survey tool stopped. Run edit-survey login to go on.']})}
+ ]},
+{id:'nobrowser',label:'10 · No browser',text:'You are on a server over SSH, with no browser.',
+ steps:[
+  {in:'edit-survey login'},
+  {out:'Couldn\'t open a browser. Open this link to edit survey/2026-12-11-login.html:\n  http://127.0.0.1:8765/edit/survey/2026-12-11-login.html?token=…',tab:null}
+ ]}
+];
+const $=id=>document.getElementById(id);
+let queue=[],cur=null,fileNote='';
+function pick(st){cur=st;S={tab:'empty',lines:[]};fileNote='';queue=[...st.steps];
+ document.querySelectorAll('#stories button').forEach(b=>b.classList.toggle('on',b.dataset.id===st.id));
+ $('story').textContent=st.text;render();step();}
+function step(){const s=queue.shift();if(!s){render();return}
+ if(s.in)S.lines.push('<span class="p">$</span> <span class="u">'+s.in+'</span>');
+ if(s.out)S.lines.push('<span class="d">'+s.out+'</span>');
+ if(s.note)S.lines.push('<span style="color:#e9c46a"># '+s.note+'</span>');
+ if('tab' in s){const old=S.tab;S.tab=s.tab===null?'none':JSON.parse(JSON.stringify(s.tab));if(old&&typeof old==='object'&&typeof S.tab==='object'&&old.path===S.tab.path)S.tab.qs[0]=old.qs[0];}
+ if(s.file==='changed')fileNote='Claude wrote Q4 into the file at 10:42:07.';
+ S.choices=s.choices||null;render();}
+function render(){
+ $('term').innerHTML=S.lines.join('\n');
+ const c=$('choices');c.innerHTML='';
+ if(S.choices){$('next').style.display='none';S.choices.forEach(ch=>{const b=document.createElement('button');b.textContent=ch.label;b.onclick=()=>{S.lines[S.lines.length-1]+=' <span class="u">'+ch.label+'</span>';S.choices=null;queue=[...ch.then,...queue];step();};c.appendChild(b)})}
+ else $('next').style.display=queue.length?'inline-block':'none';
+ const br=$('browser');
+ if(S.tab==='empty'||S.tab==='none'){br.innerHTML='<div class="bar"><span>Browser</span></div><div class="empty">'+(S.tab==='none'?'No tab was opened.':'No tab yet.')+'</div>';}
+ else{const t=S.tab;br.innerHTML='<div class="bar"><span>127.0.0.1 · '+t.name+'</span><span>edit mode</span></div>'+(t.banner?'<div class="banner '+t.banner[0]+'">'+t.banner[1]+'</div>':'')+
+  '<div class="top"><b>Survey: how people log in</b><span class="saved'+(t.saving?'':' off')+'" id="saved">'+(t.saving?'Saved ✓':'Not saved')+'</span></div><div class="doc">'+
+  t.qs.map((q,i)=>'<div class="q'+(i===t.newQ?' new':'')+'"><b>Q'+(i+1)+'</b> '+(i===0?'<input id="q1" value="'+q.replace(/"/g,'&quot;')+'">':q)+'</div>').join('')+'</div>';
+  const inp=$('q1');if(inp)inp.oninput=e=>{t.qs[0]=e.target.value;if(t.saving){$('saved').textContent='Saved ✓';drawFile(true)}else drawFile(false)};}
+ drawFile(false);}
+function drawFile(flash){const f=$('file');const t=S.tab;
+ if(!t||typeof t!=='object'){f.innerHTML='<b>On disk:</b> '+(cur&&cur.id==='nomatch'?'nothing changed':'—');return}
+ f.innerHTML='<b>On disk, '+t.path+':</b> '+(t.saving?'':'<span style="color:#a33">(not saved; the file is not being written)</span> ')+t.qs.map((q,i)=>'Q'+(i+1)+' “'+q+'”').join(' · ')+(fileNote?'<br><span style="color:#2d7d46">'+fileNote+'</span>':'');
+ if(flash){f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}}
+$('next').onclick=step;
+STORIES.forEach(st=>{const b=document.createElement('button');b.textContent=st.label;b.dataset.id=st.id;b.onclick=()=>pick(st);$('stories').appendChild(b)});
+pick(STORIES[0]);
+</script></body></html>

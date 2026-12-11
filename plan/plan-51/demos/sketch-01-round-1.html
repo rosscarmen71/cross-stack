@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plan 51 · Round 1</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;margin:0;background:#f6f6f4;color:#222}
+main{max-width:1100px;margin:0 auto;padding:24px}
+h1{font-size:22px;margin:0 0 4px} h2{font-size:18px;margin:36px 0 6px;border-top:2px solid #ddd;padding-top:18px}
+.lead{color:#555;margin:0 0 16px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.opt{flex:1 1 300px;background:#fff;border:2px solid #ddd;border-radius:10px;padding:12px 14px}
+.opt.rec{border-color:#2d7d46;box-shadow:0 0 0 3px #2d7d4622}
+.opt h3{margin:0 0 8px;font-size:15px}
+.rec h3::after{content:"  ★ my pick";color:#2d7d46;font-size:12px}
+.term{background:#1e1e1e;color:#ddd;font:13px/1.45 ui-monospace,Menlo,monospace;border-radius:6px;padding:10px;white-space:pre;overflow:auto}
+.term .p{color:#7ec27e} .term .d{color:#999}
+.browser{border:1px solid #bbb;border-radius:6px;overflow:hidden;background:#fff;font-size:13px}
+.browser .bar{background:#e8e8e8;padding:4px 8px;color:#555;font-size:12px}
+.browser .body{padding:10px}
+.warn{background:#fff3c4;border-bottom:1px solid #e0c060;padding:6px 10px;font-size:13px}
+.info{background:#dcefff;border-bottom:1px solid #8bbbe0;padding:6px 10px;font-size:13px}
+.note{font-size:13px;color:#555;margin-top:8px}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:#fff;border-radius:8px;padding:10px 12px;border:1px solid #ddd}
+.box b{display:block;margin-bottom:4px}
+.done{border-left:5px solid #2d7d46} .guess{border-left:5px solid #c99a00}
+.ans{margin-top:10px;font-weight:600;color:#2d7d46}
+ul{margin:4px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Plan 51 · Opening a saved survey to edit it · Round 1</h1>
+<p class="lead">Running example: you made <code>survey/2026-12-11-login.html</code> with <code>new-survey login</code> yesterday, closed the tab, and now want to go on editing it.</p>
+
+<h2>The whole thing at a glance</h2>
+<div class="map">
+ <div class="box done"><b>Already decided (plan 49)</b>
+ <ul><li>Surveys live in <code>survey/</code> in the project's top folder, one <code>.html</code> file each.</li>
+ <li>Typing in a tab the tools opened saves into the file at once.</li>
+ <li>A survey double-clicked from Finder shows “Changes here aren't saved. To edit it, open it with the edit tool.”</li>
+ <li>Works for anyone, Mac/Linux/Windows, only Python 3 and a browser, no Claude.</li></ul></div>
+ <div class="box guess"><b>This round decides</b>
+ <ul><li>Q1 What you type</li><li>Q2 How you say which survey</li><li>Q3 When the file changes while the tab is open</li><li>Q4 Surveys made with the old editor</li><li>Q5 A survey you already sent</li><li>Q6 Claude's skill using this tool</li><li>Q7 The “never” list and the speed</li></ul></div>
+</div>
+
+<h2>Q1 · What you type</h2>
+<div class="row">
+ <div class="opt rec"><h3>A · edit-survey</h3><div class="term"><span class="p">$</span> edit-survey login
+<span class="d">Opened survey/2026-12-11-login.html for editing.</span></div>
+ <p class="note">Sits beside <code>new-survey</code>; the read-mode tool could later be <code>show-survey</code>.</p></div>
+ <div class="opt"><h3>B · open-survey</h3><div class="term"><span class="p">$</span> open-survey login</div>
+ <p class="note">Reads well, but “open” could just as well mean the read-only email view.</p></div>
+</div>
+
+<h2>Q2 · How you say which survey</h2>
+<div class="row">
+ <div class="opt rec"><h3>A · A word from its name, or nothing</h3>
+<div class="term"><span class="p">$</span> edit-survey login
+<span class="d">Opened survey/2026-12-11-login.html</span>
+
+<span class="p">$</span> edit-survey log
+<span class="d">Two surveys match "log":
+  1  2026-12-11-login.html
+  2  2026-12-14-login-2fa.html
+Which one? (1-2):</span> 2
+
+<span class="p">$</span> edit-survey
+<span class="d">Surveys in survey/, newest first:
+  1  2026-12-14-login-2fa.html
+  2  2026-12-11-login.html
+  3  2026-12-02-pricing.html
+Which one? (1-3):</span></div>
+ <p class="note">A full path also works: <code>edit-survey survey/2026-12-11-login.html</code>. No match: it says so and lists what is there.</p></div>
+ <div class="opt"><h3>B · The file's path only</h3>
+<div class="term"><span class="p">$</span> edit-survey survey/2026-12-11-login.html</div>
+ <p class="note">Nothing to guess, but you type the date every time.</p></div>
+</div>
+
+<h2>Q3 · The file changes while the survey is open in a tab</h2>
+<p class="lead">Story: login is open in your tab. You ask Claude “add a question about passwords”. Claude writes question 4 into the file. You go back to the tab, which still shows 3 questions, and fix a typo in question 1.</p>
+<div class="row">
+ <div class="opt rec"><h3>A · The tab picks up the change by itself</h3>
+ <div class="browser"><div class="bar">2026-12-11-login.html</div><div class="info">Updated: this survey was changed outside this tab.</div><div class="body">Q1 … Q2 … Q3 … <b>Q4 Passwords</b> (new)</div></div>
+ <p class="note">Within a couple of seconds the tab shows question 4. Your typo fix then saves on top of it. Nothing is lost.</p></div>
+ <div class="opt"><h3>B · The tab stops and asks you to reload</h3>
+ <div class="browser"><div class="bar">2026-12-11-login.html</div><div class="warn">This survey was changed outside this tab. Reload to keep editing. Nothing typed here is saved until you do.</div><div class="body">Q1 … Q2 … Q3</div></div>
+ <p class="note">You click reload yourself.</p></div>
+ <div class="opt"><h3>C · Nothing special (today's plan 49)</h3>
+ <div class="browser"><div class="bar">2026-12-11-login.html</div><div class="body">Q1 (typo fixed) … Q2 … Q3</div></div>
+ <p class="note">Your typo fix saves the 3-question survey over the file: <b>Claude's question 4 is gone</b>.</p></div>
+</div>
+<p class="note">The same happens with the survey open in two tabs at once: with A, each tab shows what the other typed.</p>
+
+<h2>Q4 · A survey made with the old editor</h2>
+<p class="lead">Story: <code>survey/login.html</code> was made before plan 49, so it carries the old editor, which keeps your edits in the browser and has “Save draft to file”.</p>
+<div class="row">
+ <div class="opt rec"><h3>A · Move it to the new editor, keep every word</h3>
+<div class="term"><span class="p">$</span> edit-survey login
+<span class="d">survey/login.html used the old editor. It now uses the new one:
+your questions, pictures and wording are unchanged.</span></div>
+ <p class="note">From then on it saves as you type like every other survey. Edits that were only ever kept in the browser, never saved to a file, are not in it.</p></div>
+ <div class="opt"><h3>B · Open it as it is</h3>
+<div class="term"><span class="p">$</span> edit-survey login
+<span class="d">survey/login.html uses the old editor: edits stay in this browser.
+Click Save draft to file to keep them.</span></div></div>
+ <div class="opt"><h3>C · Refuse</h3>
+<div class="term"><span class="p">$</span> edit-survey login
+<span class="d">survey/login.html was made with the old editor and can't be opened here.</span></div></div>
+</div>
+
+<h2>Q5 · A survey you already sent</h2>
+<p class="lead">Story: you sent login to five people last week; <code>/cross-survey</code>'s save marked the file “Sent: 2026-12-04”. Now you open it again.</p>
+<div class="row">
+ <div class="opt rec"><h3>A · Edit it, with a note on top</h3>
+ <div class="browser"><div class="bar">2026-12-11-login.html</div><div class="info">Sent on 2026-12-04. Changes here change the copy you sent.</div><div class="body">Q1 … Q2 … Q3</div></div></div>
+ <div class="opt"><h3>B · Ask in the terminal first</h3>
+<div class="term"><span class="p">$</span> edit-survey login
+<span class="d">This survey was sent on 2026-12-04.
+Edit it (e), or make a new copy to edit (c)?</span> c
+<span class="d">Made survey/2026-12-11-login-2.html and opened it.</span></div></div>
+ <div class="opt"><h3>C · No difference</h3>
+ <div class="browser"><div class="bar">2026-12-11-login.html</div><div class="body">Q1 … Q2 … Q3</div></div></div>
+</div>
+
+<h2>Q6 · Claude's /cross-survey uses this tool</h2>
+<div class="row">
+ <div class="opt rec"><h3>A · Yes, in this plan</h3>
+ <p>Today, Claude's /cross-survey copies the template, reads your drafts from Downloads, and opens the file in a way that saves nothing. Once this tool exists, this plan changes /cross-survey so Claude makes surveys with <code>new-survey</code>, opens them with <code>edit-survey</code>, and reads your edits straight from the file. You never click “Save draft to file” again.</p>
+ <p class="note">That skill is still being built (plan 50), so this plan waits for plan 50 to finish.</p></div>
+ <div class="opt"><h3>B · Later, its own plan</h3><p>The tool works on its own; Claude keeps the Downloads way until someone plans the change.</p></div>
+</div>
+
+<h2>Q7 · Never, and how fast</h2>
+<div class="row"><div class="opt rec"><h3>My proposed list</h3>
+<ul><li>The tab is open and ready to type within 3 seconds of Enter (same as <code>new-survey</code>).</li>
+<li>It never changes any file but the survey you named (and only when you type, or for Q4).</li>
+<li>It never loses words you typed.</li>
+<li>No internet, account or Claude needed.</li>
+<li>No browser can be opened: it prints the link and how to open it.</li></ul></div></div>
+</main></body></html>
