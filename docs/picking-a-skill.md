@@ -27,6 +27,7 @@ The other doors do one job each. Type one when you already know you want that jo
 | `/cross-prototype` | It's easier to choose by trying it than by talking about it | Small versions that really run, then your pick and a note |
 | `/cross-design` | You have a system or architecture question | Designs to choose from, or help with one decision, ending on a design you agree on |
 | `/cross-critique` | You want everything wrong with some code or a skill found | One parent ticket, and one ticket for each proven problem |
+| `/cross-survey` | You want people's views on a topic or a stuck decision. Claude never offers it: type it, or add a `Survey:` ticket to a map | A survey in the survey editor, ready for you to send |
 | `grilling`, `/grill-what`, `/grill-how`, `/grill-non-negotiables` | You want to be interviewed until an idea is pinned down. `/grill-what` pins down what you want, `/grill-how` how to build it once that is settled, and `/grill-non-negotiables` the requirements you will not trade away | A list of decisions, directions or must-haves, each one made specific |
 
 `/cross-execute` writes the Checks Task by Task, each Task's just before it, and its builders write Builder Tests of their own.
@@ -37,6 +38,7 @@ A door opens when you type it, name it in words, or say yes to Claude's offer, o
 `/cross-research` can also be started by another skill, with a `Caller:` line.
 When you type a research skill, its report comes back as the key points in chat and the whole report as a Report Page, a drawn page that opens by itself. Another skill gets the text only.
 `/cross-prototype` can also be started by another skill, and it builds nothing until you say go.
+`/cross-survey` is never offered, and no other skill makes a survey. It opens only when you type it or name it, or from a `Survey:` ticket you added to a map.
 
 ## What the two main skills call for you
 
