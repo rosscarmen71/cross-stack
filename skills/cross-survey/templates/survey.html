@@ -21,6 +21,10 @@ Fill in only the block marked "SURVEY CONTENT" in the script. Everything else is
     <date>" when this block's first line is `// Sent: <YYYY-MM-DD>`, and warns when the file is gone
     or the survey tool stopped, saving nothing until it can again.
   - An empty box shows a grey hint from HINTS, in the layout part. Hints never go out in the email.
+  - Read mode: a read link from the survey server (serve-survey.py --read) serves this layout with the
+    survey's block in it and window.SURVEY_READ set. The page then shows only the email, as Preview
+    draws it, with "Copy email text" and "Download all pictures", and a "Read only" line. It keeps in
+    step with the file as edit mode does, and never saves: the server refuses saves from a read link.
   The template's own content is the blank survey: empty boxes, ready-made wording, no examples.
 
 Item types in SURVEY.items:
@@ -80,6 +84,8 @@ nav div.empty:not(.cur){color:#a4a4ac}
 .warn{max-width:720px;margin:0 auto 12px;background:#fff4c2;border:1px solid #e6c84f;border-radius:8px;padding:10px 14px}
 .warn.info{background:#e8f1fd;border-color:#9cc1ef}.warn code{font-size:13px}
 .saved{font-size:13px;color:#2e7d32}.saved.no{color:#b3372f}
+body.read nav,body.read #prev,body.read #next,body.read #pv,body.read #where,body.read #saved{display:none}
+body.read .bar{justify-content:flex-end}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:6px 14px;border-radius:6px;display:none}
 </style>
 </head>
@@ -88,6 +94,7 @@ nav div.empty:not(.cur){color:#a4a4ac}
 <main><div id="warn"></div><div class="bar"><span class="where" id="where"></span><button id="prev">← Back</button><button id="next">Next →</button><button id="pv">Preview email</button><button id="copy">Copy email text</button><button id="all">Download all pictures</button><span class="saved" id="saved"></span></div><div id="body">Loading…</div></main>
 <div class="toast" id="toast"></div>
 <script>
+const READ=window.SURVEY_READ&&window.SURVEY_READ.mode=='read'?window.SURVEY_READ:null;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const BL='#257de0',OR='#f47230',INK='#1d1d1f',DIM='#62626a',GR='#e6e6e2',FONT='font-family="Helvetica,Arial,sans-serif"';
 const tx=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${FONT} ${o.includes('font-size')?'':'font-size="12"'} ${o.includes('fill')?'':`fill="${INK}"`} ${o}>${esc(s)}</text>`;
@@ -223,16 +230,25 @@ document.getElementById('prev').onclick=()=>go(showPv?sv.items.length-1:cur-1);
 document.getElementById('next').onclick=()=>{if(cur>=sv.items.length-1){showPv=true;draw()}else go(cur+1)};
 document.getElementById('pv').onclick=()=>{showPv=!showPv;draw()};
 document.getElementById('all').onclick=()=>{let t=0;sv.items.forEach(it=>{if(it.keep)allPics(it).forEach(p=>{if(figHTML(p))setTimeout(()=>downloadFig(p),400*t++)})})};
-const Q=new URLSearchParams(location.search),PATH=Q.get('path'),TOKEN=Q.get('token'),SESSION=Math.random().toString(36).slice(2);
+const Q=new URLSearchParams(location.search),PATH=Q.get('path'),TOKEN=Q.get('token'),KEY=Q.get('key'),SESSION=Math.random().toString(36).slice(2);
 const NAME=decodeURIComponent(String(PATH||location.pathname).split(/[\\/]/).pop()||'').replace(/\.html$/i,'')||'<name>';
 const clone=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),isObj=x=>!!x&&typeof x=='object'&&!Array.isArray(x);
-let live=false,dirty=false,busy=false,polling=false,seq=0,version=null,base=clone(sv),trouble='',sentOn=null,updatedAt=0,shown='';
+let live=false,dirty=false,busy=false,polling=false,seq=0,version=null,base=clone(sv),trouble='',sentOn=null,updatedAt=0,shown='',oldEditor=!!(READ&&READ.old),unreadable='';
+const auth=()=>READ?{path:PATH,key:KEY}:{path:PATH,token:TOKEN};
 function saved(t,bad){const e=document.getElementById('saved');e.textContent=t;e.className='saved'+(bad?' no':'')}
 function showNotes(){const n=[];
+ if(READ){n.push([' info','<b>Read only.</b> To change it, run <code>edit-survey '+esc(NAME)+'</code>.']);
+  if(trouble=='gone')n.push(['','⚠ <b>This survey\'s file is gone.</b>']);
+  if(trouble=='down')n.push(['','⚠ <b>The survey tool stopped.</b> Run <code>read-survey '+esc(NAME)+'</code> to see changes.']);
+  if(unreadable)n.push(['','⚠ <b>The survey\'s file can\'t be read right now</b> ('+esc(unreadable)+'). This shows it as it last could be read.']);
+  if(sentOn)n.push(['','<b>Sent on '+esc(sentOn)+'.</b>']);
+  if(oldEditor)n.push(['','This survey uses the old editor. <code>edit-survey '+esc(NAME)+'</code> moves it to the new one.']);
+  if(Date.now()-updatedAt<5000)n.push([' info','<b>Updated:</b> this survey was changed.'])}
+ else{
  if(trouble=='gone')n.push(['','⚠ <b>This survey\'s file is gone.</b> Changes here aren\'t saved.']);
  if(trouble=='down')n.push(['','⚠ <b>Not saved: the survey tool stopped.</b> Run <code>edit-survey '+esc(NAME)+'</code> to go on.']);
  if(sentOn)n.push(['','<b>Sent on '+esc(sentOn)+'.</b> Changes here change the copy you sent.']);
- if(Date.now()-updatedAt<5000)n.push([' info','<b>Updated:</b> this survey was changed outside this tab.']);
+ if(Date.now()-updatedAt<5000)n.push([' info','<b>Updated:</b> this survey was changed outside this tab.'])}
  const h=n.map(([c,t])=>'<div class="warn'+c+'">'+t+'</div>').join('');if(h!=shown)document.getElementById('warn').innerHTML=shown=h}
 function setTrouble(k){trouble=k;saved('Not saved',true);showNotes()}
 /* Three-way merge: what changed here since `b` (the file as last loaded or saved) goes on top of `t` (the file now). */
@@ -259,15 +275,18 @@ function redraw(next){const a=document.activeElement,m=document.querySelector('m
  draw();m.scrollTop=top;
  if(k){const e=document.querySelector('#body [data-f="'+CSS.escape(k)+'"]');if(e){e.focus();try{e.setSelectionRange(ss,se)}catch(x){}}}}
 /* Take the file's content `j` (version, sent, block) as the new base, with this tab's own changes put back on top. */
-function take(j,quiet){let got;try{got=evalBlock(j.block||'')}catch(e){saved('Not saved: the file can\'t be read right now ('+e.message+')',true);return false}
- const theirs=fresh(got.SURVEY);renumber(theirs);const outside=!same(theirs,base),merged=clone(merge(base,sv,theirs));
+function take(j,quiet){let got;try{got=evalBlock(j.block||'')}catch(e){if(READ){unreadable=e.message;showNotes();return false}saved('Not saved: the file can\'t be read right now ('+e.message+')',true);return false}
+ const theirs=fresh(got.SURVEY);renumber(theirs);
+ if(READ){for(const [now,neu] of [[FIGURES,got.FIGURES],[OPTIONS,got.OPTIONS]])if(isObj(neu)&&neu!==now){for(const k of Object.keys(now))delete now[k];Object.assign(now,neu)}
+  base=theirs;version=j.version;sentOn=j.sent||null;oldEditor=!!j.old;unreadable='';redraw(theirs);if(!quiet)updatedAt=Date.now();showNotes();return true}
+ const outside=!same(theirs,base),merged=clone(merge(base,sv,theirs));
  for(const [now,neu] of [[FIGURES,got.FIGURES],[OPTIONS,got.OPTIONS]])if(isObj(neu)&&neu!==now){for(const k of Object.keys(now))delete now[k];Object.assign(now,neu)}
  base=theirs;version=j.version;sentOn=j.sent||null;dirty=!same(merged,theirs);
  if(!same(merged,sv)||outside)redraw(merged);
  if(outside&&!quiet)updatedAt=Date.now();showNotes();return true}
-function saveBody(s){return JSON.stringify({path:PATH,token:TOKEN,session:SESSION,seq:++seq,version,survey:s||sv})}
-function persist(){dirty=true;flush()}
-async function flush(){if(!live||busy||!dirty||trouble||!version)return;busy=true;dirty=false;const snap=clone(sv);let ok=false,wait=2000;
+function saveBody(s){if(READ)throw new Error('a read view never saves');return JSON.stringify({path:PATH,token:TOKEN,session:SESSION,seq:++seq,version,survey:s||sv})}
+function persist(){if(READ)return;dirty=true;flush()}
+async function flush(){if(READ||!live||busy||!dirty||trouble||!version)return;busy=true;dirty=false;const snap=clone(sv);let ok=false,wait=2000;
  try{const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:saveBody(snap)});const j=await r.json().catch(()=>({}));
   if(r.ok&&j.ok){ok=true;if(j.version){version=j.version;base=snap}saved('Saved ✓')}
   else if(j.stale){busy=false;if(take(j)){wait=0;if(!dirty)saved('Saved ✓')}else dirty=true;if(dirty)setTimeout(flush,wait);return}
@@ -278,20 +297,22 @@ async function flush(){if(!live||busy||!dirty||trouble||!version)return;busy=tru
  busy=false;if(!ok)dirty=true;if(dirty)setTimeout(flush,ok?0:wait)}
 async function poll(){if(!live||busy||polling)return;polling=true;const asked=version;let j=null;
  try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),3000);
-  const r=await fetch('/api/load',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:PATH,token:TOKEN,version}),signal:c.signal});clearTimeout(tm);j=await r.json().catch(()=>null)}
+  const r=await fetch('/api/load',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth(),version}),signal:c.signal});clearTimeout(tm);j=await r.json().catch(()=>null)}
  catch(e){}
  polling=false;if(busy||version!==asked)return;
  if(!j||j.stale_token)return setTrouble('down');
  if(j.gone)return setTrouble('gone');
  if(!j.ok||!j.version)return;
  const was=trouble;trouble='';
- if(j.version!==version){if(!take(j))return}else sentOn=j.sent||null;
+ if(j.version!==version){if(!take(j,READ&&!version))return}else{sentOn=j.sent||null;if(READ)oldEditor=!!j.old}
  showNotes();if(was)saved(dirty?'Saving…':'Saved ✓');flush()}
-addEventListener('pagehide',()=>{if(live&&version&&!trouble&&(dirty||busy))navigator.sendBeacon('/api/save',new Blob([saveBody()],{type:'text/plain'}))});
-async function hello(){if(/^https?:$/.test(location.protocol)&&PATH&&TOKEN){try{const r=await fetch('/api/hello',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:PATH,token:TOKEN})});const j=await r.json();
-  if(r.ok&&j.ok===true&&j.version){live=true;take(j,true)}}catch(e){}}
- if(live){if(version)saved(dirty?'Saving…':'Saves as you type');flush();setInterval(poll,1000)}
+addEventListener('pagehide',()=>{if(!READ&&live&&version&&!trouble&&(dirty||busy))navigator.sendBeacon('/api/save',new Blob([saveBody()],{type:'text/plain'}))});
+async function hello(){if(/^https?:$/.test(location.protocol)&&PATH&&(READ?KEY:TOKEN)){try{const r=await fetch('/api/hello',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(auth())});const j=await r.json();
+  if(r.ok&&j.ok===true&&j.version){live=true;take(j,true)}else if(READ)setTrouble(j.gone?'gone':'down')}catch(e){if(READ)setTrouble('down')}}
+ if(READ){live=true;showNotes();setInterval(poll,1000)}
+ else if(live){if(version)saved(dirty?'Saving…':'Saves as you type');flush();setInterval(poll,1000)}
  else document.getElementById('warn').innerHTML='<div class="warn">⚠ <b>Changes here aren\'t saved.</b> To edit it, run <code>edit-survey '+esc(NAME)+'</code>.</div>'}
+if(READ){document.body.classList.add('read');showPv=true;document.title=NAME+' (read only)';showNotes()}
 draw();hello();
 </script>
 </body>

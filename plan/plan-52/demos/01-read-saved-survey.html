@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Demo 01 · read-survey</title>
+<style>
+*{box-sizing:border-box}
+body{font:14px/1.5 -apple-system,system-ui,sans-serif;margin:0;background:#f3f3f0;color:#222}
+header{padding:14px 20px 6px}h1{font-size:20px;margin:0}.sub{color:#555;margin:2px 0 0}
+#stories{display:flex;flex-wrap:wrap;gap:6px;padding:8px 20px}
+#stories button{border:1px solid #bbb;background:#fff;border-radius:16px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}
+#stories button.on{background:#2d7d46;color:#fff;border-color:#2d7d46}
+#story{padding:0 20px 6px;color:#444;min-height:24px}
+.wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;padding:8px 20px 20px}
+.term{background:#1e1e1e;color:#ddd;font:13px/1.5 ui-monospace,Menlo,monospace;border-radius:8px;padding:12px;min-height:420px;white-space:pre-wrap}
+.term .p{color:#7ec27e}.term .d{color:#aaa}.term .u{color:#fff}
+.choices{margin-top:8px;display:flex;gap:6px}.choices button{background:#2d7d46;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer;font:12px ui-monospace,Menlo,monospace}
+.next{margin-top:10px;background:#555;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer}
+.browser{background:#f0ebf8;border:1px solid #bbb;border-radius:8px;overflow:hidden;min-height:420px}
+.bar{background:#e6e6e6;padding:6px 10px;font-size:12px;color:#555;display:flex;justify-content:space-between}
+.banner{padding:7px 12px;font-size:13px;border-bottom:1px solid}.banner.info{background:#dcefff;border-color:#8bbbe0}.banner.warn{background:#fff3c4;border-color:#e0c060}
+.ro{padding:6px 12px;font-size:13px;color:#62626a;display:flex;gap:8px;align-items:center}
+.ro span{margin-right:auto}.ro button{font:inherit;font-size:12px;border:1px solid #c8c8c4;background:#fff;border-radius:6px;padding:3px 9px;cursor:pointer}
+.mail{background:#fff;margin:4px 12px 12px;border-radius:10px;border-top:8px solid #673ab7;padding:12px 18px;box-shadow:0 1px 3px #0002;font-size:13px}
+.mail h2{font-size:15px;border-top:2px solid #1d1d1f;padding-top:8px;margin:12px 0 4px}.mail h3{font-size:14px;margin:12px 0 3px}.mail h4{font-size:12px;margin:8px 0 2px}
+.box{border:1px dashed #b9b9b4;border-radius:6px;height:26px;margin:4px 0}.new{background:#f0faf3;outline:2px solid #2d7d46;border-radius:4px}
+.pic{border:1px solid #c9d3e3;background:#f2f5fb;border-radius:6px;padding:10px;text-align:center;color:#62626a;font-size:12px;margin:6px 0}
+.empty{color:#999;text-align:center;padding:150px 20px;background:#fff}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:6px 14px;border-radius:6px;display:none}
+.file{grid-column:1/3;background:#fff;border:1px dashed #aaa;border-radius:8px;padding:8px 12px;font:12px ui-monospace,Menlo,monospace;color:#444}
+.file b{font-family:-apple-system,system-ui,sans-serif}
+</style></head><body>
+<header><h1>read-survey: open a saved survey as the email reads</h1>
+<p class="sub">Pick a story, then press <b>Next</b> (or a green answer) to step through it. Nothing in the tab can be typed in; try the two buttons.</p></header>
+<div id="stories"></div><div id="story"></div>
+<div class="wrap">
+ <div><div class="term" id="term"></div><div class="choices" id="choices"></div><button class="next" id="next">Next ▸</button></div>
+ <div class="browser" id="browser"></div>
+ <div class="file" id="file"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const today='2026-12-11';
+const QS=['Which way of logging in would you choose?','How often do you forget a password?','Would you use a passkey?'];
+function view(o){return Object.assign({name:'2026-12-11-login',path:'survey/2026-12-11-login.html',subject:'Survey: how people log in',qs:[...QS],newQ:-1,banners:[]},o||{})}
+const opened=p=>'Opened '+p+' to read.';
+const STORIES=[
+{id:'open',label:'1 · Open by name',text:'You finished login in edit mode. Before sending it, you want to see it the way the people you send it to will.',
+ steps:[{in:'read-survey login'},{out:opened('survey/2026-12-11-login.html'),tab:view()}]},
+{id:'pick',label:'2 · Several match',text:'You type only "log", and two surveys match.',
+ steps:[{in:'read-survey log'},{out:'Two surveys match "log":\n  1  2026-12-14-login-2fa.html\n  2  2026-12-11-login.html\nWhich one? (1-2):',choices:[
+  {label:'1',then:[{out:opened('survey/2026-12-14-login-2fa.html'),tab:view({name:'2026-12-14-login-2fa',path:'survey/2026-12-14-login-2fa.html',subject:'Survey: a second step at login',qs:['Would you turn on a second step when you log in?','Text message or app?']})}]},
+  {label:'2',then:[{out:opened('survey/2026-12-11-login.html'),tab:view()}]}]}]},
+{id:'list',label:'3 · No name',text:'You don\'t remember the name, so you type just the command.',
+ steps:[{in:'read-survey'},{out:'Surveys in survey/, newest first:\n  1  2026-12-14-login-2fa.html\n  2  2026-12-11-login.html\n  3  2026-12-02-pricing.html\nWhich one? (1-3):',choices:[
+  {label:'3',then:[{out:opened('survey/2026-12-02-pricing.html'),tab:view({name:'2026-12-02-pricing',path:'survey/2026-12-02-pricing.html',subject:'Survey: what would you pay?',qs:['Which price would you pay?','Monthly or yearly?']})}]},
+  {label:'(Enter)',then:[{out:'No survey picked. Nothing was opened.',tab:null}]}]}]},
+{id:'nomatch',label:'4 · No match',text:'You type a name no survey has.',
+ steps:[{in:'read-survey signup'},{out:'No survey matches "signup". Surveys in survey/:\n  2026-12-14-login-2fa.html\n  2026-12-11-login.html\n  2026-12-02-pricing.html\nNothing was opened.',tab:null}]},
+{id:'live',label:'5 · Edited while you read',text:'You have login open to read in one window and to edit in another (or Claude is changing it). Question 4 is added.',
+ steps:[{in:'read-survey login'},{out:opened('survey/2026-12-11-login.html'),tab:view()},
+  {note:'In the edit tab you add Q4 "How would you like to reset a forgotten password?". It saves into the file.',file:'Q4 written into the file at 10:42:07.'},
+  {note:'Within 2 seconds the read view shows Q4, with a note.',tab:view({qs:[...QS,'How would you like to reset a forgotten password?'],newQ:3,banners:[['info','Updated: this survey was changed.']]})}]},
+{id:'sent',label:'6 · Already sent',text:'You sent login to five people on 2026-12-04, and /cross-survey marked it as sent. You want to see what they got.',
+ steps:[{in:'read-survey login'},{out:opened('survey/2026-12-11-login.html'),tab:view({banners:[['info','Sent on 2026-12-04.']]})}]},
+{id:'old',label:'7 · Old-editor survey',text:'survey/login.html was made before the new editor. You only want to read it.',
+ steps:[{in:'read-survey login.html'},{out:opened('survey/login.html'),tab:view({name:'login',path:'survey/login.html',banners:[['warn','This survey uses the old editor. edit-survey login moves it to the new one.']]})},
+  {note:'The file is not changed: it still has its old editor until you run edit-survey on it.'}]},
+{id:'outside',label:'8 · File in Downloads',text:'Someone emailed you pricing.html. It sits in Downloads, not in a survey/ folder. A second file there, notes.html, is not a survey.',
+ steps:[{in:'read-survey ~/Downloads/pricing.html'},{out:opened('~/Downloads/pricing.html'),tab:view({name:'pricing',path:'~/Downloads/pricing.html',subject:'Survey: what would you pay?',qs:['Which price would you pay?','Monthly or yearly?']})},
+  {in:'read-survey ~/Downloads/notes.html'},{out:'~/Downloads/notes.html isn\'t a survey. Nothing was opened.'},
+  {note:'Then you delete pricing.html from Downloads with the first tab still open.',tab:view({name:'pricing',path:'~/Downloads/pricing.html',subject:'Survey: what would you pay?',qs:['Which price would you pay?','Monthly or yearly?'],banners:[['warn','This survey\'s file is gone.']]})},
+  {note:'Another day: the computer restarted and the tab came back.',tab:view({name:'pricing',path:'~/Downloads/pricing.html',subject:'Survey: what would you pay?',qs:['Which price would you pay?','Monthly or yearly?'],banners:[['warn','The survey tool stopped. Run read-survey pricing to see changes.']]})}]},
+{id:'nobrowser',label:'9 · No browser',text:'You are on a server over SSH, with no browser.',
+ steps:[{in:'read-survey login'},{out:'Couldn\'t open a browser. Open this link to read survey/2026-12-11-login.html:\n  http://127.0.0.1:8765/read/…?key=…',tab:null}]}
+];
+const $=id=>document.getElementById(id);let S={},queue=[],cur=null;
+function pick(st){cur=st;S={tab:'empty',lines:[],file:''};queue=[...st.steps];document.querySelectorAll('#stories button').forEach(b=>b.classList.toggle('on',b.dataset.id===st.id));$('story').textContent=st.text;step()}
+function step(){const s=queue.shift();if(!s){render();return}
+ if(s.in)S.lines.push('<span class="p">$</span> <span class="u">'+s.in+'</span>');if(s.out)S.lines.push('<span class="d">'+s.out+'</span>');if(s.note)S.lines.push('<span style="color:#e9c46a"># '+s.note+'</span>');
+ if('tab' in s)S.tab=s.tab===null?'none':s.tab;if(s.file)S.file=s.file;S.choices=s.choices||null;render()}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)}
+function email(t){let h='<div style="color:#62626a"><b>Subject:</b> '+t.subject+'</div><h3>Opening</h3><p>Hi [name],</p><p>I\'m working out how people should log in to our app. This takes about 10 minutes.</p><h2>Part 1: Logging in</h2>';
+ t.qs.forEach((q,i)=>{h+='<div class="'+(i===t.newQ?'new':'')+'"><h3>Question '+(i+1)+'. '+q+'</h3>'+(i===0?'<h4>Background</h4><p>Today you type an email and a password.</p><div class="pic">[picture: the login screen today]</div>':'')+'<h4>Which would you choose?</h4><div>[ ] Password</div><div>[ ] Passkey</div><div>[ ] Other / it depends: ______</div><h4>Why?</h4><div class="box"></div></div>'});
+ return h+'<h3>Sign-off</h3><p>Thank you very much for your time.</p>'}
+function render(){$('term').innerHTML=S.lines.join('\n');const c=$('choices');c.innerHTML='';
+ if(S.choices){$('next').style.display='none';S.choices.forEach(ch=>{const b=document.createElement('button');b.textContent=ch.label;b.onclick=()=>{S.lines[S.lines.length-1]+=' <span class="u">'+(ch.label==='(Enter)'?'':ch.label)+'</span>';S.choices=null;queue=[...ch.then,...queue];step()};c.appendChild(b)})}
+ else $('next').style.display=queue.length?'inline-block':'none';
+ const br=$('browser');const t=S.tab;
+ if(typeof t!=='object'){br.innerHTML='<div class="bar"><span>Browser</span></div><div class="empty">'+(t==='none'?'No tab was opened.':'No tab yet.')+'</div>'}
+ else{br.innerHTML='<div class="bar"><span>127.0.0.1 · '+t.name+'</span><span>read mode</span></div>'+t.banners.map(b=>'<div class="banner '+b[0]+'">'+b[1]+'</div>').join('')+
+  '<div class="ro"><span>Read only. To change it, run edit-survey '+t.name+'.</span><button id="cp">Copy email text</button><button id="dl">Download all pictures</button></div><div class="mail">'+email(t)+'</div>';
+  $('cp').onclick=()=>toast('Copied the email text');$('dl').onclick=()=>toast('Downloaded 1 picture')}
+ $('file').innerHTML='<b>Files changed by read-survey:</b> none'+(S.file?'<br><span style="color:#2d7d46">(Changed by the edit tab, not by read-survey: '+S.file+')</span>':'')}
+$('next').onclick=step;
+STORIES.forEach(st=>{const b=document.createElement('button');b.textContent=st.label;b.dataset.id=st.id;b.onclick=()=>pick(st);$('stories').appendChild(b)});pick(STORIES[0]);
+</script></body></html>

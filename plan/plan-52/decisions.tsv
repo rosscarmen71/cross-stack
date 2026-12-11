@@ -1,0 +1,20 @@
+ts	phase	decision	why	evidence	result
+2026-12-11T17:53:15Z	setup	skip step 2 except the Plan Branch: no Verification Handler, Checks, baseline, judges or verification-layer-paths.txt	plan 52 How: no Checks, judges or skill runs; the user builds without verification	plan/plan-52.md How last line	done
+2026-12-11T17:53:15Z	queue	T1 then T2 then E1 ship; no words entry	Road Map: 52.2 depends on 52.1; New Words And Decisions is empty	plan/plan-52/execution-queue.md	open
+2026-12-11T17:53:15Z	setup	builders write no Builder Tests and start no judges; trying the tool by hand in scratch is allowed; PR Review still runs	build without verification, as plan 51 did; Hands-off merges after PR Review ok	plan/plan-51/decisions.tsv in main	done
+2026-12-11T17:53:15Z	setup	plan and Tasks stay in progress at ship time, not done	unverified builds stay in progress until the user checks them, as plan 51	plan-51.md road map evolution	done
+2026-12-11T17:53:46Z	setup	Plan Branch cross/plan-52 from origin/main b7d224d, pushed	new-branch playbook	agent a7fc9152da0fb435e	done
+2026-12-11T18:04:05Z	T1	read key is HMAC(server token, path), made on request, nothing stored	tied to one file, can't reveal the edit token	PR #174	done
+2026-12-11T18:04:05Z	T1	read link asked for as serve-survey.py <path> --read [--no-open]	lets read-survey reuse the start-server path new-survey uses	PR #174	done
+2026-12-11T18:04:05Z	T1	server PROTOCOL bumped 2 to 3, older running server not reused	an old server knows no read links	PR #174	done
+2026-12-11T18:04:05Z	T1	read mode comes from the server in window.SURVEY_READ, injected into the page it builds	plan: mode chosen by the server, never a URL flag	PR #174	done
+2026-12-11T18:04:05Z	T1	read link accepts any .html file with a SURVEY CONTENT block, anywhere	plan How; same test as edit-survey	PR #174	done
+2026-12-11T18:04:05Z	T1	merged T1 into cross/plan-52 at bf243a5 after 4th PR Review ok; unverified	Hands-off	PR #174, verdicts/pr-52.1.md	done
+2026-12-11T18:04:05Z	events	push:174 bf243a5 logged as the run's own push	it is T1's builder's commit, the PR's head	pr-events.md	done
+2026-12-11T18:10:30Z	T2	read-survey loads edit-survey as a module instead of moving finding code to a new shared file	reuses the code without copying, stays in the file list	PR #175	done
+2026-12-11T18:10:30Z	T2	survey check reuses the server's content_block test	read-survey never hands the server a file it would refuse	PR #175	done
+2026-12-11T18:10:30Z	T2	paths outside the project shown from ~; stopping messages to stderr with exit 1 ending Nothing was opened.	matches demo 01 and edit-survey	PR #175	done
+2026-12-11T18:10:30Z	T2	merged T2 into cross/plan-52 at 30fb0df after 3rd PR Review ok; unverified	Hands-off	PR #175, verdicts/pr-52.2.md	done
+2026-12-11T18:10:30Z	ship	start E1 with plan and Tasks left in progress	unverified build; the user checks it first, as plan 51	plan-52.md road map evolution	open
+2026-12-11T18:11:31Z	review	cross-model review by Sonnet 5.5: 8 flags, top one: a read link runs any file's survey block as script on the survey tool's address, the same one edit tabs use	show-me-your-work cross-model review	agent a741d4c0488679ec2	open
+2026-12-11T18:11:31Z	review	flags go to the Plan PR's Bad news as Worth your eye; no fix entry	unverified build the user checks first; the outside-survey/ widening was approved in What Changes From Before	plan-52.md What Changes From Before	open
