@@ -1,6 +1,6 @@
 # Sub-plan: One PR for each map
 
-**plan-id:** 45  ·  **task-id:** 45.3  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 45  ·  **task-id:** 45.3  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 
