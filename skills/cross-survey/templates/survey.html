@@ -14,6 +14,12 @@ Fill in only the block marked "SURVEY CONTENT" in the script. Everything else is
     is written into this file at once: the server replaces only the `const SURVEY=...;` statement
     and leaves every other byte. Opened from disk, it shows "Changes here aren't saved" and keeps
     nothing. The browser keeps no copy, so each survey shows only its own file.
+  - Keeping in step: each save names the version of the file it was made from, and the server
+    refuses it if the file changed since. About once a second the tab asks whether the file changed;
+    when it did (Claude, another tab, an editor), the tab loads this block from the file again, puts
+    back the boxes typed here since the last save, saves, and says "Updated". It also shows "Sent on
+    <date>" when this block's first line is `// Sent: <YYYY-MM-DD>`, and warns when the file is gone
+    or the survey tool stopped, saving nothing until it can again.
   - An empty box shows a grey hint from HINTS, in the layout part. Hints never go out in the email.
   The template's own content is the blank survey: empty boxes, ready-made wording, no examples.
 
@@ -72,6 +78,7 @@ textarea:focus,input[type=text]:focus{outline:none;border-bottom:2px solid #673a
 textarea::placeholder,input[type=text]::placeholder{color:#a4a4ac}
 nav div.empty:not(.cur){color:#a4a4ac}
 .warn{max-width:720px;margin:0 auto 12px;background:#fff4c2;border:1px solid #e6c84f;border-radius:8px;padding:10px 14px}
+.warn.info{background:#e8f1fd;border-color:#9cc1ef}.warn code{font-size:13px}
 .saved{font-size:13px;color:#2e7d32}.saved.no{color:#b3372f}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:6px 14px;border-radius:6px;display:none}
 </style>
@@ -127,9 +134,9 @@ const HINTS={subject:'Survey: what you are asking about',
  options:['Option a','Option b'],extra:['A follow-up question'],sources:['A source: author, title, link']};
 function titleHint(it){const h=HINTS.title[it.id]||HINTS.title[it.type]||'';if(it.type!='part')return h;
  const i=sv.items.indexOf(it);return h.replace('N',sv.items.slice(0,i+1).filter(x=>x.type=='part'&&x.keep).length||1)}
-function fresh(){const s=JSON.parse(JSON.stringify(SURVEY)),L=a=>(a||[]).map(t=>typeof t=='string'?{t,keep:true}:{t:t.t||'',keep:t.keep!==false});
+function fresh(src=SURVEY){const s=JSON.parse(JSON.stringify(src)),L=a=>(a||[]).map(t=>typeof t=='string'?{t,keep:true}:{t:t.t||'',keep:t.keep!==false});
  s.subject=s.subject||'';s.items.forEach(it=>{it.keep=it.keep!==false;if(it.type=='text')it.pics=it.pics||[];if(it.type=='question'){it.pics=it.pics||{elab:[],bg:[]};it.options=L(it.options);it.extra=L(it.extra);it.sources=L(it.sources)}});return s}
-let sv=fresh();
+let sv=fresh();renumber();
 
 const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const md=t=>(t||'').split(/\n\s*\n/).map(p=>{const l=p.split('\n');return l.every(x=>x.startsWith('- '))?'<ul>'+l.map(x=>'<li>'+inl(x.slice(2))+'</li>').join('')+'</ul>':'<p>'+inl(p).replace(/\n/g,'<br>')+'</p>'}).join('');
@@ -147,12 +154,12 @@ function downloadFig(p){const h=figHTML(p);if(!h)return;const a=document.createE
  im.src=p.img||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(h)}
 
 let cur=-1,showPv=false;
-function renumber(){let n=0;for(const x of sv.items)if(x.type=='part'&&x.keep&&/^Part \d+:/.test(x.title))x.title=x.title.replace(/^Part \d+:/,'Part '+(++n)+':')}
+function renumber(s=sv){let n=0;for(const x of s.items)if(x.type=='part'&&x.keep&&/^Part \d+:/.test(x.title))x.title=x.title.replace(/^Part \d+:/,'Part '+(++n)+':')}
 function save(redraw){renumber();persist();nav();if(redraw)draw()}
 function field(host,name,obj,key,line,hint){host.append(el('label','f',esc(name)));const e=el(line?'input':'textarea');if(line)e.type='text';
- e.value=obj[key]||'';e.placeholder=hint||'';if(!line)e.rows=Math.min(16,Math.max(2,((e.value||e.placeholder).match(/\n/g)||[]).length+2));e.oninput=()=>{obj[key]=e.value;save()};host.append(e)}
+ e.value=obj[key]||'';e.dataset.f=key;e.placeholder=hint||'';if(!line)e.rows=Math.min(16,Math.max(2,((e.value||e.placeholder).match(/\n/g)||[]).length+2));e.oninput=()=>{obj[key]=e.value;save()};host.append(e)}
 function rows(host,name,arr,neu,hints){host.append(el('label','f',esc(name)));arr.forEach((o,i)=>{const r=el('div','row');const cb=el('input');cb.type='checkbox';cb.checked=o.keep;cb.title='Keep in the survey';
- cb.onchange=()=>{o.keep=cb.checked;save(true)};const t=el('input');t.type='text';t.value=o.t;t.placeholder=(hints||[])[i]||'';if(!o.keep)t.style.cssText='text-decoration:line-through;color:#aaa';t.oninput=()=>{o.t=t.value;save()};r.append(cb,t);host.append(r)});
+ cb.onchange=()=>{o.keep=cb.checked;save(true)};const t=el('input');t.type='text';t.value=o.t;t.dataset.f=name+'#'+i;t.placeholder=(hints||[])[i]||'';if(!o.keep)t.style.cssText='text-decoration:line-through;color:#aaa';t.oninput=()=>{o.t=t.value;save()};r.append(cb,t);host.append(r)});
  const a=el('button','add','+ Add');a.onclick=()=>{arr.push({t:neu,keep:true});save(true)};host.append(a)}
 function picList(host,L,lbl){host.append(el('label','f',lbl));if(!L.length)host.append(el('div','none','No pictures yet'));
  L.forEach((p,n)=>{const w=el('div','picitem');w.innerHTML='<div class="pic">'+(figHTML(p)||'<div class="none">Picture missing</div>')+'</div>';const r=el('div','picbar');const btn=(t,f)=>{const b=el('button','',t);b.onclick=f;r.append(b);return b};
@@ -217,20 +224,75 @@ document.getElementById('next').onclick=()=>{if(cur>=sv.items.length-1){showPv=t
 document.getElementById('pv').onclick=()=>{showPv=!showPv;draw()};
 document.getElementById('all').onclick=()=>{let t=0;sv.items.forEach(it=>{if(it.keep)allPics(it).forEach(p=>{if(figHTML(p))setTimeout(()=>downloadFig(p),400*t++)})})};
 const Q=new URLSearchParams(location.search),PATH=Q.get('path'),TOKEN=Q.get('token'),SESSION=Math.random().toString(36).slice(2);
-let live=false,dirty=false,busy=false,seq=0;
+const NAME=decodeURIComponent(String(PATH||location.pathname).split(/[\\/]/).pop()||'').replace(/\.html$/i,'')||'<name>';
+const clone=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),isObj=x=>!!x&&typeof x=='object'&&!Array.isArray(x);
+let live=false,dirty=false,busy=false,polling=false,seq=0,version=null,base=clone(sv),trouble='',sentOn=null,updatedAt=0,shown='';
 function saved(t,bad){const e=document.getElementById('saved');e.textContent=t;e.className='saved'+(bad?' no':'')}
-function saveBody(){return JSON.stringify({path:PATH,token:TOKEN,session:SESSION,seq:++seq,survey:sv})}
+function showNotes(){const n=[];
+ if(trouble=='gone')n.push(['','⚠ <b>This survey\'s file is gone.</b> Changes here aren\'t saved.']);
+ if(trouble=='down')n.push(['','⚠ <b>Not saved: the survey tool stopped.</b> Run <code>edit-survey '+esc(NAME)+'</code> to go on.']);
+ if(sentOn)n.push(['','<b>Sent on '+esc(sentOn)+'.</b> Changes here change the copy you sent.']);
+ if(Date.now()-updatedAt<5000)n.push([' info','<b>Updated:</b> this survey was changed outside this tab.']);
+ const h=n.map(([c,t])=>'<div class="warn'+c+'">'+t+'</div>').join('');if(h!=shown)document.getElementById('warn').innerHTML=shown=h}
+function setTrouble(k){trouble=k;saved('Not saved',true);showNotes()}
+/* Three-way merge: what changed here since `b` (the file as last loaded or saved) goes on top of `t` (the file now). */
+function merge3(b,m,t){if(same(m,b))return t;if(same(t,b))return m;
+ if(isObj(b)&&isObj(m)&&isObj(t)){const r={};for(const k of new Set([...Object.keys(t),...Object.keys(m)])){const v=merge3(b[k],m[k],t[k]);if(v!==undefined)r[k]=v}return r}
+ if(Array.isArray(b)&&Array.isArray(m)&&Array.isArray(t))return mergeList(b,m,t);
+ return m}
+function mergeList(b,m,t){const n=b.length;
+ if(m.length==n&&t.length==n)return b.map((x,i)=>merge3(x,m[i],t[i]));
+ if(m.length==n)return t.map((x,i)=>i<n?merge3(b[i],m[i],x):x);
+ if(t.length==n)return m.map((x,i)=>i<n?merge3(b[i],x,t[i]):x);
+ return [...m,...t.slice(n).filter(x=>!m.some(y=>same(x,y)))]}
+function mergeItems(b,m,t){const B=new Map(b.map(x=>[x.id,x])),M=new Map(m.map(x=>[x.id,x])),T=new Set(t.map(x=>x.id)),out=[];
+ for(const x of t){if(M.has(x.id))out.push(merge3(B.get(x.id),M.get(x.id),x));else if(!B.has(x.id)||!same(x,B.get(x.id)))out.push(x)}
+ m.forEach((x,i)=>{if(T.has(x.id)||(B.has(x.id)&&same(x,B.get(x.id))))return;let at=0;
+  for(let j=i-1;j>=0;j--){const k=out.findIndex(y=>y.id===m[j].id);if(k>=0){at=k+1;break}}out.splice(at,0,x)});
+ return out}
+function merge(b,m,t){const r=merge3({...b,items:0},{...m,items:0},{...t,items:0});r.items=mergeItems(b.items,m.items,t.items);return r}
+function evalBlock(block){const r=new Function(block+'\n;return {SURVEY:typeof SURVEY=="undefined"?undefined:SURVEY,FIGURES:typeof FIGURES=="undefined"?undefined:FIGURES,OPTIONS:typeof OPTIONS=="undefined"?undefined:OPTIONS}')();
+ if(!isObj(r.SURVEY)||!Array.isArray(r.SURVEY.items))throw new Error('no SURVEY in the file');return r}
+function redraw(next){const a=document.activeElement,m=document.querySelector('main'),top=m.scrollTop,id=cur>=0&&sv.items[cur]?sv.items[cur].id:null;
+ const k=a&&a.closest&&a.closest('#body')&&a.dataset.f,ss=k?a.selectionStart:0,se=k?a.selectionEnd:0;
+ sv=next;if(id!=null){const i=sv.items.findIndex(x=>x.id===id);cur=i<0?Math.min(cur,sv.items.length-1):i}
+ draw();m.scrollTop=top;
+ if(k){const e=document.querySelector('#body [data-f="'+CSS.escape(k)+'"]');if(e){e.focus();try{e.setSelectionRange(ss,se)}catch(x){}}}}
+/* Take the file's content `j` (version, sent, block) as the new base, with this tab's own changes put back on top. */
+function take(j,quiet){let got;try{got=evalBlock(j.block||'')}catch(e){saved('Not saved: the file can\'t be read right now ('+e.message+')',true);return false}
+ const theirs=fresh(got.SURVEY);renumber(theirs);const outside=!same(theirs,base),merged=clone(merge(base,sv,theirs));
+ for(const [now,neu] of [[FIGURES,got.FIGURES],[OPTIONS,got.OPTIONS]])if(isObj(neu)&&neu!==now){for(const k of Object.keys(now))delete now[k];Object.assign(now,neu)}
+ base=theirs;version=j.version;sentOn=j.sent||null;dirty=!same(merged,theirs);
+ if(!same(merged,sv)||outside)redraw(merged);
+ if(outside&&!quiet)updatedAt=Date.now();showNotes();return true}
+function saveBody(s){return JSON.stringify({path:PATH,token:TOKEN,session:SESSION,seq:++seq,version,survey:s||sv})}
 function persist(){dirty=true;flush()}
-async function flush(){if(!live||busy||!dirty)return;busy=true;dirty=false;let ok=false;
- try{const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:saveBody()});const j=await r.json().catch(()=>({}));
-  if(r.ok&&j.ok){ok=true;saved('Saved ✓')}else saved('Not saved: '+(j.error||'the survey server said no ('+r.status+')'),true)}
- catch(e){saved('Not saved: the survey server is not answering. Keep this tab open and start it again.',true)}
- busy=false;if(!ok)dirty=true;if(dirty)setTimeout(flush,ok?0:2000)}
-addEventListener('pagehide',()=>{if(live&&(dirty||busy))navigator.sendBeacon('/api/save',new Blob([saveBody()],{type:'text/plain'}))});
-async function hello(){if(/^https?:$/.test(location.protocol)&&PATH&&TOKEN){try{const r=await fetch('/api/hello',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:PATH,token:TOKEN})});live=r.ok&&(await r.json()).ok===true}catch(e){}}
- if(live){saved('Saves as you type');flush()}
- else document.getElementById('warn').innerHTML='<div class="warn">⚠ <b>Changes here aren\'t saved.</b> To edit it, open it with the edit tool.</div>'}
-renumber();draw();hello();
+async function flush(){if(!live||busy||!dirty||trouble||!version)return;busy=true;dirty=false;const snap=clone(sv);let ok=false,wait=2000;
+ try{const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:saveBody(snap)});const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.ok){ok=true;if(j.version){version=j.version;base=snap}saved('Saved ✓')}
+  else if(j.stale){busy=false;if(take(j)){wait=0;if(!dirty)saved('Saved ✓')}else dirty=true;if(dirty)setTimeout(flush,wait);return}
+  else if(j.gone){busy=false;dirty=true;setTrouble('gone');return}
+  else if(j.stale_token){busy=false;dirty=true;setTrouble('down');return}
+  else saved('Not saved: '+(j.error||'the survey server said no ('+r.status+')'),true)}
+ catch(e){busy=false;dirty=true;setTrouble('down');return}
+ busy=false;if(!ok)dirty=true;if(dirty)setTimeout(flush,ok?0:wait)}
+async function poll(){if(!live||busy||polling)return;polling=true;const asked=version;let j=null;
+ try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),3000);
+  const r=await fetch('/api/load',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:PATH,token:TOKEN,version}),signal:c.signal});clearTimeout(tm);j=await r.json().catch(()=>null)}
+ catch(e){}
+ polling=false;if(busy||version!==asked)return;
+ if(!j||j.stale_token)return setTrouble('down');
+ if(j.gone)return setTrouble('gone');
+ if(!j.ok||!j.version)return;
+ const was=trouble;trouble='';
+ if(j.version!==version){if(!take(j))return}else sentOn=j.sent||null;
+ showNotes();if(was)saved(dirty?'Saving…':'Saved ✓');flush()}
+addEventListener('pagehide',()=>{if(live&&version&&!trouble&&(dirty||busy))navigator.sendBeacon('/api/save',new Blob([saveBody()],{type:'text/plain'}))});
+async function hello(){if(/^https?:$/.test(location.protocol)&&PATH&&TOKEN){try{const r=await fetch('/api/hello',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:PATH,token:TOKEN})});const j=await r.json();
+  if(r.ok&&j.ok===true&&j.version){live=true;take(j,true)}}catch(e){}}
+ if(live){if(version)saved(dirty?'Saving…':'Saves as you type');flush();setInterval(poll,1000)}
+ else document.getElementById('warn').innerHTML='<div class="warn">⚠ <b>Changes here aren\'t saved.</b> To edit it, run <code>edit-survey '+esc(NAME)+'</code>.</div>'}
+draw();hello();
 </script>
 </body>
 </html>
