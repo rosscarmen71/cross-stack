@@ -1,6 +1,6 @@
 # Sub-plan: The build looks after a Job PR
 
-**plan-id:** 43  ·  **task-id:** 43.4  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 43  ·  **task-id:** 43.4  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 43.3
 

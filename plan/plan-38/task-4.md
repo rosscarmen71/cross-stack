@@ -1,6 +1,6 @@
 # Sub-plan: A PR closed without merging
 
-**plan-id:** 38  ·  **task-id:** 38.4  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**plan-id:** 38  ·  **task-id:** 38.4  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

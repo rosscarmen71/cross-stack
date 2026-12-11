@@ -1,6 +1,6 @@
 # Sub-plan: Sort and repair the old Checks
 
-**plan-id:** 33  ·  **task-id:** 33.2  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**plan-id:** 33  ·  **task-id:** 33.2  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 33.1
 
