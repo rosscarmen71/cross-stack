@@ -2,7 +2,7 @@
 
 ## When To Use
 
-The user named a `Survey:` ticket and wants its survey written, changed or saved. A Survey ticket is a tool for the user: it is never chosen without being named, and nothing waits for it.
+The user asks for a Survey ticket ("Make One"), or names a `Survey:` ticket and wants its survey written, changed or saved ("Steps"). A Survey ticket is a tool for the user: it is never chosen without being named, and nothing waits for it.
 
 ## Make One
 
@@ -25,7 +25,7 @@ Only when the user asks for a Survey ticket, in any chat on the map, such as "ma
 
    When the ticket names a decision, that decision's options are the options to tick, and its background is the question's Background. Every question `/cross-survey` asks goes to the user.
 3. Once the survey file exists, add its path to the ticket as a comment.
-4. When `/cross-survey` has saved the survey as sent, close the ticket as `SKILL.md` step 3.7 says for a settled ticket. Until then, free it and leave it open, so the user can come back to it any time.
+4. When `/cross-survey` has saved the survey as sent, add the answer to the ticket and close it. Add nothing to Decisions so far: a survey is not a decision. Until then, free it and leave it open, so the user can come back to it any time.
 
 ## Leaves Behind
 
