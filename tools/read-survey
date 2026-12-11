@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Open a saved survey in the browser to read: the email as the people it goes to will read it.
+
+    read-survey login                       open the survey whose file name has "login" in it
+    read-survey                             list every survey, newest first, and pick one
+    read-survey ~/Downloads/pricing.html    open that file, wherever it is
+
+It finds the survey with edit-survey's own code, so a word, a list and a path work
+the same way: it looks in `survey/` in the project's top folder, even from a
+subfolder, or else in `survey/` in the current folder. A path may point anywhere.
+
+It opens the survey's read link through the survey server, starting the server if
+it is not running and leaving it running. The read view has no editing controls
+and can never save. This command changes no file: old-editor surveys and files
+outside survey/ are shown as they are.
+Python 3 standard library only.
+"""
+
+import argparse
+import importlib.machinery
+import importlib.util
+import os
+import signal
+import sys
+import webbrowser
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+
+def load(name, path):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(name, loader))
+    loader.exec_module(module)
+    return module
+
+
+edit_survey = load("edit_survey", Path(__file__).resolve().parent / "edit-survey")
+new_survey = edit_survey.new_survey
+serve = edit_survey.serve
+Stop = new_survey.Stop
+
+
+def shown(path, here, top):
+    """`path` as the user is shown it: relative to `here` when it is in this project (or folder), else from ~."""
+    inside = new_survey.shown_path(path, top or here)
+    if inside != ".." and not inside.startswith(".." + os.sep) and not os.path.isabs(inside):
+        return new_survey.shown_path(path, here)
+    return edit_survey.home_short(path)
+
+
+def check_is_survey(path, here, top):
+    """Stop with "<path> isn't a survey." unless `path` is an .html file with survey content in it."""
+    problem = path.suffix.lower() != ".html"
+    if not problem:
+        with open(str(path), "rb") as handle:
+            data = handle.read()
+        try:
+            problem = serve.content_block(serve.as_text(data)) is None
+        except ValueError:
+            problem = True
+    if problem:
+        raise Stop("%s isn't a survey. Nothing was opened." % shown(path, here, top))
+
+
+def open_to_read(path, here, top):
+    name = shown(path, here, top)
+    url = new_survey.start_server(path, read=True)
+    if url and webbrowser.open(url):
+        print("Opened %s to read." % name)
+        return 0
+    if url:
+        print("Couldn't open a browser. Open this link to read %s:\n  %s" % (name, url))
+    else:
+        print("Couldn't start the survey server. Open %s with:\n  %s"
+              % (name, new_survey.command_line(str(new_survey.SERVER), str(path), "--read")))
+    return 1
+
+
+def run(args):
+    if not serve.TEMPLATE.is_file():
+        raise Stop("read-survey: the survey template is missing: %s" % serve.TEMPLATE)
+    here = Path.cwd().resolve()
+    top, folder = new_survey.survey_folder(here)
+    raw = " ".join(args.survey).strip()
+    path = edit_survey.find_survey(raw, here, top, folder)
+    check_is_survey(path, here, top)
+    return open_to_read(path, here, top)
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="read-survey",
+                                     description="Open a saved survey to read, as the email its people will get.")
+    parser.add_argument("survey", nargs="*", help="a word from the survey's file name, or a path to it; "
+                                                  "leave it out to pick from a list")
+    args = parser.parse_args()
+    if os.name != "nt":
+        signal.signal(signal.SIGTERM, new_survey.stop_on_signal)
+    try:
+        return run(args)
+    except Stop as stop:
+        print(stop, file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("\nStopped.", file=sys.stderr)
+        return 130
+    except OSError as error:
+        print("read-survey: %s" % error, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
