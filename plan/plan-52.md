@@ -1,6 +1,6 @@
 # Plan: Tool to open a saved survey as the email reads
 
-**id:** 52  ·  **Date:** 2026-12-11  ·  **Status:** in progress
+**id:** 52  ·  **Date:** 2026-12-11  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 
