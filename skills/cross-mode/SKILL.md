@@ -52,6 +52,7 @@ Before anything else, read `principle-work-like-a-professional` in full, print `
 | Work alone until it's done ("don't stop", "going to bed", "until X") | `playbooks/autonomous-run.md`. One Job PR when the Exit Condition holds. |
 | Stop for now | `playbooks/pause-safely.md`. No push and no PR. |
 | Carry on, or take over earlier work | `playbooks/session-pickup.md`. |
+| Look after a PR ("babysit", "get it green", "check on #12", "answer the comments") | `playbooks/babysit.md`. A plan's PR opens `/cross-execute`. |
 | Large or cross-cutting work, or anything else | Read `../figure-it-out/SKILL.md`, say you are using it, design the steps with it and do them. |
 
 * **The door a request asks for opens straight away.** Say one line, `Opening /<door> on <what>…`, read the door's `SKILL.md` with the Read tool (at `.claude/skills/<door>/SKILL.md` in the project, else `~/.claude/skills/<door>/SKILL.md`) and follow it, with no question first. This is way 4 of `rules/cross-doors.md`.
@@ -78,6 +79,8 @@ Remaining triggers:
 - Docs, RFCs, readmes, PR descriptions, or commit messages → the **technical-writing** skill (`/technical-writing`).
 - Proving UI or CLI work → the project's own `verify-<app>` skill if it has one; otherwise drive it yourself: a page in headless Chrome, a command by running it, a full-screen terminal app in `tmux`. With none, say in one line that `/create-verification-skill` could make one. For bug fixes, reproduce first on the same surface yourself.
 - Running a benchmark, measuring perf yourself, or reporting a speedup or regression you measured → the **benchmark-checklist** skill before you report or act on the number.
+- Any PR-status request ("babysit this", "get it green", "address the bugbot comments", and most often "check on PR X" or "anything outstanding on X") → `playbooks/babysit.md`. Never triggered by merely opening a PR. Declare its mode before polling. The playbook's step 1 owns the request-to-mode mapping. Reaching for `drive` inside a phase agent stops that agent finishing its turn.
+- A review bot commented → skeptical posture. They catch real bugs and also file non-issues and nitpicks, so assess each on its merits and dismiss noise with a concrete reason instead of churning code. Triage fix / dismiss / ask per `references/bugbot-triage.md`.
 - Broken skill mid-task → fix it in its own PR. Don't block. Don't silently work around it.
 - Long, autonomous, or multi-phase work, or any task the user steps away from to review later ("going to bed", "trust it when i'm back") → a decision trail via the **show-me-your-work** skill. Commit it when stakes need an auditable record. Keep it local otherwise.
 
