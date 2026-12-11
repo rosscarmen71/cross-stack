@@ -25,6 +25,7 @@ Every cross skill that changes a project without a plan ends in one kind of PR, 
 
 * **Name:** `cross/job-<skill>-<yyyy-mm-dd>-<slug>`. `<skill>` is the skill's name without `cross-` (`verification`, `mode`, `map`), `<slug>` is 1 to 4 plain words joined by `-`, and `-2`, `-3` are added if the name is taken. Example: `cross/job-verification-2026-12-09-first-tests`.
 * **Start:** `git fetch origin`, then `git worktree add -b <branch> .cross-worktrees/<branch with every "/" replaced by "-"> origin/<default branch>`. Find the default branch with `git symbolic-ref refs/remotes/origin/HEAD`. Add `.cross-worktrees/` to `.git/info/exclude` if missing, as `../cross-execute/playbooks/new-branch.md` does. Without a remote, start from the local default branch and say so.
+* **A bug found during a job** whose fix needs that job's change starts from that job's Job Branch, and its PR says `> **Merge #<n> first.**` as plan 38's first lines do.
 * **The user's folder** is never switched, pulled, reset or committed in, and nothing from it reaches the branch unless the job made it.
 * **Scratch folder:** `.cross-worktrees/scratch-<branch with "/" replaced by "-">/` holds `pr.md`, `pr-review.md` and the job's own notes. It is never committed.
 

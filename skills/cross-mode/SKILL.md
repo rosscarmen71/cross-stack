@@ -14,6 +14,7 @@ Before anything else, read `principle-work-like-a-professional` in full, print `
 
 ## Start
 
+* First, run `tools/pr-watch check --jobs` and handle what it prints, as `../job-pr/SKILL.md` "After It Opens" says.
 * **Stay on.** Once `/cross-mode` is typed in a chat, handle every later message in that chat with it too, until the user says stop or starts a new chat.
 * Your first message on a task → tell the user, in your own words, their goal, the problem they are solving, and, if the task ships a change, the smallest change you expect to meet it. Don't wait for confirmation. If the evidence rules out the change the user asked for, show it and stop. Restate the user's goal in each helper's brief, and open each PR's `## Why` with it. Open each final report with it too, your final reply included, except after a fully specified one-line edit.
 * **Ask first only** if the request could mean two really different things, so that a wrong guess would build the wrong thing (such as who can see a shared recipe). Ask that one question, with your recommendation, and start once it is answered.
@@ -34,6 +35,8 @@ Before anything else, read `principle-work-like-a-professional` in full, print `
 | The user asks for | What happens |
 |---|---|
 | An answer about the project | `playbooks/investigation.md`. An answer with a picture plus text. No change, no branch, no PR. |
+| A bug fixed | `playbooks/bug-fix.md`. One Job PR. |
+| A `/cross-critique` ticket | `playbooks/critique-ticket.md`, which sends it on by its kind. |
 | An approved plan built | Opens `/cross-execute`: "Opening /cross-execute on plan <id>…" |
 | Problems found in their code or skills | Opens `/cross-critique`: "Opening /cross-critique on <target>…" |
 | A design question, or to see the design before a job | Opens `/cross-design`: "Opening /cross-design on <what>…" |
@@ -126,6 +129,35 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages, publishing a security problem, and anything else that can't be undone.
 
 **No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
+
+## Helpers
+
+* **Defaults, models and fresh helpers** are the Subagents section of `../third-party/pstack/claude-code.md`, with `cross-mode-chef` wherever it says `general-purpose` for a code-writing helper. A helper's model comes from the role line of the job's playbook (`bug-fix`, `feature, refactoring`, `perf-issue`).
+* **Helpers on purpose.** Do the work yourself unless you can name what a helper makes clearly better, such as a big change whose reading would fill the chat, or separate parts that share no files. Code-writing helpers are `cross-mode-chef` agents, fresh for every new piece of work [principle-use-helpers-on-purpose].
+* **The maker never has the last word.** Every finished job is checked by a fresh agent before the PR Review, except a change to only wording, such as a typo. After a fix that didn't help, a fresh `cross-mode-chef` takes the next try, with the list of what was tried [principle-maker-never-has-the-last-word].
+* **Tests.** The maker may add tests, never change or delete existing ones. When a job needs an existing test changed, it goes through `playbooks/broken-test.md` steps 3 and 4: another agent changes it and a second fresh agent reviews it [principle-maker-never-has-the-last-word].
+* **No limit on tries.** Each fix proves its cause first. Two fixes that failed on one assumption mean that assumption is tested before a third [principle-attack-the-premise]. Ask the user only at a real dead end, saying exactly why.
+
+You own every helper's work. Review the diff and write your own summary, don't pass through what it said. A second opinion is the same prompt against a different model. Agreement is high-signal.
+
+## Its Job PR
+
+Every job that changes the project ends in one Job PR: follow `playbooks/opening-a-pr.md`, which follows `../job-pr/SKILL.md`.
+A bug found during a job that the user didn't ask about (a Found-On-The-Way Bug) stays out of that job's PR. Fix it next in a Job PR of its own, and make no ticket.
+Titles follow `job-pr`: `fix` for a bug, a slow thing and a broken app found by a test; `feat` for a change or something new; `refactor` for a tidy-up; `test` for a repaired test; `chore` for a `/correct` guard that is a lint rule or a setting, `test` when it is a test, `refactor` when it is a change of structure; `docs` for a change to only words. The subject is plain words with no file or function names.
+
+| Kind | Title | Special parts |
+|---|---|---|
+| Bug you reported | `fix(shopping-list): show each ingredient once` | the cause in `## Why`; `## Tests` quotes the repro failing before and passing after |
+| Bug found on the way | `fix(shopping-list): treat "Eggs" and "eggs" as one` | `## Bad news` starts "**You didn't ask for this.** I found it while <the first job>. Close this PR if you don't want it"; `> **Merge #<n> first.**` when stacked |
+| Critique ticket | `fix(shopping-list): reject a negative amount instead of crashing` | `Closes #<n>` and the ticket's title in `## Why`, or the `critique/` file named |
+| Small change | `feat(editor): make the Save button green` | only `## Why`, `## What you'll see` (before and after), `## Risk` and `## Choices made for you` |
+| Something new | `feat(recipes): share a recipe with a link` | the user's answer to the one question in `## Why`; every small choice under `## Choices made for you` |
+| Slow thing | `fix(search): answer in under a second with 5,000 recipes` | one number with its unit, before → after, measured the same way, in `## What you'll see` |
+| Tidying | `refactor(storage): one file for saving and loading recipes` | "Nothing changes for you."; counts before and after in `## What changed`; the pin in `## Tests` |
+| A skill | `fix(<skill>): number demos from 01 in every folder` | two quoted real runs on the same request, before and after |
+| Repaired test | `test(search): stop test_search depending on result order` | why the test, not the app, was wrong; runs before and after; it still fails on a break; Check Review `ok` |
+| `/correct`'s fix | `chore(units): stop converting units outside convert()` | "This is one of <n>. **You can refuse this one and keep the others.**"; the mistake and a link to each time it happened; the guard failing before and passing now |
 
 ## Writing the reply
 
