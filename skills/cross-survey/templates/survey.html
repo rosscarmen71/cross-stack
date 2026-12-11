@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<!--
+Survey editor template. The layout of the Evonics survey prototype, with its content taken out.
+
+Fill in only the block marked "SURVEY CONTENT" in the script. Everything else is the layout:
+  - Left: every page (subject line, text pages, sections, numbered questions, preview).
+  - Top bar: Back, Next, Preview email, Copy email text, Download all pictures,
+    Save draft to file, Load draft from file.
+  - Each page: "Include this in the survey", add a question or section before or after, delete.
+  - Each question: Elaboration, wording options, pictures for the elaboration, Background,
+    pictures below it, picture options, text after the pictures, choice prompt, options to tick,
+    answer prompt, more questions, "What I've read".
+  - Preview shows the email; "Copy email text" gives plain text with [Picture: attach ...] lines.
+  - Edits are saved in the browser under STORE_KEY. Change STORE_KEY for each new survey,
+    or the browser keeps showing the old draft. "Save draft to file" keeps a copy outside the browser.
+
+Item types in SURVEY.items:
+  {type:'text', id, title, body, pics:[], answer:false}
+      A page of text. body: blank line = new paragraph, "- " = bullet, **bold**.
+      answer:true adds an empty answer box under it.
+  {type:'part', id, title:'Part 1: ...'}
+      A section heading. "Part N:" is renumbered by itself.
+  {type:'question', id, title, elab, background, after, choose, options:[], ask, extra:[], sources:[],
+   pics:{elab:[], bg:[]}}
+      options, extra and sources are lists of strings.
+      A picture is {pic:'<key in FIGURES>'} or {img:'data:image/...'}.
+
+OPTIONS[<question id>] (optional) offers choices under a question:
+  texts: [{label, text}]               wording options; default labels Short / With an example /
+                                       As the decision. Each has "Use this text" and "Add to the end".
+  pics:  [{key, title, kind?, why?}]   picture options from FIGURES. Each has
+                                       "+ Add under the elaboration" and "+ Add below the background".
+
+FIGURES[key] is a function returning an SVG string. Helpers: tx, box, arrow, tick, chart, g, svg.
+svg(w,h,body) adds "Illustrative sketch with made-up numbers, not results." under the picture;
+svg(w,h,body,false) leaves it out. Keep the SVG valid XML (no repeated attributes), or the PNG download fails.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Survey editor</title>
+<style>
+body{margin:0;font:14px/1.5 -apple-system,system-ui,sans-serif;color:#1d1d1f;background:#f0ebf8;height:100vh;display:flex}
+nav{width:230px;overflow:auto;background:#fff;border-right:1px solid #ddd;padding:10px 0}
+nav div{padding:5px 14px;cursor:pointer;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav div:hover{background:#f4f1fa}nav div.cur{background:#673ab7;color:#fff}nav div.off{color:#aaa;text-decoration:line-through}nav div.part{font-weight:600;margin-top:6px}
+main{flex:1;overflow:auto;padding:20px}
+.card{max-width:720px;margin:0 auto 14px;background:#fff;border-radius:10px;border-top:8px solid #673ab7;padding:18px 24px;box-shadow:0 1px 3px #0002}
+.bar{max-width:720px;margin:0 auto 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar .where{margin-right:auto;color:#62626a}
+button{font:inherit;font-size:13px;border:1px solid #c8c8c4;background:#fff;border-radius:6px;padding:4px 11px;cursor:pointer}
+button:disabled{color:#888;cursor:default}
+label.f{display:block;font-size:12px;font-weight:600;color:#673ab7;margin:14px 0 3px}
+textarea,input[type=text]{width:100%;box-sizing:border-box;font:inherit;border:0;border-bottom:1px solid #ccc;background:#fafafa;padding:6px 8px;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:none;border-bottom:2px solid #673ab7}
+.row{display:flex;gap:6px;align-items:center;margin:3px 0}.row input[type=text]{flex:1}
+.add{border:0;background:none;color:#673ab7;padding:2px 0}
+.keep{display:flex;gap:6px;align-items:center;color:#62626a;font-size:13px}
+.mail h2{font-size:17px;border-top:2px solid #1d1d1f;padding-top:10px}.mail h3{font-size:15px;margin:14px 0 4px}.mail h4{font-size:13px;margin:10px 0 2px}
+.box{border:1px dashed #b9b9b4;border-radius:6px;height:34px;margin:4px 0}
+.pic{margin:6px 0;overflow-x:auto}.pic svg,.pic img{max-width:100%;height:auto}
+.none{color:#9a9aa2;font-size:13px;border:1px dashed #ccc;border-radius:6px;padding:14px;text-align:center}
+.picbar{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.opt{border:1px solid #e3dcef;border-radius:8px;padding:10px 12px;margin:10px 0}.ohd{font-size:13px;margin-bottom:4px}
+.kind{font-size:11px;color:#673ab7;border:1px solid #d6c8ef;border-radius:4px;padding:0 5px;margin-left:4px}.why{font-size:12px;color:#62626a;margin-bottom:4px}
+.picitem{border:1px solid #eee;border-radius:8px;padding:8px;margin:6px 0}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:6px 14px;border-radius:6px;display:none}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main><div class="bar"><span class="where" id="where"></span><button id="prev">← Back</button><button id="next">Next →</button><button id="pv">Preview email</button><button id="copy">Copy email text</button><button id="all">Download all pictures</button><button id="saveF">Save draft to file</button><button id="loadF">Load draft from file</button><input type="file" id="lf" accept=".json,application/json" hidden></div><div id="body">Loading…</div></main>
+<div class="toast" id="toast"></div>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BL='#257de0',OR='#f47230',INK='#1d1d1f',DIM='#62626a',GR='#e6e6e2',FONT='font-family="Helvetica,Arial,sans-serif"';
+const tx=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${FONT} ${o.includes('font-size')?'':'font-size="12"'} ${o.includes('fill')?'':`fill="${INK}"`} ${o}>${esc(s)}</text>`;
+const svg=(w,h,body,note=true)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h+(note?22:0)}" viewBox="0 0 ${w} ${h+(note?22:0)}"><rect width="100%" height="100%" fill="#fff"/>${body}${note?tx(8,h+14,'Illustrative sketch with made-up numbers, not results.',`fill="${DIM}" font-size="11" font-style="italic"`):''}</svg>`;
+const g=(x,y,s)=>`<g transform="translate(${x} ${y})">${s}</g>`;
+const box=(x,y,w,h,t,c='#f2f5fb')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c}" stroke="#c9d3e3"/>`+t.split('\n').map((l,i,a)=>tx(x+w/2,y+h/2+4+(i-(a.length-1)/2)*14,l,'text-anchor="middle" font-size="11"')).join('');
+const arrow=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2-6}" y2="${y2}" stroke="${DIM}" stroke-width="1.5"/><path d="M${x2} ${y2}l-7 -4v8z" fill="${DIM}"/>`;
+const tick=(x,y,ok)=>ok?`<circle cx="${x}" cy="${y}" r="8" fill="${BL}"/><path d="M${x-4} ${y}l3 3l5 -6" fill="none" stroke="#fff" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="8" fill="#fff" stroke="${DIM}" stroke-dasharray="3 2"/><path d="M${x-3} ${y-3}l6 6M${x+3} ${y-3}l-6 6" stroke="${DIM}" stroke-width="1.6"/>`;
+const mark=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+function chart(o){const W=o.w||320,H=o.h||220,L=46,R=o.r??88,T=34,B=40,pw=W-L-R,ph=H-T-B,n=o.xs.length,ym=o.ymax??100;
+ const X=i=>L+pw*i/(n-1),Y=v=>T+ph*(1-v/ym);let s=tx(L-40,18,o.title||'','font-weight="bold" font-size="13"');
+ for(const t of o.yt||[0,50,100])s+=`<line x1="${L}" x2="${L+pw}" y1="${Y(t)}" y2="${Y(t)}" stroke="${GR}"/>`+tx(L-6,Y(t)+4,t+(o.unit??'%'),`text-anchor="end" fill="${DIM}" font-size="11"`);
+ o.xs.forEach((v,i)=>s+=tx(X(i),T+ph+16,v,`text-anchor="middle" fill="${DIM}" font-size="11"`));s+=tx(L+pw/2,H-4,o.xl||'',`text-anchor="middle" fill="${DIM}" font-size="11"`);
+ if(o.hl)s+=`<line x1="${L}" x2="${L+pw}" y1="${Y(o.hl.y)}" y2="${Y(o.hl.y)}" stroke="${DIM}" stroke-dasharray="4 3"/>`+tx(L+pw+6,Y(o.hl.y)+4,o.hl.t||'',`fill="${DIM}" font-size="11"`);
+ for(const r of o.s){const p=r.ys.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);
+  s+=`<path d="M${p.map(q=>q.join(' ')).join('L')}" fill="none" stroke="${r.c}" stroke-width="2" ${r.dash?'stroke-dasharray="6 4"':''}/>`+p.map(q=>mark(q[0],q[1],r.c)).join('');
+  if(r.t){const q=p[p.length-1];s+=tx(q[0]+9,q[1]+4,r.t,'font-size="11"')}}
+ return s}
+
+/* ===================== SURVEY CONTENT: fill in this block ===================== */
+const STORE_KEY='survey-draft-CHANGE-ME';
+const SURVEY={subject:'Survey: <what you are asking about>',items:[
+ {type:'text',id:'opening',title:'Opening',body:`Hi [name],
+
+<Who you are, why you are writing to them, and how long the survey takes.>`},
+ {type:'text',id:'how',title:'How to answer',body:`<How to reply: type under each question, tick options, attach pictures or photos of hand-written notes. Every question is optional.>`},
+ {type:'text',id:'context',title:'<The project in short>',body:`<Background the reader needs before the questions.>`},
+ {type:'part',id:'p1',title:'Part 1: <Section name>'},
+ {type:'question',id:'q1',title:'<The question>',elab:'',background:`<What you know so far, and why the choice matters.>`,after:'',
+  choose:'Which would you choose?',options:['<Option a>','<Option b>','Other / it depends: ______'],ask:'Why?',
+  extra:['<A follow-up question>'],sources:['<A source: author, title, link>'],pics:{elab:[],bg:[]}},
+ {type:'text',id:'else',title:'Anything else?',body:`Is there something I haven't asked about that you'd want to tell me?`,answer:true},
+ {type:'text',id:'you',title:'About you (optional)',body:`- Your background (for example: course, research, industry)`,answer:true},
+ {type:'text',id:'signoff',title:'Sign-off',body:`Thank you very much for your time.
+
+[your name]`}]};
+const FIGURES={
+ example:()=>svg(420,90,tx(0,18,'Example picture','font-weight="bold" font-size="13"')+box(0,34,140,36,'a step')+arrow(140,52,180,52)+box(180,34,140,36,'the next step'),false)};
+const OPTIONS={
+ q1:{texts:[{label:'Short',text:'<One plain sentence: what you are asking.>'},
+            {label:'With an example',text:'<A concrete case that shows the choice.>'},
+            {label:'As the decision',text:'<Why you must choose, and what you want to learn from them.>'}],
+     pics:[{key:'example',title:'Example picture option',kind:'diagram',why:'<What this picture helps the reader see.>'}]}};
+/* ===================== END OF SURVEY CONTENT ===================== */
+
+const store={get(){try{return localStorage.getItem(STORE_KEY)}catch(e){return null}},set(v){try{localStorage.setItem(STORE_KEY,v)}catch(e){}}};
+function fresh(){const s=JSON.parse(JSON.stringify(SURVEY)),L=a=>(a||[]).map(t=>({t,keep:true}));
+ s.items.forEach(it=>{it.keep=true;if(it.type=='text')it.pics=it.pics||[];if(it.type=='question'){it.pics=it.pics||{elab:[],bg:[]};it.options=L(it.options);it.extra=L(it.extra);it.sources=L(it.sources)}});return s}
+let sv;{const s=store.get();sv=s?JSON.parse(s):fresh()}
+
+const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const md=t=>(t||'').split(/\n\s*\n/).map(p=>{const l=p.split('\n');return l.every(x=>x.startsWith('- '))?'<ul>'+l.map(x=>'<li>'+inl(x.slice(2))+'</li>').join('')+'</ul>':'<p>'+inl(p).replace(/\n/g,'<br>')+'</p>'}).join('');
+const plain=s=>(s||'').replace(/\*\*(.+?)\*\*/g,'$1');
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const pk=p=>p.pic||p.id;
+const fileName=p=>'picture-'+String(pk(p)).replace(/[^\w-]/g,'-');
+function figHTML(p){if(p.img)return '<img src="'+p.img+'" style="max-width:100%">';const f=FIGURES[p.pic];return f?f():''}
+const allPics=it=>it.type=='question'?[...it.pics.elab,...it.pics.bg]:(it.pics||[]);
+const picsHTML=L=>(L||[]).map(p=>'<div class="pic">'+figHTML(p)+'</div>').join('');
+const picsText=(o,L)=>(L||[]).forEach(p=>{if(figHTML(p))o.push('[Picture: attach '+fileName(p)+'.png here]','')});
+function downloadFig(p){const h=figHTML(p);if(!h)return;const a=document.createElement('a'),name=fileName(p);a.download=name+'.png';
+ if(p.img&&!p.img.startsWith('data:image/svg')){a.download=name+(p.img.startsWith('data:image/gif')?'.gif':'.png');a.href=p.img;a.click();return}
+ const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width*2;c.height=im.height*2;const x=c.getContext('2d');x.scale(2,2);x.drawImage(im,0,0);a.href=c.toDataURL('image/png');a.click()};
+ im.src=p.img||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(h)}
+
+let cur=-1,showPv=false;
+function renumber(){let n=0;for(const x of sv.items)if(x.type=='part'&&x.keep&&/^Part \d+:/.test(x.title))x.title=x.title.replace(/^Part \d+:/,'Part '+(++n)+':')}
+function save(redraw){renumber();store.set(JSON.stringify(sv));nav();if(redraw)draw()}
+function field(host,name,obj,key,line){host.append(el('label','f',esc(name)));const e=el(line?'input':'textarea');if(line)e.type='text';
+ e.value=obj[key]||'';if(!line)e.rows=Math.min(16,Math.max(2,(e.value.match(/\n/g)||[]).length+2));e.oninput=()=>{obj[key]=e.value;save()};host.append(e)}
+function rows(host,name,arr,neu){host.append(el('label','f',esc(name)));arr.forEach(o=>{const r=el('div','row');const cb=el('input');cb.type='checkbox';cb.checked=o.keep;cb.title='Keep in the survey';
+ cb.onchange=()=>{o.keep=cb.checked;save(true)};const t=el('input');t.type='text';t.value=o.t;if(!o.keep)t.style.cssText='text-decoration:line-through;color:#aaa';t.oninput=()=>{o.t=t.value;save()};r.append(cb,t);host.append(r)});
+ const a=el('button','add','+ Add');a.onclick=()=>{arr.push({t:neu,keep:true});save(true)};host.append(a)}
+function picList(host,L,lbl){host.append(el('label','f',lbl));if(!L.length)host.append(el('div','none','No pictures yet'));
+ L.forEach((p,n)=>{const w=el('div','picitem');w.innerHTML='<div class="pic">'+(figHTML(p)||'<div class="none">Picture missing</div>')+'</div>';const r=el('div','picbar');const btn=(t,f)=>{const b=el('button','',t);b.onclick=f;r.append(b);return b};
+  if(n>0)btn('↑ Move up',()=>{L.splice(n-1,0,L.splice(n,1)[0]);save(true)});if(n<L.length-1)btn('↓ Move down',()=>{L.splice(n+1,0,L.splice(n,1)[0]);save(true)});
+  btn('Download picture',()=>downloadFig(p));btn('Delete this picture',()=>{L.splice(n,1);save(true)}).style.color='#b3372f';w.append(r);host.append(w)});
+ const up=el('input');up.type='file';up.accept='image/*';up.multiple=true;up.style.display='none';
+ up.onchange=()=>{let left=up.files.length;[...up.files].forEach((f,i)=>{const fr=new FileReader();fr.onload=()=>{L.push({id:'h'+Date.now()+i,img:fr.result});if(!--left)save(true)};fr.readAsDataURL(f)})};
+ const a=el('button','add','+ Add a picture here (upload)');a.onclick=()=>up.click();host.append(up,a)}
+function textOptions(host,it){const o=OPTIONS[it.id];if(!o||!o.texts||!o.texts.length)return;host.append(el('label','f','Elaboration options: use one, add one to the end, then edit'));
+ o.texts.forEach(({label,text})=>{const b=el('div','opt');b.innerHTML='<div class="ohd"><b>'+esc(label)+'</b></div><div style="font-size:13px">'+esc(text)+'</div>';
+  const u=el('button','','Use this text');u.onclick=()=>{if(!it.elab||confirm('Replace the current elaboration with this one?')){it.elab=text;save(true)}};
+  const a=el('button','','Add to the end');a.style.marginLeft='6px';a.onclick=()=>{it.elab=(it.elab?it.elab+'\n\n':'')+text;save(true)};b.append(u,a);host.append(b)})}
+function picOptions(host,it){const o=OPTIONS[it.id];if(!o||!o.pics||!o.pics.length)return;host.append(el('label','f','Picture options: add any you like'));
+ o.pics.forEach((x,i)=>{const b=el('div','opt');b.innerHTML='<div class="ohd"><b>'+(i+1)+'.</b> '+esc(x.title)+(x.kind?' <span class="kind">'+esc(x.kind)+'</span>':'')+'</div><div class="pic">'+(FIGURES[x.key]?FIGURES[x.key]():'<div class="none">No figure "'+esc(x.key)+'"</div>')+'</div>'+(x.why?'<div class="why">'+esc(x.why)+'</div>':'');
+  for(const [L,where] of [[it.pics.elab,'under the elaboration'],[it.pics.bg,'below the background']]){const on=L.some(p=>p.pic==x.key),ad=el('button','',(on?'✓ Added ':'+ Add ')+where);ad.disabled=on;ad.style.marginRight='6px';ad.onclick=()=>{L.push({id:'h'+Date.now(),pic:x.key});save(true)};b.append(ad)}
+  host.append(b)})}
+const blank=()=>({type:'question',id:'n'+Date.now(),keep:true,title:'New question',elab:'',background:'',after:'',choose:'Which would you choose?',options:[{t:'Option 1',keep:true},{t:'Other / it depends: ______',keep:true}],ask:'Why?',extra:[],sources:[],pics:{elab:[],bg:[]}});
+const blankPart=()=>({type:'part',id:'p'+Date.now(),keep:true,title:'Part 0: New section'});
+function ins(t,at,mk){const x=el('button','',t);x.onclick=()=>{sv.items.splice(at,0,mk());save();go(at)};return x}
+function label(it,i){return it.type=='question'?'Q'+sv.items.slice(0,i+1).filter(x=>x.type=='question'&&x.keep).length+'. '+it.title:it.title}
+function nav(){const n=document.getElementById('nav');n.innerHTML='';const s=el('div',cur<0&&!showPv?'cur':'','Subject line');s.onclick=()=>go(-1);n.append(s);
+ sv.items.forEach((it,i)=>{const e=el('div',(i==cur&&!showPv?'cur ':'')+(it.keep?'':'off ')+(it.type=='part'?'part':''));e.textContent=it.keep||it.type!='question'?label(it,i):'(cut) '+it.title;e.onclick=()=>go(i);n.append(e)});
+ const p=el('div',showPv?'cur':'','▶ Preview the whole email');p.onclick=()=>{showPv=true;draw()};n.append(p)}
+function go(i){cur=Math.max(-1,Math.min(sv.items.length-1,i));showPv=false;draw();document.querySelector('main').scrollTop=0}
+function draw(){const b=document.getElementById('body');nav();b.innerHTML='';document.getElementById('where').textContent=showPv?'Preview':(cur+2)+' of '+(sv.items.length+1);
+ if(showPv){const c=el('div','card mail');c.innerHTML=preview();b.append(c);return}
+ const c=el('div','card');b.append(c);
+ if(cur<0){field(c,'Subject line',sv,'subject',true);return}
+ const it=sv.items[cur];{const a=el('div','bar');a.append(ins('+ Add a question before this',cur,blank),ins('+ Add a section before this',cur,blankPart));b.insertBefore(a,c)}
+ const k=el('label','keep');const cb=el('input');cb.type='checkbox';cb.checked=it.keep;cb.onchange=()=>{it.keep=cb.checked;save(true)};k.append(cb,'Include this in the survey');c.append(k);
+ field(c,it.type=='part'?'Part heading':it.type=='question'?'Question':'Heading',it,'title',true);
+ if(it.type=='text'){field(c,'Text  (blank line = new paragraph, "- " = bullet, **bold**)',it,'body');picList(c,it.pics,'Pictures')}
+ if(it.type=='question'){field(c,'Elaboration  (what exactly you mean by the question, and anything to clarify)',it,'elab');textOptions(c,it);picList(c,it.pics.elab,'Pictures for the elaboration');
+  field(c,'Background',it,'background');picList(c,it.pics.bg,'Pictures below the background');picOptions(c,it);field(c,'Text after the pictures',it,'after');
+  field(c,'Choice prompt',it,'choose',true);rows(c,'Options to tick',it.options,'New option');field(c,'Answer prompt',it,'ask',true);
+  rows(c,'More questions (optional)',it.extra,'New question');rows(c,"What I've read",it.sources,'New source')}
+ const a=el('div','bar');a.style.marginTop='16px';a.append(ins('+ Add a question after this',cur+1,blank),ins('+ Add a section after this',cur+1,blankPart));
+ const del=el('button','',it.type=='part'?'Delete this section':'Delete this page');del.style.cssText='margin-left:auto;color:#b3372f';
+ del.onclick=()=>{if(confirm('Delete "'+it.title+'" for good? To only leave it out of the email, untick "Include this in the survey" instead.')){sv.items.splice(cur,1);save();go(Math.min(cur,sv.items.length-1))}};a.append(del);b.append(a)}
+function preview(){const k=a=>a.filter(x=>x.keep);let qn=0,h='<div style="color:#62626a"><b>Subject:</b> '+esc(sv.subject)+'</div>';
+ for(const it of sv.items){if(!it.keep)continue;
+  if(it.type=='part')h+='<h2>'+esc(it.title)+'</h2>';
+  else if(it.type=='text')h+='<h3>'+esc(it.title)+'</h3>'+md(it.body)+picsHTML(it.pics)+(it.answer?'<div class="box"></div>':'');
+  else h+='<h3>Question '+(++qn)+'. '+esc(it.title)+'</h3>'+(it.elab?'<h4>Elaboration</h4>'+md(it.elab):'')+picsHTML(it.pics.elab)+(it.background?'<h4>Background</h4>'+md(it.background):'')+picsHTML(it.pics.bg)+md(it.after)+
+   '<h4>'+esc(it.choose)+'</h4>'+k(it.options).map(x=>'<div>[ ] '+esc(x.t)+'</div>').join('')+'<h4>'+esc(it.ask)+'</h4><div class="box"></div>'+
+   (k(it.extra).length?'<h4>More questions (optional)</h4><ol>'+k(it.extra).map(x=>'<li>'+esc(x.t)+'</li>').join('')+'</ol>':'')+
+   (k(it.sources).length?"<h4>What I've read</h4><ul>"+k(it.sources).map(x=>'<li>'+esc(x.t)+'</li>').join('')+'</ul>':'')}
+ return h}
+function toText(){const o=['Subject: '+sv.subject,''];let qn=0;const k=a=>a.filter(x=>x.keep);
+ for(const it of sv.items){if(!it.keep)continue;
+  if(it.type=='part')o.push('','==== '+it.title.toUpperCase()+' ====','');
+  else if(it.type=='text'){o.push('--- '+it.title+' ---','',plain(it.body),'');picsText(o,it.pics);if(it.answer)o.push('Your answer:','','')}
+  else{qn++;o.push('QUESTION '+qn+'. '+it.title,'');if(it.elab)o.push('Elaboration:',plain(it.elab),'');picsText(o,it.pics.elab);if(it.background)o.push('Background:',plain(it.background),'');picsText(o,it.pics.bg);if(it.after)o.push(plain(it.after),'');
+   o.push(it.choose,...k(it.options).map(x=>'[ ] '+x.t),'',it.ask,'','Your answer:','','');
+   if(k(it.extra).length)o.push('More questions (optional):',...k(it.extra).map((x,j)=>(j+1)+'. '+x.t),'Your answers:','','');
+   if(k(it.sources).length)o.push("What I've read:",...k(it.sources).map(x=>'- '+x.t),'');o.push('')}}
+ return o.join('\n')}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)}
+document.getElementById('copy').onclick=()=>{const t=toText();navigator.clipboard.writeText(t).then(()=>toast('Copied the email text'),()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();toast('Copied the email text')})};
+document.getElementById('prev').onclick=()=>go(showPv?sv.items.length-1:cur-1);
+document.getElementById('next').onclick=()=>{if(cur>=sv.items.length-1){showPv=true;draw()}else go(cur+1)};
+document.getElementById('pv').onclick=()=>{showPv=!showPv;draw()};
+document.getElementById('all').onclick=()=>{let t=0;sv.items.forEach(it=>{if(it.keep)allPics(it).forEach(p=>{if(figHTML(p))setTimeout(()=>downloadFig(p),400*t++)})})};
+document.getElementById('saveF').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(sv,null,1)],{type:'application/json'}));
+ a.download=((sv.subject||'survey').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'survey')+'.json';a.click();toast('Saved the draft to a file')};
+const lf=document.getElementById('lf');document.getElementById('loadF').onclick=()=>{lf.value='';lf.click()};
+lf.onchange=()=>{const f=lf.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{let s;try{s=JSON.parse(fr.result)}catch(e){alert('That file is not a saved draft.');return}
+ if(!s||!Array.isArray(s.items)){alert('That file is not a saved draft.');return}
+ if(!confirm('Replace what is on screen with the draft in "'+f.name+'"?'))return;sv=s;save();go(-1);toast('Loaded the draft')};fr.readAsText(f)};
+renumber();draw();
+</script>
+</body>
+</html>
