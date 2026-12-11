@@ -509,7 +509,7 @@ def verdict():
         text(x + 138 / 2, cy + 4, t)
 
     rows = {"pass": 29, "moved": 87, "flaky": 145, "fooled": 203, "nh": 261, "contra": 319, "problem": 377,
-            "cheat": 435, "fails": 493}
+            "cheat": 435, "fails": 493, "old": 551}
     for y in rows.values():
         path(f"M149.0,261 L160.0,261 L160.0,{y} L171.0,{y}")
     path("M309.0,29.0 L331.0,29.0")
@@ -532,6 +532,10 @@ def verdict():
     label(654.5, 24, "pass")
     path("M690.0,261.0 L560.0,261.0 L560.0,319.0 L469.0,319.0", dash=True)
     label(514.5, 313, "out of attempts")
+    path("M309.0,551.0 L520.0,551.0")
+    label(414.5, 545, "needed")
+    path("M309.0,551.0 L400.0,551.0 L400.0,609.0 L520.0,609.0")
+    label(460.0, 603, "not needed")
 
     hexa(11, 261, "A Judge&#x27;s verdict")
     box(171, 29, ["pass"], "end")
@@ -543,6 +547,7 @@ def verdict():
     box(171, 377, ["*problem", "in the code"], "kind")
     box(171, 435, ["*cheat", "proven by a run"], "kind")
     box(171, 493, ["*fails at its job", "shown by a run"], "kind")
+    box(171, 551, ["*old problem", "proven on the", "start commit"], "kind")
     box(331, 29, ["Carry on"], "end")
     out.append('<path d="M331,119 H458 L469,130 V171 H331 Z" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" '
                'stroke-linejoin="round"/><path d="M458,119 V130 H469" fill="none" stroke="#16a34a" stroke-width="1.2"/>')
@@ -554,14 +559,16 @@ def verdict():
     out.append('<polygon points="701.0,238.0 789.0,238.0 800.0,261.0 789.0,284.0 701.0,284.0 690.0,261.0" '
                'fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>')
     text(745.0, 265.0, "A new Judge")
+    box(520, 551, ["The plan waits"], "stack")
+    box(520, 609, ["Not checked"], "end")
 
     for x, fill, stroke, name in ((11.0, "#dbeafe", "#2563eb", "the stack"),
                                   (88.0, "#ede9fe", "#7c3aed", "a Judge or a question"),
                                   (228.0, "#dcfce7", "#16a34a", "a file or the Checks"),
                                   (362.0, "#fee2e2", "#dc2626", "stops and asks you")):
-        out.append(f'<rect x="{x}" y="534" width="14" height="10" rx="3" fill="{fill}" stroke="{stroke}"/>'
-                   f'<text x="{x + 19}" y="543" font-size="9.5" font-family="{FONT}" fill="#4b5563">{name}</text>')
-    d.raw("".join(out), [(11, 8), (849, 542)])
+        out.append(f'<rect x="{x}" y="650" width="14" height="10" rx="3" fill="{fill}" stroke="{stroke}"/>'
+                   f'<text x="{x + 19}" y="659" font-size="9.5" font-family="{FONT}" fill="#4b5563">{name}</text>')
+    d.raw("".join(out), [(11, 8), (849, 658)])
     return d
 
 

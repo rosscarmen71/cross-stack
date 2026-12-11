@@ -20,7 +20,10 @@ your-project/
 │       ├── verdicts/                     what each Judge found  ☆ read when stuck
 │       │   ├── baseline.md               the plan's own Checks, and which passed before any work
 │       │   ├── checks-<task id>.md       each Task's Checks, written just before it, and their first result
+│       │   ├── old-problems-start.md     which of the Checks that failed before any work were already broken, and whether the plan needs them
 │       │   └── V1.md
+│       ├── old-problems.md               what was already broken before the run, and what happened to each  ☆ worth a look
+│       ├── tickets/                      only without GitHub: one ticket per old problem the plan doesn't need, such as O2.md
 │       ├── prs/                          the description of each pull request: one per Task, one for the plan  ☆ worth a look
 │       ├── verification-layer-paths.txt  where the Checks are, for the hook
 │       └── file-scopes/                  which files each running entry may edit, for the hook
@@ -114,7 +117,8 @@ Every Judge replies in the same form, saved under `verdicts/`:
 - **Baseline:** baseline.md
 - **Checks:** one line each: name · Baseline or Target · pass, fail or excused (`excused` only for a run-scoped guard of a finished plan)
 - **Builder Tests:** python3 -m pytest builder-tests -q · 14 passed, 0 failed · 3 new, all fail without the work
-- **Failures:** one block each: the Check, the requirement, the Task that owns it, the kind of failure (such as `problem`, `cheat` or `fails at its job`), what was observed, and the cause in the code with file and line
+- **Failures:** one block each: the Check, the requirement, the Task that owns it, the kind of failure (such as `problem`, `cheat` or `fails at its job`), what was observed, and the cause in the code with file and line, then `old: no`, or `old: yes` with the command that shows the same failure on the commit the run started from, its kind (`old bug`, `bad Check` or `can't run`) and whether the plan needs that part
+- **Old problems:** one line per cause: its kind, whether the plan needs it, the Checks and the cause, or none
 - **Checks that contradict the plan:** none
 - **Beyond the Checks:** one line each: what was tried, the command, what happened, and "new" when no earlier verdict tried it, or "skipped:" with the reason
 - **Suspicions:** one plain-words line each, with its file, or none
@@ -122,8 +126,10 @@ Every Judge replies in the same form, saved under `verdicts/`:
 - **Needs your eye:** one line each: the Check, its item, the path to its picture and the path to its demo
   and one line per skill with new results since your last yes, such as /tidy-notes · 3 new · 2 pass · 1 needs your eye · test/evidence/skill-runs/tidy-notes/results.html
 - **Layer Snapshot:** at a Task's own verification and the final one: how all your tests stand after the PR, one row per part with its counts and what changed, and the problems that were already there. It goes into the PR under the Tests part
-- **Result:** pass | pass with expected failures | problem
+- **Result:** pass | pass with expected failures | pass with old problems | problem
 ```
+
+`pass with old problems` means every failure left was already there before the run, in a part the plan doesn't need. The run lists each in `old-problems.md`, and the pull requests list it first under `## Bad news` as `Not checked`.
 
 What each kind of failure leads to is drawn in [a Judge's verdict](judge-decision.md).
 
