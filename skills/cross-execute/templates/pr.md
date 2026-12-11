@@ -22,7 +22,7 @@ A Task PR is `<task id> <type>(<scope>): <subject>`:
 * `subject` is plain words a non-programmer could read, with no file or function names.
 * The whole title is at most 72 characters.
 
-The Plan PR is `<plan id> <type>(<scope>): <the plan's title in plain words>`. A fix PR is `<task id> fix(<scope>): <subject>` (`## Fix PR`).
+The Plan PR is `<plan id> <type>(<scope>): <the plan's title in plain words>`. A fix PR is `<task id> fix(<scope>): <subject>` (`## Fix PR`). An old bug's PR is `<plan id> fix(<scope>): <subject>` (`## Old Bug PR`).
 
 | Title | |
 |---|---|
@@ -45,7 +45,7 @@ One per Task, from `cross/plan-<id>-task-<n>` into the Plan Branch. These `##` p
 
 | Part | What it holds |
 |---|---|
-| `## Bad news` | Only if there is any, such as "hard to undo" or "slower than before". Each line of the last verdict's `Suspicions`, as `Not proven: <the line, word for word>`, one bullet each, never a ticket (`principle-maker-never-has-the-last-word`). Always first |
+| `## Bad news` | Only if there is any, such as "hard to undo" or "slower than before". Each line of the last verdict's `Suspicions`, as `Not proven: <the line, word for word>`, one bullet each, never a ticket (`principle-maker-never-has-the-last-word`). When the last verdict was `pass with old problems`, one `Not checked: <what it checks, in plain words> · <why> · <the ticket link, or what you could do>` line per old problem, after any `Major change made without you:` line (`../playbooks/old-problems.md`, "Finishing"). Always first |
 | `## Why` | One line: what the user wanted, from the Sub-plan's `Why` |
 | `## What you'll see` | Before and after |
 | `## What changed` | A picture of the change itself, such as the steps with the new one marked |
@@ -153,21 +153,49 @@ Easy to undo. Only events at exactly midnight move.
 - **Builder Tests:** 1 small test, which fails without the fix.
 ````
 
+## Old Bug PR
+
+An old bug the plan needs, which was already broken before the plan, is fixed in an entry of its own (`../playbooks/old-problems.md`, "Old bug, needed"). Its PR goes from `cross/plan-<id>-e<n>` into the Plan Branch, never inside a Task PR. It has the parts of a fix PR, titled `<plan id> fix(<scope>): <subject>`, and its `## Why` says `Already broken before plan <id>. The plan needs it because <why>.` `Mode` decides who merges it, as for a Task PR.
+
+Title: `7 fix(bookings): cancelling frees the spot again`. Body:
+
+````md
+## Why
+Already broken before plan 7. The plan needs it because Task 7.2 gives the freed spot to the first person waiting.
+
+## What you'll see
+Before: cancel a booking, and the spot still shows as taken.
+After: cancel the same booking, and the spot shows as free.
+
+## Try it
+Book a spot, cancel it, and open the day. The spot is free.
+
+## Risk
+Easy to undo. Only cancelling changes.
+
+## Tests
+- **Tested:** a cancelled booking frees its spot.
+- **Older tests changed:** none.
+- **Not tested:** nothing.
+- **Broken on purpose:** none.
+- **Builder Tests:** 1 small test, which fails without the fix.
+````
+
 ## Plan PR
 
 One last PR, from the Plan Branch `cross/plan-<id>` into the branch the run started from. It is a tour of the whole plan, with the same rules as the Task PR, and it goes through the PR review too. These `##` parts, in this order:
 
 | Part | What it holds |
 |---|---|
-| `## Bad news` | Only if there is any. Also every `Not proven` line of the run, each with its Task PR link, or "final check" (`principle-maker-never-has-the-last-word`). Always first |
+| `## Bad news` | Only if there is any. First, one `Not checked: <what it checks, in plain words> · <why> · <the ticket link, or what you could do>` line per old problem the plan doesn't need that is still open, in the order of `old-problems.md` (`../playbooks/old-problems.md`, "Finishing"). Also every `Not proven` line of the run, each with its Task PR link, or "final check" (`principle-maker-never-has-the-last-word`). Always first |
 | `## Why` | The plan's goal in one line |
-| `## The tour` | One picture per Task, each with its Task PR link and one line of what it gave |
+| `## The tour` | One picture per Task, each with its Task PR link and one line of what it gave. After the Tasks, one `Fixed on the way: <the bug, in plain words>, because <the Task> needed it · <PR link>` line per old bug fixed (`../playbooks/old-problems.md`, "Finishing") |
 | `## Try all of it` | The exact steps to see the whole plan working |
-| `## Checked together` | The final verification's result and its `Tests in plain words`, and under it the final verdict's `Layer Snapshot` block, word for word |
+| `## Checked together` | The final verification's result and its `Tests in plain words`, then one `Repaired: <what it checks, in plain words>. It was unreliable because <why>; a second agent confirmed it still checks the same thing.` line per Check repaired in the run (`../playbooks/old-problems.md`, "Finishing"), and under it the final verdict's `Layer Snapshot` block, word for word |
 | `## Changed since you approved` | Every fix, renumbering or change after a Task PR was approved, left out when there is none |
 | `## New words and decisions` | Each glossary entry with its meaning, and each decision record with its number and one line |
 | `## Risk` | Whether it is easy to undo, and what could break |
-| `## Not included` | What was left out |
+| `## Not included` | What was left out. Also one `Old <bug \| test problem>, not fixed because the plan doesn't need it: <ticket link>` line per ticket of the run |
 | `## Choices made for you` | Each undecided choice, and why |
 
 Title: `7 feat(calendar): events with times, colors and repeats`. Body:
@@ -211,10 +239,11 @@ Reminders before an event.
 Repeats are daily, weekly or monthly only, because the demo shows those three.
 ````
 
-When 7.2's last verdict and the final verification each left one `Suspicions` line, the Plan PR's part is:
+When 7.2's last verdict and the final verification each left one `Suspicions` line, and a test of profile photos was already broken before the plan, which doesn't use photos, the Plan PR's part is:
 
 ```md
 ## Bad news
+- Not checked: a profile photo uploads, and shows in the header · already broken, and this plan doesn't use photos · <ticket link>
 - Not proven: an event saved during the switch to summer time may show an hour early, which no run could trigger. ([7.2](https://github.com/<owner>/<repo>/pull/12))
 - Not proven: a repeat set to end on 31 February is saved without a warning, which no run could reach. (final check)
 ```

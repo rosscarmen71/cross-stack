@@ -1,6 +1,6 @@
 # Sub-plan: Builds review every changed Check
 
-**plan-id:** 34  ·  **task-id:** 34.2  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**plan-id:** 34  ·  **task-id:** 34.2  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 34.1
 

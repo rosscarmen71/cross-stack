@@ -14,7 +14,8 @@ A part of the map is ready to plan, or everything is decided and this is one of 
    ```
    - [map] <ticket name>: <link>
    ```
-5. The ticket closes when the user approves the whole plan, which is when `/cross-plan` sets it to `approved`.
+5. If the map has an open Map PR, also add `- [order] The map's decisions wait in [<PR title>](<PR link>); merge it before building this plan.`
+6. The ticket closes when the user approves the whole plan, which is when `/cross-plan` sets it to `approved`.
 
 ## Leaves Behind
 

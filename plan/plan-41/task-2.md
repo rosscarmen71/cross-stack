@@ -1,6 +1,6 @@
 # Sub-plan: A build moves the project first
 
-**plan-id:** 41  ·  **task-id:** 41.2  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**plan-id:** 41  ·  **task-id:** 41.2  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

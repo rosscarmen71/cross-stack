@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """PreToolUse hook that keeps the agents of a /cross-execute run from merging into main (ADR 0039).
 
-Usage, from the frontmatter of cross-execute-chef, cross-execute-sub-chef, cross-runner-chef and
-cross-verification-chef,
+Usage, from the frontmatter of cross-execute-chef, cross-execute-sub-chef, cross-runner-chef,
+cross-verification-chef and cross-mode-chef,
 with the matcher "Bash":
     python3 guard-main.py <agent name>
 

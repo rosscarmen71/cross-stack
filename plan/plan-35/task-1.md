@@ -1,6 +1,6 @@
 # Sub-plan: Builder Tests have a home
 
-**plan-id:** 35  ·  **task-id:** 35.1  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**plan-id:** 35  ·  **task-id:** 35.1  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 
 

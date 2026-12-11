@@ -1,7 +1,7 @@
 
 # Docs
 
-**Start with [Workflow](workflow.md).** It follows one change from idea to merged pull request. The other pages explain one part each.
+**Start with [Workflow](workflow.md).** It follows one planned change from idea to merged pull request. For almost any other job, type [`/cross-mode`](../skills/cross-mode/SKILL.md); [Picking A Skill](picking-a-skill.md) says which door to type. The other pages explain one part each.
 
 ### Table Of Contents:
 * [Workflow](workflow.md): using the stack, step by step
@@ -10,6 +10,7 @@
 * [Git Integration](#git-integration)
 * [Settings](#settings)
 * [Skill Catalogue](skill-catalogue.md)
+* [Principles](principles.md)
 
 ## Using It
 * [Picking A Skill](picking-a-skill.md)

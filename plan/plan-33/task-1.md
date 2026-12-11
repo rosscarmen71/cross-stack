@@ -1,6 +1,6 @@
 # Sub-plan: The move method
 
-**plan-id:** 33  ·  **task-id:** 33.1  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**plan-id:** 33  ·  **task-id:** 33.1  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 
 

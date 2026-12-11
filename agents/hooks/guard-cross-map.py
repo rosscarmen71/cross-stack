@@ -15,10 +15,14 @@ Shell commands. Checked on a best-effort basis only, so a determined command can
   - Plain writes to a refused path are refused: redirections, tee, sed -i, rm, touch, git rm, git mv, and the
     destination of cp, mv, install and ln (mv also its sources). Plain `cd` is followed. A path
     with an unexpanded $ or backtick cannot be resolved and is allowed.
-  - git commit only on a branch named research/... or prototype/..., git push only to explicit
-    research/... or prototype/... branches with no force and no delete.
-  - git merge, rebase, cherry-pick, revert, am, pull, apply, restore, reset and gh pr create, new or
-    merge are refused.
+  - git commit only on a branch named cross/job-map-... (the map's PR) or prototype/..., git push
+    only to explicit cross/job-map-... or prototype/... branches with no force, and push --delete
+    only of cross/job-map-... branches.
+  - git merge only of origin/<the remote's default branch>, with only --no-edit or -m, while on a
+    cross/job-map-... branch.
+  - gh pr create or new only with --head cross/job-map-...; gh pr merge <n> --merge only when
+    gh pr view <n> says its head is a cross/job-map-... branch.
+  - git rebase, cherry-pick, revert, am, pull, apply, restore and reset are refused.
   - Everything else is allowed. A command that cannot be tokenised is allowed.
 
 A refused call exits with code 2 and the reason on stderr, which Claude Code shows to the agent.
@@ -37,18 +41,22 @@ ALLOWED_PATHS = (
     re.compile(r"(maps|plan|research|prototypes)(/.*)?"),
     re.compile(r"(.*/)?GLOSSARY(-MAP)?\.md"),
     re.compile(r"(.*/)?docs/adr/.*"),
+    re.compile(r"\.git/info/exclude"),
+    re.compile(r"\.git/cross/job-pr-events\.md"),
+    re.compile(r"\.cross-worktrees/scratch-cross-job-map-[^/]+/.*"),
 )
 WRITE_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 FILE_WRITERS = {"rm": "all", "touch": "all", "tee": "all", "mv": "all", "cp": "last", "install": "last", "ln": "last"}
-GIT_REFUSED = {"merge", "rebase", "cherry-pick", "revert", "am", "pull", "apply", "restore", "reset"}
+GIT_REFUSED = {"rebase", "cherry-pick", "revert", "am", "pull", "apply", "restore", "reset"}
 GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix", "--config-env"}
 PUSH_VALUE_OPTIONS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
 PUSH_REFUSED_FLAGS = {"--all", "--mirror", "--tags", "--delete", "--force", "--force-with-lease", "--force-if-includes", "--follow-tags"}
 SHELLS = {"bash", "sh", "zsh", "dash"}
 WRAPPERS = {"command", "builtin", "exec", "env", "sudo", "nohup", "time", "!", "{", "}",
             "if", "then", "else", "elif", "do", "while", "until"}
-RESEARCH_BRANCH = re.compile(r"(research|prototype)/.+")
-PUSH_TARGET = re.compile(r"(research|prototype)/[^*?\[\s]+")
+MAP_BRANCH = r"cross/job-map-[^*?\[\s]+"
+COMMIT_BRANCH = re.compile(r"prototype/.+|" + MAP_BRANCH)
+PUSH_TARGET = re.compile(r"prototype/[^*?\[\s]+|" + MAP_BRANCH)
 OPERATOR = re.compile(r"[();<>|&]+")
 WRAPPER_VALUE_OPTIONS = {"-u", "-g", "-C", "-U"}
 SYNTAX = {char: chr(0xE000 + i) for i, char in enumerate(";<>|&()")}
@@ -58,9 +66,10 @@ HEREDOC = re.compile(r"(?<!<)<<(?!<)-?\s*(['\"]?)([\w.-]+)\1")
 
 NOT_CODE = (
     "cross-map never writes product code. It may change only maps/, plan/, research/, prototypes/, "
-    "GLOSSARY.md, GLOSSARY-MAP.md and docs/adr/. Open a new chat to build."
+    "GLOSSARY.md, GLOSSARY-MAP.md, docs/adr/, .git/info/exclude and its map PR's scratch folder "
+    "(.cross-worktrees/scratch-cross-job-map-.../). Open a new chat to build."
 )
-GIT_RULE = "cross-map commits only research and prototype files, each to a branch of its own (research/... or prototype/...)."
+GIT_RULE = "cross-map commits only to its map's PR (cross/job-map-…) and to prototype/… branches."
 
 
 def deny(reason):
@@ -195,7 +204,7 @@ def operands(args, value_options=()):
 
 def option_value(args, short, long):
     for i, arg in enumerate(args):
-        if arg == short and i + 1 < len(args):
+        if arg in (short, long) and i + 1 < len(args):
             return args[i + 1]
         if arg.startswith(long + "="):
             return arg.split("=", 1)[1]
@@ -240,7 +249,7 @@ def check_commit(folder):
     branch = current_branch(folder)
     if branch is None:
         deny("cross-map cannot tell which folder and branch this commit is on. Use a literal path, as in git -C <path> commit. " + GIT_RULE)
-    if not RESEARCH_BRANCH.fullmatch(branch):
+    if not COMMIT_BRANCH.fullmatch(branch):
         deny(GIT_RULE + " This folder is on branch " + branch + ".")
 
 
@@ -250,7 +259,19 @@ def refused_push_flag(arg):
     return re.fullmatch(r"-[A-Za-z]+", arg) is not None and bool(set(arg[1:]) & {"f", "d"})
 
 
+def check_delete_push(args):
+    for arg in args:
+        if arg not in ("--delete", "-d") and refused_push_flag(arg):
+            deny(GIT_RULE + " " + arg + " is not allowed: no force, --all, --mirror or --tags.")
+    found = operands(args, PUSH_VALUE_OPTIONS)
+    if len(found) < 2 or not all(re.fullmatch(MAP_BRANCH, re.sub(r"^refs/heads/", "", ref)) for ref in found[1:]):
+        deny(GIT_RULE + " It deletes only its map's merged branches (cross/job-map-…).")
+
+
 def check_push(args):
+    if "--delete" in args or "-d" in args:
+        check_delete_push(args)
+        return
     for arg in args:
         if refused_push_flag(arg):
             deny(GIT_RULE + " " + arg + " is not allowed: no force, delete, --all, --mirror or --tags.")
@@ -261,6 +282,27 @@ def check_push(args):
         destination = re.sub(r"^refs/heads/", "", refspec.split(":")[-1])
         if refspec.startswith(("+", ":")) or not PUSH_TARGET.fullmatch(destination):
             deny(GIT_RULE + " Cannot push " + refspec + ".")
+
+
+def git_output(folder, *args):
+    if folder is None:
+        return None
+    try:
+        result = subprocess.run(["git", "-C", folder, *args], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def check_merge(args, folder):
+    branch = current_branch(folder)
+    if branch is None or not re.fullmatch(MAP_BRANCH, branch):
+        deny(GIT_RULE + " git merge is allowed only on its map's branch (cross/job-map-…).")
+    default = git_output(folder, "symbolic-ref", "refs/remotes/origin/HEAD")
+    expected = "origin/" + default.split("/")[-1] if default else None
+    found = operands(args, {"-m"})
+    if expected is None or found != [expected] or any(a.startswith("-") and a not in ("--no-edit", "-m") for a in args):
+        deny(GIT_RULE + " git merge takes in only " + (expected or "origin/<default branch>") + ", with --no-edit or -m.")
 
 
 def check_git(args, cwd):
@@ -284,8 +326,37 @@ def check_git(args, cwd):
                 check_write(path, folder)
     if subcommand == "commit":
         check_commit(folder)
+    if subcommand == "merge":
+        check_merge(rest, folder)
     if subcommand == "push":
         check_push(rest)
+
+
+def check_gh(args):
+    action = operands(args, {"-R", "--repo"})[:2]
+    if action in (["pr", "create"], ["pr", "new"]):
+        head = option_value(args, "-H", "--head")
+        if head is None or not re.fullmatch(MAP_BRANCH, head):
+            deny(GIT_RULE + " It opens a pull request only with --head cross/job-map-….")
+    if action == ["pr", "merge"]:
+        check_pr_merge(args)
+
+
+def check_pr_merge(args):
+    found = operands(args, {"-R", "--repo", "-b", "--body", "-F", "--body-file", "-t", "--subject",
+                            "-A", "--author-email", "--match-head-commit"})[2:]
+    number = found[0].lstrip("#") if len(found) == 1 else ""
+    flags = {a.split("=")[0] for a in args if a.startswith("-")}
+    if not number.isdigit() or not flags & {"--merge", "-m"} or flags & {"--squash", "-s", "--rebase", "-r", "--admin", "--auto"}:
+        deny(GIT_RULE + " It merges only its map's PR, by number, with --merge, on the user's \"merge it\".")
+    repo = option_value(args, "-R", "--repo")
+    command = ["gh", "pr", "view", number, "--json", "headRefName", "-q", ".headRefName"] + (["--repo", repo] if repo else [])
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        result = None
+    if result is None or result.returncode != 0 or not re.fullmatch(MAP_BRANCH, result.stdout.strip()):
+        deny(GIT_RULE + " It merges only its map's PR (cross/job-map-…), and #" + number + " is not one, or gh could not say.")
 
 
 def written_paths(name, args):
@@ -326,8 +397,7 @@ def check_bash(command, cwd):
         elif name == "git":
             check_git(args, cwd)
         elif name == "gh":
-            if operands(args, {"-R", "--repo"})[:2] in (["pr", "create"], ["pr", "new"], ["pr", "merge"]):
-                deny(GIT_RULE + " It does not open or merge pull requests.")
+            check_gh(args)
         elif name == "eval":
             check_bash(" ".join(args), cwd)
         elif name in SHELLS:

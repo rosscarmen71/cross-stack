@@ -1,6 +1,6 @@
 # Plan: Tests you can trust
 
-**id:** 34  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**id:** 34  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 

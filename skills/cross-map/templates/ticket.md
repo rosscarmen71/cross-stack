@@ -43,7 +43,7 @@ A comment of its own: the `## What the user said, in full` and `## What was goin
 <the full answer, in the user's terms. Words they gave it in that are not on the ticket yet go above it, in full, as `## What the user said, in full`.>
 
 **Relied on:** <[ticket name](link) of every earlier decision or fact this answer depends on, or "nothing">
-**Files:** <links to the files it made, or "none">
+**Files:** <links to the files it made, or "none". When it added to the map's PR: [<PR title>](<PR link>), and each file at the commit>
 ```
 
 A reopened ticket gets a second `## Answer` below the first. Never edit or remove the first.

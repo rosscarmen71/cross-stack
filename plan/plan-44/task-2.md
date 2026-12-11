@@ -1,6 +1,6 @@
 # Sub-plan: Old bugs: fixed if needed, a ticket if not
 
-**plan-id:** 44  ·  **task-id:** 44.2  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 44  ·  **task-id:** 44.2  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

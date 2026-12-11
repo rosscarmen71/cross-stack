@@ -1,6 +1,6 @@
 # Sub-plan: Better tests, as a PR you can review
 
-**plan-id:** 43  ·  **task-id:** 43.3  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 43  ·  **task-id:** 43.3  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 43.2
 

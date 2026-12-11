@@ -1,6 +1,6 @@
 # Sub-plan: Help at the right steps
 
-**plan-id:** 42  ·  **task-id:** 42.5  ·  **Date:** 2026-12-09  ·  **Status:** approved
+**plan-id:** 42  ·  **task-id:** 42.5  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 >Note: the `task id` has the form `<plan-id>.<n>`. The `status` options are the same as in `templates/plan.md`.
 

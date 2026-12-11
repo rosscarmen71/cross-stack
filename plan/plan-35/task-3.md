@@ -1,6 +1,6 @@
 # Sub-plan: Builders write their own tests, and the judge checks both
 
-**plan-id:** 35  ·  **task-id:** 35.3  ·  **Date:** 2026-12-09  ·  **Status:** in progress
+**plan-id:** 35  ·  **task-id:** 35.3  ·  **Date:** 2026-12-09  ·  **Status:** done
 
 **depends-on:** 35.2
 

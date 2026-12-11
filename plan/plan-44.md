@@ -1,6 +1,6 @@
 # Plan: Old bugs and tests that can't be trusted
 
-**id:** 44  ·  **Date:** 2026-12-09  ·  **Status:** queued
+**id:** 44  ·  **Date:** 2026-12-09  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
@@ -204,6 +204,7 @@ Line numbers are from today's text. Plans 32, 34, 35, 36, 38, 40 and 42 change s
 
 ### Road map evolution
 - 2026-12-10: queued until plans 34 and 42 are done in main.
+- 2026-12-10: built without the Verification Layer or judges, at the user's request; verification to follow.
 
 
 

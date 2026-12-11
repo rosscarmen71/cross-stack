@@ -25,7 +25,7 @@ An idea has arrived with too much undecided for one chat. Find the way to its **
 * **The user decides.** Never answer your own question, pick a prototype, or close a ticket that needs the user without their answer. Only research, and an errand you can do yourself, close without them. This covers closing a ticket as past the destination or no longer needed too: say why, and close it on their yes. Silence is not an answer.
 * **One ticket per chat.** Research is the exception: it runs in the background beside the ticket.
 * **Nothing is deleted.** Closed tickets, old answers and struck-through lines stay.
-* **Commit only research and prototype files**, each on a branch of its own that is never merged ([Files on their own branch](#files-on-their-own-branch)). Never commit anything else, and never open a PR. Plans, ADRs and glossary entries stay uncommitted for the user.
+* **Commit only to the map's PR and to prototype branches.** Glossary entries and decision records the user says yes to go into the map's one open PR ([Its Job PR](#its-job-pr)), which only the user merges. `/cross-prototype` saves its own files on a branch of its own that is never merged. Never commit anything else. Plans stay uncommitted for the user.
 * **Show names, never bare numbers.** Write every map and ticket as its name with the link inside it, in tables and "waits for" lists too. When you tell the user to type `/cross-map <map>`, write the map's full link or path, never its number. Before you send any message or write on the tracker, replace every `#<number>` in it with the ticket's name: "waits for #13" becomes "waits for [Grill: How do people log in?](<link>)". The user's own words are the exception: they stay as they were said.
 * **Start every name with its type.** The name is the title on the tracker. A map's name is `Map: ` and a short title, such as "Map: Verification layer redesign". A ticket's name is `Grill: `, `Prototype: `, `Research: `, `Plan: ` or `Errand: `, matching its type, and then its question or errand in a few plain words, such as "Grill: How do people log in?". Leave the type out of file, folder and branch names.
 
@@ -124,7 +124,7 @@ GOALS:
 * Know the destination and what is undecided, and make a map only if one is needed.
 
 STEPS:
-1. **Name the destination.** It fixes the scope, so it's settled first. Open `grilling`'s `SKILL.md` and follow it, and call the Skill tool for `domain-modeling`, and ask what the user wants to have at the end: plans, a decision, an ADR or a change. Keep it short, but always ask and wait for the answer, even when it looks obvious. For an existing plan, start from its goal.
+1. First, catch up on Map PRs as `playbooks/map-pr.md` "Catching Up" says. **Name the destination.** It fixes the scope, so it's settled first. Open `grilling`'s `SKILL.md` and follow it, and call the Skill tool for `domain-modeling`, and ask what the user wants to have at the end: plans, a decision, an ADR or a change. Keep it short, but always ask and wait for the answer, even when it looks obvious. For an existing plan, start from its goal.
 2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions, what each has to wait for, and the first steps takeable now. Do not settle them here.
 3. **Decide whether a map is needed.** You decide this, only now, and the same way for an idea and for a plan. Until then, do not say that a map is or is not needed. Never take the user's word, or the fact that a plan exists, as proof of size. A map is needed when too much is undecided for one chat. A lot of work with nothing left to decide needs no map.
    * **Not needed:** say so and why, and ask how the user wants to proceed. Make nothing, leave an existing plan unchanged, and stop.
@@ -140,7 +140,7 @@ GOALS:
 * Settle one ticket with the user, record how it ended, and stop.
 
 STEPS:
-1. **Read the map** and the list of its tickets. Read a ticket in full only when you need it. Follow the map's Notes, including the skills they name.
+1. First, catch up on Map PRs as `playbooks/map-pr.md` "Catching Up" says. **Read the map** and the list of its tickets. Read a ticket in full only when you need it. Follow the map's Notes, including the skills they name.
 2. **Taken tickets.** If any open tickets are taken, list them by name and ask which to free up. Wait for the answer. Never free one without it: another chat may be working on it.
 3. **Offer research** that is ready, following `playbooks/research.md`.
 4. **Choose the ticket:** the one the user named, or the first ready one in map order that is not research. If none is ready, or the named one is not, say what it is waiting for and stop. If no open ticket is left, go to step 4.
@@ -181,24 +181,6 @@ The user can say this in any cross-map chat.
 4. **Do not decide it again here.** It gets its own chat.
 5. **If you are working on another ticket,** carry on, unless it relied on the reopened decision. Then make it wait for that decision, add notes, free it and stop.
 
-## Files On Their Own Branch
+## Its Job PR
 
-Research files go on a branch that holds nothing else. The user's branch and folder are not touched. `/cross-prototype` saves its own files.
-
-1. From the project folder, with `<branch>` as `research/<map-name>-<ticket-name>`, in lowercase letters, digits and `-` only, make a temporary folder with `mktemp -d` and use its printed path, written out, as `<temp>`. Run each command below on its own, because the hook checks the folder before a command runs:
-
-   ```sh
-   git worktree add --orphan -b <branch> <temp>/files
-   ```
-
-2. Put the files in `<temp>/files/research/`.
-3. Commit, push and remove the temporary folder. Skip the push if the project has no remote. If the project's own commit checks refuse the commit, tell the user. Never skip those checks.
-
-   ```sh
-   git -C <temp>/files add .
-   git -C <temp>/files commit -m 'Add files for <branch>'
-   git push origin <branch>
-   git worktree remove <temp>/files
-   ```
-
-4. Link to the file from the ticket. Never merge the branch, delete it or open a PR for it. If the branch already exists from an earlier try, add to it with `git worktree add <temp>/files <branch>`.
+Every chat that ends with glossary entries or decision records the user said yes to adds them to the map's one open **Map PR**, a Job PR titled `docs(map): <map short title>`, or opens it if there is none. Plan tickets are the exception: their words wait in the plan. Do this right after `domain-modeling`'s "all, none or some" and before the ticket's answer is posted. Read `../job-pr/SKILL.md`, then follow `playbooks/map-pr.md`. Only the user merges it, and the next chat after a merge starts a new one.
