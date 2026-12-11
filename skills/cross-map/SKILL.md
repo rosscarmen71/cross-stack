@@ -124,7 +124,7 @@ GOALS:
 * Know the destination and what is undecided, and make a map only if one is needed.
 
 STEPS:
-1. **Name the destination.** It fixes the scope, so it's settled first. Open `grilling`'s `SKILL.md` and follow it, and call the Skill tool for `domain-modeling`, and ask what the user wants to have at the end: plans, a decision, an ADR or a change. Keep it short, but always ask and wait for the answer, even when it looks obvious. For an existing plan, start from its goal.
+1. First, catch up on Map PRs as `playbooks/map-pr.md` "Catching Up" says. **Name the destination.** It fixes the scope, so it's settled first. Open `grilling`'s `SKILL.md` and follow it, and call the Skill tool for `domain-modeling`, and ask what the user wants to have at the end: plans, a decision, an ADR or a change. Keep it short, but always ask and wait for the answer, even when it looks obvious. For an existing plan, start from its goal.
 2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions, what each has to wait for, and the first steps takeable now. Do not settle them here.
 3. **Decide whether a map is needed.** You decide this, only now, and the same way for an idea and for a plan. Until then, do not say that a map is or is not needed. Never take the user's word, or the fact that a plan exists, as proof of size. A map is needed when too much is undecided for one chat. A lot of work with nothing left to decide needs no map.
    * **Not needed:** say so and why, and ask how the user wants to proceed. Make nothing, leave an existing plan unchanged, and stop.
@@ -140,7 +140,7 @@ GOALS:
 * Settle one ticket with the user, record how it ended, and stop.
 
 STEPS:
-1. **Read the map** and the list of its tickets. Read a ticket in full only when you need it. Follow the map's Notes, including the skills they name.
+1. First, catch up on Map PRs as `playbooks/map-pr.md` "Catching Up" says. **Read the map** and the list of its tickets. Read a ticket in full only when you need it. Follow the map's Notes, including the skills they name.
 2. **Taken tickets.** If any open tickets are taken, list them by name and ask which to free up. Wait for the answer. Never free one without it: another chat may be working on it.
 3. **Start research** that is ready, following `playbooks/research.md`.
 4. **Choose the ticket:** the one the user named, or the first ready one in map order that is not research. If none is ready, or the named one is not, say what it is waiting for and stop. If no open ticket is left, go to step 4.
