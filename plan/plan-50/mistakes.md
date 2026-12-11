@@ -1,0 +1,5 @@
+- 2026-12-11 · T1 · examples in different playbooks disagreed about the same survey · skills/cross-survey/playbooks/change.md:29 · 0a15257
+- 2026-12-11 · T1 · a rule's numbers did not match the demo's numbers · skills/cross-survey/SKILL.md Rule 4 · ce1391c
+- 2026-12-11 · T1 · an example skipped a step its own playbook requires · skills/cross-survey/playbooks/combine.md · c0927fa
+- 2026-12-11 · T3 · a cross-reference sent the reader to a step that also adds a decision · skills/cross-map/playbooks/survey.md step 4 · 4875679
+- 2026-12-11 · T3 · a "When To Use" section left out half the page · skills/cross-map/playbooks/survey.md:5 · 4875679

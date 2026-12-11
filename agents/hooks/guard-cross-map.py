@@ -38,7 +38,7 @@ import subprocess
 import sys
 
 ALLOWED_PATHS = (
-    re.compile(r"(maps|plan|research|prototypes)(/.*)?"),
+    re.compile(r"(maps|plan|research|prototypes|survey)(/.*)?"),
     re.compile(r"(.*/)?GLOSSARY(-MAP)?\.md"),
     re.compile(r"(.*/)?docs/adr/.*"),
     re.compile(r"\.git/info/exclude"),
@@ -65,7 +65,7 @@ ASSIGNMENT = re.compile(r"[A-Za-z_]\w*=")
 HEREDOC = re.compile(r"(?<!<)<<(?!<)-?\s*(['\"]?)([\w.-]+)\1")
 
 NOT_CODE = (
-    "cross-map never writes product code. It may change only maps/, plan/, research/, prototypes/, "
+    "cross-map never writes product code. It may change only maps/, plan/, research/, prototypes/, survey/, "
     "GLOSSARY.md, GLOSSARY-MAP.md, docs/adr/, .git/info/exclude and its map PR's scratch folder "
     "(.cross-worktrees/scratch-cross-job-map-.../). Open a new chat to build."
 )

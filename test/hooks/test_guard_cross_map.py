@@ -95,7 +95,7 @@ class FileWrites(HookCase):
 
     def test_allowed_paths_for_every_write_tool(self):
         allowed = [
-            "maps/map.md", "plan/plan-1.md", "plan", "research/a/b.md", "prototypes/p/index.html",
+            "maps/map.md", "plan/plan-1.md", "plan", "research/a/b.md", "prototypes/p/index.html", "survey/login.html",
             "GLOSSARY.md", "GLOSSARY-MAP.md", "docs/adr/0001-x.md",
             "contexts/billing/GLOSSARY.md", "contexts/billing/docs/adr/0002-y.md", "a/b/GLOSSARY-MAP.md",
         ]
@@ -107,7 +107,7 @@ class FileWrites(HookCase):
     def test_everything_else_in_a_root_is_refused(self):
         refused = [
             "src/app.py", "README.md", "docs/guide.md", "docs/adrs/x.md", "docs/adr", "plan.md",
-            "planning/x.md", "src/plan/x.md", "src/maps/m.md", "GLOSSARY.md.bak", "NOT-GLOSSARY.md",
+            "planning/x.md", "src/plan/x.md", "src/maps/m.md", "src/survey/s.html", "surveys/s.html", "GLOSSARY.md.bak", "NOT-GLOSSARY.md",
             "skills/x/SKILL.md", ".claude/settings.json", ".git/config", ".",
         ]
         for tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):

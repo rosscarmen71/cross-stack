@@ -35,6 +35,7 @@ There are three ways in, as the first three rows below; every other door does on
 | [`/cross-prototype`](skills/cross-prototype/SKILL.md), when something is easier to try than to describe | Say go to its proposal, try the versions, pick one or none | Your pick and a note of the decision, on a side branch that is never merged |
 | [`/cross-design`](skills/cross-design/SKILL.md) | Talk through a system or architecture question | A design you agree on, as a picture plus a story; no code changes |
 | [`/cross-critique`](skills/cross-critique/SKILL.md) | Point it at some code or a skill | One parent ticket, and one ticket for each proven problem; no code changes |
+| [`/cross-survey`](skills/cross-survey/SKILL.md), never offered: type it, or add a `Survey:` ticket to a map | Name a topic or a stuck decision, then edit the survey and send it yourself | A survey for people's views, with checked facts, open in the survey editor |
 | [`grilling`](skills/third-party/matt_pocock/grilling/SKILL.md), [`/grill-what`](skills/grill-what/SKILL.md), [`/grill-how`](skills/grill-how/SKILL.md), [`/grill-non-negotiables`](skills/grill-non-negotiables/SKILL.md) | Answer questions until an idea is pinned down | A list of decisions, directions or must-haves |
 
 ## A walk-through
@@ -146,6 +147,9 @@ Each Task also waits for a `checks` entry (`C1`, `C2`, ...) just before it, in w
     ├── cross-design/               decide a system or architecture question
     ├── cross-critique/             find every problem in code or a skill, one ticket each
     │   └── playbooks/              code, skills, and the tickets
+    ├── cross-survey/               write a survey you send to people; never offered
+    │   ├── templates/              the survey editor
+    │   └── playbooks/              generate, change, add a question, combine, save
     ├── show-tests/                 open the picture of your tests, the Layer View
     ├── grill-*/  domain-modeling/  interview skills, and glossary and ADR upkeep
     ├── principle-*/                working principles the other skills cite

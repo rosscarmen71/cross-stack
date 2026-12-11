@@ -6,7 +6,7 @@ Run every command from the project folder. `<map>` and `<ticket>` are issue numb
 |---|---|
 | Map | An issue labelled `cross-map:map`. Its title is the map's name, `Map: <short title>`. |
 | Ticket | A sub-issue of the map. Its title is the ticket's name, `<Type>: <question or errand>`. |
-| Type | The ticket's label: `cross-map:grill`, `cross-map:prototype`, `cross-map:research`, `cross-map:plan` or `cross-map:errand` |
+| Type | The ticket's label: `cross-map:grill`, `cross-map:prototype`, `cross-map:research`, `cross-map:plan`, `cross-map:errand` or `cross-map:survey` |
 | Waits for | GitHub's own "blocked by" |
 | Taken | Open and assigned to someone |
 | Notes, answer, reason, re-check, the user's words said later | Comments on the ticket |
@@ -17,7 +17,7 @@ These are the only labels a map and its tickets carry.
 ## Before the first map
 
 1. `gh issue create --help` must list `--parent` and `--blocked-by`. If not, ask the user to update `gh`.
-2. Run `gh label list --search "cross-map:" --json name`, and create each of the six labels that is missing with `gh label create "cross-map:<type>" --description "<what it is>"`.
+2. Run `gh label list --search "cross-map:" --json name`, and create each of the seven labels that is missing with `gh label create "cross-map:<type>" --description "<what it is>"`.
 
 ## Read
 
