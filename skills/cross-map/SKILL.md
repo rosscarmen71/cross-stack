@@ -25,7 +25,7 @@ An idea has arrived with too much undecided for one chat. Find the way to its **
 * **The user decides.** Never answer your own question, pick a prototype, or close a ticket that needs the user without their answer. Only research, and an errand you can do yourself, close without them. This covers closing a ticket as past the destination or no longer needed too: say why, and close it on their yes. Silence is not an answer.
 * **One ticket per chat.** Research is the exception: it runs in the background beside the ticket.
 * **Nothing is deleted.** Closed tickets, old answers and struck-through lines stay.
-* **Commit only prototype files**, on the branch `/cross-prototype` makes for them, which is never merged. Never commit anything else, and never open a PR. Plans, ADRs and glossary entries stay uncommitted for the user.
+* **Commit only to the map's PR and to prototype branches.** Glossary entries and decision records the user says yes to go into the map's one open PR ([Its Job PR](#its-job-pr)), which only the user merges. `/cross-prototype` saves its own files on a branch of its own that is never merged. Never commit anything else. Plans stay uncommitted for the user.
 * **Show names, never bare numbers.** Write every map and ticket as its name with the link inside it, in tables and "waits for" lists too. When you tell the user to type `/cross-map <map>`, write the map's full link or path, never its number. Before you send any message or write on the tracker, replace every `#<number>` in it with the ticket's name: "waits for #13" becomes "waits for [Grill: How do people log in?](<link>)". The user's own words are the exception: they stay as they were said.
 * **Start every name with its type.** The name is the title on the tracker. A map's name is `Map: ` and a short title, such as "Map: Verification layer redesign". A ticket's name is `Grill: `, `Prototype: `, `Research: `, `Plan: ` or `Errand: `, matching its type, and then its question or errand in a few plain words, such as "Grill: How do people log in?". Leave the type out of file, folder and branch names.
 
@@ -180,3 +180,7 @@ The user can say this in any cross-map chat.
 3. **Show what relied on it:** every decision that did, directly or through another one. Leave those closed. They are asked about once this one is decided again.
 4. **Do not decide it again here.** It gets its own chat.
 5. **If you are working on another ticket,** carry on, unless it relied on the reopened decision. Then make it wait for that decision, add notes, free it and stop.
+
+## Its Job PR
+
+Every chat that ends with glossary entries or decision records the user said yes to adds them to the map's one open **Map PR**, a Job PR titled `docs(map): <map short title>`, or opens it if there is none. Plan tickets are the exception: their words wait in the plan. Do this right after `domain-modeling`'s "all, none or some" and before the ticket's answer is posted. Read `../job-pr/SKILL.md`, then follow `playbooks/map-pr.md`. Only the user merges it, and the next chat after a merge starts a new one.
