@@ -53,6 +53,10 @@ Before anything else, read `principle-work-like-a-professional` in full, print `
 | Stop for now | `playbooks/pause-safely.md`. No push and no PR. |
 | Carry on, or take over earlier work | `playbooks/session-pickup.md`. |
 | Look after a PR ("babysit", "get it green", "check on #12", "answer the comments") | `playbooks/babysit.md`. A plan's PR opens `/cross-execute`. |
+| Improve one number against a target ("at least 50% faster", "under 100 KB") | `playbooks/hillclimb.md`. One Job PR. |
+| Make it look exactly like a picture or another version | `playbooks/visual-parity.md`. A Job PR per component or batch. |
+| Why does the running app do this? (a leak, a spin, a glitch) | `playbooks/runtime-forensics.md`. No change and no PR. |
+| Read this speed recording (a profile, a trace, a heap snapshot) | `playbooks/trace-forensics.md`. No change and no PR. |
 | Large or cross-cutting work, or anything else | Read `../figure-it-out/SKILL.md`, say you are using it, design the steps with it and do them. |
 
 * **The door a request asks for opens straight away.** Say one line, `Opening /<door> on <what>…`, read the door's `SKILL.md` with the Read tool (at `.claude/skills/<door>/SKILL.md` in the project, else `~/.claude/skills/<door>/SKILL.md`) and follow it, with no question first. This is way 4 of `rules/cross-doors.md`.
