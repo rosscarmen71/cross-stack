@@ -366,12 +366,9 @@ def move_to_new_editor(path, here):
 
 def open_survey(path, here):
     shown = new_survey.shown_path(path, here)
-    sent = serve.sent_date(serve.content_block(read_text(path)[1]))
     url = new_survey.start_server(path)
     if url and webbrowser.open(url):
         print("Opened %s for editing." % shown)
-        if sent:
-            print("Sent on %s. Changes here change the copy you sent." % sent)
         return 0
     if url:
         print("Couldn't open a browser. Open this link to edit %s:\n  %s" % (shown, url))

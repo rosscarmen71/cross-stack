@@ -101,7 +101,7 @@ It looks in the same `survey/` folder as `new-survey`: the one in your project's
 
 - **Someone else changes the file**, such as Claude or a second tab: within 2 seconds the tab shows the new content and "Updated: this survey was changed outside this tab." What you typed is kept, and so is their change. Only when you both change the very same box does the later change win.
 - **Two tabs on one survey:** run `edit-survey login` twice. Typing in either shows up in the other within 2 seconds.
-- **A survey you already sent** shows "Sent on <date>. Changes here change the copy you sent." on top, and edits save as usual. The terminal says so too. `/cross-survey` marks a survey as sent.
+- **A survey you already sent** shows "Sent on <date>. Changes here change the copy you sent." on top, and edits save as usual. `/cross-survey` marks a survey as sent.
 - **The file is deleted or renamed:** the tab shows "This survey's file is gone. Changes here aren't saved." and writes nothing.
 - **The survey tool stopped**, for example after a restart: the tab shows "Not saved: the survey tool stopped. Run edit-survey <name> to go on." Run that command to go on in a new tab.
 
