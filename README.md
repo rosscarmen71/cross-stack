@@ -23,7 +23,7 @@ The repo also holds the supporting skills this relies on: interview ("grilling")
 
 | Stage | You | It produces |
 |---|---|---|
-| [`/cross-map`](skills/cross-map/SKILL.md), only when too much is undecided for one chat | Type it with a rough idea, then settle one ticket per chat | A **Map** of decision tickets in your issue tracker, usually ending in approved plans |
+| [`/cross-map`](skills/cross-map/SKILL.md), only when too much is undecided for one chat | Type it with a rough idea, then settle one ticket per chat | A **Map** of decision tickets in your issue tracker, usually ending in approved plans, and one PR for each map with its decisions and new words, which only you merge |
 | [`/cross-plan`](skills/cross-plan/SKILL.md) | Answer questions, approve demos, the Task breakdown and the plan | `plan/plan-<id>.md`, plus one **Sub-plan** and its demos for each **Task** (a separately testable unit of work) |
 | [`/cross-verification`](skills/cross-verification/SKILL.md) | Nothing; `/cross-execute` runs it, or type it in a project for its first or better tests | The **Verification Layer**: one set of Checks grouped by Area, with a **Coverage Map** per Area listing what each Check requires today and its history |
 | [`/cross-execute`](skills/cross-execute/SKILL.md) | Choose the settings, answer if an agent gets stuck, approve the result | A **Plan Branch** holding all the work, one pull request per Task, and one last pull request, the **Plan PR**, a tour of the whole plan |
@@ -158,7 +158,7 @@ mkdir -p ~/.claude/agents ~/.claude/hooks
 for a in cross-research-chef; do
   ln -sf "$PWD/agents/$a/AGENT.md" ~/.claude/agents/$a.md
 done
-for a in cross-execute-chef cross-execute-sub-chef cross-runner-chef cross-judge-chef cross-verification-chef; do
+for a in cross-execute-chef cross-execute-sub-chef cross-runner-chef cross-judge-chef cross-verification-chef cross-mode-chef; do
   ln -sf "$PWD/agents/$a/AGENT.md" ~/.claude/agents/$a.md
 done
 ln -sf "$PWD/agents/comment-sicko/AGENT.md" ~/.claude/agents/comment-sicko.md
@@ -259,7 +259,7 @@ This is a work in progress.
 - [`merge.md`](skills/cross-execute/playbooks/merge.md) is a first adaptation of pstack's merge-conflict rules and has not been reviewed.
 - The skills adapted from pstack follow pstack 0.15.36. [`ADAPTED.md`](skills/third-party/pstack/ADAPTED.md) lists each one, who can start it, and how it differs from pstack.
 - The third-party skills, from pstack and Matt Pocock, each have one added line that reads `principle-work-like-a-professional` at their start. Nothing else in them changes.
-- `skills/cross-mode/SKILL.md` is empty.
+- `/cross-mode`'s long jobs (working alone until done, looking after a PR and the rest) are not written yet; it uses `figure-it-out` for them.
 
 Open decisions are tracked in [`TODO.md`](TODO.md).
 

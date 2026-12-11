@@ -46,6 +46,6 @@ The last two sections are written as `templates/ticket.md` says, and left out wh
 * **Notes, an answer, a reason, a re-check or the user's words said later:** add it at the end of the ticket file. Never change an earlier one.
 * **Change the map's text:** read `map.md` again right before writing, and change only your own lines.
 
-## Files that go on their own branch
+## Prototype files
 
-Link to them as `<branch>:<path>`. `SKILL.md` says how to make the branch. In a folder that is not a git repository, keep them in `maps/<map-name>/files/` and link to the path.
+Link to them as `<branch>:<path>`. `/cross-prototype` makes the branch. In a folder that is not a git repository, keep them in `maps/<map-name>/files/` and link to the path.

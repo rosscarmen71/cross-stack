@@ -5,7 +5,7 @@
 
 | Skill | What it does |
 |---|---|
-| [`cross-map`](../skills/cross-map/SKILL.md) | Charts an effort with too much undecided for one chat as a map of decision tickets, and settles them with you one per chat. Never writes product code. Adapted from Matt Pocock's Wayfinder. |
+| [`cross-map`](../skills/cross-map/SKILL.md) | Charts an effort with too much undecided for one chat as a map of decision tickets, and settles them with you one per chat. Never writes product code. Its decisions and new words go into one PR for each map, which only you merge. Adapted from [Matt Pocock's Wayfinder](https://github.com/mattpocock/skills). |
 | [`cross-plan`](../skills/cross-plan/SKILL.md) | Turns a request into an approved, verifiable plan with demos and Tasks. Never executes. |
 | [`cross-verification`](../skills/cross-verification/SKILL.md) | Creates or extends a project's Verification Layer so it passes only when the plan's final state is reached. It also works without a plan: typed in a project, it writes first tests or brings its tests up to par, each as one PR. It keeps one set of Checks grouped by Area, with a Coverage Map per Area whose history is only added to. |
 | [`cross-execute`](../skills/cross-execute/SKILL.md) | Executes a plan or selected Tasks with the cross agents. |
@@ -14,6 +14,7 @@
 | [`research-options`](../skills/research-options/SKILL.md) | Finds the 2 to 4 strongest, really different ways to do one thing, with sources, and picks one. Gives the same report as `cross-research`. |
 | [`cross-prototype`](../skills/cross-prototype/SKILL.md) | Shows how something could look or work in small versions that really run. Asks before it builds, and keeps only your pick and a note, on a side branch. Adapted from Matt Pocock's `prototype`. |
 | [`cross-design`](../skills/cross-design/SKILL.md) | Helps decide any system or architecture question that other parts depend on: something new, something that exists, or one decision. Ends on a design you agree on, as a picture plus a story. Changes no code and keeps nothing. |
+| [`cross-mode`](../skills/cross-mode/SKILL.md) | Does almost any job in your in-depth way: answers questions, fixes, changes, builds, speeds up and tidies, each as one PR you merge, and opens the other cross skills when a request asks for them. Never writes plans. Adapted from pstack's poteto-mode. |
 
 Typed by you, the three research skills give the key points in chat and open the whole report as a Report Page, a drawn page with the camps side by side. Another skill gets the text only.
 
