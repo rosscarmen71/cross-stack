@@ -22,6 +22,7 @@ Nothing else opens a door. Never start one because it looks useful. Reading a do
 | `/cross-prototype` | Show how something could work, in small versions that really run |
 | `/cross-design` | Help decide any system or architecture question that other parts depend on |
 | `/cross-critique` | Find what is broken, badly designed or could be better, and make a ticket for each |
+| `/cross-survey` | Write a survey you send to people for their views |
 | `grill-what`, `grill-how`, `grill-non-negotiables`, `grilling` | Interview the user |
 | `find-best-practice` | Find how a thing is done: the camps, which to follow, and the official rules |
 | `research-options` | Find the strongest different ways to do one thing, and pick one for you |
@@ -35,6 +36,7 @@ Nothing else opens a door. Never start one because it looks useful. Reading a do
 - An offer is one message, in your own words: the door, what it works on, what the user gets, and anything costly such as several agents or a long wait. End it with "(yes/no)" and start nothing until they answer. Example: "Want me to open /cross-critique on src/login? It looks for problems and makes a ticket for each. It changes no code, and it starts several agents, so it takes a while. (yes/no)"
 - On a no, do the request the normal way. Offer the door again when it clearly fits a later request.
 - Inside an open door, a request for another door's job that is not one of its steps gets an offer too.
+- `/cross-survey` is never offered, even when a survey would fit. Only the user, or a `Survey:` ticket on a map, opens it. No other skill makes a survey.
 
 ## The parts
 

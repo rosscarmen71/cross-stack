@@ -10,7 +10,7 @@ An agent that writes the code, writes the tests and decides whether the tests pa
 
 ## The doors
 
-The big skills are doors: `/cross-mode`, `/cross-map`, `/cross-plan`, `/cross-execute`, `/cross-verification`, `/cross-research`, `find-best-practice`, `research-options`, `/cross-prototype`, `/cross-design`, `/cross-critique`, and the grill skills (`grilling`, `grill-what`, `grill-how`, `grill-non-negotiables`). Each does one job, and [picking a skill](picking-a-skill.md) says which to type. `/cross-mode` does most jobs itself, with Mode Helpers. A plan goes through three of them: `/cross-plan` writes it, then `/cross-execute` builds it Task by Task and runs `/cross-verification` to write each Task's Checks.
+The big skills are doors: `/cross-mode`, `/cross-map`, `/cross-plan`, `/cross-execute`, `/cross-verification`, `/cross-research`, `find-best-practice`, `research-options`, `/cross-prototype`, `/cross-design`, `/cross-critique`, `/cross-survey` (never offered: only you or a `Survey:` map ticket open it), and the grill skills (`grilling`, `grill-what`, `grill-how`, `grill-non-negotiables`). Each does one job, and [picking a skill](picking-a-skill.md) says which to type. `/cross-mode` does most jobs itself, with Mode Helpers. A plan goes through three of them: `/cross-plan` writes it, then `/cross-execute` builds it Task by Task and runs `/cross-verification` to write each Task's Checks.
 
 ![A plan's run: /cross-plan, then /cross-execute, which writes each Task's Checks with /cross-verification, and one Plan PR that only you merge](images/overview.svg)
 
