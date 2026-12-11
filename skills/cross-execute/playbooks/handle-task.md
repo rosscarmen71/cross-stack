@@ -74,6 +74,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    * **A Check is flaky** (it failed one time and passed the other, and the verdict says the Check itself is unreliable): spawn a fresh Verification Handler to make only that Check reliable, run "Review a changed Check" below, then run a new verification. Add a line to the Tried List.
    * **A Check is fooled** (`fooled Check`: it still passed when the judge broke a Non-negotiable): act as for a flaky Check, but the Verification Handler makes only that Check stricter.
    * **A Check contradicts the plan:** if the verdict says it is an `existing` or `guard` Check, treat it as a problem and look for a way that keeps both, as a Tried line; report `needs-human` of kind `older behavior` only with proof there is none. Otherwise stop and report `needs-human`. (`principle-shaping-or-settled-work`)
+   * **An old problem the plan needs** (`old: yes · needed: yes` in the verdict): never fix it here. Stop this item, report `old problem` with the verdict's block, and wait. You are resumed once it is dealt with; take in the Plan Branch (step 5.1) and run a new verification of the item. (`principle-maker-never-has-the-last-word`)
    * **Problem:** run the fix loop below.
 
    **The fix loop.** It has no count: a verification point is fixed until it passes or reaches a Dead End, whatever problems its verdicts report.
@@ -103,7 +104,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    Judge each yourself, and say in your report whether you used it and why.
 1. **Take in the Plan Branch.** Merge the latest Plan Branch into your branch, in your worktree (`git merge <plan branch>`). No Task running beside yours edits your files, so this should go through cleanly. If git reports a conflict, follow `./merge.md`.
 2. **Run the Task's own verification**, its `with` verification entry. It is a verification point like the others, but on the whole layer: it covers every `final verification` item of the Sub-plan, every Actionable Item is executed, and nothing is excused except old problems the plan doesn't need, which the verdict lists, so every other failure is a `problem`. A verdict whose only open Checks are `needs-human` is still a pass. Act on the verdict as in step 4.5. After every fix, start again at step 5.1.
-3. **Open the Task's PR, then merge or wait**, as `Mode` in your brief says. In both modes, a Task that works opens one Task PR into the Plan Branch first (`../templates/pr.md`, `## Task PR`). A stuck Task opens no PR. A `plan` entry and an unlabeled code entry open no PR either: they go straight to the merge below. A fix branch of the final verification opens a fix PR (`## Fix PR`), titled with the plan id.
+3. **Open the Task's PR, then merge or wait**, as `Mode` in your brief says. In both modes, a Task that works opens one Task PR into the Plan Branch first (`../templates/pr.md`, `## Task PR`). A stuck Task opens no PR. A `plan` entry and an unlabeled code entry open no PR either: they go straight to the merge below. An old bug's entry is the exception: it opens its own PR as `./old-problems.md`, "Old bug, needed", says, whatever the entry's label, and `Mode` decides who merges it, as for a Task PR. A fix branch of the final verification opens a fix PR (`## Fix PR`), titled with the plan id.
    1. **Write the description** from the template, in your scratch folder, as `pr.md`. It and `pr-review.md` below are the only scratch files kept after step 5: never commit them. Copy the `Tests in plain words` block of the last verdict into `## Tests` word for word, and each choice you made into `## Choices made for you`. When the last verdict was `pass with old problems`, `## Bad news` has one `Not checked:` line per old problem, as `./old-problems.md`, "Finishing", says. Take the before and after pictures the template asks for: with a screen, two screenshots of the same view from the running app; without one, two quoted blocks of a real run's output. Take the before on the Plan Branch tip in a detached throwaway worktree, and the after on your branch. Commit each screenshot or other image to `cross/plan-<id>-pictures`, a branch that holds nothing else and is never merged, and link it by its commit. The first time, create that branch in its own worktree with `git worktree add --orphan -b cross/plan-<id>-pictures <project root>/.cross-worktrees/cross-plan-<id>-pictures`.
    2. **Run the PR Review** (`./opening-a-pr.md`): a fresh `cross-judge-chef`, the one judge you run at that moment. Save each reply in your scratch folder as `pr-review.md`, replacing the one before: a first line `Reviewed: <UTC time> · <your commit>`, then the reply verbatim. On `send back`, fix what it names and ask a fresh judge again. Each send-back adds a line to the Tried List of step 5.2's verification point. A fix to the code starts again at step 5.1; a fix to the description alone asks the review again.
    3. **Push your branch and open the PR** into the Plan Branch, only after `ok`, following `./opening-a-pr.md` with your branch in place of the Plan Branch. When you come back here after step 5.1 and the PR is already open, push your branch and update its description instead. Without a remote or a PR tool, open nothing: your report says the branch is ready locally, and the merge below goes on as before.
@@ -115,7 +116,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
 
    ```md
    - **Goal:** <the goal of the Task>
-   - **Entries:** T<n>: done | needs-human | needs-files | failed | handover. V<n>: done | needs-human | failed
+   - **Entries:** T<n>: done | needs-human | needs-files | old problem | failed | handover. V<n>: done | needs-human | failed
    - **Branch:** <branch>, merged into <plan branch> at <commit>, or waiting in PR <link>, or not merged
    - **PR:** <link, or "ready locally", or "none" and why; one line per part of a split Task>
    - **PR description:** <path to `pr.md` in your scratch folder, and to `pr-review.md`, or "none">
@@ -134,6 +135,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
    - **Notes for road map evolution:** <what was done, what changed, what was left unfinished and why>
    - **Needs human:** <the record fields from SKILL.md step 3.2, or "none">
    - **Needs files:** <each file and why, only with needs-files>
+   - **Old problem:** <the verdict's old-problem block, word for word, only with old problem>
    ```
 
    With `T<n>: handover`, and only then, the report also holds:
@@ -164,6 +166,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
 ### 6. When You Are Resumed
 
 The Execution Agent may resume you after you report.
+* **After an `old problem`**: once its entry is `done` or its record answered, take in the Plan Branch (step 5.1) and run a new verification of the item you stopped.
 * **With the files you asked for** (`needs-files`): continue from where you stopped. When your entry waited for another, first take in the Plan Branch, or that Task's branch when it is `in review`.
 * **With the user's answer** to a `needs-human` report: you are never resumed with it. The Execution Agent starts a fresh Execution Sub-agent with the brief of step 1, the record, the answer and the Tried List, which takes over as step 8 says. (`principle-maker-never-has-the-last-word`)
 

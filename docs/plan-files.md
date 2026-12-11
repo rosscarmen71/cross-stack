@@ -23,6 +23,7 @@ your-project/
 │       │   ├── old-problems-start.md     which of the Checks that failed before any work were already broken, and whether the plan needs them
 │       │   └── V1.md
 │       ├── old-problems.md               what was already broken before the run, and what happened to each  ☆ worth a look
+│       ├── tickets/                      only without GitHub: one ticket per old problem the plan doesn't need, such as O2.md
 │       ├── prs/                          the description of each pull request: one per Task, one for the plan  ☆ worth a look
 │       ├── verification-layer-paths.txt  where the Checks are, for the hook
 │       └── file-scopes/                  which files each running entry may edit, for the hook
