@@ -27,7 +27,7 @@ An idea has arrived with too much undecided for one chat. Find the way to its **
 * **Nothing is deleted.** Closed tickets, old answers and struck-through lines stay.
 * **Commit only to the map's PR and to prototype branches.** Glossary entries and decision records the user says yes to go into the map's one open PR ([Its Job PR](#its-job-pr)), which only the user merges. `/cross-prototype` saves its own files on a branch of its own that is never merged. Never commit anything else. Plans stay uncommitted for the user.
 * **Show names, never bare numbers.** Write every map and ticket as its name with the link inside it, in tables and "waits for" lists too. When you tell the user to type `/cross-map <map>`, write the map's full link or path, never its number. Before you send any message or write on the tracker, replace every `#<number>` in it with the ticket's name: "waits for #13" becomes "waits for [Grill: How do people log in?](<link>)". The user's own words are the exception: they stay as they were said.
-* **Start every name with its type.** The name is the title on the tracker. A map's name is `Map: ` and a short title, such as "Map: Verification layer redesign". A ticket's name is `Grill: `, `Prototype: `, `Research: `, `Plan: ` or `Errand: `, matching its type, and then its question or errand in a few plain words, such as "Grill: How do people log in?". Leave the type out of file, folder and branch names.
+* **Start every name with its type.** The name is the title on the tracker. A map's name is `Map: ` and a short title, such as "Map: Verification layer redesign". A ticket's name is `Grill: `, `Prototype: `, `Research: `, `Plan: `, `Errand: ` or `Survey: `, matching its type, and then its question or errand in a few plain words, such as "Grill: How do people log in?". Leave the type out of file, folder and branch names.
 
 ## The Map
 
@@ -52,11 +52,11 @@ Each ticket is a **child issue** of the map; the tracker's issue id is its ident
 
 A ticket still settles one question, however long the user's words are. Split a question that looks bigger. The size is a guideline: never cut a chat off for running over, and plan tickets are exempt.
 
-Each ticket carries a `cross-map:<type>` label, one of `grill`, `prototype`, `research`, `plan`, `errand` (see [Ticket Types](#ticket-types)). `cross-map:` labels are the only labels a map and its tickets carry, never a triage label like `ready-for-agent`: they are decisions, not implementation work. A local ticket has a `**Type:**` line instead.
+Each ticket carries a `cross-map:<type>` label, one of `grill`, `prototype`, `research`, `plan`, `errand`, `survey` (see [Ticket Types](#ticket-types)). `cross-map:` labels are the only labels a map and its tickets carry, never a triage label like `ready-for-agent`: they are decisions, not implementation work. A local ticket has a `**Type:**` line instead.
 
 A session **claims** a ticket, or takes it, by assigning it to the dev driving the map, **first**, before any work, so concurrent sessions skip it. That assignee _is_ the claim: an open, unassigned ticket is unclaimed. In a local map, the ticket's `**State:**` line is the claim.
 
-Blocking, or what a ticket waits for, uses the tracker's **native** dependency relationship: essential because it renders the frontier _visually_ in the tracker's own UI, so the human sees what's takeable without opening the map. Only a tracker that lacks native blocking falls back to a body convention, as local files do. A ticket is **unblocked** when every ticket blocking it is closed; the **frontier** is the open, unblocked, unclaimed children, the edge of the known.
+Blocking, or what a ticket waits for, uses the tracker's **native** dependency relationship: essential because it renders the frontier _visually_ in the tracker's own UI, so the human sees what's takeable without opening the map. Only a tracker that lacks native blocking falls back to a body convention, as local files do. Nothing ever waits for a Survey ticket, and a Survey ticket waits for nothing: no step adds a "waits for" to or from one. Only the user may, by hand on GitHub. A ticket is **unblocked** when every ticket blocking it is closed; the **frontier** is the open, unblocked, unclaimed children, the edge of the known.
 
 A ticket on the frontier is **ready**. A prototype or research ticket still starts only on the user's yes to the offer in its playbook.
 
@@ -84,6 +84,7 @@ Each type has its own playbook, which says how to resolve it. Read only the one 
 - **Research** (AFK), `playbooks/research.md`: Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Offered to the user first, then, on their yes, resolved in the background by opening `cross-research`'s `SKILL.md` and following it. Use when knowledge outside the current working directory is required.
 - **Plan** (HITL), `playbooks/plan.md`: Write one plan with the user by following `/cross-plan`. Use when a part of the map is ready to plan. Resolved when the user approves the plan.
 - **Errand** (HITL or AFK), `playbooks/errand.md`: Manual work that must happen before a _decision_ can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. This is the one type that _does_ rather than decides, and it earns its place by unblocking a decision, not by delivering the destination. The agent drives it alone where it can (AFK); otherwise it hands the human a precise checklist (HITL). Resolved when the work is done; the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later tickets depend on.
+- **Survey** (HITL), `playbooks/survey.md`: A survey the user sends to people for their views, written by opening `/cross-survey`'s `SKILL.md` and following it. Made only when the user asks for one, never while charting. Worked only when the user names it, and nothing waits for it. Resolved when its survey is saved.
 
 ## Fog of war
 
@@ -114,6 +115,7 @@ Ruling something out of scope is a scoping act, not a step on the route. When a 
 |---|---|
 | A rough idea | Step 2 |
 | One existing plan from `plan/` | Step 2 |
+| A map, and the user asks for a Survey ticket | Step 3.1, then "Make One" in `playbooks/survey.md`, then stop |
 | A map, with or without one of its tickets | Step 3 |
 | A map, and the user says a decision on it was wrong | Steps 3.1 and 3.2, then [When a decision was wrong](#when-a-decision-was-wrong), then stop |
 | Nothing | Ask for an idea or a map, and do nothing else |
@@ -129,7 +131,7 @@ STEPS:
 3. **Decide whether a map is needed.** You decide this, only now, and the same way for an idea and for a plan. Until then, do not say that a map is or is not needed. Never take the user's word, or the fact that a plan exists, as proof of size. A map is needed when too much is undecided for one chat. A lot of work with nothing left to decide needs no map.
    * **Not needed:** say so and why, and ask how the user wants to proceed. Make nothing, leave an existing plan unchanged, and stop.
 4. **Make the map:** Destination and Notes filled in, with the message that started the map in full in the Notes ([The user's words](#the-users-words)), Decisions so far empty, the fog sketched into **Not yet specified**, and anything ruled out under **Out of scope**.
-5. **Make the tickets:** one for every question you can state exactly. Everything you can't yet specify stays in the fog. Then, in a **second pass**, add what each waits for, and any link from one ticket to another, because a ticket needs to exist before others can point to it. A decision that needs an outside fact is two tickets: the research, and the decision that waits for it.
+5. **Make the tickets:** one for every question you can state exactly. Everything you can't yet specify stays in the fog. Never make a Survey ticket here: only the user asks for one. Then, in a **second pass**, add what each waits for, and any link from one ticket to another, because a ticket needs to exist before others can point to it. A decision that needs an outside fact is two tickets: the research, and the decision that waits for it.
 6. **An existing plan** is replaced by the map: set its status to `discarded`, only now that the map and its tickets exist. Change nothing else in it.
 7. **Start the research** that waits for nothing, following `playbooks/research.md`.
 8. **Stop.** Work no other ticket. Give the map's link, name the tickets that are ready, and say to open a new chat with `/cross-map <map>` for each. If research is running, ask the user to keep this chat open until it is done.
@@ -143,7 +145,7 @@ STEPS:
 1. First, catch up on Map PRs as `playbooks/map-pr.md` "Catching Up" says. **Read the map** and the list of its tickets. Read a ticket in full only when you need it. Follow the map's Notes, including the skills they name.
 2. **Taken tickets.** If any open tickets are taken, list them by name and ask which to free up. Wait for the answer. Never free one without it: another chat may be working on it.
 3. **Offer research** that is ready, following `playbooks/research.md`.
-4. **Choose the ticket:** the one the user named, or the first ready one in map order that is not research. If none is ready, or the named one is not, say what it is waiting for and stop. If no open ticket is left, go to step 4.
+4. **Choose the ticket:** the one the user named, or the first ready one in map order that is not research or survey. If none is ready, or the named one is not, say what it is waiting for and stop. If no open ticket other than Survey tickets is left, go to step 4.
 5. **Take it** before any other work on it.
 6. **Work on it** with the user, following the playbook for its type (see [Ticket Types](#ticket-types)). Read the whole ticket first, its text and every comment, before you ask anything. Open with a few lines on what the user wants and why, in the reasons they gave, together with your first questions in the same message, so they can correct you right away. Keep their words as [The user's words](#the-users-words) says.
 7. **Record how it ended:**
@@ -158,7 +160,7 @@ STEPS:
 
 8. **Re-check, if this ticket was a reopened decision.** Once it is decided again, ask about each closed decision that relied on it, directly or through another one, whether it still holds. On yes, add the re-check to that ticket. On no, reopen it.
 9. **Update the rest of the map.** Place every new question, and graduate any fog that is now exact (see [Fog of war](#fog-of-war) and [Out of scope](#out-of-scope)). Name any ticket that the answer made pointless, and close it with the reason if the user agrees. Offer research that is now ready.
-10. **If no open ticket is left, go to step 4. Otherwise stop.** Say what was recorded, name the tickets that are ready, and say to open a new chat with `/cross-map <map>` for the next one. If research is running, ask the user to keep this chat open until it is done.
+10. **If no open ticket other than Survey tickets is left, go to step 4. Otherwise stop.** Say what was recorded, name the tickets that are ready, and say to open a new chat with `/cross-map <map>` for the next one. If research is running, ask the user to keep this chat open until it is done.
 
 ## 4. Finish The Map
 
@@ -166,9 +168,9 @@ GOALS:
 * End with what the destination asked for, and nothing undecided.
 
 STEPS:
-1. **Check that everything is decided.** Fog that is left becomes tickets, or goes to Out of scope if it is past the destination. A closed decision still needs a re-check when one it relied on, directly or through another one, has a newer answer, and neither an answer nor a re-check was added to it since. Ask about each of these now. If anything is open after this, stop as in step 3.10.
+1. **Check that everything is decided.** Fog that is left becomes tickets, or goes to Out of scope if it is past the destination. A closed decision still needs a re-check when one it relied on, directly or through another one, has a newer answer, and neither an answer nor a re-check was added to it since. Ask about each of these now. If anything other than a Survey ticket is open after this, stop as in step 3.10. Open Survey tickets never hold up the map.
 2. **Plans still to write.** If the destination is one or more plans, or a change, add one plan ticket for each plan the map still needs, named after what it plans, and stop. Each is written in a new chat.
-3. **Otherwise the map is done.** Sum it up with links: the plans, or the decision or ADR it was for. If the map is an issue, close it with the summary as a comment.
+3. **Otherwise the map is done.** Sum it up with links: the plans, or the decision or ADR it was for. List each open Survey ticket as still open, for the user to use any time. If the map is an issue, close it with the summary as a comment.
 4. **If the map made plans,** remind the user to open a new chat for `/cross-execute`. It cannot build from this one, and you never start it.
 
 ## When A Decision Was Wrong

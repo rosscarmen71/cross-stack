@@ -16,7 +16,7 @@ A ticket file:
 ```markdown
 # <Type>: <question or errand>
 
-**Type:** <grill | prototype | research | plan | errand>
+**Type:** <grill | prototype | research | plan | errand | survey>
 **State:** <open | taken | closed>
 **Waits for:** <[ticket name](file name) of each, or "nothing">
 
