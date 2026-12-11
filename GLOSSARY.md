@@ -422,8 +422,8 @@ A skill that runs only when the user types its slash command, such as `why` or `
 _Avoid_: manual skill, `Door` (that can also open on a yes to an offer)
 
 **Survey**:
-The questions written to send to people for their views. It is never the filled-in replies that come back.
-_Avoid_: questionnaire, form
+The questions sent to people for their answers: an opening, numbered questions with background and options, and a sign-off, kept as one file. Never the replies that come back.
+_Avoid_: questionnaire, form, poll
 
 ## Relationships
 
