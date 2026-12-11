@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Serve surveys for editing, and save every edit into the survey's own file.
 
-    python3 serve-survey.py <path to a survey> [--port N] [--no-open]
+    python3 serve-survey.py <path to a survey> [--read] [--port N] [--no-open]
 
 Opens the survey in the browser, ready to edit, and prints its URL as the first
-line, for example `http://127.0.0.1:8785/edit?path=...&token=...`. One server
+line, for example `http://127.0.0.1:8785/edit?path=...&token=...`. With --read it
+opens the survey's read link instead, `/read?path=...&key=...`: the email only, as
+the people it goes to will read it, kept in step with its file. One server
 serves every survey: when one is already running it prints a URL on that server
 and exits, so the server is started once and left running. Ctrl-C stops it.
 
@@ -23,6 +25,12 @@ What it allows:
     changed since; the refusal carries the file's new content, so the tab can
     put its own changes back on top and save again. Open tabs ask about once a
     second whether the file changed (`/api/load`).
+  - A read link never saves and never writes a file. Its key is not the token:
+    it is made from the token and the survey's path, so it opens, and tells about,
+    that one file only, and every save sent with a key is refused. A read link
+    may show any `.html` survey file, in a survey/ folder or not. The page is
+    the current template with the file's SURVEY CONTENT block put in, in memory,
+    so a survey from an older editor reads the same way.
 
 The running server's port, token and process id are kept in a file only this
 user can read (see `state_file`), so a second run can find it.
@@ -51,14 +59,17 @@ HOST = "127.0.0.1"
 DEFAULT_PORT = 8785
 PORT_TRIES = 20
 TOOL_NAME = "serve-survey"
-PROTOCOL = 2
+PROTOCOL = 3
 PROBE_PATH = "/__serve-survey__"
 EDIT_PATH = "/edit"
+READ_PATH = "/read"
+TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "survey.html"
 MAX_BODY = 64 * 1024 * 1024
 SURVEY_START = re.compile(r"^const SURVEY\s*=", re.M)
 BLOCK_START = re.compile(r"/\*\s*=+\s*SURVEY CONTENT\b[^\n]*?\*/[^\n]*\n?")
 BLOCK_END = re.compile(r"/\*\s*=+\s*END OF SURVEY CONTENT\s*=+\s*\*/")
 SENT_LINE = re.compile(r"//\s*Sent:\s*(\d{4}-\d{2}-\d{2})\b")
+STORE_KEY = re.compile(r"^[ \t]*const STORE_KEY\s*=", re.M)
 
 
 def state_file():
@@ -89,6 +100,32 @@ def survey_path_problem(raw):
     if problem is None and not Path(raw).is_file():
         problem = "no such survey: %s" % raw
     return problem
+
+
+def read_path_problem(raw):
+    """Why `raw` may not be shown through a read link, or None when it may. Reads the file."""
+    if not isinstance(raw, str) or not raw:
+        return "no survey path given"
+    path = Path(raw)
+    if not path.is_absolute() or ".." in path.parts:
+        return "the survey path must be absolute, with no '..' in it: %s" % raw
+    if path.suffix.lower() != ".html":
+        return "%s isn't a survey: a survey is an .html file" % raw
+    try:
+        with open(raw, "rb") as handle:
+            text = as_text(handle.read())
+    except FileNotFoundError:
+        return "no such survey: %s" % raw
+    except (OSError, ValueError):
+        return "%s isn't a survey: it can't be read as text" % raw
+    if content_block(text) is None:
+        return "%s isn't a survey: it has no survey content in it" % raw
+    return None
+
+
+def read_key(token, path):
+    """The key of the read link for `path`: made from the token, good for that one path, never the token itself."""
+    return hmac.new(token.encode("utf-8"), b"read\0" + str(path).encode("utf-8"), hashlib.sha256).hexdigest()
 
 
 def survey_name(raw):
@@ -242,17 +279,42 @@ def sent_date(block):
     return None
 
 
-def describe(data, with_block):
-    """What a tab is told about a survey file's bytes: its version and Sent date, and, if asked, its content."""
+def describe(data, with_block, read=False):
+    """What a tab is told about a survey file's bytes: its version and Sent date, and, if asked, its content.
+
+    A read view is also told whether the block is from the old editor (it has STORE_KEY).
+    """
     try:
         text = as_text(data)
     except ValueError:
         text = ""
     block = content_block(text)
     answer = {"ok": True, "version": version_of(data), "sent": sent_date(block)}
+    if read:
+        answer["old"] = bool(block and STORE_KEY.search(block))
     if with_block:
         answer["block"] = block
     return answer
+
+
+def read_page(data, path):
+    """The read view of the survey file's bytes: the current template with the file's content block in it.
+
+    Made in memory; nothing is written. Raises ValueError if the template or the file has no content block.
+    """
+    block = content_block(as_text(data))
+    if block is None:
+        raise ValueError("the file has no survey content in it")
+    with open(str(TEMPLATE), "rb") as handle:
+        template = as_text(handle.read())
+    start = BLOCK_START.search(template)
+    end = BLOCK_END.search(template, start.end()) if start else None
+    if not (start and end):
+        raise ValueError("the survey template has no SURVEY CONTENT block")
+    view = {"mode": "read", "name": survey_name(path), "old": bool(STORE_KEY.search(block))}
+    view = json.dumps(view).replace("<", "\\u003c")
+    page = template[:start.end()] + block + template[end.start():]
+    return page.replace("<head>", "<head>\n<script>window.SURVEY_READ=" + view + ";</script>", 1).encode("utf-8")
 
 
 def save_survey(path, survey, version=None):
@@ -282,6 +344,11 @@ def edit_url(port, token, path):
     return "http://%s:%d%s?%s" % (HOST, port, EDIT_PATH, query)
 
 
+def read_url(port, token, path):
+    query = urllib.parse.urlencode({"path": str(path), "key": read_key(token, path)})
+    return "http://%s:%d%s?%s" % (HOST, port, READ_PATH, query)
+
+
 def make_handler(token, port_holder):
     lock = threading.Lock()
     last_save = {}
@@ -304,12 +371,48 @@ def make_handler(token, port_holder):
         def token_ok(self, given):
             return isinstance(given, str) and hmac.compare_digest(given.encode("utf-8"), token.encode("utf-8"))
 
+        def key_ok(self, given, path):
+            return (isinstance(given, str) and isinstance(path, str)
+                    and hmac.compare_digest(given.encode("utf-8"), read_key(token, path).encode("utf-8")))
+
+        def get_read(self, query):
+            path = query.get("path", [""])[0]
+            if not self.key_ok(query.get("key", [""])[0], path):
+                return self.send_text(403, "This link is from an older survey server. Run read-survey %s to open it again.\n" % survey_name(path))
+            problem = read_path_problem(path)
+            if problem:
+                return self.send_text(404, problem + "\n")
+            try:
+                with open(path, "rb") as handle:
+                    page = read_page(handle.read(), path)
+            except OSError as error:
+                return self.send_text(404, "cannot read the survey: %s\n" % error)
+            except ValueError as error:
+                return self.send_text(500, "cannot show the survey: %s\n" % error)
+            self.send(200, "text/html; charset=utf-8", page)
+
+        def post_read(self, path, body):
+            """Answer a read view's /api/hello or /api/load. A read view never saves."""
+            if path == "/api/save":
+                return self.reply(403, {"error": "this is a read-only view: it cannot save", "read_only": True})
+            if not self.key_ok(body.get("key"), body.get("path")):
+                return self.reply(403, {"error": "this tab is from an older survey server. Run read-survey %s to open it again." % survey_name(body.get("path")), "stale_token": True})
+            try:
+                with open(body["path"], "rb") as handle:
+                    data = handle.read()
+            except OSError:
+                return self.reply(404, {"error": "the survey's file is gone", "gone": True})
+            known = body.get("version")
+            self.reply(200, describe(data, path == "/api/hello" or known != version_of(data), read=True))
+
         def do_GET(self):
             if not self.host_ok():
                 return self.reply(403, {"error": "wrong host"})
             parts = urllib.parse.urlsplit(self.path)
             if parts.path == PROBE_PATH:
                 return self.reply(200, {"tool": TOOL_NAME, "protocol": PROTOCOL, "pid": os.getpid()})
+            if parts.path == READ_PATH:
+                return self.get_read(urllib.parse.parse_qs(parts.query))
             if parts.path != EDIT_PATH:
                 return self.reply(404, {"error": "not found"})
             query = urllib.parse.parse_qs(parts.query)
@@ -342,6 +445,8 @@ def make_handler(token, port_holder):
                 body = json.loads(self.rfile.read(length).decode("utf-8"))
             except (UnicodeDecodeError, ValueError):
                 return self.reply(400, {"error": "not JSON"})
+            if isinstance(body, dict) and "key" in body:
+                return self.post_read(path, body)
             if not isinstance(body, dict) or not self.token_ok(body.get("token")):
                 return self.reply(403, {"error": "this tab is from an older survey server. Run edit-survey %s to open it again." % survey_name(body.get("path") if isinstance(body, dict) else ""), "stale_token": True})
             problem = path_shape_problem(body.get("path"))
@@ -472,20 +577,22 @@ def show(url, open_it):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="serve-survey", description="Serve a survey for editing; every edit is saved into its file.")
-    parser.add_argument("survey", help="a survey file: an .html file directly inside a survey/ folder")
+    parser.add_argument("survey", help="a survey file: an .html file directly inside a survey/ folder (with --read, any survey file)")
+    parser.add_argument("--read", action="store_true", help="open the survey's read link, which shows the email only and never saves")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="the first port to try (default %d)" % DEFAULT_PORT)
     parser.add_argument("--no-open", action="store_true", help="print the survey's URL, but do not open a browser")
     args = parser.parse_args(argv)
 
     survey = os.path.abspath(args.survey)
-    problem = survey_path_problem(survey)
+    problem = read_path_problem(survey) if args.read else survey_path_problem(survey)
     if problem:
         print("serve-survey: " + problem, file=sys.stderr)
         return 2
+    url_for = read_url if args.read else edit_url
 
     running = running_server()
     if running:
-        show(edit_url(running[0], running[1], survey), not args.no_open)
+        show(url_for(running[0], running[1], survey), not args.no_open)
         return 0
 
     token = secrets.token_urlsafe(32)
@@ -503,7 +610,7 @@ def main(argv=None):
         signal.signal(signal.SIGTERM, stop_on_signal)
         try:
             write_state({"port": port, "token": token, "pid": pid})
-            show(edit_url(port, token, survey), not args.no_open)
+            show(url_for(port, token, survey), not args.no_open)
             print("serve-survey: serving surveys on %s:%d. Press Ctrl-C to stop." % (HOST, port), file=sys.stderr, flush=True)
             server.serve_forever()
         except KeyboardInterrupt:
