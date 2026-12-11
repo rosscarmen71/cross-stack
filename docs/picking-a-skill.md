@@ -6,23 +6,22 @@ Most of the time you need two commands: `/cross-plan`, then `/cross-execute`. Th
 
 ![Which skill to type, depending on what you have](images/pick-a-skill.svg)
 
-## The skills you call yourself
+## The doors
 
-| Skill | Use it when | It gives you |
+| Door | Use it when | It gives you |
 |---|---|---|
 | `/cross-mode` | You want almost any job done, or a question answered, in your in-depth way | An answer, or the job done and proven as one PR you merge |
 | `/cross-map` | You have an idea with too much undecided for one chat | A map of decision tickets, settled one per chat, usually ending in approved plans, and one PR for each map with its decisions and new words |
 | `/cross-plan` | You want a change planned so that agents can build and verify it | An approved plan, one Sub-plan per Task, and demos |
-| `/cross-execute` | You have an approved plan | The work on one branch, verified, and one pull request |
-| `/cross-verification` | You want the Checks for a plan without running it, or first tests for a project, or better ones, as a PR | The Checks and a Coverage Map per Area of the project. `/cross-execute` normally runs this for you |
-| `/grill-what` | You have an idea and want it pinned down | A list of decisions and a "done when" list |
-| `/grill-how` | What you want is settled and the approach is not | A list of directions for building it |
-| `/cross-prototype` | It's easier to choose by trying it than by talking about it | Small versions that really run, then your pick and a note |
-| `/cross-design` | You have a system or architecture question | Designs to choose from, or help with one decision, ending on a design you agree on |
-| `/grill-non-negotiables` | You want to find the requirements you will not trade away | Each one made specific, with a way to verify it |
+| `/cross-execute` | You have an approved plan | The work, verified, as Task PRs and one Plan PR that only you merge |
+| `/cross-verification` | You want the Checks for a plan without running it, or first tests for a project, or better ones, as a PR | Checks with a Coverage Map per Area of the project. `/cross-execute` normally runs this for you |
 | `/cross-research` | You want something found out with sources, and aren't sure which kind of research | One report |
 | `/find-best-practice` | You want to know how a thing is usually done, and which way to follow | A report with the camps and a pick |
 | `/research-options` | You are choosing between ways to do one thing | The strongest ways and one pick |
+| `/cross-prototype` | It's easier to choose by trying it than by talking about it | Small versions that really run, then your pick and a note |
+| `/cross-design` | You have a system or architecture question | Designs to choose from, or help with one decision, ending on a design you agree on |
+| `/cross-critique` | You want everything wrong with some code or a skill found | One parent ticket, and one ticket for each proven problem |
+| `grilling`, `/grill-what`, `/grill-how`, `/grill-non-negotiables` | You want to be interviewed until an idea is pinned down. `/grill-what` pins down what you want, `/grill-how` how to build it once that is settled, and `/grill-non-negotiables` the requirements you will not trade away | A list of decisions, directions or must-haves, each one made specific |
 
 `/cross-execute` writes the Checks Task by Task, each Task's just before it, and its builders write Builder Tests of their own.
 
