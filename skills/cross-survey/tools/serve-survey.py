@@ -18,6 +18,11 @@ What it allows:
   - A save replaces only the `const SURVEY=...;` statement of the file and
     leaves every other byte. It writes a temporary file beside it and renames
     it over the old one, so a file is never half-written.
+  - Every answer about a survey carries its version (a hash of the file). A
+    save names the version it was made from, and is refused when the file has
+    changed since; the refusal carries the file's new content, so the tab can
+    put its own changes back on top and save again. Open tabs ask about once a
+    second whether the file changed (`/api/load`).
 
 The running server's port, token and process id are kept in a file only this
 user can read (see `state_file`), so a second run can find it.
@@ -25,6 +30,7 @@ Python 3 standard library only.
 """
 
 import argparse
+import hashlib
 import hmac
 import http.server
 import json
@@ -45,11 +51,14 @@ HOST = "127.0.0.1"
 DEFAULT_PORT = 8785
 PORT_TRIES = 20
 TOOL_NAME = "serve-survey"
-PROTOCOL = 1
+PROTOCOL = 2
 PROBE_PATH = "/__serve-survey__"
 EDIT_PATH = "/edit"
 MAX_BODY = 64 * 1024 * 1024
 SURVEY_START = re.compile(r"^const SURVEY\s*=", re.M)
+BLOCK_START = re.compile(r"/\*\s*=+\s*SURVEY CONTENT\b[^\n]*?\*/[^\n]*\n?")
+BLOCK_END = re.compile(r"/\*\s*=+\s*END OF SURVEY CONTENT\s*=+\s*\*/")
+SENT_LINE = re.compile(r"//\s*Sent:\s*(\d{4}-\d{2}-\d{2})\b")
 
 
 def state_file():
@@ -61,8 +70,8 @@ def state_file():
     return Path(base) / "cross-survey" / "server.json"
 
 
-def survey_path_problem(raw):
-    """Why `raw` may not be served or saved, or None when it may."""
+def path_shape_problem(raw):
+    """Why `raw` is not a path a survey may have, or None when it is. Does not look for the file."""
     if not isinstance(raw, str) or not raw:
         return "no survey path given"
     path = Path(raw)
@@ -71,9 +80,21 @@ def survey_path_problem(raw):
     for candidate in (path, Path(os.path.realpath(path))):
         if candidate.suffix.lower() != ".html" or candidate.parent.name != "survey":
             return "only .html files directly inside a survey/ folder can be edited: %s" % raw
-    if not path.is_file():
-        return "no such survey: %s" % raw
     return None
+
+
+def survey_path_problem(raw):
+    """Why `raw` may not be served or saved, or None when it may."""
+    problem = path_shape_problem(raw)
+    if problem is None and not Path(raw).is_file():
+        problem = "no such survey: %s" % raw
+    return problem
+
+
+def survey_name(raw):
+    """The survey's name as edit-survey takes it: its file name without `.html`."""
+    name = Path(str(raw or "")).name
+    return name[:-5] if name.lower().endswith(".html") else name
 
 
 def statement_end(text, start):
@@ -187,14 +208,67 @@ def write_atomically(path, data):
         raise
 
 
-def save_survey(path, survey):
-    """Replace the SURVEY statement of the survey file at `path`. Raises ValueError for a file it cannot change."""
+def version_of(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def as_text(data):
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        raise ValueError("the survey file is not UTF-8 text")
+
+
+def content_block(text):
+    """The script a tab runs to load the survey's content: the SURVEY CONTENT block, or else the SURVEY statement alone."""
+    start = BLOCK_START.search(text)
+    end = BLOCK_END.search(text, start.end()) if start else None
+    if start and end:
+        return text[start.end():end.start()]
+    found = list(SURVEY_START.finditer(text))
+    if len(found) == 1:
+        stop = statement_end(text, found[0].end())
+        if stop > 0:
+            return text[found[0].start():stop]
+    return None
+
+
+def sent_date(block):
+    """The date of the `// Sent: <YYYY-MM-DD>` line that opens the content block, or None."""
+    for line in (block or "").splitlines():
+        if line.strip():
+            found = SENT_LINE.match(line.strip())
+            return found.group(1) if found else None
+    return None
+
+
+def describe(data, with_block):
+    """What a tab is told about a survey file's bytes: its version and Sent date, and, if asked, its content."""
+    try:
+        text = as_text(data)
+    except ValueError:
+        text = ""
+    block = content_block(text)
+    answer = {"ok": True, "version": version_of(data), "sent": sent_date(block)}
+    if with_block:
+        answer["block"] = block
+    return answer
+
+
+def save_survey(path, survey, version=None):
+    """Replace the SURVEY statement of the survey file at `path`.
+
+    Returns the bytes written, or, when `version` is given and the file is no longer
+    that version, None and the file's bytes as they are. Raises ValueError for a
+    file it cannot change.
+    """
     with open(path, "rb") as handle:
-        try:
-            text = handle.read().decode("utf-8")
-        except UnicodeDecodeError:
-            raise ValueError("the survey file is not UTF-8 text")
-    write_atomically(path, replace_survey(text, survey).encode("utf-8"))
+        data = handle.read()
+    if version is not None and version != version_of(data):
+        return None, data
+    new = replace_survey(as_text(data), survey).encode("utf-8")
+    write_atomically(path, new)
+    return new, data
 
 
 def valid_survey(survey):
@@ -239,9 +313,9 @@ def make_handler(token, port_holder):
             if parts.path != EDIT_PATH:
                 return self.reply(404, {"error": "not found"})
             query = urllib.parse.parse_qs(parts.query)
-            if not self.token_ok(query.get("token", [""])[0]):
-                return self.send_text(403, "This link is from an older survey server. Open the survey again with the edit tool.\n")
             path = query.get("path", [""])[0]
+            if not self.token_ok(query.get("token", [""])[0]):
+                return self.send_text(403, "This link is from an older survey server. Run edit-survey %s to open it again.\n" % survey_name(path))
             problem = survey_path_problem(path)
             if problem:
                 return self.send_text(404, problem + "\n")
@@ -256,7 +330,7 @@ def make_handler(token, port_holder):
             if not self.host_ok() or not self.origin_ok():
                 return self.reply(403, {"error": "wrong host"})
             path = urllib.parse.urlsplit(self.path).path
-            if path not in ("/api/hello", "/api/save"):
+            if path not in ("/api/hello", "/api/load", "/api/save"):
                 return self.reply(404, {"error": "not found"})
             try:
                 length = int(self.headers.get("Content-Length", ""))
@@ -269,14 +343,25 @@ def make_handler(token, port_holder):
             except (UnicodeDecodeError, ValueError):
                 return self.reply(400, {"error": "not JSON"})
             if not isinstance(body, dict) or not self.token_ok(body.get("token")):
-                return self.reply(403, {"error": "this tab is from an older survey server. Open the survey again with the edit tool."})
-            problem = survey_path_problem(body.get("path"))
+                return self.reply(403, {"error": "this tab is from an older survey server. Run edit-survey %s to open it again." % survey_name(body.get("path") if isinstance(body, dict) else ""), "stale_token": True})
+            problem = path_shape_problem(body.get("path"))
             if problem:
                 return self.reply(400, {"error": problem})
-            if path == "/api/hello":
-                return self.reply(200, {"ok": True})
+            if not os.path.isfile(body["path"]):
+                return self.reply(404, {"error": "the survey's file is gone", "gone": True})
+            if path in ("/api/hello", "/api/load"):
+                try:
+                    with open(body["path"], "rb") as handle:
+                        data = handle.read()
+                except OSError:
+                    return self.reply(404, {"error": "the survey's file is gone", "gone": True})
+                known = body.get("version")
+                return self.reply(200, describe(data, path == "/api/hello" or known != version_of(data)))
             if not valid_survey(body.get("survey")):
                 return self.reply(400, {"error": "that is not a survey"})
+            version = body.get("version")
+            if version is not None and not isinstance(version, str):
+                return self.reply(400, {"error": "the version must be text"})
             key = os.path.realpath(body["path"])
             order = (str(body.get("session", "")), body.get("seq") if isinstance(body.get("seq"), int) else 0)
             with lock:
@@ -284,13 +369,19 @@ def make_handler(token, port_holder):
                 if previous and previous[0] == order[0] and previous[1] >= order[1]:
                     return self.reply(200, {"ok": True, "skipped": "older than the last save"})
                 try:
-                    save_survey(body["path"], body["survey"])
+                    written, now = save_survey(body["path"], body["survey"], version)
                 except ValueError as error:
                     return self.reply(409, {"error": str(error)})
+                except FileNotFoundError:
+                    return self.reply(404, {"error": "the survey's file is gone", "gone": True})
                 except OSError as error:
                     return self.reply(500, {"error": "cannot write the survey: %s" % error.strerror})
+                if written is None:
+                    answer = describe(now, True)
+                    answer.update(ok=False, stale=True, error="the survey's file changed since this tab loaded it")
+                    return self.reply(409, answer)
                 last_save[key] = order
-            self.reply(200, {"ok": True})
+            self.reply(200, {"ok": True, "version": version_of(written)})
 
         def reply(self, status, data):
             self.send(status, "application/json", json.dumps(data).encode("utf-8"))
