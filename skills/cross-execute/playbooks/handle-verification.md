@@ -21,7 +21,7 @@ Apply `principle-incremental-verification`.
    * the paths to the plan, the Sub-plans involved, the Coverage Map (in a one-set project, `coverage/`, which holds the Layer File and every Area's Coverage Map) and `plan/plan-<id>/verdicts/`;
    * the `final verification` items expected to be met by now, or the Tasks named in the entry;
    * inside a Task, the list of Actionable Items, each marked executed or not yet executed;
-   * whether this is a Task's own verification or the final verification, where nothing is excused;
+   * whether this is a Task's own verification or the final verification, where nothing is excused but old problems the plan doesn't need;
    * the judge requirements from the Run Settings.
 4. **The judge** works as its definition says: it picks the Baseline, runs the whole layer, compares, investigates every failure and returns a verdict. It never changes code or Checks.
 5. **Read only the verdict.** Then act on it, as `./handle-task.md` step 4.5 says inside a Task, or as below for a `verification` entry.
@@ -35,7 +35,8 @@ The judge replies with exactly this:
 - **Baseline:** <the verdict file used, or baseline.md>
 - **Checks:** <one line each: name · Baseline or Target · pass, fail or excused (`excused` only for a run-scoped guard of a finished plan, judge step 5)>
 - **Builder Tests:** <command> · <n> passed, <n> failed · <n> new, <n> fail without the work
-- **Failures:** <one block each: Check, or `beyond the Checks` · requirement · owning Task · `expected: unfinished work`, `problem`, `moved code` (with the old and new location), `flaky Check` (with what makes it unreliable), `fooled Check` (with the break it still passed), `cheat` or `fails at its job` (each with the command that shows it) · what the Check observed · the cause the judge found, with file and line>
+- **Failures:** <one block each: Check, or `beyond the Checks` · requirement · owning Task · `expected: unfinished work`, `problem`, `moved code` (with the old and new location), `flaky Check` (with what makes it unreliable), `fooled Check` (with the break it still passed), `cheat` or `fails at its job` (each with the command that shows it) · what the Check observed · the cause the judge found, with file and line · `old: no`, or `old: yes · proof: <command> → <output, at most 5 lines> · kind: <old bug | bad Check | can't run> · needed: <yes | no> · <why>`>
+- **Old problems:** <one per cause: kind · needed: yes|no · the Checks · the cause or the outside reason, or "none">
 - **Breaks:** <one line each: Non-negotiable · the break tried · its folder under `<evidence folder>/breaks/` · the Checks that failed on it, or "none">
 - **Checks that contradict the plan:** <each, with the plan text it contradicts, or "none">
 - **Beyond the Checks:** <one line each: what was tried · the command · what happened · "new" when no earlier verdict tried it, or "skipped: <reason>">
@@ -50,8 +51,10 @@ The judge replies with exactly this:
   - **Builder Tests:** <from the verdict's Builder Tests line, in plain words>
 - **Layer Snapshot:**
   <what `show-layer --snapshot --since <Baseline>` printed, word for word, or `none, the layer has no runner yet`>
-- **Result:** pass | pass with expected failures | problem
+- **Result:** pass | pass with expected failures | pass with old problems | problem
 ```
+
+`pass with old problems` means every failure left is an old problem the plan doesn't need (`agents/cross-judge-chef/AGENT.md`, `## Old problems`).
 
 A Builder Test that fails, is hollow or is weakened gets its own block in **Failures**: its file and test · `problem` · `builder test`, `hollow builder test` or `weakened builder test` · what the judge observed · the cause. In the middle of a Task, a failing Builder Test is `expected: unfinished work` only if an Actionable Item not yet executed is its cause. The result is `pass` only when every Target Check passes, every Baseline Check that passed still passes, and every Builder Test passes and is honest. Passing Builder Tests never make up for a failing Check.
 
@@ -67,7 +70,7 @@ The only such entry in the queue is the final verification: every other verifica
 
 1. **Run A Verification**, as above.
 2. **Save the verdict** as `plan/plan-<id>/verdicts/<entry id>.md`.
-3. **Pass:** mark the entry `done`. With Checks under `Needs your eye`, the final verification is `done` only when each has a yes in `plan/plan-<id>/verdicts/needs-human.md`, for a commit with no later change to the Task's files. Otherwise mark the entry `needs-human`, with the pictures and the demos in its record, and everything else carries on. Write each answer the user gives into that file, with the commit they looked at.
+3. **Pass**, or **pass with old problems**: mark the entry `done`, and give the old problems to `./old-problems.md`. (`principle-never-block-on-the-human`) With Checks under `Needs your eye`, the final verification is `done` only when each has a yes in `plan/plan-<id>/verdicts/needs-human.md`, for a commit with no later change to the Task's files. Otherwise mark the entry `needs-human`, with the pictures and the demos in its record, and everything else carries on. Write each answer the user gives into that file, with the commit they looked at.
    A skill under `Needs your eye` is settled the same way, through its Results Page (`SKILL.md` step 4). Its yes is written with the commit and the fingerprints of its 3 Saved Results, and a result whose fingerprint changes after a yes needs a new one.
 3a. **A test team.** For the final verification only, after it passed: a test team (`swarm`) is good when the plan has several Tasks and a team would test it better than one checker. Judge it. If you start one, start one fresh `cross-judge-chef` per thing the user approved that is worth trying as a person would (a demo, or a group of `final verification` items), and one more that checks that what worked before still works, each briefed "as a tester", with the Plan Branch tip and the paths. Save their report as `plan/plan-<id>/verdicts/<entry id>-team.md`. A tester that proves a problem makes it a `problem`: run step 6. Otherwise mark the entry `done`. Either way, keep one line for the Plan PR: `A team of <n> testers tried <what>, because <why>.` or `No test team: <why>.` (`principle-maker-never-has-the-last-word`, `principle-use-helpers-on-purpose`)
 4. **A Check contradicts the plan:** when the verdict says it is an `existing` or `guard` Check that the plan's What Changes From Before does not list, treat it as a `problem` (step 6): the fix sub-agent first looks for a way that keeps both. Only with proof that there is none, mark the entry `needs-human` of kind `older behavior` and write its record (`SKILL.md` step 3.2). Otherwise mark the entry `needs-human` and write its record. (`principle-shaping-or-settled-work`)

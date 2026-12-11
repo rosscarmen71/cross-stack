@@ -45,7 +45,7 @@ One per Task, from `cross/plan-<id>-task-<n>` into the Plan Branch. These `##` p
 
 | Part | What it holds |
 |---|---|
-| `## Bad news` | Only if there is any, such as "hard to undo" or "slower than before". Each line of the last verdict's `Suspicions`, as `Not proven: <the line, word for word>`, one bullet each, never a ticket (`principle-maker-never-has-the-last-word`). Always first |
+| `## Bad news` | Only if there is any, such as "hard to undo" or "slower than before". Each line of the last verdict's `Suspicions`, as `Not proven: <the line, word for word>`, one bullet each, never a ticket (`principle-maker-never-has-the-last-word`). When the last verdict was `pass with old problems`, one `Not checked: <what it checks, in plain words> · <why> · <the ticket link, or what you could do>` line per old problem, after any `Major change made without you:` line (`../playbooks/old-problems.md`, "Finishing"). Always first |
 | `## Why` | One line: what the user wanted, from the Sub-plan's `Why` |
 | `## What you'll see` | Before and after |
 | `## What changed` | A picture of the change itself, such as the steps with the new one marked |
@@ -159,7 +159,7 @@ One last PR, from the Plan Branch `cross/plan-<id>` into the branch the run star
 
 | Part | What it holds |
 |---|---|
-| `## Bad news` | Only if there is any. Also every `Not proven` line of the run, each with its Task PR link, or "final check" (`principle-maker-never-has-the-last-word`). Always first |
+| `## Bad news` | Only if there is any. First, one `Not checked: <what it checks, in plain words> · <why> · <the ticket link, or what you could do>` line per old problem the plan doesn't need that is still open, in the order of `old-problems.md` (`../playbooks/old-problems.md`, "Finishing"). Also every `Not proven` line of the run, each with its Task PR link, or "final check" (`principle-maker-never-has-the-last-word`). Always first |
 | `## Why` | The plan's goal in one line |
 | `## The tour` | One picture per Task, each with its Task PR link and one line of what it gave |
 | `## Try all of it` | The exact steps to see the whole plan working |
@@ -211,10 +211,11 @@ Reminders before an event.
 Repeats are daily, weekly or monthly only, because the demo shows those three.
 ````
 
-When 7.2's last verdict and the final verification each left one `Suspicions` line, the Plan PR's part is:
+When 7.2's last verdict and the final verification each left one `Suspicions` line, and a test of profile photos was already broken before the plan, which doesn't use photos, the Plan PR's part is:
 
 ```md
 ## Bad news
+- Not checked: a profile photo uploads, and shows in the header · already broken, and this plan doesn't use photos · <ticket link>
 - Not proven: an event saved during the switch to summer time may show an hour early, which no run could trigger. ([7.2](https://github.com/<owner>/<repo>/pull/12))
 - Not proven: a repeat set to end on 31 February is saved without a warning, which no run could reach. (final check)
 ```
