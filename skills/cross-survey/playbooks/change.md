@@ -26,6 +26,6 @@ Claude: login is saved (sent 11 Dec). Overwrite it, or save the change as a new 
 You:    new copy
 Claude: Saved as a new copy, login-2, and open in the editor.
         Changed: Q3 cut from 80 to 35 words.
-        Deleted: Q5 "Remember me on this device".
+        Deleted: Q5 "Codes sent by text message".
         Nothing else changed.
 ```
