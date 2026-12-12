@@ -1,6 +1,6 @@
 # Sub-plan: Extra work only on green rounds
 
-**plan-id:** 55  ·  **task-id:** 55.1  ·  **Date:** 2026-12-12  ·  **Status:** approved
+**plan-id:** 55  ·  **task-id:** 55.1  ·  **Date:** 2026-12-12  ·  **Status:** in progress
 
 
 **depends-on:** none

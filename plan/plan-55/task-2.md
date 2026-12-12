@@ -1,6 +1,6 @@
 # Sub-plan: Every verdict saved
 
-**plan-id:** 55  ·  **task-id:** 55.2  ·  **Date:** 2026-12-12  ·  **Status:** approved
+**plan-id:** 55  ·  **task-id:** 55.2  ·  **Date:** 2026-12-12  ·  **Status:** in progress
 
 
 **depends-on:** 55.1

@@ -1,0 +1,2 @@
+- 2026-12-12 · T4 · a test's table parser skipped the first data row · builder-tests/test_judge_counts.py · fixed before the first commit
+- 2026-12-12 · T4 · a later edit that carried an existing answer along made the answer look late · tools/judge-counts · fixed before the first commit

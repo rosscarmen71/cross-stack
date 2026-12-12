@@ -1,6 +1,6 @@
 # Sub-plan: The "after" replay, counted
 
-**plan-id:** 55  ·  **task-id:** 55.4  ·  **Date:** 2026-12-12  ·  **Status:** approved
+**plan-id:** 55  ·  **task-id:** 55.4  ·  **Date:** 2026-12-12  ·  **Status:** in progress
 
 
 **depends-on:** 55.3
