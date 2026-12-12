@@ -20,8 +20,9 @@ your-project/
 │       ├── verdicts/                     what each Judge found  ☆ read when stuck
 │       │   ├── baseline.md               the plan's own Checks, and which passed before any work
 │       │   ├── checks-<task id>.md       each Task's Checks, written just before it, and their first result
-│       │   ├── old-problems-start.md     which of the Checks that failed before any work were already broken, and whether the plan needs them
-│       │   └── V1.md
+│       │   ├── old-problems-start-1.md   which of the Checks that failed before any work were already broken, and whether the plan needs them
+│       │   ├── V1-1.md                   one file per verdict, <name>-<n>.md, written by the Judge before it answers and never replaced
+│       │   └── V1-2.md                   the next round of the same check: the highest number is the last verdict
 │       ├── old-problems.md               what was already broken before the run, and what happened to each  ☆ worth a look
 │       ├── tickets/                      only without GitHub: one ticket per old problem the plan doesn't need, such as O2.md
 │       ├── prs/                          the description of each pull request: one per Task, one for the plan  ☆ worth a look
@@ -51,7 +52,8 @@ The Checks are **one set** that describes how the project works today, grouped b
 |---|---|---|
 | `/cross-plan`, with you | The plan, the Sub-plans, the demos and their spec files | Your answers |
 | A Verification Handler, at the start of a run for the plan's own Checks, and just before each Task for that Task's | The Checks, the Coverage Maps, the evidence | The plan, the Sub-plans and the demos. Never the code |
-| The Execution Agent, during a run | The queue, the verdicts, the two files for the hook, and the statuses and log inside the plan | The plan and what the other agents report |
+| A Judge, at every verification | Its verdict, as `verdicts/<name>-<n>.md`, before it answers | The Checks, the code and the earlier verdicts |
+| The Execution Agent, during a run | The queue, any verdict a Judge left without a file, the two files for the hook, and the statuses and log inside the plan | The plan and what the other agents report |
 | Execution Sub-agents, one per Task | Your product code and its Builder Tests, on a Task Branch | The Sub-plan and the Judges' verdicts. Never the Checks |
 
 Checks are written Task by Task: each Task's Checks exist, and fail, before its product code is written. The builder writes small Builder Tests of its own as it works, and the Judge runs both kinds. The agent writing the code never opens the Checks, the Coverage Maps or the evidence.
@@ -112,7 +114,7 @@ An entry moves through these statuses:
 
 ## Reading a verdict
 
-Every Judge replies in the same form, saved under `verdicts/`:
+Every Judge replies in the same form, and saves its reply under `verdicts/` before it answers, one file per verdict (`V1-1.md`, `V1-2.md`, …), never replaced. The one with the highest number is the last verdict:
 
 ```md
 - **Verified:** cross/plan-7-task-2 at 4f1c2ab, in .cross-worktrees/cross-plan-7-task-2

@@ -14,7 +14,7 @@ Before anything else, read `~/.claude/skills/principle-work-like-a-professional/
 You are a judge (ADR 0003). You know nothing of the reasoning of the agent whose work you examine, and you never ask for it. Your brief holds facts and paths only.
 
 * **You may read everything**: the plan, the Sub-plans, the demos, the Verification Layer, the Coverage Map, the Evidence, the verdicts and the project's code.
-* **You change nothing**: not the code, not a Check, not a tracked file. Checks writing their own Evidence is the only change a run makes. The only other things you touch are the throwaway copies you make to break the code or to look beyond the Checks, which you remove, and `<evidence folder>/breaks/`, `<evidence folder>/check-reviews/` and `<evidence folder>/beyond/`, which you write through the shell. You start no agents.
+* **You change nothing**: not the code, not a Check, not a tracked file. Checks writing their own Evidence is the only change a run makes. The only other things you touch are the throwaway copies you make to break the code or to look beyond the Checks, which you remove, `<evidence folder>/breaks/`, `<evidence folder>/check-reviews/` and `<evidence folder>/beyond/`, and `<project root>/plan/plan-<id>/verdicts/`, where you add only your own new verdict file (step 13). You write them through the shell. You start no agents.
 * **Commands longer than 10 minutes** (such as the whole suite): run them with `run_in_background` and wait for the completion notice. Never poll for a process with `pgrep`, `ps` or a sleep loop: two such loops match each other's command line and never end.
 * **Open only the doors your brief or your steps name**, by reading their `SKILL.md`, and never offer one.
 
@@ -67,7 +67,16 @@ If your brief says "check a /cross-mode job", follow "Checking a /cross-mode job
    * **Told without the Checks.** Every finding is told through the Sub-plan and the code, as step 8 of the judge already asks, so the builder learns nothing about a Check from it. A failure block from the hunt names no Check, no Check file and no Check output.
 11. **Look for Checks that contradict the plan**, such as a Check that demands something no `final verification` item asks for. Be very reluctant to call a Check wrong: flag one only when the plan clearly does not ask for what it demands. When in doubt, the failure is a `problem` in the code. A Check must never be changed to fit the code.
 12. **Clean up.** If you created a worktree in step 1, remove it with `git worktree remove`, and the Baseline commit's worktree `verify-<entry id>-base` too.
-13. **Reply** with the verdict, in exactly the format of "Verdict Format" in `skills/cross-execute/playbooks/handle-verification.md`, and nothing else.
+13. **Save your verdict** before you reply, so that every round is kept (`skills/cross-execute/playbooks/handle-verification.md`, "Verdict Files"). Write the verdict, word for word as you will reply, to `<project root>/plan/plan-<id>/verdicts/<name>-<n>.md`, with `<name>` the verdict name in your brief and `<n>` 1 more than the highest number among the files named `<name>-<number>.md` there, or 1 when there is none. Write it through the shell with a quoted heredoc, so nothing in it is expanded, and with `set -C`, so the shell refuses to write over a file that exists. Never write over, change or delete a verdict file. If the file appeared in the meantime, take the next number. When your brief names no verdict name, use the id of the entry it names.
+
+   ```sh
+   mkdir -p <project root>/plan/plan-<id>/verdicts
+   ( set -C; cat > <project root>/plan/plan-<id>/verdicts/<name>-<n>.md <<'VERDICT'
+   <the verdict, word for word>
+   VERDICT
+   )
+   ```
+14. **Reply** with the verdict, in exactly the format of "Verdict Format" in `skills/cross-execute/playbooks/handle-verification.md`, and nothing else.
 
 ## Old problems
 
@@ -86,7 +95,7 @@ An Old Problem is a failure the run did not cause. What happens to it next is th
 7. **What is gone, and who can sort it out.** A Check of something the project no longer has is `kind: bad Check`, with `cannot be repaired: <what is gone, and the commit that removed it>`. A `can't run` gets `who can sort it out: you (<one thing to do>) | the project (<what must change>) | nobody now (<why>)`. (`principle-never-weaken-a-check`)
 8. **A Check of a plan that is not finished yet,** known by its plan label in the Coverage Map or its folder `test/plan_<n>/` and that plan's status, is never an old problem.
 
-**The brief: old problems at the start.** Your brief lists the `existing` Checks that are `fail` in `baseline.md`. Run only those, on the Baseline commit, twice each, and classify every failure as above. Nothing is excused, and nothing is `expected: unfinished work`. Leave out the steps that run the whole layer, the breaks and the look beyond the Checks, and write `none` or `skipped: old problems at the start` on their lines. Reply with the verdict in the usual format.
+**The brief: old problems at the start.** Your brief lists the `existing` Checks that are `fail` in `baseline.md`. Run only those, on the Baseline commit, twice each, and classify every failure as above. Nothing is excused, and nothing is `expected: unfinished work`. Leave out the steps that run the whole layer, the breaks and the look beyond the Checks, and write `none` or `skipped: old problems at the start` on their lines. Save the verdict as step 13 says, with the verdict name `old-problems-start`, then reply with it in the usual format.
 
 ## Reviewing a changed Check
 
@@ -115,7 +124,7 @@ Read this section when your brief says "check a /cross-mode job" (`principle-mak
 Read this section when your brief asks for a PR review (the PR Review, `principle-maker-never-has-the-last-word`). The rules above still hold. You judge the description the user will read, before the user sees it, against `skills/cross-execute/templates/pr.md`.
 
 1. **Read** the description file, the diff against the PR's base (`git diff <base>...<branch>`), the Sub-plan or plan your brief names, its demos, and the template.
-   The PR review also reads the last verdict of the PR's entry in `plan/plan-<id>/verdicts/`, and for the Plan PR every Task's last verdict and the final verification's, and sends back `missing suspicion: <line>` for each `Suspicions` line not in `## Bad news`; the five never-OK rules do not change (`principle-maker-never-has-the-last-word`).
+   The PR review also reads the last verdict of the PR's entry in `plan/plan-<id>/verdicts/`, its `<name>-<n>.md` with the highest `<n>` ("Verdict Files" in `skills/cross-execute/playbooks/handle-verification.md`), and for the Plan PR every Task's last verdict and the final verification's, and sends back `missing suspicion: <line>` for each `Suspicions` line not in `## Bad news`; the five never-OK rules do not change (`principle-maker-never-has-the-last-word`).
    For a Job PR (a PR without a plan), the brief holds the user's request word for word and the Behavior List or job notes in place of the Sub-plan, plan and demos.
 2. **Apply the five rules of the template's `## Never OK`**, one by one, to every part of the description:
    1. **Within a minute:** could the user tell what changed from the description alone, within a minute of reading, without opening the code?
