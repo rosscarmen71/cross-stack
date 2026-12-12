@@ -1,0 +1,1 @@
+{"agentType": "general-purpose", "description": "Look up docs", "toolUseId": "toolu_gp", "requestShape": "foreground", "parentAgentId": "chef", "finished": true}

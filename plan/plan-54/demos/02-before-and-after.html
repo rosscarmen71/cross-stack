@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 02 · Before and after on plan 6</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#f6f8fa; --before:#8c96a6; --after:#2da44e; --warnbg:#fff8c5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1000px; margin:0 auto; padding:22px 22px 70px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 14px; }
+  .tabs { display:flex; gap:6px; margin:0 0 14px; flex-wrap:wrap; }
+  .tabs button { border:1px solid var(--line); background:#fff; border-radius:20px; padding:5px 12px; cursor:pointer; font:inherit; }
+  .tabs button.on { background:var(--ink); color:#fff; }
+  .gh { background:#fff; border:1px solid var(--line); border-radius:6px; padding:16px 22px; }
+  .path { font-family:ui-monospace, Menlo, monospace; font-size:12px; color:var(--muted); border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:12px; }
+  h2 { font-size:20px; border-bottom:1px solid var(--line); padding-bottom:4px; margin:4px 0 10px; }
+  h3 { font-size:16px; margin:18px 0 8px; }
+  table { border-collapse:collapse; margin:6px 0 10px; font-size:13px; }
+  th, td { border:1px solid var(--line); padding:4px 10px; text-align:left; }
+  th { background:var(--bg); }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .chart { margin:10px 0 4px; }
+  .row { display:flex; align-items:center; gap:10px; margin:6px 0; }
+  .lab { width:190px; font-size:13px; }
+  .track { position:relative; height:22px; flex:1; background:#f0f2f5; border-radius:4px; }
+  .range { position:absolute; top:5px; height:12px; background:#c8ced8; border-radius:3px; }
+  .dot { position:absolute; top:3px; width:16px; height:16px; border-radius:50%; margin-left:-8px; border:2px solid #fff; }
+  .val { width:150px; font-size:13px; font-variant-numeric:tabular-nums; }
+  .note { background:var(--warnbg); border:1px solid #d4a72c66; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .ok { background:#dafbe1; border:1px solid #2da44e66; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Demo 02: the "before" every later plan compares with</h1>
+  <p class="sub">Plan 54 replays Evonics_Gym plan 6 three times with today's skills. Later plans replay it again and add their "after". Numbers are made up.</p>
+  <div class="tabs" id="tabs">
+    <button data-s="now" class="on">When plan 54 is done</button>
+    <button data-s="after" >After plan 3 (judges' order) is built</button>
+    <button data-s="luck">A result that could be luck</button>
+  </div>
+  <div class="gh" id="out"></div>
+</main>
+<script>
+const BEFORE = [ {run:"Before, run 1", d:"2026-12-18", cost:96.4, ver:62.1, lmin:71}, {run:"Before, run 2", d:"2026-12-18", cost:104.2, ver:68.0, lmin:78}, {run:"Before, run 3", d:"2026-12-19", cost:88.9, ver:57.3, lmin:66} ];
+const AFTER = { good: {run:"After plan 3", d:"2027-01-06", cost:71.5, ver:38.2, lmin:52}, luck: {run:"After plan 3", d:"2027-01-06", cost:91.0, ver:56.0, lmin:68} };
+const fmt = x => "$" + x.toFixed(2);
+function stats(k) { const v = BEFORE.map(b=>b[k]); return {min:Math.min(...v), max:Math.max(...v), mid:v.reduce((a,b)=>a+b)/v.length}; }
+function bar(label, k, max, after, unit) {
+  const s = stats(k), p = x => (x/max*100).toFixed(1)+"%";
+  const f = unit==="$" ? fmt : x => x.toFixed(0)+" min";
+  let h = `<div class="row"><div class="lab">${label}, before</div><div class="track"><div class="range" style="left:${p(s.min)};width:calc(${p(s.max)} - ${p(s.min)})"></div><div class="dot" style="left:${p(s.mid)};background:var(--before)"></div></div><div class="val">${f(s.mid)} (${f(s.min)}–${f(s.max)})</div></div>`;
+  if (after) h += `<div class="row"><div class="lab">${label}, after</div><div class="track"><div class="dot" style="left:${p(after[k])};background:var(--after)"></div></div><div class="val">${f(after[k])} (${Math.round((1-after[k]/s.mid)*100)}% less)</div></div>`;
+  return h;
+}
+function draw(s) {
+  const after = s==="now" ? null : AFTER[s==="after"?"good":"luck"];
+  const runs = BEFORE.concat(after?[after]:[]);
+  let verdict = "";
+  if (after) {
+    const sv = stats("ver");
+    verdict = after.ver < sv.min
+      ? `<div class="ok"><b>Plan 3 saved money:</b> verification cost ${fmt(after.ver)} is below every "before" run (${fmt(sv.min)}–${fmt(sv.max)}). Target for the map: ${fmt(sv.mid/2)} or less.</div>`
+      : `<div class="note"><b>Could be luck:</b> verification cost ${fmt(after.ver)} is inside the range a plain re-run already gives (${fmt(sv.min)}–${fmt(sv.max)}). Not shown as a saving.</div>`;
+  }
+  document.getElementById("out").innerHTML = `<div class="path">benchmark/plan-6-evonics.md (cross-stack)</div>
+  <h2>Benchmark: Evonics_Gym plan 6, replayed</h2>
+  <p class="muted">Plan 6, "Test that revert forgets later saves…", replayed from the commit before it was built, in a throwaway copy. Your real Evonics_Gym folder, its branches and its PRs are never touched. Each replay does every step a real run does, PR reviews included.</p>
+  ${verdict}
+  <h3>Map target: verification cost and test minutes each halved</h3>
+  <div class="chart">${bar("Verification $","ver",80,after,"$")}${bar("Test-run minutes","lmin",90,after,"min")}${bar("Whole run $","cost",120,after,"$")}</div>
+  <h3>Every replay</h3>
+  <table><tr><th>Replay</th><th>Date</th><th>Skills</th><th class="n">Whole run</th><th class="n">Verification</th><th class="n">Test-run minutes</th><th>Full table</th></tr>
+  ${runs.map((r,i)=>`<tr><td>${r.run}</td><td>${r.d}</td><td>${i<3?"cross-stack at plan 54":"cross-stack at plan 3"}</td><td class="n">${fmt(r.cost)}</td><td class="n">${fmt(r.ver)}</td><td class="n">${r.lmin}</td><td><a href="#">cost.md</a></td></tr>`).join("")}</table>
+  ${s==="now"?'<p class="muted">A plain re-run with the same skills swings by '+fmt(stats("cost").max-stats("cost").min)+' on the whole run. A later saving counts only if it falls outside this range.</p>':""}`;
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b)); draw(b.dataset.s); });
+draw("now");
+</script>
+</body>
+</html>

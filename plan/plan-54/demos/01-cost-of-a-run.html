@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 01 · Cost of a run</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#f6f8fa; --ver:#c0504d; --bld:#4f81bd; --run:#8c96a6; --warn:#9a6700; --warnbg:#fff8c5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1100px; margin:0 auto; padding:22px 22px 70px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 14px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 14px; }
+  .tabs button { border:1px solid var(--line); background:#fff; border-radius:20px; padding:5px 12px; cursor:pointer; font:inherit; }
+  .tabs button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .views { display:flex; gap:6px; margin:0 0 10px; }
+  .views button { border:none; background:none; padding:6px 10px; border-bottom:2px solid transparent; cursor:pointer; font:inherit; color:var(--muted); }
+  .views button.on { border-color:#fd8c73; color:var(--ink); font-weight:600; }
+  .gh { background:#fff; border:1px solid var(--line); border-radius:6px; padding:16px 22px; }
+  .gh .path { font-family:ui-monospace, Menlo, monospace; font-size:12px; color:var(--muted); border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:12px; }
+  .gh h2 { font-size:20px; border-bottom:1px solid var(--line); padding-bottom:4px; margin:4px 0 10px; }
+  .gh h3 { font-size:16px; margin:18px 0 8px; }
+  table { border-collapse:collapse; margin:6px 0 10px; font-size:13px; }
+  th, td { border:1px solid var(--line); padding:4px 9px; text-align:left; vertical-align:top; }
+  th { background:var(--bg); }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.sum td { font-weight:700; background:#f6f8fa; }
+  .bar { display:inline-block; height:11px; border-radius:2px; vertical-align:middle; margin-right:6px; }
+  .g-ver { color:var(--ver); font-weight:600; } .g-bld { color:var(--bld); font-weight:600; } .g-run { color:#57606a; font-weight:600; }
+  .note { background:var(--warnbg); border:1px solid #d4a72c66; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .pill { font-size:11px; border-radius:10px; padding:0 7px; border:1px solid var(--line); background:#fff; }
+  .pill.live { border-color:#bf8700; color:#9a6700; }
+  .muted { color:var(--muted); }
+  .hide { display:none; }
+  .legend { font-size:12px; color:var(--muted); margin-top:16px; border-top:1px dashed var(--line); padding-top:10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Demo 01: what you read after a run</h1>
+  <p class="sub">Plan 54, "The meter". Pick a case, then switch between the final PR and the full table saved with the plan. All numbers are made up, in the size of Evonics_Gym plan 6.</p>
+
+  <div class="tabs" id="cases">
+    <button data-case="normal" class="on">A normal run</button>
+    <button data-case="twochats">Carried on in a 2nd chat</button>
+    <button data-case="live">An agent still running</button>
+    <button data-case="price">A model with no known price</button>
+    <button data-case="nothing">A run that built nothing</button>
+    <button data-case="broke">The meter broke</button>
+    <button data-case="past">A past run, measured afterwards</button>
+  </div>
+  <div class="views" id="views">
+    <button data-view="pr" class="on">Final PR: "Cost of this run"</button>
+    <button data-view="full">plan/plan-55/cost.md (full table)</button>
+  </div>
+  <div class="gh" id="out"></div>
+
+  <p class="legend">Groups: <span class="g-ver">verification</span> = judges, Check writers and reviewers, the Verification Handler, PR review · <span class="g-bld">building</span> = agents that change code · <span class="g-run">running the run</span> = the Execution Agent, moves, git steps. <b>Working</b> = minutes the agent was answering. <b>Waiting</b> = minutes between its answers. <b>Re-loaded</b> = what it cost to load again what it forgot after a wait of more than 5 minutes.</p>
+</main>
+<script>
+const AG = [
+  // agent, group, task, model, inTok(k), cacheW(k), cacheR(k), out(k), $, work, wait, reload$
+  ["Execution Agent","run","—","Opus 5.5",1,2410,21800,210,30.40,58,312,11.20],
+  ["Verification Handler: write Checks","ver","—","Opus 5.5",0,1320,9800,140,12.90,31,40,3.10],
+  ["Check reviewer, round 1","ver","—","Opus 5.5",0,610,4100,52,5.70,14,0,0],
+  ["Builder: Task 55.1","bld","55.1","Opus 5.5",0,420,3900,61,4.30,22,5,0.40],
+  ["Judge: Task 55.1, first run","ver","55.1","Opus 5.5",0,700,6200,48,6.20,12,47,2.60],
+  ["Judge: Task 55.1, fix round 1","ver","55.1","Opus 5.5",0,640,5300,40,5.40,10,38,2.20],
+  ["Builder: Task 55.2","bld","55.2","Opus 5.5",0,380,3100,55,3.60,19,2,0.10],
+  ["Judge: Task 55.2, first run","ver","55.2","Opus 5.5",0,590,4900,37,4.80,11,22,1.40],
+  ["PR review: Task PRs","ver","—","Opus 5.5",0,310,2200,22,2.40,6,0,0],
+  ["Final verification judge","ver","—","Opus 5.5",0,520,4400,35,4.10,9,0,0],
+  ["Git steps: merge Tasks","run","—","Opus 5.5",0,150,900,9,1.20,4,0,0],
+];
+const LAYER = [
+  [1,"Verification Handler, red first","all 48",3.3],
+  [2,"Verification Handler, red first again","all 48",3.1],
+  [3,"Judge, Task 55.1","all 48",3.2],
+  [4,"Judge, Task 55.1, fix round 1","all 48",3.1],
+  [5,"Judge, Task 55.2","all 48",3.0],
+  [6,"Final verification","all 48",3.4],
+];
+const G = {ver:"verification", bld:"building", run:"running the run"};
+const GC = {ver:"g-ver", bld:"g-bld", run:"g-run"};
+const fmt = x => "$" + x.toFixed(2);
+
+function rows(c) {
+  let a = AG.map(r => r.slice());
+  if (c === "nothing") a = [["Execution Agent","run","—","Opus 5.5",0,520,5260,27,4.60,9,244,1.90]];
+  if (c === "live") a[a.length-1] = ["Final verification judge","ver","—","Opus 5.5",0,260,1900,14,1.80,4,0,0,"live"];
+  if (c === "price") a.splice(3,0,["Web lookup helper","run","—","Haiku 5.5",0,40,120,3,null,1,0,0]);
+  if (c === "twochats") a.splice(1,0,["Execution Agent (2nd chat, carried on)","run","—","Opus 5.5",0,610,4300,40,6.10,12,30,1.10]);
+  return a;
+}
+function totals(a) {
+  const t = {ver:0,bld:0,run:0,all:0,work:0,wait:0,reload:0,missing:0};
+  a.forEach(r => { if (r[8]==null) { t.missing++; return; } t[r[1]] += r[8]; t.all += r[8]; t.reload += r[11]; });
+  a.forEach(r => { t.work += r[9]; t.wait += r[10]; });
+  return t;
+}
+function layer(c) { return c === "nothing" ? [] : LAYER; }
+
+function prView(c) {
+  if (c === "broke") return `<div class="path">Plan PR #87 · description</div><h2>Cost of this run</h2>
+    <div class="note"><b>Cost: not measured,</b> because the saved chat logs for this run could not be read (folder <code>~/.claude/projects/-Users-carmenross-Evonics-Gym</code> not found). The run itself finished normally. Ask to measure it again once the logs are back.</div>`;
+  const a = rows(c), t = totals(a), L = layer(c);
+  const lmin = L.reduce((s,x)=>s+x[3],0);
+  const max = Math.max(t.ver,t.bld,t.run);
+  const bar = (v,cls) => `<span class="bar" style="width:${Math.max(3,v/max*220)}px;background:var(--${cls})"></span>`;
+  const top = Object.values(a.reduce((m,r)=>{ const k=r[0].replace(/,.*| \(.*|: Task.*/,""); m[k]=m[k]||[k,0,0]; m[k][1]+=r[8]||0; m[k][2]++; return m; },{})).sort((x,y)=>y[1]-x[1]).slice(0,5);
+  let extra = "";
+  if (c==="live") extra = `<div class="note">1 agent was <b>still running</b> when this was written: the final verification judge. Its line counts what it had used so far.</div>`;
+  if (c==="price") extra = `<div class="note">1 agent ran on <b>Haiku 5.5, whose price is unknown</b>. Its tokens are in the full table. The total below leaves it out.</div>`;
+  if (c==="twochats") extra = `<div class="note">This run was carried on in a <b>second chat</b>. Both chats are added up here.</div>`;
+  if (c==="nothing") extra = `<div class="note">This run <b>built nothing</b>: it was queued at a clash with plan 7. It still cost what is shown.</div>`;
+  const ttl = c==="past" ? "Cost of plan 6 (measured afterwards from saved logs)" : "Cost of this run";
+  return `<div class="path">${c==="past" ? "plan/plan-6/cost.md · top section" : "Plan PR #87 · description, last section"}</div>
+  <h2>${ttl}</h2>${extra}
+  <p><b>Total ${fmt(t.all)}${t.missing? " + 1 agent not priced":""}</b> · ${a.length} agents · ${L.length} test runs, ${lmin.toFixed(1)} min</p>
+  <table>
+   <tr><th>Group</th><th class="n">$</th><th class="n">Share</th><th></th></tr>
+   <tr><td class="g-ver">verification</td><td class="n">${fmt(t.ver)}</td><td class="n">${t.all?Math.round(t.ver/t.all*100):0}%</td><td>${bar(t.ver,"ver")}</td></tr>
+   <tr><td class="g-bld">building</td><td class="n">${fmt(t.bld)}</td><td class="n">${t.all?Math.round(t.bld/t.all*100):0}%</td><td>${bar(t.bld,"bld")}</td></tr>
+   <tr><td class="g-run">running the run</td><td class="n">${fmt(t.run)}</td><td class="n">${t.all?Math.round(t.run/t.all*100):0}%</td><td>${bar(t.run,"run")}</td></tr>
+  </table>
+  <p>Re-loaded after waits: <b>${fmt(t.reload)}</b> (${t.all?Math.round(t.reload/t.all*100):0}% of the total).</p>
+  <h3>Costliest 5 kinds of agent</h3>
+  <table><tr><th>Kind</th><th class="n">Agents</th><th class="n">$</th></tr>
+   ${top.map(x=>`<tr><td>${x[0]}</td><td class="n">${x[2]}</td><td class="n">${fmt(x[1])}</td></tr>`).join("")}</table>
+  <p class="muted">Full table: <a href="#" onclick="setView('full');return false">${c==="past"?"plan/plan-6/cost.md":"plan/plan-55/cost.md"}</a></p>`;
+}
+
+function fullView(c) {
+  if (c === "broke") return `<div class="path">plan/plan-55/cost.md</div><h2>Cost of plan 55</h2><div class="note"><b>Not measured,</b> because the saved chat logs for this run could not be read (folder not found). No number is shown rather than a wrong one.</div>`;
+  const a = rows(c), t = totals(a), L = layer(c);
+  const fileP = c==="past" ? "plan/plan-6/cost.md" : "plan/plan-55/cost.md";
+  return `<div class="path">${fileP}</div>
+  <h2>Cost of plan ${c==="past"?"6":"55"}</h2>
+  <p class="muted">Measured ${c==="past"?"on 2026-12-20, afterwards, from saved logs":"at the end of the run"} · prices: Claude Code's own · total within 1% of Claude Code's own total</p>
+  <h3>Every agent</h3>
+  <table>
+   <tr><th>Agent</th><th>Group</th><th>Task</th><th>Model</th><th class="n">New in (k)</th><th class="n">Written to cache (k)</th><th class="n">Read from cache (k)</th><th class="n">Out (k)</th><th class="n">$</th><th class="n">Working</th><th class="n">Waiting</th><th class="n">Re-loaded</th></tr>
+   ${a.map(r=>`<tr><td>${r[0]}${r[12]==="live"?' <span class="pill live">still running</span>':""}</td><td class="${GC[r[1]]}">${G[r[1]]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="n">${r[4]}</td><td class="n">${r[5]}</td><td class="n">${r[6]}</td><td class="n">${r[7]}</td><td class="n">${r[8]==null?'<span class="pill">price unknown</span>':fmt(r[8])}</td><td class="n">${r[9]} min</td><td class="n">${r[10]} min</td><td class="n">${fmt(r[11])}</td></tr>`).join("")}
+   <tr class="sum"><td colspan="8">Total${t.missing?" (1 agent not priced)":""}</td><td class="n">${fmt(t.all)}</td><td class="n">${t.work} min</td><td class="n">${t.wait} min</td><td class="n">${fmt(t.reload)}</td></tr>
+  </table>
+  <h3>Every test run (Verification Layer)</h3>
+  ${L.length ? `<table><tr><th>Run</th><th>Asked by</th><th>Checks</th><th class="n">Minutes</th></tr>
+   ${L.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td class="n">${x[3].toFixed(1)}</td></tr>`).join("")}
+   <tr class="sum"><td colspan="3">${L.length} test runs</td><td class="n">${L.reduce((s,x)=>s+x[3],0).toFixed(1)}</td></tr></table>` : `<p class="muted">No test runs: the run stopped before any Check ran.</p>`}`;
+}
+
+let cur = "normal", view = "pr";
+function draw() { document.getElementById("out").innerHTML = view==="pr" ? prView(cur) : fullView(cur); }
+function setView(v) { view = v; document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on", b.dataset.view===v)); draw(); }
+document.querySelectorAll("#cases button").forEach(b => b.onclick = () => { cur = b.dataset.case; document.querySelectorAll("#cases button").forEach(x=>x.classList.toggle("on", x===b)); draw(); });
+document.querySelectorAll("#views button").forEach(b => b.onclick = () => setView(b.dataset.view));
+draw();
+</script>
+</body>
+</html>

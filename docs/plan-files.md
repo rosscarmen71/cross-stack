@@ -25,6 +25,8 @@ your-project/
 │       ├── old-problems.md               what was already broken before the run, and what happened to each  ☆ worth a look
 │       ├── tickets/                      only without GitHub: one ticket per old problem the plan doesn't need, such as O2.md
 │       ├── prs/                          the description of each pull request: one per Task, one for the plan  ☆ worth a look
+│       ├── sessions.txt                  the chats the run used, one per line, for the meter
+│       ├── cost.md                       what the run cost, per agent and per test run, written last  ☆ worth a look
 │       ├── verification-layer-paths.txt  where the Checks are, for the hook
 │       └── file-scopes/                  which files each running entry may edit, for the hook
 ├── test/  (or wherever the project keeps tests)
@@ -37,7 +39,7 @@ your-project/
 
 ★ you read and approve it. ☆ useful to look at. Everything else is bookkeeping for the agents.
 
-`.cross-worktrees/` and the evidence folder are hidden from git. The plan files, the verdicts and the Checks are committed on the Plan Branch and arrive in the pull request. The queue file and `file-scopes/` are never committed.
+`.cross-worktrees/` and the evidence folder are hidden from git. The plan files, the verdicts and the Checks are committed on the Plan Branch and arrive in the pull request. The queue file and `file-scopes/` are never committed. `sessions.txt` and `cost.md` are committed on the Plan Branch as the run's very last step, and the Plan PR and the final report end with the short `## Cost of this run` from `cost.md` ([`meter`](meter.md)).
 
 Every pull request's description is saved in `plan/plan-7/prs/`, one file per Task and one for the plan, and the PR Review's answer to it in `verdicts/pr-<id>.md`. Screenshots in those pull requests live on the Pictures Branch, `cross/plan-7-pictures`, which holds nothing else, is never merged and is kept. The plan's new words and decision records wait in the plan until the Words Entry writes them into `GLOSSARY.md` and `docs/adr/` near the end of the run, so they reach the project only when you merge the last pull request, the Plan PR.
 

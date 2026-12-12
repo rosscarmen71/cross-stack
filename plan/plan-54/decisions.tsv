@@ -1,0 +1,17 @@
+ts	phase	decision	why	evidence	result
+2026-12-12T08:29:10Z	setup	skip step 2 except the Plan Branch: no Verification Handler, Checks, baseline, judges, PR reviews or verification-layer-paths.txt	the user chose no verification for this run	Execution Agent brief	done
+2026-12-12T08:29:10Z	setup	Plan Branch creation and words entry E1 run by one sub-agent, words committed straight on cross/plan-54	the user asked for a small agent count; the words entry opens no PR and has no verification here	5cee236, dfec49f	done
+2026-12-12T08:29:10Z	queue	T1 then T2 then T3, E2 ships after all	Road Map chain 54.1 -> 54.2 -> 54.3	plan/plan-54/execution-queue.md	open
+2026-12-12T08:29:10Z	setup	replays use cross-stack at the Plan Branch commit after T2 merges, not the commit merging plan 54	the Plan PR is not merged during the run	Execution Agent brief	open
+2026-12-12T08:42:13Z	T1	background test runs timed to their end notice	11 of plan 6's 15 runs were in the background	PR #216, b600b14	merged
+2026-12-12T08:42:13Z	T1	attachment records count as the time a request is sent	otherwise a notice-woken wait shows as working	PR #216, b600b14	merged
+2026-12-12T08:42:13Z	T1	any meter error prints Cost: not measured and exits 0	the meter never stops a run	PR #216, b600b14	merged
+2026-12-12T08:42:13Z	T1	section titled Cost of plan <id> (measured afterwards) with --session	past runs differ from a run's own section	PR #216, b600b14	merged
+2026-12-12T08:45:48Z	T2	sessions.txt kept in the project root during the run, merged into the Plan Branch copy and deleted from the root at the end	pulling the merged PR must not clash with an untracked file	PR #217, 5f600c1	merged
+2026-12-12T08:45:48Z	T2	cost step placed inside step 4.4, not a new step; 60-second limit via the Bash tool timeout	references to steps 2 to 4.4 stay valid; macOS has no timeout command	PR #217	merged
+2026-12-12T08:45:48Z	T3	replays use cross-stack 5f600c1	Plan Branch commit after 54.2 merged	cross/plan-54	open
+2026-12-12T09:03:09Z	T3	replay keeps the real HOME and rewrites ~/.claude paths to a separate config; guard hook and pre-push hook block the real Evonics_Gym	plan Permissions; gh and conda keep working	cross/plan-54-task-3 at 1d643ae	open
+2026-12-12T09:03:09Z	T3	middle value = average of the 3 replays	demo 02's code and spec example compute the average	docs/replay.md	open
+2026-12-12T09:03:09Z	T3	stopped before creating the repo: separate config folder not logged in; asked the user for a token and the Actions choice	only the user can sign in; Actions on a private repo cost money outside the approved budget	Q1 in execution-queue.md	needs-human
+2026-12-12T19:45:54Z	T3	T3 skipped; branch kept at 1d643ae, no PR; T3 removed from E2's waits-for	the user said: Can you just skip it?	Q1 answer	skipped
+2026-12-12T19:45:54Z	ship	ship 54.1 and 54.2 without 54.3; statuses stay in progress; Plan PR says nothing verified and 54.3 skipped	the user's answer and the run's no-verification setting	execution-queue.md	open

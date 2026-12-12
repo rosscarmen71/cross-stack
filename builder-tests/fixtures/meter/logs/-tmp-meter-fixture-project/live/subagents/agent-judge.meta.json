@@ -1,0 +1,1 @@
+{"agentType": "cross-judge-chef", "description": "Final verification", "toolUseId": "toolu_live", "requestShape": "foreground", "parentAgentId": "chef"}

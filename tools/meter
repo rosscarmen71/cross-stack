@@ -1,0 +1,863 @@
+#!/usr/bin/env python3
+"""Measure what a /cross-execute run cost, from Claude Code's saved chat logs.
+
+    meter measure 6                          measure plan 6's run from the chats in plan/plan-6/sessions.txt
+    meter measure 6 --session <id>           measure the chats given (repeat --session for each chat)
+    meter measure 6 --logs <folder>          read the logs from <folder> (default: ~/.claude/projects)
+    meter measure 6 --out <file>             write the full table to <file> (default: plan/plan-6/cost.md)
+    meter find 6                             list the saved chats that look like plan 6's run
+
+`measure` writes the full table to the --out file and prints the `## Cost of this run` section. With --session
+the run is a past one, measured afterwards, and the section is titled so. It reads every chat given and every
+agent transcript under `<session>/subagents/`, nested ones too, counts each message once (one usage per message
+id) and prices it with the table PRICES below. Its total is printed beside Claude Code's own total (the last
+`cost-state` record of each chat) with the difference in %.
+
+It never stops a run: whenever it cannot measure, it prints `Cost: not measured, because <reason>`, writes the
+same line to the --out file, and exits 0. It writes nothing but the --out file and stdout. See docs/meter.md.
+"""
+import argparse
+import datetime
+import glob
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+
+# $ per million tokens: new input, output, cache read, 5-minute cache write, 1-hour cache write.
+PRICES = {
+    "claude-opus-5-5": ("Opus 5.5", 4.0, 20.0, 0.20, 5.0, 8.0),
+    "claude-sonnet-5-5": ("Sonnet 5.5", 2.0, 10.0, 0.10, 2.5, 4.0),
+}
+RELOAD_GAP = 5 * 60
+GROUPS = ("verification", "building", "running the run")
+
+VERIFICATION_WORDS = re.compile(r"\bPR[ -]review|\breview(?:s|ing)? (?:of )?(?:the )?PR\b|\bChecks?\b|"
+                                r"\bVerification Layer\b|\blayer\b|\bguard\b", re.I)
+RUNNING_WORDS = re.compile(r"\bmove\b|\bship|\bmerge|\bgit\b|\bbranch|\brebase|\bpush|\bopen\b.*\bPR\b|"
+                           r"\btake\b.*\binto\b", re.I)
+PR_REVIEW_WORDS = re.compile(r"\bPR[ -]review|\breview(?:s|ing)? (?:of )?(?:the )?PR\b", re.I)
+CHECK_REVIEW_WORDS = re.compile(r"\breview\b.*\bChecks?\b|\bChecks?\b.*\breview", re.I)
+TASK_ID = re.compile(r"\bTask\s+(\d+\.\d+[a-z]?)\b", re.I)
+
+KINDS = {
+    "cross-execute-chef": "Execution Agent",
+    "cross-verification-chef": "Verification Handler",
+    "cross-runner-chef": "Helper",
+}
+
+
+class NotMeasured(Exception):
+    pass
+
+
+def parse_time(s):
+    if not s:
+        return None
+    try:
+        return datetime.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def read_jsonl(path, bad):
+    """The records of a log file. Lines that are not JSON are counted in bad[0] and skipped."""
+    out = []
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                bad[0] += 1
+                continue
+            if isinstance(rec, dict):
+                out.append(rec)
+            else:
+                bad[0] += 1
+    return out
+
+
+def model_name(model):
+    if model in PRICES:
+        return PRICES[model][0]
+    m = re.match(r"claude-([a-z]+)-(\d+)-(\d+)", model or "")
+    return "%s %s.%s" % (m.group(1).capitalize(), m.group(2), m.group(3)) if m else (model or "?")
+
+
+class Usage:
+    FIELDS = ("new_in", "cache_w5", "cache_w1", "cache_r", "out")
+
+    def __init__(self):
+        for k in self.FIELDS:
+            setattr(self, k, 0)
+
+    def add(self, other):
+        for k in self.FIELDS:
+            setattr(self, k, getattr(self, k) + getattr(other, k))
+
+    @property
+    def cache_w(self):
+        return self.cache_w5 + self.cache_w1
+
+    @classmethod
+    def of(cls, u):
+        x = cls()
+        u = u or {}
+        x.new_in = u.get("input_tokens") or 0
+        x.out = u.get("output_tokens") or 0
+        x.cache_r = u.get("cache_read_input_tokens") or 0
+        cc = u.get("cache_creation")
+        if isinstance(cc, dict):
+            x.cache_w5 = cc.get("ephemeral_5m_input_tokens") or 0
+            x.cache_w1 = cc.get("ephemeral_1h_input_tokens") or 0
+        else:
+            x.cache_w5 = u.get("cache_creation_input_tokens") or 0
+        return x
+
+    def empty(self):
+        return not any(getattr(self, k) for k in self.FIELDS)
+
+
+def dollars(model, u):
+    p = PRICES[model]
+    return (u.new_in * p[1] + u.out * p[2] + u.cache_r * p[3] + u.cache_w5 * p[4] + u.cache_w1 * p[5]) / 1e6
+
+
+def cache_write_dollars(model, u):
+    p = PRICES[model]
+    return (u.cache_w5 * p[4] + u.cache_w1 * p[5]) / 1e6
+
+
+class Agent:
+    def __init__(self, ident, path, meta, session, chat_index):
+        self.id = ident
+        self.path = path
+        self.meta = meta or {}
+        self.session = session
+        self.chat_index = chat_index
+        self.is_main = meta is None
+        self.agent_type = self.meta.get("agentType", "")
+        self.description = (self.meta.get("description") or "").strip()
+        self.parent = self.meta.get("parentAgentId")
+        self.usage = Usage()
+        self.models = {}
+        self.dollars = 0.0
+        self.unpriced = set()
+        self.reload = 0.0
+        self.working = 0.0
+        self.waiting = 0.0
+        self.first = None
+        self.running = False
+        self.group = None
+        self.guessed = False
+        self.task = None
+        self.records = []
+
+    def kind(self):
+        if self.is_main:
+            return "Main chat"
+        t, d = self.agent_type, self.description
+        if t == "cross-judge-chef":
+            if PR_REVIEW_WORDS.search(d):
+                return "PR review"
+            if CHECK_REVIEW_WORDS.search(d):
+                return "Check reviewer"
+            return "Judge"
+        if t == "cross-execute-sub-chef":
+            return {"verification": "Sub-agent, verification", "running the run": "Sub-agent, git step"}.get(
+                self.group, "Builder")
+        return KINDS.get(t, t or "Agent")
+
+    def name(self):
+        if self.is_main:
+            return "Main chat" if self.chat_index == 0 else "Main chat (chat %d, carried on)" % (self.chat_index + 1)
+        return "%s: %s" % (self.kind(), self.description) if self.description else self.kind()
+
+
+def measure_transcript(agent):
+    """Tokens, dollars, working, waiting and re-loaded of one agent, from its records."""
+    messages = {}
+    order = []
+    events = []
+    for rec in agent.records:
+        typ = rec.get("type")
+        ts = parse_time(rec.get("timestamp"))
+        if typ == "assistant":
+            msg = rec.get("message") or {}
+            mid = msg.get("id") or rec.get("uuid")
+            if mid not in messages:
+                messages[mid] = {"model": msg.get("model"), "usage": msg.get("usage"), "start": ts, "end": ts}
+                order.append(mid)
+                events.append(("answer", mid))
+            m = messages[mid]
+            m["usage"] = msg.get("usage") or m["usage"]
+            if ts is not None:
+                m["start"] = ts if m["start"] is None else min(m["start"], ts)
+                m["end"] = ts if m["end"] is None else max(m["end"], ts)
+        elif typ in ("user", "attachment") and ts is not None:
+            events.append(("request", ts))
+    times = [m["start"] for m in messages.values() if m["start"] is not None]
+    times += [t for kind, t in events if kind == "request"]
+    agent.first = min(times) if times else None
+
+    last_end = None
+    pending_request = None
+    for kind, val in events:
+        if kind == "request":
+            pending_request = val
+            continue
+        m = messages[val]
+        if m.get("seen"):
+            continue
+        m["seen"] = True
+        u = Usage.of(m["usage"])
+        model = m["model"]
+        if u.empty():
+            continue
+        agent.usage.add(u)
+        agent.models[model] = agent.models.get(model, 0) + 1
+        gap = 0.0
+        if last_end is not None:
+            sent = pending_request if pending_request is not None and pending_request >= last_end else last_end
+            gap = max(0.0, sent - last_end)
+            agent.waiting += gap
+        if model in PRICES:
+            agent.dollars += dollars(model, u)
+            if gap > RELOAD_GAP:
+                agent.reload += cache_write_dollars(model, u)
+        else:
+            agent.unpriced.add(model)
+        if m["end"] is not None:
+            last_end = m["end"] if last_end is None else max(last_end, m["end"])
+        pending_request = None
+    if agent.first is not None and last_end is not None:
+        agent.working = max(0.0, (last_end - agent.first) - agent.waiting)
+
+
+def tool_results(records):
+    """tool_use_id -> timestamp of the record that holds its result."""
+    out = {}
+    for rec in records:
+        if rec.get("type") != "user":
+            continue
+        content = (rec.get("message") or {}).get("content")
+        if not isinstance(content, list):
+            continue
+        for block in content:
+            if isinstance(block, dict) and block.get("type") == "tool_result" and block.get("tool_use_id"):
+                out.setdefault(block["tool_use_id"], parse_time(rec.get("timestamp")))
+    return out
+
+
+NOTICE = re.compile(r"<tool-use-id>(toolu_[A-Za-z0-9_]+)</tool-use-id>.*?<status>(?:completed|failed|killed)",
+                    re.S)
+
+
+def background_ends(records):
+    """tool_use_id -> time of the notice that its background command ended."""
+    out = {}
+    for rec in records:
+        if rec.get("type") in ("assistant", "api-request-blob", "data-flow-records"):
+            continue
+        ts = parse_time(rec.get("timestamp"))
+        if ts is None:
+            continue
+        text = json.dumps(rec)
+        if "<tool-use-id>" not in text:
+            continue
+        for m in NOTICE.finditer(text.replace("\\n", " ")):
+            out.setdefault(m.group(1), ts)
+    return out
+
+
+def run_all_command(project):
+    """The words of the Layer File's `Run all` command, up to its first ` && `, or None."""
+    if not project or not os.path.isdir(project):
+        return None
+    for path in sorted(glob.glob(os.path.join(project, "*", "coverage", "layer.md"))):
+        try:
+            text = open(path, encoding="utf-8").read()
+        except OSError:
+            continue
+        m = re.search(r"\*\*Run all:\*\*\s*`([^`]+)`", text)
+        if m:
+            words = next(iter(simple_commands(m.group(1))), [])
+            return words or None
+    return None
+
+
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
+SEPARATORS = {";", "&&", "||", "|", "&", "(", ")", ";;", "|&"}
+WRAPPERS = {"time", "env", "exec", "command", "nohup", "caffeinate"}
+TAKES_VALUE = {"-c", "-p", "-k", "-o", "-W", "--rootdir", "--deselect", "--ignore", "--tb", "--maxfail",
+               "--confcutdir", "--basetemp", "-r"}
+
+
+def simple_commands(command):
+    """Each simple command of a shell line, as its words: no heredoc bodies, redirections, variables set
+    before the command, or wrappers such as `time`."""
+    lines, out, end = command.replace("\\\n", " ").split("\n"), [], None
+    for line in lines:
+        if end is not None:
+            if line.strip() == end:
+                end = None
+            continue
+        out.append(line)
+        m = HEREDOC.search(line)
+        if m:
+            end = m.group(2)
+    lex = shlex.shlex(" ; ".join(out), posix=True, punctuation_chars=";&|()<>")
+    lex.whitespace_split = True
+    lex.commenters = ""
+    try:
+        words = list(lex)
+    except ValueError:
+        words = " ; ".join(out).split()
+    commands, cur, skip = [], [], False
+    for w in words:
+        if skip:
+            skip = False
+            continue
+        if w in SEPARATORS:
+            commands.append(cur)
+            cur = []
+        elif set(w) <= set("<>&") and ("<" in w or ">" in w):
+            if cur and cur[-1].isdigit():
+                cur.pop()
+            skip = True
+        else:
+            cur.append(w)
+    commands.append(cur)
+    result = []
+    for c in commands:
+        while c and (re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", c[0]) or c[0] in WRAPPERS):
+            c = c[1:]
+        if c:
+            result.append(c)
+    return result
+
+
+def is_runner(word):
+    name = os.path.basename(word)
+    return name.startswith("python") or name in ("pytest", "node", "npx", "npm")
+
+
+def runs_layer(words, run_all):
+    """Whether one simple command runs the Verification Layer."""
+    if not words or not is_runner(words[0]):
+        return False
+    for i, w in enumerate(words):
+        if w == "-p" and i + 1 < len(words) and words[i + 1] == "record_run":
+            return True
+        if w == "-precord_run" or (w.startswith("--test-reporter") and "record_run" in w) or (
+                w == "--test-reporter" and i + 1 < len(words) and "record_run" in words[i + 1]):
+            return True
+    script = next((w for w in words[1:] if not w.startswith("-")), "")
+    if os.path.basename(script) in ("record_run.py", "record_run.mjs"):
+        return True
+    if run_all and is_runner(run_all[0]) and os.path.basename(words[0])[:4] == os.path.basename(run_all[0])[:4]:
+        rest = iter(words[1:])
+        return all(any(w == x for x in rest) for w in run_all[1:])
+    return False
+
+
+def checks_of(words):
+    """`--task <id>` when given, else the test paths the command names (empty for none)."""
+    for i, w in enumerate(words):
+        if w == "--task" and i + 1 < len(words):
+            return "--task " + words[i + 1]
+        if w.startswith("--task="):
+            return "--task " + w.split("=", 1)[1]
+    paths, skip = [], False
+    for i, w in enumerate(words[1:], 1):
+        if skip:
+            skip = False
+        elif w == "-m" and i + 1 < len(words) and words[i + 1] == "pytest":
+            skip = True
+        elif w in TAKES_VALUE or w == "-m":
+            skip = True
+        elif not w.startswith("-") and os.path.basename(w) not in ("record_run.py", "record_run.mjs"):
+            paths.append(w)
+    return paths
+
+
+def find_test_runs(agents, run_all):
+    """Every Verification Layer run in the agents' logs: who asked, which Checks, and how long it took.
+    `all` is a run of every Check: no test paths, or at least the paths of the Layer File's `Run all`, or,
+    with no Layer File, at least the widest set of paths any run of these logs used."""
+    runs = []
+    for agent in agents:
+        results = tool_results(agent.records)
+        notes = background_ends(agent.records)
+        for rec in agent.records:
+            if rec.get("type") != "assistant":
+                continue
+            content = (rec.get("message") or {}).get("content")
+            if not isinstance(content, list):
+                continue
+            for block in content:
+                if not (isinstance(block, dict) and block.get("type") == "tool_use" and block.get("name") == "Bash"):
+                    continue
+                inp = block.get("input") or {}
+                words = next((c for c in simple_commands(inp.get("command") or "") if runs_layer(c, run_all)),
+                             None)
+                if words is None:
+                    continue
+                start = parse_time(rec.get("timestamp"))
+                if inp.get("run_in_background"):
+                    end = notes.get(block.get("id"))
+                    seconds = "background, minutes not measured" if end is None or start is None else (end - start, )
+                else:
+                    end = results.get(block.get("id"))
+                    seconds = "no result in the logs" if end is None or start is None else end - start
+                runs.append({"start": start or 0, "agent": agent.name(), "checks": checks_of(words),
+                             "minutes": seconds})
+    runs.sort(key=lambda r: r["start"])
+    if run_all:
+        given = checks_of(run_all)
+        widest = set(given) if isinstance(given, list) else set()
+    else:
+        sets = [set(r["checks"]) for r in runs if isinstance(r["checks"], list)]
+        widest = max(sets, key=len) if sets else set()
+    for r in runs:
+        if isinstance(r["checks"], list):
+            r["checks"] = "all" if not r["checks"] or set(r["checks"]) >= widest else " ".join(r["checks"])
+    return runs
+
+
+def place(agents):
+    """Give every agent its group and Task."""
+    by_id = {a.id: a for a in agents}
+
+    def starter(a):
+        return by_id.get(a.parent) if a.parent else None
+
+    def resolve(a, depth=0):
+        if a.group:
+            return
+        t, d = a.agent_type, a.description
+        m = TASK_ID.search(d)
+        a.task = m.group(1) if m else None
+        if a.is_main or t == "cross-execute-chef":
+            a.group = "running the run"
+        elif t in ("cross-judge-chef", "cross-verification-chef"):
+            a.group = "verification"
+        elif t == "cross-execute-sub-chef":
+            if VERIFICATION_WORDS.search(d):
+                a.group = "verification"
+            elif RUNNING_WORDS.search(d):
+                a.group = "running the run"
+            else:
+                a.group = "building"
+        elif t == "cross-runner-chef":
+            s = starter(a)
+            if s is not None and depth < 50:
+                resolve(s, depth + 1)
+                a.group = s.group
+                a.task = a.task or s.task
+            else:
+                a.group, a.guessed = "running the run", True
+        else:
+            a.group, a.guessed = "running the run", True
+
+    for a in agents:
+        resolve(a)
+
+
+def locate_session(logs, session):
+    for candidate in [os.path.join(logs, session + ".jsonl")] + sorted(
+            glob.glob(os.path.join(logs, "*", session + ".jsonl"))):
+        if os.path.isfile(candidate):
+            return candidate
+    return None
+
+
+def load_run(logs, sessions):
+    """Every agent of the given chats, and the number of lines that could not be read."""
+    if not os.path.isdir(logs):
+        raise NotMeasured("the saved chat logs for this run could not be read (%s not found)" % logs)
+    bad = [0]
+    agents, cost_states, raw_by_file = [], [], {}
+    for index, session in enumerate(sessions):
+        main_path = locate_session(logs, session)
+        if main_path is None:
+            raise NotMeasured("session %s has no saved log" % session)
+        main = Agent("main:" + session, main_path, None, session, index)
+        main.records = read_jsonl(main_path, bad)
+        states = [r for r in main.records if r.get("type") == "cost-state"]
+        cost_states.append(states[-1] if states else None)
+        agents.append(main)
+        raw_by_file[main.id] = open(main_path, encoding="utf-8", errors="replace").read()
+        folder = os.path.join(os.path.dirname(main_path), session, "subagents")
+        for path in sorted(glob.glob(os.path.join(folder, "**", "agent-*.jsonl"), recursive=True)):
+            ident = os.path.basename(path)[len("agent-"):-len(".jsonl")]
+            meta_path = path[:-len(".jsonl")] + ".meta.json"
+            meta = {}
+            if os.path.isfile(meta_path):
+                try:
+                    meta = json.load(open(meta_path, encoding="utf-8"))
+                except ValueError:
+                    bad[0] += 1
+            agent = Agent(ident, path, meta if isinstance(meta, dict) else {}, session, index)
+            if agent.parent is None:
+                agent.parent = "main:" + session
+            agent.records = read_jsonl(path, bad)
+            raw_by_file[agent.id] = open(path, encoding="utf-8", errors="replace").read()
+            agents.append(agent)
+    by_id = {a.id: a for a in agents}
+    for a in agents:
+        if a.is_main or a.meta.get("finished") is True:
+            continue
+        tool_use = a.meta.get("toolUseId")
+        starter_raw = raw_by_file.get(a.parent, "")
+        if not tool_use:
+            a.running = True
+            continue
+        ended = "<tool-use-id>%s</tool-use-id>" % tool_use in starter_raw
+        if not ended and a.meta.get("requestShape") != "background":
+            s = by_id.get(a.parent)
+            ended = s is not None and tool_use in tool_results(s.records)
+        a.running = not ended
+    for a in agents:
+        measure_transcript(a)
+    place(agents)
+    for a in agents:
+        if a.is_main:
+            a.parent = None
+    agents.sort(key=lambda a: (a.chat_index, not a.is_main, a.first or 0))
+    return agents, cost_states, bad[0]
+
+
+def project_of(agents):
+    for a in agents:
+        if a.is_main:
+            for r in a.records:
+                if r.get("cwd"):
+                    return r["cwd"]
+    return None
+
+
+def plural(n, word):
+    return "%d %s%s" % (n, word, "" if n == 1 else "s")
+
+
+def fmt_d(x):
+    return "$%.2f" % x
+
+
+def fmt_k(n):
+    return "{:,.1f}".format(n / 1000)
+
+
+def fmt_min(seconds):
+    return "%.1f min" % (seconds / 60)
+
+
+def summarize(plan_id, agents, runs, cost_states, bad, afterwards, out_label):
+    total = sum(a.dollars for a in agents)
+    unpriced = [a for a in agents if a.unpriced]
+    groups = {g: sum(a.dollars for a in agents if a.group == g) for g in GROUPS}
+    reload = sum(a.reload for a in agents)
+    measured = [r for r in runs if not isinstance(r["minutes"], str)]
+    run_minutes = sum(seconds_of(r) for r in measured)
+    chats = len({a.session for a in agents})
+    title = ("Cost of plan %s (measured afterwards from saved logs)" % plan_id) if afterwards else "Cost of this run"
+    lines = ["## " + title, ""]
+    notes = []
+    if chats > 1:
+        notes.append("This run was carried on in %d chats. All of them are added up here." % chats)
+    running = [a for a in agents if a.running]
+    if running:
+        notes.append("%d agent%s still running when this was written: %s. %s what %s used so far." % (
+            len(running), " was" if len(running) == 1 else "s were", ", ".join(a.name() for a in running),
+            "Its line counts" if len(running) == 1 else "Their lines count", "it had" if len(running) == 1 else
+            "they had"))
+    if unpriced:
+        models = sorted({model_name(m) for a in unpriced for m in a.unpriced})
+        notes.append("%d agent%s ran on %s, whose price is unknown. %s tokens are in the full table. "
+                     "The total leaves %s out." % (len(unpriced), "" if len(unpriced) == 1 else "s",
+                                                    " and ".join(models), "Its" if len(unpriced) == 1 else "Their",
+                                                    "it" if len(unpriced) == 1 else "them"))
+    if not any(a.group == "building" for a in agents):
+        notes.append("This run built nothing: no agent changed code. It still cost what is shown.")
+    if bad:
+        notes.append("%s could not be read. The total leaves %s out." % (plural(bad, "line"),
+                                                                          "it" if bad == 1 else "them"))
+    for n in notes:
+        lines += ["> " + n, ""]
+    total_text = "**Total %s%s%s**" % (
+        fmt_d(total), " + %d agent%s not priced" % (len(unpriced), "" if len(unpriced) == 1 else "s")
+        if unpriced else "", ", %s could not be read" % plural(bad, "line") if bad else "")
+    bg = len(runs) - len(measured)
+    run_text = "%d test run%s, %.1f min" % (len(runs), "" if len(runs) == 1 else "s", run_minutes / 60)
+    if bg:
+        run_text += " (%d not timed)" % bg
+    lines += ["%s · %s · %s" % (total_text, plural(len(agents), "agent"), run_text), ""]
+    lines += ["| Group | $ | Share |", "|---|---:|---:|"]
+    for g in GROUPS:
+        lines.append("| %s | %s | %d%% |" % (g, fmt_d(groups[g]), round(groups[g] / total * 100) if total else 0))
+    lines += ["", "Re-loaded after waits: **%s** (%d%% of the total)." % (
+        fmt_d(reload), round(reload / total * 100) if total else 0), ""]
+    kinds = {}
+    for a in agents:
+        k = kinds.setdefault(a.kind(), [0, 0.0])
+        k[0] += 1
+        k[1] += a.dollars
+    top = sorted(kinds.items(), key=lambda kv: -kv[1][1])[:5]
+    lines += ["Costliest 5 kinds of agent:", "", "| Kind | Agents | $ |", "|---|---:|---:|"]
+    lines += ["| %s | %d | %s |" % (k, v[0], fmt_d(v[1])) for k, v in top]
+    lines += [""]
+    own = [c.get("totalCostUSD") for c in cost_states if c and isinstance(c.get("totalCostUSD"), (int, float))]
+    if own and len(own) == len(cost_states):
+        own_total = sum(own)
+        diff = (total - own_total) / own_total * 100 if own_total else 0.0
+        lines.append("Claude Code's own total: %s (the meter's total is %+.2f%%, %s 1%%)." % (
+            fmt_d(own_total), diff, "within" if abs(diff) <= 1 else "outside"))
+    else:
+        lines.append("Claude Code's own total: not recorded for %s." % (
+            "these chats" if not own else "%d of the %d chats" % (len(cost_states) - len(own), len(cost_states))))
+    lines.append("Full table: `%s`" % out_label)
+    return "\n".join(lines) + "\n"
+
+
+def seconds_of(run):
+    m = run["minutes"]
+    return m[0] if isinstance(m, tuple) else m
+
+
+def cell(text):
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def full_table(plan_id, sessions, agents, runs, section, afterwards):
+    today = datetime.date.today().isoformat()
+    when = ("on %s, afterwards, from saved logs" % today) if afterwards else ("on %s, at the end of the run" % today)
+    prices = ", ".join("%s %g / %g / %g / %g / %g" % p for p in PRICES.values())
+    lines = ["# Cost of plan %s" % plan_id, "",
+             "Measured %s · chats: %s · prices in $ per million tokens (new in / out / cache read / "
+             "5-minute cache write / 1-hour cache write): %s; any other model is `price unknown`." % (
+                 when, ", ".join("`%s`" % s for s in sessions), prices), ""]
+    lines.append("## Summary\n" + section.split("\n", 1)[1])
+    lines += ["## Every agent", "",
+              "| Agent | Group | Task | Model | New in (k) | Written to cache (k) | Read from cache (k) | Out (k) "
+              "| $ | Working | Waiting | Re-loaded |",
+              "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    tot = Usage()
+    for a in agents:
+        tot.add(a.usage)
+        name = a.name() + (" · still running" if a.running else "")
+        group = a.group + (" · group guessed" if a.guessed else "")
+        models = ", ".join(model_name(m) for m in sorted(a.models, key=lambda m: -a.models[m])) or "—"
+        if a.unpriced and not a.dollars:
+            money = "price unknown"
+        elif a.unpriced:
+            money = fmt_d(a.dollars) + " + price unknown"
+        else:
+            money = fmt_d(a.dollars)
+        lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+            cell(name), group, a.task or "—", models, fmt_k(a.usage.new_in), fmt_k(a.usage.cache_w),
+            fmt_k(a.usage.cache_r), fmt_k(a.usage.out), money, fmt_min(a.working), fmt_min(a.waiting),
+            fmt_d(a.reload)))
+    unpriced = sum(1 for a in agents if a.unpriced)
+    lines.append("| **Total**%s | | | | %s | %s | %s | %s | **%s** | %s | %s | %s |" % (
+        " (%d agent%s not priced)" % (unpriced, "" if unpriced == 1 else "s") if unpriced else "",
+        fmt_k(tot.new_in), fmt_k(tot.cache_w), fmt_k(tot.cache_r), fmt_k(tot.out),
+        fmt_d(sum(a.dollars for a in agents)), fmt_min(sum(a.working for a in agents)),
+        fmt_min(sum(a.waiting for a in agents)), fmt_d(sum(a.reload for a in agents))))
+    lines += ["", "Working is the time from an agent's first request to its last answer, less its waiting. Waiting "
+              "is the time between each answer and the agent's next request. Re-loaded is the dollars of cache "
+              "writes in the first answer after a gap of more than 5 minutes.", "",
+              "## Every test run (Verification Layer)", ""]
+    if runs:
+        lines += ["| Run | Asked by | Checks | Minutes |", "|---:|---|---|---:|"]
+        for i, r in enumerate(runs, 1):
+            if isinstance(r["minutes"], str):
+                minutes = r["minutes"]
+            else:
+                minutes = "%.1f%s" % (seconds_of(r) / 60, " (background)" if isinstance(r["minutes"], tuple) else "")
+            lines.append("| %d | %s | %s | %s |" % (i, cell(r["agent"]), cell(r["checks"]), minutes))
+        timed = [seconds_of(r) for r in runs if not isinstance(r["minutes"], str)]
+        lines.append("| | **%d test runs** | | **%.1f**%s |" % (
+            len(runs), sum(timed) / 60, " (%d not timed)" % (len(runs) - len(timed)) if len(timed) < len(runs)
+            else ""))
+    else:
+        lines.append("No test runs: no Verification Layer command was found in the logs.")
+    return "\n".join(lines) + "\n"
+
+
+def git_root(start):
+    try:
+        out = subprocess.run(["git", "-C", start, "rev-parse", "--show-toplevel"], capture_output=True,
+                             text=True, timeout=10)
+        if out.returncode == 0 and out.stdout.strip():
+            return out.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return start
+
+
+def main_root(start):
+    """The project's main folder, also when run inside one of its worktrees."""
+    try:
+        out = subprocess.run(["git", "-C", start, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                             capture_output=True, text=True, timeout=10)
+        if out.returncode == 0 and out.stdout.strip():
+            return os.path.dirname(out.stdout.strip().rstrip("/"))
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return git_root(start)
+
+
+def default_logs():
+    base = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+    return os.path.join(base, "projects")
+
+
+def slug(path):
+    return re.sub(r"[^A-Za-z0-9]", "-", path)
+
+
+def write_out(path, text):
+    try:
+        folder = os.path.dirname(path)
+        if folder:
+            os.makedirs(folder, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        return None
+    except OSError as e:
+        return "could not write %s (%s)" % (path, e.strerror or e)
+
+
+def not_measured(plan_id, reason, afterwards):
+    title = ("Cost of plan %s (measured afterwards from saved logs)" % plan_id) if afterwards else "Cost of this run"
+    line = "Cost: not measured, because %s.\n" % reason
+    return "## %s\n\n%s" % (title, line), "# Cost of plan %s\n\n%s" % (plan_id, line)
+
+
+def cmd_measure(args):
+    root = git_root(os.getcwd())
+    out = args.out or os.path.join(root, "plan", "plan-%s" % args.plan_id, "cost.md")
+    out_label = os.path.relpath(out, root) if not os.path.relpath(out, root).startswith("..") else out
+    afterwards = bool(args.session)
+    try:
+        sessions = list(dict.fromkeys(args.session or []))
+        if not sessions:
+            listed = os.path.join(root, "plan", "plan-%s" % args.plan_id, "sessions.txt")
+            if not os.path.isfile(listed):
+                raise NotMeasured("no chat was given and %s was not found" % os.path.relpath(listed, root))
+            sessions = list(dict.fromkeys(
+                w for line in open(listed, encoding="utf-8") for w in line.split()[:1] if not w.startswith("#")))
+            if not sessions:
+                raise NotMeasured("%s lists no chat" % os.path.relpath(listed, root))
+        logs = args.logs or default_logs()
+        agents, cost_states, bad = load_run(logs, sessions)
+        runs = find_test_runs(agents, run_all_command(project_of(agents)))
+        section = summarize(args.plan_id, agents, runs, cost_states, bad, afterwards, out_label)
+        text = full_table(args.plan_id, sessions, agents, runs, section, afterwards)
+    except NotMeasured as e:
+        section, text = not_measured(args.plan_id, str(e), afterwards)
+    except Exception as e:  # the meter never stops a run
+        section, text = not_measured(args.plan_id, "the meter failed (%s: %s)" % (type(e).__name__, e),
+                                     afterwards)
+    problem = write_out(out, text)
+    sys.stdout.write(section)
+    if problem:
+        sys.stdout.write("\n(The full table was not saved: %s.)\n" % problem)
+    return 0
+
+
+def first_user_text(records):
+    for r in records:
+        if r.get("type") != "user" or r.get("isMeta"):
+            continue
+        content = (r.get("message") or {}).get("content")
+        if isinstance(content, list):
+            content = " ".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+        if not isinstance(content, str) or not content.strip():
+            continue
+        name = re.search(r"<command-name>(.*?)</command-name>", content, re.S)
+        if name:
+            argstr = re.search(r"<command-args>(.*?)</command-args>", content, re.S)
+            content = name.group(1) + (" " + argstr.group(1) if argstr else "")
+        content = " ".join(re.sub(r"<[^>]+>", " ", content).split())
+        if content:
+            return r.get("timestamp"), content
+    return None, ""
+
+
+def names_plan(text, plan_id):
+    return re.search(r"\bplan[\s-]*%s\b(?!\.\d)" % re.escape(plan_id), text, re.I) is not None
+
+
+def cmd_find(args):
+    logs = args.logs or os.path.join(default_logs(), slug(main_root(os.getcwd())))
+    if not os.path.isdir(logs):
+        print("No saved chats: %s not found." % logs)
+        return 0
+    found = []
+    for path in sorted(glob.glob(os.path.join(logs, "*.jsonl"))):
+        session = os.path.basename(path)[:-len(".jsonl")]
+        hit = False
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    if "/cross-execute" not in line:
+                        continue
+                    for m in re.finditer(r"<command-name>/cross-execute</command-name>\s*"
+                                         r"<command-args>(.*?)</command-args>", line.replace("\\n", " ")):
+                        if args.plan_id in re.findall(r"\d+", m.group(1)):
+                            hit = True
+                    if hit:
+                        break
+        except OSError:
+            continue
+        if not hit:
+            for meta_path in glob.glob(os.path.join(logs, session, "subagents", "**", "*.meta.json"),
+                                       recursive=True):
+                try:
+                    meta = json.load(open(meta_path, encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                if meta.get("agentType") != "cross-execute-chef":
+                    continue
+                brief = ""
+                try:
+                    _, brief = first_user_text(read_jsonl(meta_path[:-len(".meta.json")] + ".jsonl", [0]))
+                except OSError:
+                    pass
+                if names_plan(meta.get("description", ""), args.plan_id) or names_plan(brief[:400], args.plan_id):
+                    hit = True
+                    break
+        if hit:
+            ts, text = first_user_text(read_jsonl(path, [0]))
+            found.append((ts or "", session, text))
+    if not found:
+        print("No saved chat looks like plan %s's run in %s." % (args.plan_id, logs))
+        return 0
+    for ts, session, text in sorted(found):
+        print("%s  %s  %s" % (session, ts[:19].replace("T", " ") if ts else "?", text[:80]))
+    return 0
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="meter", description=__doc__.split("\n\n")[0])
+    sub = p.add_subparsers(dest="command", required=True)
+    m = sub.add_parser("measure", help="measure one plan's run")
+    m.add_argument("plan_id")
+    m.add_argument("--session", action="append", help="a chat's session id (repeat for each chat)")
+    m.add_argument("--logs", help="folder of saved chat logs (default ~/.claude/projects)")
+    m.add_argument("--out", help="file for the full table (default plan/plan-<id>/cost.md)")
+    f = sub.add_parser("find", help="list the saved chats that look like one plan's run")
+    f.add_argument("plan_id")
+    f.add_argument("--logs", help="the project's folder of saved chat logs")
+    args = p.parse_args(argv)
+    return cmd_measure(args) if args.command == "measure" else cmd_find(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,1 @@
+{"agentType": "cross-runner-chef", "description": "Look up the parser", "toolUseId": "toolu_help", "requestShape": "foreground", "parentAgentId": "build", "finished": true}

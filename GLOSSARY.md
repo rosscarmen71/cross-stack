@@ -181,6 +181,14 @@ _Avoid_: agent and autonomy settings, settings block, config
 A plan's or `Sub-plan`'s rules for how its code may be edited, such as files that must not be touched or one kind of change that is allowed, each written as a plain sentence. A `Sub-plan`'s only narrow those of its plan. They never cover shipping or how a run handles problems.
 _Avoid_: Problem Solving Philosophy, Emergency Strategy
 
+**Meter**:
+The tool that measures what a `/cross-execute` run cost, from Claude Code's saved chat logs: each agent's tokens, dollars, minutes working and waiting, and each Verification Layer run's minutes.
+_Avoid_: cost tracker, usage log
+
+**Benchmark Replay**:
+One run of a finished plan again, from the commit before it was built, in a throwaway copy, measured by the Meter so skill changes can be compared on the same work.
+_Avoid_: rerun, re-execution
+
 **Research Request**:
 The input to one call of `/cross-research`: the question or topic to research, with optionally the caller's context, the wanted `Output Types` and whether to save the result.
 _Avoid_: research prompt, query, research task

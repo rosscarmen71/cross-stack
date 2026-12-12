@@ -1,0 +1,3 @@
+- 2026-12-12 · T1 · a time in seconds was divided by 60 twice · tools/meter · fixed before the first commit
+- 2026-12-12 · T1 · a shell line that only names a test runner (grep, heredoc) was counted as a test run · tools/meter · fixed before the first commit
+- 2026-12-12 · T1 · a wait ended by a queued notice was counted as working · tools/meter · fixed before the first commit
