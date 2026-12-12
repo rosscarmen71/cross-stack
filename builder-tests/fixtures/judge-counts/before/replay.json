@@ -1,0 +1,6 @@
+{
+  "label": "Before, run 1",
+  "kind": "before",
+  "plan": "6",
+  "session": "s-before"
+}

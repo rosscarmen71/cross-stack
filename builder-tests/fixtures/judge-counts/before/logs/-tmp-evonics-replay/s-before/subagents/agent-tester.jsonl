@@ -1,0 +1,2 @@
+{"type": "user", "timestamp": "2026-01-01T11:50:00.000Z", "cwd": "/tmp/evonics", "message": {"role": "user", "content": "Try demo 01 as a tester, entry V4."}}
+{"type": "assistant", "timestamp": "2026-01-01T11:55:00.000Z", "cwd": "/tmp/evonics", "message": {"id": "msg_tester", "model": "claude-opus-5-5", "role": "assistant", "content": [{"type": "text", "text": "- **Result:** pass\n"}], "usage": {"input_tokens": 1, "output_tokens": 10}}}
