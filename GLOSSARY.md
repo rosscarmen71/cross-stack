@@ -361,6 +361,18 @@ _Avoid_: area (alone; collides with `Area`), lens, category
 A way code or a skill fails that comes with the exact steps and their result, and that fails again when an agent other than its attacker repeats them.
 _Avoid_: finding (collides with `Finding`), bug, issue
 
+**Caught Break**:
+A break that today's `Checks` and `Judges` catch, either a past fix undone or a planted one, stored so it can be put back into today's project on its own.
+_Avoid_: bug, regression, past bug
+
+**Break Collection**:
+All of one project's `Caught Breaks`, kept next to its `Verification Layer`.
+_Avoid_: bug bank, bug corpus, benchmark
+
+**Catch Proof**:
+Running today's setup and a proposed cheaper one on every `Caught Break` in the part the cut changes, to show the cheaper one catches each at least as often.
+_Avoid_: replay (Evonics_Gym uses it for recorded episodes), eval, benchmark
+
 **Suspicion**:
 A cheat the checker suspects but could not prove by running anything. It is one `Not proven` line in the PR's `## Bad news`, never a failure or a ticket.
 _Avoid_: hunch, warning, soft failure
