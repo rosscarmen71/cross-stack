@@ -15,9 +15,9 @@ Shell commands. Checked on a best-effort basis only, so a determined command can
   - Plain writes to a refused path are refused: redirections, tee, sed -i, rm, touch, git rm, git mv, and the
     destination of cp, mv, install and ln (mv also its sources). Plain `cd` is followed. A path
     with an unexpanded $ or backtick cannot be resolved and is allowed.
-  - git commit only on a branch named cross/job-map-... (the map's PR) or prototype/..., git push
-    only to explicit cross/job-map-... or prototype/... branches with no force, and push --delete
-    only of cross/job-map-... branches.
+  - git commit only on a branch named cross/job-map-... (the map's PR), git push only to explicit
+    cross/job-map-... branches with no force, and push --delete only of cross/job-map-... branches.
+    /cross-prototype saves into the prototype/ folder, which git skips, so it needs no branch.
   - git merge only of origin/<the remote's default branch>, with only --no-edit or -m, while on a
     cross/job-map-... branch.
   - gh pr create or new only with --head cross/job-map-...; gh pr merge <n> --merge only when
@@ -38,7 +38,7 @@ import subprocess
 import sys
 
 ALLOWED_PATHS = (
-    re.compile(r"(maps|plan|research|prototypes|survey)(/.*)?"),
+    re.compile(r"(maps|plan|research|prototype|survey)(/.*)?"),
     re.compile(r"(.*/)?GLOSSARY(-MAP)?\.md"),
     re.compile(r"(.*/)?docs/adr/.*"),
     re.compile(r"\.git/info/exclude"),
@@ -55,8 +55,8 @@ SHELLS = {"bash", "sh", "zsh", "dash"}
 WRAPPERS = {"command", "builtin", "exec", "env", "sudo", "nohup", "time", "!", "{", "}",
             "if", "then", "else", "elif", "do", "while", "until"}
 MAP_BRANCH = r"cross/job-map-[^*?\[\s]+"
-COMMIT_BRANCH = re.compile(r"prototype/.+|" + MAP_BRANCH)
-PUSH_TARGET = re.compile(r"prototype/[^*?\[\s]+|" + MAP_BRANCH)
+COMMIT_BRANCH = re.compile(MAP_BRANCH)
+PUSH_TARGET = re.compile(MAP_BRANCH)
 OPERATOR = re.compile(r"[();<>|&]+")
 WRAPPER_VALUE_OPTIONS = {"-u", "-g", "-C", "-U"}
 SYNTAX = {char: chr(0xE000 + i) for i, char in enumerate(";<>|&()")}
@@ -65,11 +65,11 @@ ASSIGNMENT = re.compile(r"[A-Za-z_]\w*=")
 HEREDOC = re.compile(r"(?<!<)<<(?!<)-?\s*(['\"]?)([\w.-]+)\1")
 
 NOT_CODE = (
-    "cross-map never writes product code. It may change only maps/, plan/, research/, prototypes/, survey/, "
+    "cross-map never writes product code. It may change only maps/, plan/, research/, prototype/, survey/, "
     "GLOSSARY.md, GLOSSARY-MAP.md, docs/adr/, .git/info/exclude and its map PR's scratch folder "
     "(.cross-worktrees/scratch-cross-job-map-.../). Open a new chat to build."
 )
-GIT_RULE = "cross-map commits only to its map's PR (cross/job-map-…) and to prototype/… branches."
+GIT_RULE = "cross-map commits only to its map's PR (cross/job-map-…)."
 
 
 def deny(reason):

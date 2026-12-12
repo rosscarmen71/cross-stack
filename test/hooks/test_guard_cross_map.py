@@ -95,7 +95,8 @@ class FileWrites(HookCase):
 
     def test_allowed_paths_for_every_write_tool(self):
         allowed = [
-            "maps/map.md", "plan/plan-1.md", "plan", "research/a/b.md", "prototypes/p/index.html", "survey/login.html",
+            "maps/map.md", "plan/plan-1.md", "plan", "research/a/b.md", "survey/login.html",
+            "prototype", "prototype/calendar/note.md", "prototype/calendar/pick.zip", "prototype/calendar-2/note.md",
             "GLOSSARY.md", "GLOSSARY-MAP.md", "docs/adr/0001-x.md",
             "contexts/billing/GLOSSARY.md", "contexts/billing/docs/adr/0002-y.md", "a/b/GLOSSARY-MAP.md",
         ]
@@ -109,6 +110,7 @@ class FileWrites(HookCase):
             "src/app.py", "README.md", "docs/guide.md", "docs/adrs/x.md", "docs/adr", "plan.md",
             "planning/x.md", "src/plan/x.md", "src/maps/m.md", "src/survey/s.html", "surveys/s.html", "GLOSSARY.md.bak", "NOT-GLOSSARY.md",
             "skills/x/SKILL.md", ".claude/settings.json", ".git/config", ".",
+            "prototypes/p/index.html", "prototype.md", "prototyped/x.py", "src/prototype/x.py",
         ]
         for tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
             for rel in refused:
@@ -246,6 +248,16 @@ class ShellWrites(HookCase):
         ])
         self.all_allowed(["rm plan/x.md", "rm -rf plan", "touch plan/new.md", "touch maps/a research/b", "rm -f $TMP"])
 
+    def test_shell_writes_into_the_prototype_folder(self):
+        self.all_allowed([
+            "echo x > prototype/calendar/note.md", "cp /tmp/pick.zip prototype/calendar/pick.zip",
+            "mv prototype/calendar.tmp prototype/calendar", "cd prototype && touch calendar-2/note.md",
+        ])
+        self.all_product_refused([
+            "echo x > prototypes/calendar/index.html", "cp /tmp/pick.zip src/prototype/pick.zip",
+            "mv prototype/calendar src/calendar",
+        ])
+
     def test_mkdir_is_allowed(self):
         self.all_allowed(["mkdir src/new", "mkdir -p plan/a/b"])
 
@@ -288,7 +300,7 @@ class ShellWrites(HookCase):
         self.all_product_refused(["echo '>' > src/a.py", "echo \"a > b\" > src/a.py", "grep '|' x ; rm src/app.py"])
 
     def test_comments_are_not_commands(self):
-        self.all_allowed(["echo ok # rm src/app.py", "# rm src/app.py\nls", "echo a#b > plan/a.md", "git push origin research/x # main"])
+        self.all_allowed(["echo ok # rm src/app.py", "# rm src/app.py\nls", "echo a#b > plan/a.md", "git push origin cross/job-map-x # main"])
         self.all_product_refused(["echo ok # note\ntouch src/a.py", "echo '#' > src/a.py", "# plan\nrm src/app.py"])
 
     def test_wrapper_options_that_take_a_value(self):
@@ -335,27 +347,30 @@ class Heredocs(HookCase):
 class GitCommit(HookCase):
     def setUp(self):
         super().setUp()
-        self.research = self.make_dir()
-        shutil.rmtree(self.research)
-        git(self.root, "worktree", "add", "-q", "--orphan", "-b", "research/x", self.research)
+        self.map = self.make_dir()
+        shutil.rmtree(self.map)
+        git(self.root, "worktree", "add", "-q", "--orphan", "-b", "cross/job-map-x", self.map)
         self.prototype = os.path.join(self.root, ".cross-worktrees", "proto")
         git(self.root, "worktree", "add", "-q", "-b", "prototype/p", self.prototype)
 
-    def test_commit_on_a_research_or_prototype_branch_is_allowed(self):
-        self.all_allowed(["git commit -m x", "git commit -am 'it'\"'\"'s'", "FOO=bar git commit -m x"], cwd=self.research)
-        self.all_allowed(["git commit -m x"], cwd=self.prototype)
+    def test_commit_on_the_map_branch_is_allowed(self):
+        self.all_allowed(["git commit -m x", "git commit -am 'it'\"'\"'s'", "FOO=bar git commit -m x"], cwd=self.map)
+
+    def test_commit_on_a_prototype_branch_is_refused(self):
+        self.all_git_refused(["git commit -m x", "git -C " + self.prototype + " commit -m x"], cwd=self.prototype)
+        self.all_git_refused(["git -C " + self.prototype + " commit -m x", "cd " + self.prototype + " && git commit -m x"])
 
     def test_commit_message_heredoc_inside_command_substitution(self):
         message = "git commit -m \"$(cat <<'EOF'\nFix it's > broken; rm src/app.py\nEOF\n)\""
-        self.all_allowed([message], cwd=self.research)
+        self.all_allowed([message], cwd=self.map)
         self.all_git_refused([message])
 
     def test_commit_on_an_unborn_orphan_branch(self):
         branch = subprocess.run(
-            ["git", "-C", self.research, "rev-parse", "--verify", "-q", "HEAD"], capture_output=True, env=clean_env(),
+            ["git", "-C", self.map, "rev-parse", "--verify", "-q", "HEAD"], capture_output=True, env=clean_env(),
         )
         self.assertNotEqual(branch.returncode, 0)
-        self.all_allowed(["git commit -m first"], cwd=self.research)
+        self.all_allowed(["git commit -m first"], cwd=self.map)
 
     def test_commit_on_any_other_branch_is_refused(self):
         self.all_git_refused([
@@ -365,17 +380,17 @@ class GitCommit(HookCase):
         ])
 
     def test_git_dash_c_folder_decides(self):
-        self.all_allowed(["git -C " + self.research + " commit -m x", "git -C " + self.prototype + " commit -m x"])
-        self.all_git_refused(["git -C " + self.root + " commit -m x"], cwd=self.research)
-        self.all_allowed(["git -C ../.cross-worktrees/proto commit -m x"], cwd=os.path.join(self.root, "plan"))
-        self.all_allowed(["git -C " + self.root + " -C " + self.research + " commit -m x"])
-        self.all_allowed(["git -c user.name=t -C " + self.research + " commit -m x"], cwd=self.root)
+        self.all_allowed(["git -C " + self.map + " commit -m x"])
+        self.all_git_refused(["git -C " + self.root + " commit -m x"], cwd=self.map)
+        self.all_git_refused(["git -C ../.cross-worktrees/proto commit -m x"], cwd=os.path.join(self.root, "plan"))
+        self.all_allowed(["git -C " + self.root + " -C " + self.map + " commit -m x"])
+        self.all_allowed(["git -c user.name=t -C " + self.map + " commit -m x"], cwd=self.root)
 
     def test_cd_before_commit_is_followed(self):
-        self.all_allowed(["cd " + self.research + " && git commit -m x"])
-        self.all_allowed(["cd " + self.research + "\ngit commit -m x"])
-        self.all_git_refused(["cd " + self.root + " && git commit -m x"], cwd=self.research)
-        self.all_git_refused(["cd plan && git commit -m x"], cwd=self.research)
+        self.all_allowed(["cd " + self.map + " && git commit -m x"])
+        self.all_allowed(["cd " + self.map + "\ngit commit -m x"])
+        self.all_git_refused(["cd " + self.root + " && git commit -m x"], cwd=self.map)
+        self.all_git_refused(["cd plan && git commit -m x"], cwd=self.map)
 
     def test_unknown_folder_or_branch_is_refused_with_a_literal_path_hint(self):
         detached = self.make_dir()
@@ -383,10 +398,10 @@ class GitCommit(HookCase):
         git(self.root, "worktree", "add", "-q", "--detach", detached)
         not_a_repo = self.make_dir()
         cases = [
-            ("git -C $DIR commit -m x", self.research), ("cd $DIR && git commit -m x", self.research),
-            ("git -C `pwd` commit -m x", self.research), ("git commit -m x", detached),
-            ("git commit -m x", not_a_repo), ("git --git-dir=" + self.root + "/.git commit -m x", self.research),
-            ("cd - && git commit -m x", self.research),
+            ("git -C $DIR commit -m x", self.map), ("cd $DIR && git commit -m x", self.map),
+            ("git -C `pwd` commit -m x", self.map), ("git commit -m x", detached),
+            ("git commit -m x", not_a_repo), ("git --git-dir=" + self.root + "/.git commit -m x", self.map),
+            ("cd - && git commit -m x", self.map),
         ]
         for command, cwd in cases:
             with self.subTest(command=command):
@@ -394,45 +409,50 @@ class GitCommit(HookCase):
                 self.assert_refused(result, command)
                 self.assertIn("literal path", result.stderr)
 
-    def test_fresh_unborn_repo_on_a_research_branch(self):
+    def test_fresh_unborn_repo_on_a_map_branch(self):
         fresh = self.make_dir()
-        git(fresh, "init", "-q", "-b", "research/fresh")
+        git(fresh, "init", "-q", "-b", "cross/job-map-fresh")
         self.all_allowed(["git commit -m x"], cwd=fresh)
 
     def test_branch_name_must_start_with_the_prefix(self):
-        git(self.research, "checkout", "-q", "-b", "researcher/x")
-        self.all_git_refused(["git commit -m x"], cwd=self.research)
-        git(self.research, "checkout", "-q", "-b", "feature/research/x")
-        self.all_git_refused(["git commit -m x"], cwd=self.research)
+        git(self.map, "checkout", "-q", "-b", "cross/job-mapx")
+        self.all_git_refused(["git commit -m x"], cwd=self.map)
+        git(self.map, "checkout", "-q", "-b", "feature/cross/job-map-x")
+        self.all_git_refused(["git commit -m x"], cwd=self.map)
 
 
 class GitPush(HookCase):
-    def test_explicit_research_and_prototype_branches_are_allowed(self):
+    def test_explicit_map_branches_are_allowed(self):
         self.all_allowed([
-            "git push origin research/x", "git push -u origin prototype/y", "git push origin refs/heads/research/x",
-            "git push origin HEAD:research/x", "git push origin main:refs/heads/prototype/y",
-            "git push origin research/x research/y", "git push -o ci.skip origin research/x",
-            "git push --set-upstream origin research/a/b", "FOO=1 git push origin research/x",
-            "git -C plan push origin research/x", "git push origin research/x && git push origin prototype/y",
+            "git push origin cross/job-map-x", "git push -u origin cross/job-map-y", "git push origin refs/heads/cross/job-map-x",
+            "git push origin HEAD:cross/job-map-x", "git push origin main:refs/heads/cross/job-map-y",
+            "git push origin cross/job-map-x cross/job-map-y", "git push -o ci.skip origin cross/job-map-x",
+            "git push --set-upstream origin cross/job-map-a/b", "FOO=1 git push origin cross/job-map-x",
+            "git -C plan push origin cross/job-map-x", "git push origin cross/job-map-x && git push origin cross/job-map-y",
         ])
 
     def test_anything_not_explicit_is_refused(self):
         self.all_git_refused([
             "git push", "git push origin", "git push -u origin", "git push origin main", "git push origin HEAD",
-            "git push origin research/x main", "git push origin refs/tags/v1", "git push origin refs/heads/main",
-            "git push origin HEAD:main", "git push origin 'research/*'", "git push origin research/x:main",
-            "git push origin researcher/x", "git push origin refs/heads/*:refs/heads/*", "git push origin prototype",
+            "git push origin cross/job-map-x main", "git push origin refs/tags/v1", "git push origin refs/heads/main",
+            "git push origin HEAD:main", "git push origin 'cross/job-map-*'", "git push origin cross/job-map-x:main",
+            "git push origin cross/job-mapx", "git push origin refs/heads/*:refs/heads/*", "git push origin prototype",
+            "git push origin prototype/y", "git push -u origin prototype/calendar", "git push origin main:refs/heads/prototype/y",
+            "git push origin HEAD:prototype/y", "git push origin cross/job-map-x prototype/y",
         ])
+
+    def test_deleting_the_maps_own_branch_is_allowed(self):
+        self.all_allowed(["git push --delete origin cross/job-map-x", "git push -d origin cross/job-map-x"])
 
     def test_all_mirror_tags_delete_and_force_are_refused(self):
         self.all_git_refused([
-            "git push --all origin", "git push --all origin research/x", "git push --mirror origin", "git push --tags origin",
-            "git push origin research/x --tags", "git push --follow-tags origin research/x", "git push --delete origin research/x", "git push -d origin research/x",
-            "git push origin :research/x", "git push origin research/x --delete", "git push -f origin research/x",
-            "git push --force origin research/x", "git push origin research/x --force",
-            "git push --force-with-lease origin research/x", "git push --force-with-lease=research/x origin research/x",
-            "git push --force-if-includes origin research/x", "git push origin +research/x", "git push -uf origin research/x",
-            "git push origin research/x:+research/y", "git push origin --force research/x",
+            "git push --all origin", "git push --all origin cross/job-map-x", "git push --mirror origin", "git push --tags origin",
+            "git push origin cross/job-map-x --tags", "git push --follow-tags origin cross/job-map-x", "git push --delete origin prototype/p", "git push -d origin research/x",
+            "git push origin :cross/job-map-x", "git push origin main --delete", "git push -f origin cross/job-map-x",
+            "git push --force origin cross/job-map-x", "git push origin cross/job-map-x --force",
+            "git push --force-with-lease origin cross/job-map-x", "git push --force-with-lease=cross/job-map-x origin cross/job-map-x",
+            "git push --force-if-includes origin cross/job-map-x", "git push origin +cross/job-map-x", "git push -uf origin cross/job-map-x",
+            "git push origin cross/job-map-x:+cross/job-map-y", "git push origin --force cross/job-map-x",
         ])
 
 
@@ -452,11 +472,17 @@ class RefusedCommands(HookCase):
             "gh issue create --title 'pr create'", "echo git merge", "git log --merges",
         ])
 
-    def test_reason_names_research_and_prototype_branches(self):
+    def test_reason_names_only_the_map_pr(self):
         result = self.bash("git merge main")
         self.assert_refused(result)
-        self.assertIn("research", result.stderr)
-        self.assertIn("prototype", result.stderr)
+        self.assertIn("cross/job-map-", result.stderr)
+        self.assertNotIn("prototype", result.stderr)
+
+    def test_reason_for_product_code_names_the_prototype_folder(self):
+        result = self.run_hook("Write", {"file_path": os.path.join(self.root, "src", "app.py")})
+        self.assert_product_refused(result)
+        self.assertIn("prototype/", result.stderr)
+        self.assertNotIn("prototypes/", result.stderr)
 
 
 class SubfolderProjectsAndFileCommands(HookCase):
