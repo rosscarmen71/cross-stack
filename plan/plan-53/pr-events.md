@@ -1,3 +1,7 @@
 - merged:202 · 2026-12-11 · #202 cross/plan-53-task-3 → cross/plan-53 · merged by the run (Hands-off) at 7c73c56 · nothing to do
 - merged:203 · 2026-12-11 · #203 cross/plan-53-task-1 → cross/plan-53 · merged by the run (Hands-off) at 63cc195 · nothing to do
 - merged:204 · 2026-12-11 · #204 cross/plan-53-task-2 → cross/plan-53 · merged by the run (Hands-off) at f69eb23 · nothing to do
+- pushed:225b80acdbfbfdd065cee442e8613d1dd3ed2b9c · 2026-12-11 · the run's own last commit on the Plan PR #205
+- base:79d1edc62f0d5448a0a01f547d635f26af9375b7 · 2026-12-11 · main commit the Plan Branch started from
+- main:901b3930492befbf0338f5866145b245693c5f55 · 2026-12-11 · nothing to do: the user merged #205 into main (b776eb4, on top of 901b393) before the Plan Branch could take in main; no draft, no push
+- merged:205 · 2026-12-12 · Plan PR merged by the user at b776eb4; cross/plan-53 deleted here (already gone on GitHub), its worktree and the scratch folders removed, execution-queue.md and file-scopes/ deleted; plan stays in progress (unverified build)

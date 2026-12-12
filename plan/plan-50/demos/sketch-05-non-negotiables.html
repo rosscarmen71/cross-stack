@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Every gap, and the non-negotiables</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;color:#1d1d1f;background:#f6f5f2;margin:0;padding:24px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 8px}.sub{color:#62626a;margin-bottom:18px;max-width:1100px}
+table{border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px #0002;max-width:1100px;width:100%}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #eee;vertical-align:top;font-size:14px}th{background:#f2f0f7;font-size:13px}
+.warn{color:#b3372f;font-weight:700}
+.nn{background:#fff;border-radius:12px;padding:14px 18px;margin:0 0 14px;box-shadow:0 1px 3px #0002;max-width:1100px}
+.nn h3{font-size:15px;margin:0 0 6px}.nn h3 b{color:#673ab7}
+.pair{display:flex;gap:12px;flex-wrap:wrap}.pair>div{flex:1;min-width:240px;border-radius:8px;padding:8px 10px;font-size:13.5px}
+.no{background:#fdeeee;border:1px solid #f0c4c0}.yes{background:#eef7ee;border:1px solid #c4e3c6}.no b{color:#b3372f}.yes b{color:#1d7a3a}
+.pick{margin-top:6px;font-size:13.5px;color:#673ab7}
+</style></head><body>
+<h1>Every gap has a decision. Now: what is non-negotiable?</h1>
+<div class="sub">Part 1 is the list of everything that changes and who decided it. Part 2 asks which rules are deal-breakers: a broken one means the skill is unacceptable, however good the rest is.</div>
+
+<h2>Part 1 · Every gap, its decision, who decided</h2>
+<table>
+<tr><th>Gap</th><th>Decision</th><th>Who</th></tr>
+<tr><td><span class="warn">⚠</span> Docs and glossary don't know the door</td><td>4 doc pages list it; "Ticket" adds survey</td><td>you (H4)</td></tr>
+<tr><td><span class="warn">⚠</span> Plan 50 also waits for the edit-tool plan</td><td>Claude opens every survey with the edit tool</td><td>you (H1)</td></tr>
+<tr><td>Empty <code>SKILL.md</code></td><td>Locked door; picks one of 5 playbooks, asks if unsure; shared rules written once</td><td>me</td></tr>
+<tr><td>5 empty playbooks</td><td>Written as the demos show</td><td>you (demos)</td></tr>
+<tr><td>Drafts vs saved</td><td>One file from the start; Save marks it sent</td><td>you (H2)</td></tr>
+<tr><td>cross-map has no Survey ticket</td><td><code>Survey: </code>, label <code>cross-map:survey</code>, <code>playbooks/survey.md</code>; never charted, never waited for; skipped unless named; map finishes with it open</td><td>you (Q7, Q9, H3)</td></tr>
+<tr><td><code>rules/cross-doors.md</code></td><td>Doors row + "never offered" rule</td><td>you (map)</td></tr>
+<tr><td>Doors test fails today</td><td>Passes once the door is listed and locked; no test changed</td><td>me</td></tr>
+</table>
+
+<h2>Part 2 · Deal-breakers?</h2>
+<div class="sub">Each card shows a rule already in the plan: what breaking it looks like, and what should happen. My pick for each is below it.</div>
+
+<div class="nn"><h3><b>N1</b> · No made-up fact or source</h3><div class="pair"><div class="no"><b>Broken</b><br>"92% prefer passkeys (Smith, 2024)" with no such study.</div><div class="yes"><b>Kept</b><br>Every source was opened; otherwise <code>[needs a source]</code>.</div></div><div class="pick">➡️ Non-negotiable.</div></div>
+
+<div class="nn"><h3><b>N2</b> · No overwrite without your yes</h3><div class="pair"><div class="no"><b>Broken</b><br>The copy 8 people got is gone after "add a question".</div><div class="yes"><b>Kept</b><br>"Overwrite it, or save the change as a new copy?", every time.</div></div><div class="pick">➡️ Non-negotiable.</div></div>
+
+<div class="nn"><h3><b>N3</b> · No private detail without a yes for it</h3><div class="pair"><div class="no"><b>Broken</b><br>"Anna Berg, 0412 555 019" in a file in a public repo, never asked about.</div><div class="yes"><b>Kept</b><br>One list before writing, yes or no for each, otherwise <code>[left out: private]</code>.</div></div><div class="pick">➡️ Non-negotiable.</div></div>
+
+<div class="nn"><h3><b>N4</b> · Only on purpose</h3><div class="pair"><div class="no"><b>Broken</b><br>A grill chat says "want me to make a survey?", or cross-map charts a Survey ticket, or a ticket "waits for" one.</div><div class="yes"><b>Kept</b><br>Only you, or a Survey ticket you added, opens it. Nothing waits for one.</div></div><div class="pick">➡️ Non-negotiable.</div></div>
+
+<div class="nn"><h3><b>N5</b> · Claude never sends the email</h3><div class="pair"><div class="no"><b>Broken</b><br>Claude emails 8 people for you.</div><div class="yes"><b>Kept</b><br>It stops once the survey is ready. You copy and send.</div></div><div class="pick">➡️ Non-negotiable.</div></div>
+
+<div class="nn"><h3><b>N6</b> · No leading questions</h3><div class="pair"><div class="no"><b>Broken</b><br>"Don't you agree passkeys are safer?"</div><div class="yes"><b>Kept</b><br>Options fair to each side, plus "Other / it depends".</div></div><div class="pick">➡️ Non-negotiable: a leading question makes the answers worthless.</div></div>
+
+<div class="nn"><h3><b>N7</b> · Nothing else changes</h3><div class="pair"><div class="no"><b>Broken</b><br>The editor template looks different, or grill/research/prototype/plan/errand tickets work differently.</div><div class="yes"><b>Kept</b><br><code>templates/survey.html</code> is byte-for-byte the same; the other 5 ticket types work as today.</div></div><div class="pick">➡️ Non-negotiable.</div></div>
+
+</body></html>

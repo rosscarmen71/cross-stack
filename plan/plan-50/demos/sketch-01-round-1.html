@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 1: what the cross-survey skill does</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;color:#1d1d1f;background:#f6f5f2;margin:0;padding:24px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#62626a;margin-bottom:22px;max-width:1100px}
+.q{background:#fff;border-radius:12px;padding:18px 22px;margin:0 0 22px;box-shadow:0 1px 3px #0002;max-width:1100px}
+.q h2{font-size:17px;margin:0 0 6px}.q h2 b{color:#673ab7}
+.story{color:#3a3a40;margin-bottom:12px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.o{flex:1;min-width:240px;border:1px solid #ddd;border-radius:10px;padding:12px 14px;background:#fcfcfb}
+.o.rec{border:2.5px solid #673ab7;background:#faf7ff}
+.o h3{font-size:14px;margin:0 0 8px}.o.rec h3:after{content:"  ← my pick";color:#673ab7;font-weight:600}
+.chat{font-size:13px;border-radius:8px;background:#f2f2f0;padding:8px 10px;margin:4px 0}
+.chat .u{color:#1d4ed8;font-weight:600}.chat .c{color:#673ab7;font-weight:600}
+.files{font:12.5px/1.6 ui-monospace,Menlo,monospace;background:#f2f0f7;border-radius:6px;padding:8px 10px;white-space:pre}
+.files .n{color:#673ab7;font-weight:600}.files .x{color:#b3372f;text-decoration:line-through}
+.good{color:#1d7a3a;font-size:13px;margin-top:6px}.bad{color:#b3372f;font-size:13px;margin-top:2px}
+.why{margin-top:10px;font-size:13.5px;background:#fff8e6;border-left:3px solid #e0a800;padding:6px 10px}
+.card{border:1px solid #e3dcef;border-top:6px solid #673ab7;border-radius:8px;background:#fff;padding:8px 10px;font-size:12.5px}
+.card .l{font-size:11px;font-weight:600;color:#673ab7;margin-top:6px}
+.tick{display:inline-block;width:12px;height:12px;border:1.5px solid #673ab7;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.tick.on{background:#673ab7}
+.decided{max-width:1100px;background:#eef7ee;border-radius:12px;padding:14px 22px;margin-bottom:22px}
+.decided li{margin:3px 0}
+</style></head><body>
+<h1>Round 1: what the cross-survey skill does</h1>
+<div class="sub">One running example in every question: <b>you want to ask a few people how they'd like to log in to your app.</b> Purple outline = what I'd pick. Answer in chat, any order, in your own words. "Explain" or "show an example" works for any of them.</div>
+
+<div class="decided"><b>Already settled on the map (not asked again):</b>
+<ul>
+<li>It opens only when you ask for it or a map ticket calls for it. Nothing else offers it.</li>
+<li>Anyone can answer: experts, or people who use your work.</li>
+<li>It stops once the survey is ready to send. You send the email yourself and read the replies yourself. 🟡</li>
+<li>Combine uses surveys as written to send out, never filled-in replies. Save keeps the survey that was sent, not the answers.</li>
+</ul></div>
+
+<!-- Q1 -->
+<div class="q"><h2><b>Q1</b> · Generate: what happens after you ask?</h2>
+<div class="story">You type <code>/cross-survey how should people log in to my app?</code></div>
+<div class="opts">
+<div class="o"><h3>A · Straight to a draft</h3>
+<div class="chat"><span class="c">Claude:</span> Here's your survey. It's open in the editor.</div>
+<div class="good">Fastest.</div><div class="bad">Claude guesses who answers, what you'll decide from it and how long it can be.</div></div>
+<div class="o rec"><h3>B · A few questions, then a draft</h3>
+<div class="chat"><span class="c">Claude:</span> 1. Who will answer: your app's users, or login experts? 2. What will you decide from the answers? 3. How long can it take them?</div>
+<div class="chat"><span class="u">You:</span> users · whether to add passkeys · 5 minutes</div>
+<div class="chat"><span class="c">Claude:</span> Here's your survey. It's open in the editor.</div>
+<div class="good">A survey designer's first questions are always: who, what decision, how long.</div></div>
+<div class="o"><h3>C · A full interview, then a draft</h3>
+<div class="chat"><span class="c">Claude:</span> Round 1 of questions… round 2… round 3…</div>
+<div class="good">Every question is sharp before it's written.</div><div class="bad">Long. Feels like a plan, not a quick tool.</div></div>
+</div><div class="why">And why?</div></div>
+
+<!-- Q2 -->
+<div class="q"><h2><b>Q2</b> · How long is a survey it writes?</h2>
+<div class="story">The people answering are doing you a favour. The longer it is, the fewer finish it.</div>
+<div class="opts">
+<div class="o rec"><h3>A · You say how long; by default about 10 minutes</h3>About 5 to 8 numbered questions. Claude tells you if what you want to ask won't fit, and which questions it would drop.</div>
+<div class="o"><h3>B · As long as the topic needs</h3>Every question the topic raises goes in.<div class="bad">The login survey could reach 20 questions.</div></div>
+</div><div class="why">And why? If A: is "about 10 minutes" the right default, or a different number?</div></div>
+
+<!-- Q3 -->
+<div class="q"><h2><b>Q3</b> · Background and "What I've read": where do the facts come from?</h2>
+<div class="story">Question 2 of the login survey has a Background: "Passkeys let you log in with your face or fingerprint. Google, Apple and Microsoft support them." and a "What I've read" list under it.</div>
+<div class="card" style="max-width:420px;margin-bottom:12px"><div class="l">Background</div>Passkeys let you log in with your face or fingerprint…<div class="l">What I've read</div>FIDO Alliance, "Passkeys", fidoalliance.org/passkeys</div>
+<div class="opts">
+<div class="o"><h3>A · Claude writes it from what it knows</h3><div class="bad">A wrong fact, or a source that doesn't exist, ends up in an email with your name on it.</div></div>
+<div class="o rec"><h3>B · Only checked facts</h3>Background uses what you gave, what's already on the map or plan, and pages Claude has actually read. When a question needs more, Claude offers <code>/cross-research</code> (yes/no). With no yes, it leaves a marked gap for you: <code>[needs a source]</code>.<div class="good">Every source in the survey is real and was opened.</div></div>
+</div><div class="why">And why?</div></div>
+
+<!-- Q4 -->
+<div class="q"><h2><b>Q4</b> · Change: what do you get back?</h2>
+<div class="story">Your login survey is saved. You say: <i>"make question 3 shorter and add one about forgotten passwords."</i></div>
+<div class="opts">
+<div class="o rec"><h3>A · The changed survey open in the editor, and a list of what changed</h3>
+<div class="chat"><span class="c">Claude:</span> Changed: Q3 cut from 80 to 35 words. Added: Q6 "What do you do when you forget your password?". Nothing else changed.</div>
+<div class="good">You can check it at a glance.</div></div>
+<div class="o"><h3>B · Just the changed survey open in the editor</h3><div class="bad">You hunt for what moved.</div></div>
+</div><div class="why">And why?</div></div>
+
+<!-- Q5 -->
+<div class="q"><h2><b>Q5</b> · Combine: who picks the parts?</h2>
+<div class="story">You have two saved surveys: <b>login</b> (6 questions) and <b>gym prices</b> (5 questions). You want one survey for the gym's members about logging in to the gym app.</div>
+<div class="opts">
+<div class="o"><h3>A · You name the parts</h3>
+<div class="chat"><span class="u">You:</span> the opening from gym prices, questions 2–4 from login</div>
+<div class="good">Quick when you know what you want.</div><div class="bad">You have to remember what's in each.</div></div>
+<div class="o rec"><h3>B · Claude lists both, you tick</h3>
+<div class="files">gym prices          login
+<span class="tick on"></span>Opening           <span class="tick"></span>Opening
+<span class="tick"></span>Q1 Membership     <span class="tick"></span>Q1 How you log in now
+<span class="tick"></span>Q2 Price          <span class="tick on"></span>Q2 Passkeys
+…                   <span class="tick on"></span>Q3 Remember me</div>
+<div class="good">You see everything. Naming parts (A) still works if you already know.</div></div>
+<div class="o"><h3>C · Claude picks from your goal</h3>
+<div class="chat"><span class="u">You:</span> combine them for gym members about logging in</div>
+<div class="bad">Claude decides what goes in.</div></div>
+</div>
+<div style="margin-top:12px"><b>Q5b</b> · Both surveys ask "How do you log in today?" in different words. ➡️ My pick: Claude shows you both and asks which to keep, never both.</div>
+<div class="why">And why?</div></div>
+
+<!-- Q6 -->
+<div class="q"><h2><b>Q6</b> · Save: when, and what happens after?</h2>
+<div class="story">You've copied the email and sent it to 8 people. You tell Claude: <i>"save it."</i> A week later you want to tweak question 2 for a second batch of people.</div>
+<div class="opts">
+<div class="o rec"><h3>A · Saved = sent, and it never changes</h3>
+<div class="files">survey/
+├── 2026-12-11-login.html   <span class="d">(sent 11 Dec)</span>
+└── <span class="n">2026-12-18-login-2.html</span> ← change makes a new copy</div>
+<div class="good">You can always see exactly what the first 8 people read.</div></div>
+<div class="o"><h3>B · Saved can be edited later</h3>
+<div class="files">survey/
+└── 2026-12-11-login.html   <span class="d">(edited 18 Dec)</span></div>
+<div class="bad">You lose what the first 8 people actually got.</div></div>
+</div>
+<div style="margin-top:12px"><b>Q6b</b> · Should a saved survey also note who it went to and when? ➡️ My pick: the date only. Who it went to stays out, because the repo is public.</div>
+<div class="why">And why? (Where the file lives and its format are settled in plan 49, not here.)</div></div>
+
+<!-- Q7 -->
+<div class="q"><h2><b>Q7</b> · How does a map ticket call for a survey?</h2>
+<div class="story">You're on a map. The ticket "Grill: Should we add passkeys?" is stuck: you want real users' views before you decide.</div>
+<div class="opts">
+<div class="o rec"><h3>A · A new ticket type: <code>Survey: …</code></h3>
+<div class="files">Map: Login redesign
+├── <span class="n">Survey: How do users want to log in?</span>
+└── Grill: Should we add passkeys?   (waits for the survey)</div>
+Its chat opens <code>/cross-survey</code> and the ticket closes once the survey is saved. You bring the replies to the grill chat yourself.
+<div class="good">Shows on the map like research or prototype tickets do.</div></div>
+<div class="o"><h3>B · Inside the grill ticket</h3>The grill chat stops, a survey is made, and the grill ticket stays open.
+<div class="bad">Nothing on the map shows a survey is out.</div></div>
+</div>
+<div style="margin-top:12px"><b>Q7b</b> · Who puts a Survey ticket on the map? A · only you ("make this a survey ticket"). B · cross-map may suggest one while charting, and it's made only on your yes. ➡️ My pick: <b>A</b>, since you said no other skill should be offering surveys. Say B if a suggestion on the map is fine.</div>
+<div class="why">And why?</div></div>
+
+</body></html>

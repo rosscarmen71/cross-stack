@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 3: what the cross-survey skill does</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;color:#1d1d1f;background:#f6f5f2;margin:0;padding:24px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#62626a;margin-bottom:22px;max-width:1100px}
+.q{background:#fff;border-radius:12px;padding:18px 22px;margin:0 0 22px;box-shadow:0 1px 3px #0002;max-width:1100px}
+.q h2{font-size:17px;margin:0 0 6px}.q h2 b{color:#673ab7}
+.story{color:#3a3a40;margin-bottom:12px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.o{flex:1;min-width:240px;border:1px solid #ddd;border-radius:10px;padding:12px 14px;background:#fcfcfb}
+.o.rec{border:2.5px solid #673ab7;background:#faf7ff}
+.o h3{font-size:14px;margin:0 0 8px}.o.rec h3:after{content:"  ← my pick";color:#673ab7;font-weight:600}
+.chat{font-size:13px;border-radius:8px;background:#f2f2f0;padding:8px 10px;margin:4px 0}
+.chat .u{color:#1d4ed8;font-weight:600}.chat .c{color:#673ab7;font-weight:600}
+.files{font:12.5px/1.6 ui-monospace,Menlo,monospace;background:#f2f0f7;border-radius:6px;padding:8px 10px;white-space:pre}
+.good{color:#1d7a3a;font-size:13px;margin-top:6px}.bad{color:#b3372f;font-size:13px;margin-top:2px}
+.why{margin-top:10px;font-size:13.5px;background:#fff8e6;border-left:3px solid #e0a800;padding:6px 10px}
+.tick{display:inline-block;width:12px;height:12px;border:1.5px solid #673ab7;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.tick.on{background:#673ab7}
+.decided{max-width:1100px;background:#eef7ee;border-radius:12px;padding:14px 22px;margin-bottom:22px}
+.decided li{margin:3px 0}
+.steps{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}.steps>div{flex:1;min-width:180px;border:1px solid #d8cfe8;border-radius:8px;padding:8px 10px;background:#faf7ff;font-size:13px}
+.steps .arr{flex:0 0 auto;min-width:0;border:none;background:none;align-self:center;font-size:20px;color:#673ab7}
+</style></head><body>
+<h1>Round 3: what the cross-survey skill does</h1>
+<div class="sub">Same example: <b>asking people how they'd like to log in to your app.</b> Purple outline = my pick.</div>
+
+<div class="decided"><b>Settled in round 2:</b>
+<ul>
+<li>It always says how long the survey takes, and never warns about length.</li>
+<li>Hard rules: no made-up facts or sources, no leading questions. Two questions in one is fine when they're best together.</li>
+<li>When the topic is really a fact, it still writes the survey, and the Background says the fact isn't known. You change it if you want.</li>
+<li>Same steps for experts and users, with words fitted to whoever answers.</li>
+<li>Nothing ever waits for a Survey ticket. No agent makes anything depend on one. Only you, by hand on GitHub.</li>
+<li>No verification for this plan. You'll use the skill and report problems.</li>
+</ul></div>
+
+<div class="q"><h2><b>Q5</b> · Combine, step by step: is this all of it?</h2>
+<div class="story">You want one survey for gym members about logging in, from <b>gym prices</b> and <b>login</b>.</div>
+<div class="steps">
+<div><b>1 · Pick</b><br>Claude ticks the parts it would take and says why. You change the ticks, or name parts yourself.</div><div class="arr">→</div>
+<div><b>2 · Mesh</b><br>Wherever questions overlap or fit together, Claude offers to merge them into one:<br><i>"Login Q1 'How do you log in now?' + gym Q1 'How do you get into the gym app?' → 'How do you log in to the gym app today?' Merge?"</i><br>You can also say "merge Q2 and Q5".</div><div class="arr">→</div>
+<div><b>3 · Adapt</b><br>Claude rewrites the picked questions for the new readers (gym members), and lists what it changed.</div><div class="arr">→</div>
+<div><b>4 · Your edits</b><br>It's now a normal draft: add, delete or change questions just as with Change.</div>
+</div>
+<div class="why">➡️ My pick: yes, these 4 steps are Combine. Missing anything? Should step 3 (Claude adapting the wording without being asked) happen, or only when you ask?</div></div>
+
+<div class="q"><h2><b>Q6c</b> · Changing a saved survey: overwrite or new copy?</h2>
+<div class="story">In round 1 you picked "a saved survey never changes", and now you said it may be overwritten if Claude asks first. You ask to change question 2 of the saved login survey.</div>
+<div class="opts">
+<div class="o rec"><h3>A · Claude asks each time</h3>
+<div class="chat"><span class="c">Claude:</span> login is saved (sent 11 Dec). Overwrite it, or save the change as a new copy?</div>
+<div class="good">You decide each time. Nothing is overwritten without a yes.</div></div>
+<div class="o"><h3>B · Overwrite by default, after a yes</h3>
+<div class="chat"><span class="c">Claude:</span> This will overwrite login (sent 11 Dec). OK?</div>
+<div class="bad">No new copy unless you ask for one.</div></div>
+</div></div>
+
+<div class="q"><h2><b>Q8b</b> · Private details: what does "triple check" mean?</h2>
+<div class="story">You ask for a survey to the gym's staff, and you mention "Anna Berg, 0412 555 019" and "the gym pays $4,000 a month". The repo is public.</div>
+<div class="opts">
+<div class="o rec"><h3>A · One clear list, a yes for each item, before anything is written</h3>
+<div class="chat"><span class="c">Claude:</span> These are private, and the file sits in a public repo:<br>1. "Anna Berg, 0412 555 019"<br>2. "$4,000 a month"<br>Keep each one? (yes/no for each)</div>
+Anything without a yes is left out as <code>[left out: private]</code>.</div>
+<div class="o"><h3>B · Asked at three moments</h3>When it's written in, again before the survey is shown, and again before it's saved.<div class="bad">Three times for the same detail.</div></div>
+<div class="o"><h3>C · A, plus one more check before saving</h3>The list in A, then "the saved file will hold 2 private details. Save?"</div>
+</div><div class="why">Which matches "triple check"? Or say what you meant.</div></div>
+
+<div class="q"><h2><b>Q9b</b> · A Survey ticket about a stuck decision: does it use that decision's options?</h2>
+<div class="story">Nothing waits for the Survey ticket. But you made one because "Grill: Should we add passkeys?" is stuck, with three options written down.</div>
+<div class="opts">
+<div class="o rec"><h3>A · Yes, when the ticket names a decision</h3>
+<div class="files">Q1. How would you like to log in?
+[ ] Passkeys only
+[ ] Passkeys + password
+[ ] Password only
+[ ] Other / it depends: ______</div></div>
+<div class="o"><h3>B · No, start from the topic</h3></div>
+</div>
+<div style="margin-top:10px"><b>Q9c</b> · The Survey ticket closes once the survey is saved. ➡️ Yes.</div></div>
+
+</body></html>
