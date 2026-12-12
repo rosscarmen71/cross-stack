@@ -1,0 +1,17 @@
+ts	phase	decision	why	evidence	result
+2026-12-12T04:40:06Z	setup	skip step 2 except the Plan Branch: no Verification Handler, Checks, baseline, judges or verification-layer-paths.txt	the user said to skip verification for this run	Execution Agent brief	done
+2026-12-12T04:40:06Z	setup	builders write Builder Tests only if their Sub-plan asks, run only their own test files, start no judges; PR Review still runs	build without verification; Hands-off merges after PR Review ok	Execution Agent brief	done
+2026-12-12T04:40:06Z	setup	plan and Tasks stay in progress at ship time, not done; Plan PR says nothing was verified	unverified builds stay in progress until the user checks them	Execution Agent brief	done
+2026-12-12T04:40:40Z	queue	T1 and T3 start together, T2 after T1, E1 words check after T1, E2 ships after T2, T3, E1	Road Map: 53.2 depends on 53.1; 53.1 and 53.3 parallel; 53.1 owns GLOSSARY.md and docs/adr so it writes the words, E1 only checks them and the record number	plan/plan-53/execution-queue.md	open
+2026-12-12T04:54:02Z	T3	hook drops the old prototypes/ path, allows prototype/ writes, refuses prototype/* branch commits	plan How; nothing writes prototypes/ any more	PR #202, 7c73c56	merged
+2026-12-12T04:54:02Z	T3	a missing saved research file still posts the text with a not-saved note; Saved line at the end of the last comment part	a ticket never loses its findings	PR #202	merged
+2026-12-12T04:54:02Z	T1	pick packed once with fixed timestamps and checked by unpacking before saving	same pick gives same bytes; catches a bad pack	PR #203, 63cc195	merged
+2026-12-12T04:54:02Z	T1	mkdir claims the name before rename; only folder names count as taken, not old branches	N3: never replace an existing folder, even empty	PR #203	merged
+2026-12-12T04:54:02Z	T1	ADR-0047 new, ADR-0010 superseded, glossary Prototype changed	plan New Words And Decisions; Task 53.1 file scope	PR #203	merged
+2026-12-12T04:54:02Z	T1	deleted only tests whose behaviour is gone (push, branch save); other rules got folder tests	plan Permissions line	test/test_prototype.py in PR #203	merged
+2026-12-12T04:54:24Z	E1	words entry checked by the Execution Agent, no commit: glossary and ADR-0047 match the plan word for word, number free	Task 53.1 already wrote them; a second writer would add nothing	cross/plan-53 at 63cc195, git ls-remote cross/plan-*	done
+2026-12-12T05:08:35Z	T2	a name in both folder and old branch opens the folder one; --old-branch opens the branch one	plan says folder first and list both	PR #204, f69eb23	merged
+2026-12-12T05:08:35Z	T2	without git, show-prototype reads prototype/ in the current folder, no walking up	same place a no-git save writes	PR #204	merged
+2026-12-12T05:08:35Z	T2	kept links inside pick.zip only when they stay inside the pick; damaged zip gives plain error	safety when unpacking	PR #204	merged
+2026-12-12T05:08:35Z	pr-events	rewrote pr-events.md lines to start with the event id	pr-watch only sees lines that start with the id as handled	plan/plan-53/pr-events.md	done
+2026-12-12T05:09:18Z	review	decision log reviewed by a fresh Sonnet agent; 10 flags go to the Plan PR's Bad news as Worth your eye	a second model reads the trail; same family (Claude), only one available	agent a8ede828ec70e9494	done
