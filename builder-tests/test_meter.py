@@ -232,3 +232,47 @@ def test_find_lists_the_chats_of_one_plan(tmp_path):
     none = subprocess.run([sys.executable, TOOL, "find", "99", "--logs", PROJECT_LOGS], capture_output=True,
                           text=True, timeout=60)
     assert none.returncode == 0 and none.stdout.startswith("No saved chat looks like plan 99's run")
+
+
+WARNING = "1-hour memory did not apply (usage credits, an older Claude Code, or a 5-minute override)"
+
+
+def test_one_hour_extra_is_one_hour_writes_times_the_price_difference_per_model(tmp_path):
+    chef = agents_of("hour")["Execution Agent: Execute plan 77"]
+    assert chef.extra_1h == pytest.approx(1200000 * (8.0 - 5.0) / 1e6)
+    handler = agents_of("hour")["Verification Handler: Write Checks for Task 77.1"]
+    assert handler.extra_1h == pytest.approx(200000 * (4.0 - 2.5) / 1e6)
+    done, text = measure(tmp_path, sessions=("hour",))
+    assert "\n1-hour memory extra $4.20 + price unknown\n" in done.stdout
+    assert "1-hour memory extra $4.20 + price unknown" in text
+
+
+def test_the_main_chats_one_hour_writes_are_not_in_the_extra():
+    assert agents_of("hour")["Main chat"].usage.cache_w1 == 100000
+    assert agents_of("hour")["Main chat"].extra_1h == pytest.approx(0.3)
+    run = list(agents_of("hour").values())
+    assert meter.one_hour_extra(run)[0] == pytest.approx(3.60 + 0.30 + 0.30)
+
+
+def test_one_hour_extra_follows_the_reloaded_line(tmp_path):
+    done, _ = measure(tmp_path, sessions=("hour",))
+    lines = [line for line in done.stdout.splitlines() if line]
+    at = next(i for i, line in enumerate(lines) if line.startswith("Re-loaded after waits:"))
+    assert lines[at + 1].startswith("1-hour memory extra $")
+
+
+def test_did_not_apply_when_none_of_the_three_agent_types_made_a_one_hour_write(tmp_path):
+    done, text = measure(tmp_path, sessions=("normal",))
+    assert "\n1-hour memory extra $0.00\n" in done.stdout
+    assert WARNING in done.stdout and WARNING in text
+
+
+def test_guard_no_warning_when_one_of_the_three_made_a_one_hour_write(tmp_path):
+    done, _ = measure(tmp_path, sessions=("hour",))
+    assert "did not apply" not in done.stdout
+
+
+def test_no_warning_when_the_run_started_none_of_the_three(tmp_path):
+    done, _ = measure(tmp_path, sessions=("nothing",))
+    assert "1-hour memory extra $0.00" in done.stdout
+    assert "did not apply" not in done.stdout
