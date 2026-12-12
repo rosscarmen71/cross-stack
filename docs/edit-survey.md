@@ -99,6 +99,7 @@ It looks in the same `survey/` folder as `new-survey`: the one in your project's
 
 ## While the survey is open
 
+- **Add a text box or a picture anywhere:** every page has a **+ Text box here** and a **+ Picture here** link between each of its parts. A text box can have an answer box under it. **Move up** and **Move down** move it past the next part. It shows in the same place in **Preview email** and in **Copy email text**.
 - **Someone else changes the file**, such as Claude or a second tab: within 2 seconds the tab shows the new content and "Updated: this survey was changed outside this tab." What you typed is kept, and so is their change. Only when you both change the very same box does the later change win.
 - **Two tabs on one survey:** run `edit-survey login` twice. Typing in either shows up in the other within 2 seconds.
 - **A survey you already sent** shows "Sent on <date>. Changes here change the copy you sent." on top, and edits save as usual. `/cross-survey` marks a survey as sent.
@@ -107,13 +108,15 @@ It looks in the same `survey/` folder as `new-survey`: the one in your project's
 
 ## Surveys made with an older editor
 
-A survey made before the current editor gets the current one the first time you open it. Its questions, pictures, wording options and "Sent" line stay byte for byte the same; only the editor part of the file changes:
+A survey made before the current editor, even one made only a day before, gets the current one the first time you open it. Its questions, pictures, wording options and "Sent" line stay byte for byte the same; only the editor part of the file changes:
 
 ```
 $ edit-survey login
 survey/login.html used the old editor. It now uses the new one: your questions, pictures and wording are unchanged.
 Opened survey/login.html for editing.
 ```
+
+A survey made with the editor just before this one says "used an older editor" instead of "used the old editor".
 
 - **The oldest editor** kept your edits in the browser, and its "Save draft to file" button downloaded them. When there is such a download in your Downloads folder, named from the survey's subject line and newer than the file, it offers it:
 

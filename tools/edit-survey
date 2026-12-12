@@ -15,7 +15,8 @@ Before it opens a survey it may change that one file, and only in these ways:
   - A survey made with an older editor (one that keeps edits in the browser under
     STORE_KEY, or one that cannot keep in step with its file) gets the current
     editor around its SURVEY CONTENT block, which is kept byte for byte except the
-    STORE_KEY line. For the oldest editor it offers a newer "Save draft to file"
+    STORE_KEY line. A survey whose editor part differs from the current template's
+    (made before the editor last changed) gets it the same way. For the oldest editor it offers a newer "Save draft to file"
     download from Downloads in place of the file's words. It writes a temporary
     file and renames it over the survey, so a stop partway leaves the old file whole.
   - A file outside any survey/ folder is never changed: it offers to copy it into
@@ -205,8 +206,9 @@ def without_store_key(block):
         block = block[:found.start()] + block[rest:]
 
 
-def editor_age(text):
-    """"old" (keeps edits in the browser), "no-step" (cannot keep in step with its file) or None (current)."""
+def editor_age(text, template):
+    """"old" (keeps edits in the browser), "no-step" (cannot keep in step with its file), "older" (any other
+    editor than `template`'s) or None (current)."""
     span = block_span(text)
     if span is None:
         if STORE_KEY.search(text):
@@ -216,6 +218,9 @@ def editor_age(text):
         return "old"
     if KEEPS_IN_STEP not in text[:span[0]] + text[span[1]:]:
         return "no-step"
+    new = block_span(template)
+    if new and text[:span[0]] + text[span[1]:] != template[:new[0]] + template[new[1]:]:
+        return "older"
     return None
 
 
@@ -325,14 +330,14 @@ def move_to_new_editor(path, here):
     shown = new_survey.shown_path(path, here)
     for _ in range(3):
         data, text = read_text(path)
+        template = serve.as_text(new_survey.TEMPLATE.read_bytes())
         try:
-            age = editor_age(text)
+            age = editor_age(text, template)
         except ValueError as error:
             raise Stop("%s uses the old editor, but it can't be moved to the new one: %s. Nothing was changed or opened."
                        % (shown, error))
         if age is None:
             return
-        template = new_survey.TEMPLATE.read_text(encoding="utf-8")
         draft = newer_draft(text, path) if age == "old" else None
         use_draft = False
         if draft:
@@ -353,6 +358,9 @@ def move_to_new_editor(path, here):
             print("It now uses the new one: your questions, pictures and wording are unchanged.")
         elif age == "old":
             print("%s used the old editor. It now uses the new one: your questions, pictures and wording are unchanged."
+                  % shown)
+        elif age == "older":
+            print("%s used an older editor. It now uses the new one: your questions, pictures and wording are unchanged."
                   % shown)
         else:
             print("%s used an older editor that can't keep in step with changes made outside its tab.\n"
