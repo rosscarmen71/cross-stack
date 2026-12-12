@@ -1,3 +1,7 @@
 - 2026-12-11 · push:174:bf243a5 · #174 cross/plan-52-task-1 → cross/plan-52 · the run's own push (T1's builder), not someone else's · nothing to do
 - 2026-12-11 · merged:174 · #174 cross/plan-52-task-1 → cross/plan-52 · merged by the run (Hands-off) at bf243a5 · nothing to do
 - 2026-12-11 · merged:175 · #175 cross/plan-52-task-2 → cross/plan-52 · merged by the run (Hands-off) at 30fb0df · nothing to do
+- merged:174 · 2026-12-11 · caught up: plan 52 already done in main, nothing left to do
+- merged:175 · 2026-12-11 · caught up: plan 52 already done in main, nothing left to do
+- merged:177 · 2026-12-11 · caught up: plan 52 already done in main, nothing left to do
+- merged:176 · 2026-12-11 · Plan PR merged; branch cross/plan-52 was already gone on GitHub

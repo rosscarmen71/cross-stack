@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>A day with cross-survey</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 -apple-system,system-ui,sans-serif;color:#1d1d1f;background:#ecebe7;height:100vh;overflow:hidden}
+.slide{display:none;position:absolute;inset:24px;background:#fff;border-radius:14px;box-shadow:0 2px 10px #0002;padding:32px 44px;overflow:auto}
+.slide.on{display:block}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:22px;margin:0 0 4px}.lead{color:#62626a;margin:0 0 18px}
+.num{position:absolute;right:22px;bottom:14px;color:#9a9aa2;font-size:13px}
+.nav{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);font-size:12px;color:#9a9aa2}
+.cols{display:flex;gap:22px;flex-wrap:wrap}.cols>div{flex:1;min-width:300px}
+.chat{border-radius:10px;padding:9px 12px;margin:6px 0;max-width:560px;font-size:14.5px}
+.u{background:#e7efff;margin-left:40px}.c{background:#f3effb}
+.u:before{content:"You";display:block;font-size:11px;font-weight:700;color:#1d4ed8}
+.c:before{content:"Claude";display:block;font-size:11px;font-weight:700;color:#673ab7}
+.mono{font:13px/1.6 ui-monospace,Menlo,monospace;background:#f2f0f7;border-radius:8px;padding:10px 12px;white-space:pre;overflow-x:auto}
+.mono .n{color:#673ab7;font-weight:700}.mono .d{color:#8a8a92}.mono .r{color:#b3372f}
+.editor{border:1px solid #e3dcef;border-top:6px solid #673ab7;border-radius:8px;padding:10px 14px;font-size:13.5px;max-width:520px}
+.editor .l{font-size:11px;font-weight:700;color:#673ab7;margin-top:8px}
+.gap{background:#fff1c2;border-radius:4px;padding:0 4px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.box{border-radius:10px;padding:12px 14px;font-size:14px}.yes{background:#eef7ee;border:1px solid #c4e3c6}.no{background:#fdeeee;border:1px solid #f0c4c0}
+.yes b{color:#1d7a3a}.no b{color:#b3372f}
+.steps{display:flex;gap:8px;align-items:stretch}.steps>div{flex:1;border:1px solid #d8cfe8;border-radius:8px;padding:10px;background:#faf7ff;font-size:13.5px}
+.steps .a{flex:0;border:none;background:none;align-self:center;font-size:22px;color:#673ab7;padding:0}
+ul.big li{margin:6px 0}
+.tick{display:inline-block;width:12px;height:12px;border:1.5px solid #673ab7;border-radius:3px;vertical-align:-1px;margin-right:4px}.tick.on{background:#673ab7}
+</style></head><body>
+
+<section class="slide"><h1>A day with cross-survey</h1>
+<p class="lead">Running example: you want to ask people how they'd like to log in to your app.</p>
+<div class="cols"><div>
+<h2>Five jobs</h2>
+<ul class="big">
+<li><b>Generate</b>: write a new survey from a topic or a stuck decision</li>
+<li><b>Change</b>: edit a survey you have</li>
+<li><b>Add a question</b>: write one new question in full</li>
+<li><b>Combine</b>: build one survey from parts of others</li>
+<li><b>Save</b>: keep the survey you sent</li>
+</ul></div><div>
+<h2>Only on purpose</h2>
+<ul class="big"><li>You ask for it, or a <code>Survey:</code> ticket on a map calls for it.</li>
+<li>Nothing else offers it, and no other skill makes a survey.</li>
+<li>It stops once the survey is ready. You send the email and read the replies yourself. 🟡</li></ul>
+</div></div><div class="num">1 / 12</div></section>
+
+<section class="slide"><h2>Generate: three questions, then a draft</h2>
+<p class="lead">You get here by asking in chat, or from a Survey ticket.</p>
+<div class="chat u">/cross-survey how should people log in to my app?</div>
+<div class="chat c">Three things first:<br>1. Who will answer?<br>2. What will you decide from their answers?<br>3. How long can it take them?</div>
+<div class="chat u">people who use my app · whether to add passkeys · whatever it needs</div>
+<div class="chat c">Your survey is open in the editor. It has 6 questions and takes about 12 minutes, and the opening says so. One question needs a fact I couldn't check: want me to open /cross-research on how many phones support passkeys? (yes/no)</div>
+<div class="num">2 / 12</div></section>
+
+<section class="slide"><h2>Facts: only checked ones</h2>
+<p class="lead">Every fact comes from you, from the map or plan, or from a page Claude actually opened.</p>
+<div class="cols"><div>
+<div class="editor"><div class="l">Question 3. Would you use a passkey?</div>
+<div class="l">Background</div>Passkeys let you log in with your face or fingerprint. Phones that support them: <span class="gap">[needs a source]</span>
+<div class="l">What I've read</div>FIDO Alliance, "Passkeys", fidoalliance.org/passkeys (opened)</div>
+</div><div>
+<div class="box no"><b>Never</b><br>"92% of people prefer passkeys (Smith, 2024)" when there is no such study.</div><br>
+<div class="box yes"><b>A topic that is really a fact</b><br>You ask for a survey on "what is the most common way to log in?". It still writes the survey, and the Background says: "Nobody knows this for sure yet; that's why I'm asking." You can change it.</div>
+</div></div><div class="num">3 / 12</div></section>
+
+<section class="slide"><h2>Fair questions, words that fit the reader</h2>
+<div class="cols"><div>
+<div class="box no"><b>Never a leading question</b><br>"Don't you agree passkeys are safer and easier?"</div><br>
+<div class="box yes"><b>Instead</b><br>"Which would you choose?"<br>[ ] Passkeys only [ ] Passkeys + password [ ] Password only [ ] Other / it depends<br>Two questions in one is fine when they're best together.</div>
+</div><div>
+<p><b>The same question, the same steps, for each reader:</b></p>
+<div class="box yes"><b>Login experts</b><br>"Would you ship WebAuthn passkeys with a password fallback?"</div><br>
+<div class="box yes"><b>Your app's users</b><br>"Would you like to log in with your face or fingerprint instead of a password?"</div>
+</div></div><div class="num">4 / 12</div></section>
+
+<section class="slide"><h2>Private details: a yes for each, first</h2>
+<p class="lead">Before anything is written. The survey file may sit in a public repo.</p>
+<div class="chat u">survey the gym's staff. Anna Berg (0412 555 019) runs it, and the gym pays $4,000 a month for the app.</div>
+<div class="chat c">These are private:<br>1. "Anna Berg, 0412 555 019"<br>2. "$4,000 a month"<br>Keep each one? (yes/no for each)</div>
+<div class="chat u">1 no, 2 yes</div>
+<div class="editor"><div class="l">Opening</div>…The app is run by <span class="gap">[left out: private]</span>. The gym pays $4,000 a month for it…</div>
+<div class="num">5 / 12</div></section>
+
+<section class="slide"><h2>Change: you see what changed</h2>
+<div class="chat u">make question 3 shorter, and drop question 5</div>
+<div class="chat c">login is saved (sent 11 Dec). Overwrite it, or save the change as a new copy?</div>
+<div class="chat u">new copy</div>
+<div class="chat c">Saved as a new copy and open in the editor.<br>Changed: Q3 cut from 80 to 35 words.<br>Deleted: Q5 "Remember me on this device".<br>Nothing else changed.</div>
+<div class="num">6 / 12</div></section>
+
+<section class="slide"><h2>Add a question: one question, written in full</h2>
+<div class="cols"><div>
+<div class="chat u">add a question about forgotten passwords</div>
+<div class="chat c">Added Q4 "What do you do when you forget your password?" after Q3, with background, options, "Why?" and 1 source (opened). Overwrite the saved survey, or save a new copy?</div>
+</div><div>
+<div class="mono">login survey
+ Q1 How you log in now
+ Q2 Passkeys
+ Q3 Remember me
+<span class="n">+Q4 Forgotten password  ← new</span></div>
+</div></div><div class="num">7 / 12</div></section>
+
+<section class="slide"><h2>Combine: pick, mesh, adapt, edit</h2>
+<p class="lead">"Combine gym prices and login, for gym members about logging in to the gym app."</p>
+<div class="steps">
+<div><b>1 · Pick</b><br>Claude ticks parts and says why. You change the ticks, or name parts yourself.<div class="mono" style="margin-top:6px">gym prices       login
+<span class="tick on"></span>Opening        <span class="tick on"></span>Q2 Passkeys
+<span class="tick"></span>Q2 Price       <span class="tick on"></span>Q3 Remember me</div></div><div class="a">→</div>
+<div><b>2 · Mesh</b><br>"Login Q1 and gym Q1 both ask how you log in today. Merge them into 'How do you log in to the gym app today?', or keep one?" You can also say "merge Q2 and Q5".</div><div class="a">→</div>
+<div><b>3 · Adapt</b><br>Without being asked, Claude rewrites the picked questions for gym members and lists every change.</div><div class="a">→</div>
+<div><b>4 · Your edits</b><br>Add, delete or change, the same as Change.</div>
+</div><div class="num">8 / 12</div></section>
+
+<section class="slide"><h2>Save: the survey you sent</h2>
+<p class="lead">You sent it to 8 people. You say "save it".</p>
+<div class="cols"><div>
+<div class="mono">survey/
+└── <span class="n">login</span>  <span class="d">sent 11 Dec 2026</span></div>
+<p>It keeps the survey as sent and the date. Who it went to is never kept. Where it lives and in what format comes from plan 49.</p>
+</div><div>
+<div class="box yes"><b>Overwriting asks first, every time</b><br>"login is saved (sent 11 Dec). Overwrite it, or save the change as a new copy?"</div><br>
+<div class="box no"><b>Never</b><br>A saved survey overwritten without your yes.</div>
+</div></div><div class="num">9 / 12</div></section>
+
+<section class="slide"><h2>A Survey ticket on a map</h2>
+<p class="lead">Only you put one on a map. Its chat opens cross-survey.</p>
+<div class="cols"><div>
+<div class="mono">Map: Login redesign
+├── <span class="n">Survey: How do users want to log in?</span>
+└── Grill: Should we add passkeys?
+    <span class="r">✗ never "waits for" the Survey ticket</span></div>
+<p>Nothing waits for a Survey ticket, and no agent ever makes anything depend on one. Only you can, by hand on GitHub.</p>
+</div><div>
+<p>When it names a decision, that decision's options become the options to tick:</p>
+<div class="mono">Q1. How would you like to log in?
+[ ] Passkeys only
+[ ] Passkeys + password
+[ ] Password only
+[ ] Other / it depends: ______
+Why?</div>
+<p>The ticket closes once the survey is saved.</p>
+</div></div><div class="num">10 / 12</div></section>
+
+<section class="slide"><h2>Its line in the doors</h2>
+<p class="lead"><code>rules/cross-doors.md</code>: a new row in the table of doors, and one rule.</p>
+<div class="mono">| `/cross-survey` | Write a survey you send to people for their views |
+
+<span class="n">- `/cross-survey` is never offered. Only the user, or a `Survey:` ticket on a map,
+  opens it. No other skill makes a survey.</span></div>
+<p>The exact wording is written in the build. This is what it says.</p>
+<div class="num">11 / 12</div></section>
+
+<section class="slide"><h2>What done looks like</h2>
+<ul class="big">
+<li><code>skills/cross-survey/SKILL.md</code> and its five playbooks are written: generate, change, add-question, combine, save.</li>
+<li>cross-map knows the <code>Survey:</code> ticket type, and never makes anything wait for one.</li>
+<li><code>rules/cross-doors.md</code> lists the door, never offered.</li>
+<li>No checks are run. You use the skill and report problems, and we fix them.</li>
+</ul><div class="num">12 / 12</div></section>
+
+<div class="nav">← → to move between slides</div>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+const show=n=>{i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i))};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)});
+show(0);
+</script>
+</body></html>

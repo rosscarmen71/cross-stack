@@ -15,3 +15,4 @@ ts	phase	decision	why	evidence	result
 2026-12-12T05:08:35Z	T2	kept links inside pick.zip only when they stay inside the pick; damaged zip gives plain error	safety when unpacking	PR #204	merged
 2026-12-12T05:08:35Z	pr-events	rewrote pr-events.md lines to start with the event id	pr-watch only sees lines that start with the id as handled	plan/plan-53/pr-events.md	done
 2026-12-12T05:09:18Z	review	decision log reviewed by a fresh Sonnet agent; 10 flags go to the Plan PR's Bad news as Worth your eye	a second model reads the trail; same family (Claude), only one available	agent a8ede828ec70e9494	done
+2026-12-12T05:20:30Z	ship	Plan PR #205 opened into main after 7 PR reviews (6 send-backs over wording and accuracy); statuses left in progress	only the user merges into main; unverified build	PR #205, 225b80a	open

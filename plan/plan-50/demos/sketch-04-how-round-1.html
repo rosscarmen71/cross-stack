@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>How, round 1: building the cross-survey skill</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;color:#1d1d1f;background:#f6f5f2;margin:0;padding:24px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#62626a;margin-bottom:22px;max-width:1100px}
+.q{background:#fff;border-radius:12px;padding:18px 22px;margin:0 0 22px;box-shadow:0 1px 3px #0002;max-width:1100px}
+.q h2{font-size:17px;margin:0 0 6px}.q h2 b{color:#673ab7}
+.story{color:#3a3a40;margin-bottom:12px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.o{flex:1;min-width:250px;border:1px solid #ddd;border-radius:10px;padding:12px 14px;background:#fcfcfb}
+.o.rec{border:2.5px solid #673ab7;background:#faf7ff}
+.o h3{font-size:14px;margin:0 0 8px}.o.rec h3:after{content:"  ← my pick";color:#673ab7;font-weight:600}
+.chat{font-size:13px;border-radius:8px;background:#f2f2f0;padding:8px 10px;margin:4px 0}
+.chat .u{color:#1d4ed8;font-weight:600}.chat .c{color:#673ab7;font-weight:600}
+.files{font:12.5px/1.6 ui-monospace,Menlo,monospace;background:#f2f0f7;border-radius:6px;padding:8px 10px;white-space:pre}
+.files .n{color:#673ab7;font-weight:600}.files .d{color:#8a8a92}.files .r{color:#b3372f}
+.good{color:#1d7a3a;font-size:13px;margin-top:6px}.bad{color:#b3372f;font-size:13px;margin-top:2px}
+.why{margin-top:10px;font-size:13.5px;background:#fff8e6;border-left:3px solid #e0a800;padding:6px 10px}
+.decided{max-width:1100px;background:#eef7ee;border-radius:12px;padding:14px 22px;margin-bottom:22px}
+.decided li{margin:3px 0}
+.browser{border:1px solid #ccc;border-radius:8px;overflow:hidden;font-size:12.5px;margin:6px 0}
+.browser .t{background:#e8e8e8;padding:3px 8px;color:#555}.browser .b{padding:6px 10px}
+</style></head><body>
+<h1>How, round 1: building the cross-survey skill</h1>
+<div class="sub">What it does is settled. These are the choices about how it's built that you'd notice. Same example: the login survey. Purple outline = my pick.</div>
+
+<div class="decided"><b>I'll take care of these (say if any is wrong):</b>
+<ul>
+<li>The rules every job shares (checked facts only, private details, overwrite-or-copy, fair questions) are written once in <code>SKILL.md</code>, and each playbook points to them. That's how the other doors are written.</li>
+<li><code>SKILL.md</code> reads your request and picks one of the 5 playbooks. If it can't tell which one, it asks.</li>
+<li>The <code>/cross-research</code> offer follows the rules every door already uses: one message, ending with (yes/no).</li>
+<li>Generate makes the file with plan 49's blank-survey tool, then fills it in, so names and places always match.</li>
+<li>A survey from a stuck decision in a <i>plan</i> (not a map): you name the plan, and Claude reads that decision's options from it.</li>
+</ul></div>
+
+<div class="q"><h2><b>H1</b> · When you've edited the survey yourself, does Claude see your edits?</h2>
+<div class="story">Claude writes the login survey and opens it. In the browser you rewrite question 3 in your own words. Then you tell Claude: <i>"add a question about forgotten passwords."</i></div>
+<div class="opts">
+<div class="o rec"><h3>A · Claude always opens surveys with the edit tool</h3>
+<div class="browser"><div class="t">survey/2026-12-11-login.html · edit mode</div><div class="b">Q3 <i>your wording</i> → saved into the file as you type</div></div>
+Claude reads the file, so it sees your Q3, and adds Q4 under it.
+<div class="good">Your edits and Claude's always land in the same file.</div>
+<div class="bad">Plan 50 then also waits for the plan for "Tool to open a saved survey for editing", which isn't written yet. (Whether edits save as you type is plan 49's call. This is my pick if they do.)</div></div>
+<div class="o"><h3>B · Claude opens the file itself; you press "Save draft to file" first</h3>
+<div class="chat"><span class="c">Claude:</span> Did you edit it in the browser? Press "Save draft to file" first, or I'll work from the old version.</div>
+<div class="good">Doesn't wait for the edit tool.</div><div class="bad">Forget it once, and Claude's change quietly drops your Q3.</div></div>
+</div><div class="why">And why?</div></div>
+
+<div class="q"><h2><b>H2</b> · Drafts and saved surveys: one file or two?</h2>
+<div class="story">Claude writes the login survey on Monday, and you tweak it. On Tuesday you send it to 8 people and say "save it".</div>
+<div class="opts">
+<div class="o rec"><h3>A · One file from the start; Save marks it sent</h3>
+<div class="files">survey/
+└── 2026-12-11-login.html   <span class="d">Mon: draft</span>
+                             <span class="n">Tue: sent 12 Dec</span></div>
+<div class="good">One survey, one file. After it's marked sent, any change asks "overwrite or new copy?".</div></div>
+<div class="o"><h3>B · Drafts somewhere else; Save makes the kept copy</h3>
+<div class="files">drafts/login.html          <span class="d">Mon–Tue</span>
+survey/2026-12-12-login.html  <span class="n">Tue: saved</span></div>
+<div class="bad">Two copies of the same survey to keep apart.</div></div>
+</div><div class="why">And why? (Where <code>survey/</code> is, and the file's format, come from plan 49. The names here are only an example.)</div></div>
+
+<div class="q"><h2><b>H3</b> · A map that's done, apart from a Survey ticket</h2>
+<div class="story">Every decision on "Map: Login redesign" is made. "Survey: How do users want to log in?" is still open, because you never got round to it. Today a map only finishes once no ticket is open.</div>
+<div class="opts">
+<div class="o rec"><h3>A · The map finishes anyway</h3>
+<div class="files">Map: Login redesign   <span class="n">✓ done</span>
+Still open, yours to use any time:
+└── Survey: How do users want to log in?</div>
+<div class="good">Nothing waits for a survey, the map included.</div></div>
+<div class="o"><h3>B · The map asks you about it first</h3>
+<div class="chat"><span class="c">Claude:</span> Survey: How do users want to log in? is still open. Make it now, close it, or leave it open?</div>
+<div class="bad">One more question before the map is done.</div></div>
+</div>
+<div style="margin-top:12px"><b>H3b</b> · You open <code>/cross-map</code> on that map without naming a ticket. Today it takes the first ready ticket. ➡️ My pick: <b>it skips Survey tickets</b> and only works one when you name it, because a survey happens only when you want one.</div>
+<div class="why">And why?</div></div>
+
+<div class="q"><h2><b>H4</b> · ⚠ Docs and glossary: update them too?</h2>
+<div class="story">You didn't ask for this. Four pages list every door: the README, the skill catalogue, "picking a skill" and the architecture page. The glossary's "Ticket" lists the five ticket types.</div>
+<div class="opts">
+<div class="o rec"><h3>A · Yes, in this plan</h3>Each page lists <code>/cross-survey</code> as a door that is never offered. "Ticket" adds survey: <i>"It is a grill, prototype, research, plan, survey or Errand ticket. Nothing ever waits for a survey ticket."</i><div class="good">Otherwise the docs say the door doesn't exist.</div></div>
+<div class="o"><h3>B · No, only the skill, cross-map and the doors list</h3></div>
+</div></div>
+
+</body></html>

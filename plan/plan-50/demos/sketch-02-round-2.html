@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 2: what the cross-survey skill does</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;color:#1d1d1f;background:#f6f5f2;margin:0;padding:24px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#62626a;margin-bottom:22px;max-width:1100px}
+.q{background:#fff;border-radius:12px;padding:18px 22px;margin:0 0 22px;box-shadow:0 1px 3px #0002;max-width:1100px}
+.q h2{font-size:17px;margin:0 0 6px}.q h2 b{color:#673ab7}
+.story{color:#3a3a40;margin-bottom:12px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.o{flex:1;min-width:240px;border:1px solid #ddd;border-radius:10px;padding:12px 14px;background:#fcfcfb}
+.o.rec{border:2.5px solid #673ab7;background:#faf7ff}
+.o h3{font-size:14px;margin:0 0 8px}.o.rec h3:after{content:"  ← my pick";color:#673ab7;font-weight:600}
+.chat{font-size:13px;border-radius:8px;background:#f2f2f0;padding:8px 10px;margin:4px 0}
+.chat .u{color:#1d4ed8;font-weight:600}.chat .c{color:#673ab7;font-weight:600}
+.files{font:12.5px/1.6 ui-monospace,Menlo,monospace;background:#f2f0f7;border-radius:6px;padding:8px 10px;white-space:pre}
+.good{color:#1d7a3a;font-size:13px;margin-top:6px}.bad{color:#b3372f;font-size:13px;margin-top:2px}
+.why{margin-top:10px;font-size:13.5px;background:#fff8e6;border-left:3px solid #e0a800;padding:6px 10px}
+.tick{display:inline-block;width:12px;height:12px;border:1.5px solid #673ab7;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.tick.on{background:#673ab7}
+.decided{max-width:1100px;background:#eef7ee;border-radius:12px;padding:14px 22px;margin-bottom:22px}
+.decided li{margin:3px 0}
+.pair{display:flex;gap:14px;flex-wrap:wrap}.pair>div{flex:1;min-width:240px;border-radius:10px;padding:10px 12px;font-size:13.5px}
+.no{background:#fdeeee;border:1px solid #f0c4c0}.yes{background:#eef7ee;border:1px solid #c4e3c6}
+.no b{color:#b3372f}.yes b{color:#1d7a3a}
+</style></head><body>
+<h1>Round 2: what the cross-survey skill does</h1>
+<div class="sub">Same example: <b>asking a few people how they'd like to log in to your app.</b> Purple outline = my pick. Answer in chat, any order.</div>
+
+<div class="decided"><b>Settled in round 1:</b>
+<ul>
+<li>Generate asks you 3 things first (who answers, what you'll decide, how long), then writes a draft open in the editor.</li>
+<li>Length: as long as the topic needs (follow-up in Q2 below).</li>
+<li>Only checked facts. <code>/cross-research</code> is offered when more is needed; otherwise a <code>[needs a source]</code> gap.</li>
+<li>Change gives back the survey in the editor and a list of what changed.</li>
+<li>A saved survey never changes; changing it makes a new copy. It records the date sent, not who it went to.</li>
+<li>A <code>Survey: …</code> ticket type on maps, closed once the survey is saved. Only you put one on a map.</li>
+</ul></div>
+
+<div class="q"><h2><b>Q5</b> (again) · Combine: Claude picks, you check</h2>
+<div class="story">You said "B + C?". Here is how I read that: you say what the combined survey is for, Claude ticks the parts it would take, and you change the ticks before it builds anything.</div>
+<div class="opts">
+<div class="o rec"><h3>B + C · Claude ticks, you change the ticks</h3>
+<div class="chat"><span class="u">You:</span> combine gym prices and login, for gym members about logging in to the gym app</div>
+<div class="files">gym prices          login
+<span class="tick on"></span>Opening           <span class="tick"></span>Opening
+<span class="tick"></span>Q1 Membership     <span class="tick"></span>Q1 How you log in now
+<span class="tick"></span>Q2 Price          <span class="tick on"></span>Q2 Passkeys
+<span class="tick"></span>Q3 Opening hours  <span class="tick on"></span>Q3 Remember me
+                    <span class="tick on"></span>Q4 Forgotten password</div>
+<div class="chat"><span class="c">Claude:</span> These are my picks, and why: the gym opening fits members, and Q2 to Q4 from login are about logging in. Change any tick, or say "go".</div>
+<div class="good">You don't have to remember what's in each survey, and nothing goes in without your OK.</div></div>
+<div class="o"><h3>B · Claude ticks nothing</h3>You tick every part yourself.<div class="bad">Slower when the surveys are long.</div></div>
+</div>
+<div style="margin-top:10px">Naming the parts yourself ("the opening from gym prices, Q2–Q4 from login") still works and skips the list. When both surveys ask the same question, Claude asks which one to keep.</div>
+<div class="why">Is B + C what you meant? If you still don't know, I can explain what each one is like to use, step by step.</div></div>
+
+<div class="q"><h2><b>Q2b</b> · "As long as the topic needs": does it say how long?</h2>
+<div class="story">The login survey ends up with 14 questions. The template's opening has a place for "how long the survey takes".</div>
+<div class="opts">
+<div class="o rec"><h3>A · It always says how long it takes, and warns you past 20 minutes</h3>
+<div class="chat"><span class="c">Claude:</span> This takes about 25 minutes. People often stop partway through surveys this long. Keep all of it, or shall I mark the 4 questions I'd drop first?</div>
+The opening tells the people answering "about 25 minutes".<div class="good">No cap. You decide with the number in front of you.</div></div>
+<div class="o"><h3>B · It always says how long, and never warns</h3><div class="bad">You find out it's long only when you read it.</div></div>
+</div><div class="why">If A: is 20 minutes the right point for the warning?</div></div>
+
+<div class="q"><h2><b>Q8</b> · What must never happen? (failure)</h2>
+<div class="story">Each pair is one rule: the left side is what the rule forbids, the right side is what happens instead.</div>
+<div class="pair" style="margin-bottom:8px"><div class="no"><b>1 · A made-up fact or source</b><br>"92% of people prefer passkeys (Smith, 2024)" when no such study exists.</div><div class="yes"><b>Instead</b><br>Only sources that were opened, and <code>[needs a source]</code> otherwise.</div></div>
+<div class="pair" style="margin-bottom:8px"><div class="no"><b>2 · A leading question</b><br>"Don't you agree passkeys are safer and easier?"</div><div class="yes"><b>Instead</b><br>"Which would you choose?", with options that are fair to each side, and "Other / it depends".</div></div>
+<div class="pair" style="margin-bottom:8px"><div class="no"><b>3 · Two questions in one</b><br>"Is logging in fast and safe?"</div><div class="yes"><b>Instead</b><br>Split into two questions.</div></div>
+<div class="pair" style="margin-bottom:8px"><div class="no"><b>4 · A saved survey is overwritten</b><br>The copy the first 8 people got is gone.</div><div class="yes"><b>Instead</b><br>A change always makes a new copy.</div></div>
+<div class="pair"><div class="no"><b>5 · Private details in the survey file</b><br>A real person's name and phone number, or what the gym pays, in a file in a public repo.</div><div class="yes"><b>Instead</b><br>Claude asks before putting them in.</div></div>
+<div style="margin-top:10px">➡️ My pick: all five are hard rules. Rules 2 and 3 are the classic mistakes survey designers check for. Is anything here wrong, or missing?</div></div>
+
+<div class="q"><h2><b>Q9</b> · A stuck decision becomes a survey (edge case)</h2>
+<div class="story">The map ticket "Grill: Should we add passkeys?" has three options written down: passkeys only, passkeys + password, password only. A <code>Survey: …</code> ticket waits in front of it.</div>
+<div class="opts">
+<div class="o rec"><h3>A · The decision's options become the options to tick</h3>
+<div class="files">Q1. How would you like to log in?
+[ ] Passkeys only
+[ ] Passkeys + password
+[ ] Password only
+[ ] Other / it depends: ______
+Why?</div>
+The ticket's background becomes the Background. Claude still asks you the 3 first questions, filling in what the ticket already says.
+<div class="good">The answers map straight back onto the decision.</div></div>
+<div class="o"><h3>B · Start fresh from the topic</h3><div class="bad">The answers may not line up with the options you're choosing between.</div></div>
+</div></div>
+
+<div class="q"><h2><b>Q10</b> · When a survey is the wrong tool (edge case)</h2>
+<div class="story">You ask for a survey on "what is the most common way people log in to apps?". That's a fact, which research can find. It's not something people's views decide.</div>
+<div class="opts">
+<div class="o rec"><h3>A · It says so once, then does what you say</h3>
+<div class="chat"><span class="c">Claude:</span> This looks like a fact research could find. Want /cross-research instead, or a survey anyway?</div></div>
+<div class="o"><h3>B · It just writes the survey</h3></div>
+</div></div>
+
+<div class="q"><h2><b>Q11</b> · Experts or users: one style, words that fit? (users)</h2>
+<div class="story">The map says the skill works the same for both. The same question, for each reader:</div>
+<div class="pair"><div class="yes"><b>For login experts</b><br>"Would you ship WebAuthn passkeys with a password fallback?"</div><div class="yes"><b>For your app's users</b><br>"Would you like to log in with your face or fingerprint instead of a password?"</div></div>
+<div style="margin-top:10px">➡️ My pick: same steps and same parts, with words fitted to whoever answers (the answer to Generate's question 1).</div></div>
+
+<div class="q"><h2><b>Q12</b> · What would convince you it works? (success, examples)</h2>
+<div class="story">After it's built, it is tried on three requests:</div>
+<div class="files">1. A topic in chat:  "how should people log in to my app?"
+2. A map ticket:     Survey: How do users want to log in?  (in front of a stuck grill)
+3. Combine:          gym prices + login, for gym members</div>
+<div class="opts" style="margin-top:10px">
+<div class="o rec"><h3>A · A judge's checklist and your eye</h3>A judge checks each result against the hard rules (Q8), the parts every question has, and the length line. Then you read each one: would you send it after only small edits? 🟡 (judged by eye)</div>
+<div class="o"><h3>B · Your eye only</h3></div>
+</div><div class="why">Are those the right three requests? Add any you'd really use it for.</div></div>
+
+</body></html>
