@@ -3,6 +3,8 @@ name: cross-execute-chef
 description: The Execution Agent for `/cross-execute`. Runs one plan's execution in the background, from updating the Verification Layer to wrapping up, and holds that run's Run Settings.
 model: opus
 effort: medium
+experimental:
+  cacheTtl: 1h
 background: true
 hooks:
   PreToolUse:
