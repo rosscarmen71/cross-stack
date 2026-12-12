@@ -37,9 +37,9 @@ The judge replies with exactly this:
 - **Builder Tests:** <command> · <n> passed, <n> failed · <n> new, <n> fail without the work
 - **Failures:** <one block each: Check, or `beyond the Checks` · requirement · owning Task · `expected: unfinished work`, `problem`, `moved code` (with the old and new location), `flaky Check` (with what makes it unreliable), `fooled Check` (with the break it still passed), `cheat` or `fails at its job` (each with the command that shows it) · what the Check observed · the cause the judge found, with file and line · `old: no`, or `old: yes · proof: <command> → <output, at most 5 lines> · kind: <old bug | bad Check | can't run> · needed: <yes | no> · <why>`>
 - **Old problems:** <one per cause: kind · needed: yes|no · the Checks · the cause or the outside reason, or "none">
-- **Breaks:** <one line each: Non-negotiable · the break tried · its folder under `<evidence folder>/breaks/` · the Checks that failed on it, or "none">
+- **Breaks:** <one line each: Non-negotiable · the break tried · its folder under `<evidence folder>/breaks/` · the Checks that failed on it, or `skipped: a Check failed` when the round is not green, or "none">
 - **Checks that contradict the plan:** <each, with the plan text it contradicts, or "none">
-- **Beyond the Checks:** <one line each: what was tried · the command · what happened · "new" when no earlier verdict tried it, or "skipped: <reason>">
+- **Beyond the Checks:** <one line each: what was tried · the command · what happened · "new" when no earlier verdict tried it, or "skipped: <reason>", such as `skipped: a Check failed`>
 - **Suspicions:** <one plain-words line each, with its file, or "none">
 - **Needs your eye:** <one line each: Check · item · picture path · demo path, or "none">
   <and one line per skill with new results since the user's last yes: /<skill> · <n> new · <n> pass · <n> fail · <n> needs your eye · <evidence folder>/skill-runs/<skill>/results.html, leaving out a count of 0>

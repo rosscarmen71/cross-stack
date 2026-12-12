@@ -122,9 +122,9 @@ Every Judge replies in the same form, saved under `verdicts/`:
 - **Failures:** one block each: the Check, the requirement, the Task that owns it, the kind of failure (such as `problem`, `cheat` or `fails at its job`), what was observed, and the cause in the code with file and line, then `old: no`, or `old: yes` with the command that shows the same failure on the commit the run started from, its kind (`old bug`, `bad Check` or `can't run`) and whether the plan needs that part
 - **Old problems:** one line per cause: its kind, whether the plan needs it, the Checks and the cause, or none
 - **Checks that contradict the plan:** none
-- **Beyond the Checks:** one line each: what was tried, the command, what happened, and "new" when no earlier verdict tried it, or "skipped:" with the reason
+- **Beyond the Checks:** one line each: what was tried, the command, what happened, and "new" when no earlier verdict tried it, or "skipped:" with the reason, such as `skipped: a Check failed`
 - **Suspicions:** one plain-words line each, with its file, or none
-- **Breaks:** one line each: the Non-negotiable, the break tried, and the Checks that failed on it
+- **Breaks:** one line each: the Non-negotiable, the break tried, and the Checks that failed on it, or `skipped: a Check failed` when a Check failed
 - **Needs your eye:** one line each: the Check, its item, the path to its picture and the path to its demo
   and one line per skill with new results since your last yes, such as /tidy-notes · 3 new · 2 pass · 1 needs your eye · test/evidence/skill-runs/tidy-notes/results.html
 - **Layer Snapshot:** at a Task's own verification and the final one: how all your tests stand after the PR, one row per part with its counts and what changed, and the problems that were already there. It goes into the PR under the Tests part
