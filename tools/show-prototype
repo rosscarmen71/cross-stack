@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Show a saved prototype again: list them, or open one in the browser.
 
-    show-prototype            list the project's saved prototypes
-    show-prototype calendar   open the pick of "calendar", and its note
+    show-prototype                         list the project's saved prototypes
+    show-prototype calendar                open the pick of "calendar", and its note
+    show-prototype --old-branch calendar   open the old branch "calendar" when prototype/ has one too
 
-Run it anywhere inside a git project. Prototypes are kept on side branches named
-prototype/<name> (saved by skills/cross-prototype/tools/prototype.py). It opens a
-temporary copy of their files, so the project's files, index and checked-out branch never
-change. Listing also fetches origin's prototype/* branches into remote-tracking refs, which
-adds only git objects and those refs. Python 3 standard library only.
+Run it anywhere inside a git project, or in the folder of a project without git. Prototypes are
+kept in the project's prototype/<name>/ folder, as note.md and pick.zip (saved by
+skills/cross-prototype/tools/prototype.py), at the git top folder. Prototypes saved by earlier
+versions are on side branches named prototype/<name>: they are still listed, as "old branch", and opened.
+It opens a temporary copy of the files, so the project's files, prototype/, index and checked-out
+branch never change. Listing also fetches origin's prototype/* branches into remote-tracking refs,
+which adds only git objects and those refs. Python 3 standard library only.
 """
 
 import argparse
@@ -35,8 +38,8 @@ COPY_PREFIX = "show-prototype-"
 COPY_MARKER = ".made-by-show-prototype"
 COPY_LOCK = ".lock"
 NO_GITHUB = "Couldn't check GitHub, so this shows only what is on this computer."
-NO_GIT = ("show-prototype: this folder is not in a git project. Without git, the prototypes are where you put them: "
-          "a folder per prototype with note.md and, next to it, pick/index.html. Open those in your browser.")
+FOLDER = "prototype"
+OLD_BRANCH = "old branch"
 PREFIXES = ("refs/heads/prototype/", "refs/remotes/origin/prototype/")
 
 
@@ -72,9 +75,36 @@ def read_objects(project, command, specs):
     return found
 
 
+def folder_prototypes(top):
+    """{name: {"folder", "date", "question", "pick", "has_pick", "time"}} for the prototype/<name>/ folders that hold
+    a note. A folder made for anything else, or a link, is skipped quietly. Nothing in prototype/ is written."""
+    found = {}
+    try:
+        entries = [] if (top / FOLDER).is_symlink() else list(os.scandir(top / FOLDER))
+    except (FileNotFoundError, NotADirectoryError):
+        return found
+    except OSError as error:
+        raise Failed("%s cannot be read: %s" % (top / FOLDER, error.strerror or error))
+    for entry in entries:
+        folder = Path(entry.path)
+        note, pick = folder / "note.md", folder / "pick.zip"
+        if (not prototype.NAME.fullmatch(entry.name) or not entry.is_dir(follow_symlinks=False)
+                or note.is_symlink() or not note.is_file()):
+            continue
+        try:
+            info = parse_note(note.read_text(encoding="utf-8", errors="replace"))
+            when = note.stat().st_mtime
+        except OSError:
+            continue
+        if info:
+            found[entry.name] = dict(info, folder=folder, time=when, question=prototype.one_line(info["question"]),
+                                     has_pick=bool(info["pick"]) and not pick.is_symlink() and pick.is_file())
+    return found
+
+
 def saved_prototypes(project):
-    """{name: {"ref", "date", "question", "pick", "has_pick", "time"}} for the prototype/* branches that hold a note.
-    A branch made for anything else, or a name that exists both here and on GitHub, never crashes this."""
+    """{name: {"ref", "date", "question", "pick", "has_pick", "time"}} for the old prototype/* branches that hold a
+    note. A branch made for anything else, or a name that exists both here and on GitHub, never crashes this."""
     rows = line(git(project, "for-each-ref", "--format=%(refname) %(committerdate:unix)",
                     "refs/heads/prototype", "refs/remotes/origin/prototype")).splitlines()
     candidates = []
@@ -95,6 +125,13 @@ def saved_prototypes(project):
     return found
 
 
+def all_prototypes(top, in_git):
+    """Every saved prototype, as (name, item, old branch?). A name in the folder and on an old branch is in both."""
+    branches = saved_prototypes(top) if in_git else {}
+    return ([(name, item, False) for name, item in folder_prototypes(top).items()] +
+            [(name, item, True) for name, item in branches.items()])
+
+
 def pick_name(pick):
     """B (Board) -> Board"""
     match = re.fullmatch(r"[A-Z] \((.*)\)", pick or "")
@@ -105,13 +142,17 @@ def list_prototypes(found, checked):
     if not found:
         print("No saved prototypes in this project yet. /cross-prototype saves one when you pick a version.")
     else:
-        newest = sorted(sorted(found), key=lambda name: (found[name]["date"], found[name]["time"]), reverse=True)
-        width = max(map(len, newest))
-        for name in newest:
-            item = found[name]
+        newest = sorted(sorted(found, key=lambda row: (row[0], row[2])),
+                        key=lambda row: (row[1]["date"], row[1]["time"]), reverse=True)
+        width = max(len(name) for name, _, _ in newest)
+        for name, item, old in newest:
             pick = "none picked" if not item["pick"] else pick_name(item["pick"]) + ("" if item["has_pick"] else " (only a note)")
-            print("%-*s  %s  %s\n    %s" % (width, name, item["date"], pick, item["question"]))
+            print("%-*s  %s  %s%s\n    %s" % (width, name, item["date"], pick, "  (%s)" % OLD_BRANCH if old else "",
+                                             item["question"]))
         print("\nOpen one with: show-prototype <name>")
+        folder_names = {name for name, _, old in found if not old}
+        for name in sorted(name for name, _, old in found if old and name in folder_names):
+            print("Open the old branch %s with: show-prototype --old-branch %s" % (name, name))
     if not checked:
         print(NO_GITHUB)
 
@@ -146,14 +187,30 @@ def make_copy_folder():
     return folder, lock
 
 
-def copy_files(project, name, ref, folder):
-    """Write what the branch holds for this prototype to folder/files, without links or anything outside it."""
+def branch_files(project, name, ref):
+    """What an old branch holds for this prototype: note.md and pick/..., without links or anything outside it."""
     prefix = "prototypes/%s/" % name
     files = {}
     for path, (mode, content) in prototype.read_commit(project, ref).items():
         if path.startswith(prefix) and mode in ("100644", "100755") and not {"", ".", "..", ".git"} & set(path.split("/")):
             files[path[len(prefix):]] = (mode, content)
-    prototype.write_tree(folder / "files", files)
+    return files
+
+
+def stays_inside(path, target):
+    """Whether a link at path, pointing at target, stays inside the pick."""
+    where = os.path.normpath(os.path.join(os.path.dirname(path), os.fsdecode(target)))
+    return not os.path.isabs(os.fsdecode(target)) and where != ".." and not where.startswith("../")
+
+
+def folder_files(item):
+    """What prototype/<name>/ holds: note.md, and pick.zip unpacked as pick/.... Only read, never written."""
+    files = {"note.md": ("100644", (item["folder"] / "note.md").read_bytes())}
+    if item["has_pick"]:
+        for path, (mode, content) in prototype.unpack((item["folder"] / "pick.zip").read_bytes()).items():
+            if mode != "120000" or stays_inside(path, content):
+                files["pick/" + path] = (mode, content)
+    return files
 
 
 # The page
@@ -240,8 +297,9 @@ def write_page(folder, item, note):
 
 
 def open_prototype(project, name, item, show):
+    files = folder_files(item) if "folder" in item else branch_files(project, name, item["ref"])
     folder, lock = make_copy_folder()
-    copy_files(project, name, item["ref"], folder)
+    prototype.write_tree(folder / "files", files)
     note = (folder / "files/note.md").read_text(encoding="utf-8", errors="replace")
     write_page(folder, item, note)
     url = (folder / "index.html").as_uri()
@@ -263,27 +321,39 @@ def main():
     parser = argparse.ArgumentParser(
         prog="show-prototype", description="List a project's saved prototypes, or open one in the browser.")
     parser.add_argument("name", nargs="?", help="the prototype to open, as listed; leave it out to list them")
+    parser.add_argument("--old-branch", action="store_true",
+                        help="open the old branch one of this name, not the one in the prototype/ folder")
     parser.add_argument("--no-open", action="store_true", help="print the page's address, but do not open it")
     args = parser.parse_args()
+    if args.old_branch and args.name is None:
+        parser.error("--old-branch needs the name of the prototype to open")
 
     delete_old_copies()
     try:
-        project = Path.cwd().resolve()
-        if not prototype.has_git(project):
-            return NO_GIT
+        here = Path.cwd().resolve()
+        in_git = prototype.has_git(here)
+        top = prototype.top_folder(here, in_git)
         if args.name is None:
-            checked = fetch_from_origin(project)
-            return list_prototypes(saved_prototypes(project), checked)
-        found, checked = saved_prototypes(project), True
-        if args.name not in found:
-            checked = fetch_from_origin(project)
-            found = saved_prototypes(project)
-        if args.name not in found:
-            return ('show-prototype: no prototype "%s" in this project. Run show-prototype to list them.%s'
-                    % (args.name, "" if checked else "\n" + NO_GITHUB))
-        open_prototype(project, args.name, found[args.name], not args.no_open)
+            checked = fetch_from_origin(top) if in_git else True
+            return list_prototypes(all_prototypes(top, in_git), checked)
+
+        def find():
+            return next((item for name, item, old in sorted(all_prototypes(top, in_git), key=lambda row: row[2])
+                         if name == args.name and old >= args.old_branch), None)
+
+        item, checked = find(), True
+        if item is None and in_git:
+            checked = fetch_from_origin(top)
+            item = find()
+        if item is None:
+            return ('show-prototype: no %s"%s" in this project. Run show-prototype to list them.%s'
+                    % ("old branch prototype " if args.old_branch else "prototype ", args.name,
+                       "" if checked else "\n" + NO_GITHUB))
+        open_prototype(top, args.name, item, not args.no_open)
     except Failed as error:
         return "show-prototype: %s" % error
+    except OSError as error:
+        return "show-prototype: %s could not be read: %s" % (error.filename or "a file", error.strerror or error)
 
 
 if __name__ == "__main__":

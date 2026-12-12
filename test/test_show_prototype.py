@@ -1,9 +1,11 @@
 """show-prototype: list a project's saved prototypes and open one again (tools/show-prototype, docs/show-prototype.md).
 
-Each Check saves prototypes with the real prototype.py (CROSS_PROTOTYPE_HOME in a scratch folder, a `sleep`
-process standing in for the chat), runs the real command with no chat open, and asserts what a person sees: the
-terminal output, and, in headless Chrome, the page the command prints. N2 is checked by a snapshot of the
-project's files, index, branch, status and settings before and after every command.
+Each test saves prototypes with the real prototype.py (CROSS_PROTOTYPE_HOME in a scratch folder, a `sleep`
+process standing in for the chat) into the project's prototype/<name>/ folder, crafts old prototype/<name>
+branches as they were saved before plan 53, runs the real command with no chat open, and asserts what a person
+sees: the terminal output, and, in headless Chrome, the page the command prints. That the project never changes
+is checked by a snapshot of its files, prototype/ folder, index, branch, status and settings before and after
+every command.
 """
 import fcntl
 import http.server
@@ -11,12 +13,13 @@ import os
 import re
 import socket
 import subprocess
+import tempfile
 import threading
 import time
 
 from test.helpers.base import ROOT
 from test.helpers.cdp import Browser
-from test.test_prototype import PrototypeCheck
+from test.test_prototype import PrototypeCheck, tree
 
 SHOW = os.path.join(ROOT, "tools", "show-prototype")
 GUIDE = os.path.join(ROOT, "docs", "show-prototype.md")
@@ -39,9 +42,18 @@ class ShowCheck(PrototypeCheck):
         self.env.update(TMPDIR=self.tmp, BROWSER=self.top + "/browser")
         self.assertFalse([key for key in self.env if key.startswith("CLAUDE")], "no chat is open")
 
+    def state(self, project):
+        """All of a project that show-prototype must never change, prototype/ included. Without git, every file.
+        The remote-tracking copies of origin's prototype/* branches are left out: listing fetches them."""
+        if not os.path.exists(os.path.join(project, ".git")):
+            return tree(project)
+        found = dict(self.snapshot(project), prototype=tree(os.path.join(project, "prototype")))
+        found["refs"] = [row for row in found["refs"].splitlines() if "\trefs/remotes/origin/prototype/" not in row]
+        return found
+
     def show(self, *args, cwd, project=None, ok=True, env=None, timeout=60):
-        """Run the real command. With `project`, its files, index, branch and status must come out the same."""
-        before = self.snapshot(project) if project else None
+        """Run the real command. With `project`, it must come out the same, prototype/ folder included."""
+        before = self.state(project) if project else None
         started = time.time()
         done = subprocess.run([SHOW, *args], cwd=cwd, env=dict(self.env, **(env or {})), stdin=subprocess.DEVNULL,
                               capture_output=True, text=True, timeout=timeout)
@@ -50,10 +62,11 @@ class ShowCheck(PrototypeCheck):
         self.assertEqual(done.returncode == 0, ok, done.stdout + done.stderr)
         self.assertNotIn("Traceback", done.stderr)
         if project:
-            self.assertEqual(self.snapshot(project), before, "the project changed")
+            self.assertEqual(self.state(project), before, "the project changed")
         return done.stdout + done.stderr
 
     def make(self, project, name, question="How should the calendar look?", verdict=("--pick", "B"), board="Board", why="I see it all", **decision):
+        """Save a prototype into project/prototype/<name>/ with the real prototype.py."""
         folder = self.run_program("start", "--name", name, "--question", question, cwd=project).splitlines()[0]
         self.write(folder + "/versions/a/index.html", "<p>alpha</p>\n")
         self.write(folder + "/versions/b/index.html", PICK)
@@ -84,11 +97,27 @@ class ShowCheck(PrototypeCheck):
         commit = plumbing("commit-tree", "-m", "crafted", plumbing("write-tree"))
         plumbing("update-ref", "refs/heads/" + branch, commit)
 
-    def redate(self, project, name, date, stamp):
-        files = self.saved(project, "prototype/" + name)
-        note = files["prototypes/%s/note.md" % name].decode()
-        files["prototypes/%s/note.md" % name] = re.sub(r"\*\*Date:\*\* \S+", "**Date:** " + date, note).encode()
+    def old(self, project, name, question="How should the calendar look?", verdict=("--pick", "B"), board="Board",
+            date=None, stamp=None):
+        """An old prototype/<name> branch, as prototypes were saved before plan 53: prototypes/<name>/note.md and
+        prototypes/<name>/pick/..., made from a real save in a scratch folder."""
+        scratch = tempfile.mkdtemp(dir=self.top, prefix="old-")
+        self.make(scratch, name, question, verdict, board)
+        files = {}
+        for path, content in self.kept(scratch, name).items():
+            files["prototypes/%s/%s" % (name, path)] = content
+        if date:
+            note = files["prototypes/%s/note.md" % name].decode()
+            files["prototypes/%s/note.md" % name] = re.sub(r"\*\*Date:\*\* \S+", "**Date:** " + date, note).encode()
         self.commit_files(project, "prototype/" + name, files, stamp)
+
+    def redate(self, project, name, date, stamp):
+        """Give a folder prototype another day in its note, and another time to its note file."""
+        path = os.path.join(project, "prototype", name, "note.md")
+        with open(path, encoding="utf-8") as handle:
+            note = handle.read()
+        self.write(path, re.sub(r"\*\*Date:\*\* \S+", "**Date:** " + date, note))
+        os.utime(path, (stamp, stamp))
 
     def three(self, project):
         for name, question, verdict, board, date, stamp in (
@@ -128,6 +157,11 @@ class ShowCheck(PrototypeCheck):
     def copies(self):
         return sorted(name for name in os.listdir(self.tmp) if name.startswith("show-prototype-"))
 
+    def names(self, out):
+        """The first word of each listed prototype's first line, with "old" for an old branch one."""
+        return [row.split()[0] + (" old" if row.endswith("(old branch)") else "")
+                for row in out.splitlines() if row and row[0] != " " and not row.startswith("Open ")]
+
 
 class Listing(ShowCheck):
     def test_each_prototype_takes_two_lines_newest_first(self):
@@ -148,8 +182,8 @@ class Listing(ShowCheck):
             self.redate(project, name, "2026-12-05", NOW + stamp)
         self.make(project, "yesterday")
         self.redate(project, "yesterday", "2026-12-04", NOW + 9000)
-        names = [row.split()[0] for row in self.show(cwd=project, project=project).splitlines() if row and row[0] != " "][:-1]
-        self.assertEqual(names, ["third", "second", "first", "tied-a", "tied-b", "yesterday"])
+        self.assertEqual(self.names(self.show(cwd=project, project=project)),
+                         ["third", "second", "first", "tied-a", "tied-b", "yesterday"])
 
     def test_none_saved_yet_says_so(self):
         project = self.project()
@@ -158,9 +192,68 @@ class Listing(ShowCheck):
         self.assertNotIn(HINT, out)
         self.assertNotIn("GitHub", out)
 
-    def test_branches_that_are_not_prototypes_are_skipped_quietly(self):
+    def test_folder_ones_and_old_branches_are_listed_together_newest_first(self):
         project = self.project()
         self.make(project, "calendar")
+        self.make(project, "calendar", verdict=("--pick", "B", "--no-code"))
+        self.assertEqual(self.saved_names(project), ["calendar", "calendar-2"])
+        self.redate(project, "calendar", "2026-12-11", NOW + 2000)
+        self.redate(project, "calendar-2", "2026-12-12", NOW + 3000)
+        self.old(project, "todo", "How should a to-do list look?", board="List", date="2026-12-08", stamp=NOW + 1000)
+        out = self.show(cwd=project, project=project)
+        self.assertEqual(out, "\n".join([
+            "calendar-2  2026-12-12  Board (only a note)", "    How should the calendar look?",
+            "calendar    2026-12-11  Board", "    How should the calendar look?",
+            "todo        2026-12-08  List  (old branch)", "    How should a to-do list look?",
+            "", HINT, ""]))
+        self.assertEqual(self.prototypes(project), ["prototype/todo"], "listing makes and changes no branch")
+
+    def test_a_name_in_the_folder_and_on_an_old_branch_is_listed_twice(self):
+        project = self.project()
+        self.make(project, "calendar", board="New board")
+        self.redate(project, "calendar", "2026-12-11", NOW + 2000)
+        self.old(project, "calendar", board="Old board", date="2026-12-01", stamp=NOW + 1000)
+        out = self.show(cwd=project, project=project)
+        self.assertEqual(self.names(out), ["calendar", "calendar old"])
+        self.assertRegex(out, r"calendar +2026-12-11 +New board\n")
+        self.assertRegex(out, r"calendar +2026-12-01 +Old board  \(old branch\)\n")
+        self.assertIn("Open the old branch calendar with: show-prototype --old-branch calendar", out.splitlines())
+
+    def test_folders_that_are_not_prototypes_are_skipped_quietly(self):
+        project = self.project()
+        self.make(project, "calendar")
+        base = project + "/prototype/"
+        with open(base + "calendar/note.md", "rb") as handle:
+            note = handle.read()
+        self.write(base + "old-map/notes.txt", "made by /cross-map long ago\n")
+        self.write(base + "garbage/note.md", "not a note at all\n")
+        self.write(base + "Bad_Name/note.md", note)
+        self.write(base + "a-file", note)
+        os.makedirs(base + "linked-note")
+        os.symlink(base + "calendar/note.md", base + "linked-note/note.md")
+        os.symlink(base + "calendar", base + "linked-folder")
+        os.makedirs(base + "empty")
+        out = self.show(cwd=project, project=project)
+        self.assertEqual(self.names(out), ["calendar"])
+        for name in ("old-map", "garbage", "Bad_Name", "a-file", "linked-note", "linked-folder", "empty"):
+            self.assertIn("no prototype", self.show(name, cwd=project, project=project, ok=False))
+        only_junk = self.project(name="junk")
+        self.write(only_junk + "/prototype/old-map/notes.txt", "x\n")
+        self.assertIn("No saved prototypes in this project yet.", self.show(cwd=only_junk, project=only_junk))
+
+    def test_a_prototype_folder_that_is_a_link_or_a_file_is_not_read(self):
+        project = self.project()
+        elsewhere = self.project(name="elsewhere", remote=False)
+        self.make(elsewhere, "calendar")
+        os.symlink(elsewhere + "/prototype", project + "/prototype")
+        self.assertIn("No saved prototypes in this project yet.", self.show(cwd=project, project=project))
+        plain = os.path.join(self.top, "plain")
+        self.write(plain + "/prototype", "a file\n")
+        self.assertIn("No saved prototypes in this project yet.", self.show(cwd=plain, project=plain))
+
+    def test_branches_that_are_not_prototypes_are_skipped_quietly(self):
+        project = self.project()
+        self.old(project, "calendar")
         mapped = {"prototypes/old-map/notes.txt": b"made by /cross-map long ago\n"}
         self.commit_files(project, "prototype/old-map", mapped)
         self.commit_files(project, "prototype/garbage", {"prototypes/garbage/note.md": b"not a note at all\n"})
@@ -169,16 +262,40 @@ class Listing(ShowCheck):
         self.commit_files(project, "prototype/Bad_Name", {"prototypes/Bad_Name/note.md": b"# x\n"})
         out = self.show(cwd=project, project=project)
         self.assertEqual([row for row in out.splitlines() if row and row[0] != " "], [
-            "calendar  %s  Board" % time.strftime("%Y-%m-%d"), HINT])
+            "calendar  %s  Board  (old branch)" % time.strftime("%Y-%m-%d"), HINT])
         for name in ("old-map", "garbage", "other-place", "no-note"):
             self.show(name, cwd=project, project=project, ok=False)
         only_junk = self.project(name="junk")
         self.commit_files(only_junk, "prototype/old-map", mapped)
         self.assertIn("No saved prototypes in this project yet.", self.show(cwd=only_junk, project=only_junk))
 
-    def test_text_from_a_branch_cannot_write_to_the_terminal_or_the_disk(self):
+    def test_text_from_a_folder_cannot_write_to_the_terminal_or_outside_the_copy(self):
         project = self.project()
         self.make(project, "calendar", question="How should it look?")
+        saved = project + "/prototype/calendar/"
+        with open(saved + "note.md", "rb") as handle:
+            note = handle.read().replace(b"How should it look?", b"Look \x1b]0;hacked\x07\x1b[31mred\x1b[0m")
+        self.write(saved + "note.md", note)
+        program = self.helpers_module()
+        with open(saved + "pick.zip", "rb") as handle:
+            files = program.unpack(handle.read())
+        files["out"] = ("120000", b"/etc/passwd")
+        files["up"] = ("120000", b"../../note.md")
+        files["css/same"] = ("120000", b"b.css")
+        self.write(saved + "pick.zip", program.pack(files))
+        out = self.show(cwd=project, project=project)
+        self.assertNotIn("\x1b", out)
+        self.assertIn("Look ", out)
+        out = self.show("calendar", "--no-open", cwd=project, project=project)
+        self.assertNotIn("\x1b", out)
+        files_dir = os.path.dirname(self.page_of(out)) + "/files"
+        self.assertEqual(sorted(os.listdir(files_dir)), ["note.md", "pick"])
+        self.assertEqual(sorted(os.listdir(files_dir + "/pick")), ["css", "index.html", "js"])
+        self.assertEqual(os.readlink(files_dir + "/pick/css/same"), "b.css", "a link inside the pick is kept")
+
+    def test_text_from_a_branch_cannot_write_to_the_terminal_or_the_disk(self):
+        project = self.project()
+        self.old(project, "calendar", question="How should it look?")
         files = self.saved(project, "prototype/calendar")
         note = files["prototypes/calendar/note.md"].replace(b"How should it look?", b"Look \x1b]0;hacked\x07\x1b[31mred\x1b[0m")
         files["prototypes/calendar/note.md"] = note
@@ -195,6 +312,10 @@ class Listing(ShowCheck):
         self.assertEqual(sorted(os.listdir(files_dir + "/pick")), ["css", "index.html", "js"])
         self.assertFalse(os.path.lexists(files_dir + "/pick/link"))
 
+    def helpers_module(self):
+        from test.test_prototype import load_program
+        return load_program()
+
 
 class Opening(ShowCheck):
     def test_the_pick_still_works_and_its_note_is_readable(self):
@@ -205,6 +326,7 @@ class Opening(ShowCheck):
         self.assertEqual(out.splitlines()[:2], ["How should the calendar look?", "Opened Board and its note in your browser."])
         url = self.address(out)
         self.assertEqual(self.opened_urls(), [url], "the browser was asked to open the printed address")
+        self.assertFalse(self.page_of(out).startswith(project + os.sep), "the copy is not in the project")
         with Browser() as b:
             b.goto(url, settle=1.5)
             self.assertEqual(b.eval("document.querySelector('#tabs button[aria-pressed=true]').textContent"), "Board")
@@ -230,6 +352,26 @@ class Opening(ShowCheck):
             b.screenshot(os.path.join(self.evidence_dir, "opened-note.png"))
             b.eval("document.querySelector('#tabs button[data-t=pick]').click()")
             self.assertEqual(b.eval("document.getElementById('pick').hidden"), False)
+
+    def test_an_old_branch_one_still_opens(self):
+        project = self.project()
+        self.old(project, "todo", "How should a to-do list look?", board="List")
+        out = self.show("todo", cwd=project, project=project)
+        self.assertEqual(out.splitlines()[:2], ["How should a to-do list look?", "Opened List and its note in your browser."])
+        with Browser() as b:
+            b.goto(self.address(out), settle=1.0)
+            self.assertIn("bravo rgb(1, 2, 3) ran", self.pick_text(b))
+
+    def test_the_folder_one_opens_first_and_the_old_branch_one_on_request(self):
+        project = self.project()
+        self.make(project, "calendar", board="New board")
+        self.old(project, "calendar", board="Old board")
+        self.assertIn("Opened New board and its note", self.show("calendar", cwd=project, project=project))
+        self.assertIn("Opened Old board and its note", self.show("--old-branch", "calendar", cwd=project, project=project))
+        self.make(project, "only-here")
+        out = self.show("--old-branch", "only-here", cwd=project, project=project, ok=False)
+        self.assertEqual(out, 'show-prototype: no old branch prototype "only-here" in this project. Run show-prototype to list them.\n')
+        self.assertIn("needs the name", self.show("--old-branch", cwd=project, project=project, ok=False))
 
     def test_pick_that_was_not_kept_opens_only_the_note(self):
         project = self.project()
@@ -258,15 +400,18 @@ class Opening(ShowCheck):
         project = self.project()
         self.make(project, "calendar")
         self.make(project, "other", verdict=("--rejected",))
+        self.old(project, "todo")
+        self.git(project, "push", "-q", "origin", "prototype/todo")
         heads = lambda where: self.git(where, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads")
         trees = lambda where: {ref: self.saved(where, ref) for ref in self.prototypes(where)}
-        before = (heads(project), heads(self.remote), trees(project), trees(self.remote))
+        before = (heads(project), heads(self.remote), trees(project), trees(self.remote), tree(project + "/prototype"))
         commits = self.git(project, "log", "--all", "--oneline")
         self.show(cwd=project, project=project)
         self.show("calendar", cwd=project, project=project)
         self.show("other", "--no-open", cwd=project, project=project)
+        self.show("todo", "--no-open", cwd=project, project=project)
         self.show("nope", cwd=project, project=project, ok=False)
-        self.assertEqual((heads(project), heads(self.remote), trees(project), trees(self.remote)), before)
+        self.assertEqual((heads(project), heads(self.remote), trees(project), trees(self.remote), tree(project + "/prototype")), before)
         self.assertEqual(self.git(project, "log", "--all", "--oneline"), commits, "no commit was made")
 
     def test_unknown_name_says_so_and_opens_nothing(self):
@@ -274,10 +419,19 @@ class Opening(ShowCheck):
         self.make(project, "calendar")
         out = self.show("calendar2", cwd=project, project=project, ok=False)
         self.assertEqual(out, 'show-prototype: no prototype "calendar2" in this project. Run show-prototype to list them.\n')
-        for odd in ("../calendar", "prototype/calendar", "Calendar", ""):
+        for odd in ("../calendar", "prototype/calendar", "Calendar", "", ".", "calendar/"):
             self.assertIn("no prototype", self.show(odd, cwd=project, project=project, ok=False))
         self.assertEqual(self.opened_urls(), [])
         self.assertEqual(self.copies(), [])
+
+    def test_a_broken_pick_zip_says_so(self):
+        project = self.project()
+        self.make(project, "calendar")
+        self.write(project + "/prototype/calendar/pick.zip", "not a zip\n")
+        out = self.show("calendar", cwd=project, project=project, ok=False)
+        self.assertIn("show-prototype: pick.zip cannot be read", out)
+        self.assertEqual(self.opened_urls(), [])
+        self.assertEqual(self.copies(), [], "no half-made copy is left")
 
     def test_no_open_prints_the_address_and_opens_nothing(self):
         project = self.project()
@@ -305,18 +459,18 @@ class Opening(ShowCheck):
             self.assertEqual(b.eval("document.querySelector('#note h3').textContent"), hostile)
             self.assertEqual(b.eval("document.title"), hostile)
             self.assertIn("<b>real</b>", b.eval("document.getElementById('note').innerText"))
-            self.assertEqual(b.eval("document.querySelectorAll('#note code').length"), 0)
-
+            self.assertEqual(b.eval("[].map.call(document.querySelectorAll('#note code'),function(c){return c.textContent})"),
+                             ["pick.zip"], "only the note's own `pick.zip` is code, not the user's backticks")
 
     def test_a_note_written_by_hand_with_raw_html_cannot_run_anything(self):
         project = self.project()
         self.make(project, "calendar")
-        files = self.saved(project, "prototype/calendar")
-        note = files["prototypes/calendar/note.md"].decode()
+        path = project + "/prototype/calendar/note.md"
+        with open(path, encoding="utf-8") as handle:
+            note = handle.read()
         raw = "<script>window.__ran=1</script><img src=x onerror=window.__ran=2>"
         note = note.replace("How should the calendar look?", "Q " + raw).replace("The layout.", raw).replace("    show-prototype calendar", "    " + raw)
-        files["prototypes/calendar/note.md"] = note.encode()
-        self.commit_files(project, "prototype/calendar", files)
+        self.write(path, note)
         out = self.show("calendar", cwd=project, project=project)
         with Browser() as b:
             b.goto(self.address(out), settle=1.0)
@@ -329,38 +483,59 @@ class Opening(ShowCheck):
 
 
 class Places(ShowCheck):
-    def test_from_a_subfolder_and_a_linked_worktree(self):
+    def test_from_a_subfolder_it_reads_the_git_top_folder(self):
         project = self.project()
         self.make(project, "calendar")
         deep = os.path.join(project, "src", "deep", "er")
         os.makedirs(deep)
         self.assertIn("calendar", self.show(cwd=deep, project=project))
         self.assertIn("Opened Board", self.show("calendar", cwd=deep, project=project))
+        self.assertFalse(os.path.exists(os.path.join(project, "src", "prototype")))
+
+    def test_from_a_linked_worktree(self):
+        project = self.project()
+        self.old(project, "todo", board="List")
         wt = os.path.join(self.top, "linked")
         self.git(project, "worktree", "add", "-q", wt, "-b", "side", "main")
         self.write(wt + "/src/x.txt", "x")
+        self.make(wt, "calendar")
         for where in (wt, wt + "/src"):
-            before = self.snapshot(project)
-            self.assertIn("calendar", self.show(cwd=where, project=wt))
+            before = self.state(project)
+            out = self.show(cwd=where, project=wt)
+            self.assertEqual(self.names(out), ["calendar", "todo old"])
             self.assertIn("Opened Board", self.show("calendar", cwd=where, project=wt))
-            self.assertEqual(self.snapshot(project), before)
+            self.assertIn("Opened List", self.show("todo", cwd=where, project=wt))
+            self.assertEqual(self.state(project), before)
 
-    def test_outside_a_git_project(self):
+    def test_without_git_it_lists_and_opens_the_folder_ones(self):
         plain = os.path.join(self.top, "plain")
-        self.write(plain + "/calendar/note.md", "# x\n")
-        before = sorted(os.listdir(plain))
-        for args in ((), ("calendar",)):
-            out = self.show(*args, cwd=plain, ok=False)
-            self.assertIn("not in a git project", out)
-            self.assertIn("without git, the prototypes are where you put them", out.lower())
-            self.assertIn("pick/index.html", out)
-        self.assertEqual(sorted(os.listdir(plain)), before)
-        self.assertEqual(self.copies(), [])
+        self.write(plain + "/app.html", "the app\n")
+        self.make(plain, "calendar")
+        self.make(plain, "calendar", verdict=("--rejected",))
+        out = self.show(cwd=plain, project=plain)
+        self.assertEqual(self.names(out), ["calendar-2", "calendar"])
+        self.assertNotIn("git", out.lower())
+        self.assertNotIn("GitHub", out)
+        page = self.page_of(self.show("calendar", cwd=plain, project=plain))
+        self.assertFalse(page.startswith(plain + os.sep))
+        with Browser() as b:
+            b.goto("file://" + page, settle=1.0)
+            self.assertIn("bravo rgb(1, 2, 3) ran", self.pick_text(b))
+        self.assertIn("None was picked", self.show("calendar-2", cwd=plain, project=plain))
+        self.assertIn('no prototype "nope"', self.show("nope", cwd=plain, project=plain, ok=False))
+        empty = os.path.join(self.top, "empty-plain")
+        os.makedirs(empty)
+        self.assertIn("No saved prototypes in this project yet.", self.show(cwd=empty, project=empty))
 
-    def test_project_with_no_commits_and_none_saved(self):
+    def test_project_with_no_commits(self):
         empty = os.path.join(self.top, "empty")
         self.git(self.top, "init", "-q", empty)
-        self.assertIn("No saved prototypes in this project yet.", self.show(cwd=empty, project=None))
+        self.assertIn("No saved prototypes in this project yet.", self.show(cwd=empty))
+        self.make(empty, "calendar")
+        before = tree(empty)
+        self.assertEqual(self.names(self.show(cwd=empty)), ["calendar"])
+        self.assertIn("Opened Board", self.show("calendar", cwd=empty))
+        self.assertEqual(tree(empty), before)
 
     def test_project_without_a_github_address_says_nothing_about_github(self):
         project = self.project(remote=False)
@@ -373,23 +548,23 @@ class Places(ShowCheck):
 
 class OnGitHub(ShowCheck):
     def another_computer(self, name="from-laptop"):
-        """A second clone of the same remote that saves a prototype and pushes it."""
+        """A second clone of the same remote that has an old prototype branch and pushed it."""
         clone = os.path.join(self.top, "laptop")
         self.git(self.top, "clone", "-q", self.remote, clone)
         self.git(clone, "checkout", "-q", "-b", "wip")
-        self.make(clone, name, "Does the laptop one work?", board="Laptop pick")
+        self.old(clone, name, "Does the laptop one work?", board="Laptop pick")
+        self.git(clone, "push", "-q", "origin", "prototype/" + name)
         self.assertIn("prototype/" + name, self.git(self.remote, "for-each-ref", "--format=%(refname)"))
         return clone
 
-    def test_a_prototype_that_is_only_on_github_is_listed_and_opened(self):
+    def test_an_old_branch_that_is_only_on_github_is_listed_and_opened(self):
         project = self.project()
         self.make(project, "calendar")
         self.another_computer()
-        self.assertEqual(self.prototypes(project), ["prototype/calendar"])
         out = self.show(cwd=project, project=project)
-        self.assertRegex(out, r"from-laptop +\S+ +Laptop pick\n    Does the laptop one work\?")
-        self.assertRegex(out, r"calendar +\S+ +Board")
-        self.assertEqual(self.prototypes(project), ["prototype/calendar"], "no local branch is made")
+        self.assertRegex(out, r"from-laptop +\S+ +Laptop pick  \(old branch\)\n    Does the laptop one work\?")
+        self.assertRegex(out, r"calendar +\S+ +Board\n")
+        self.assertEqual(self.prototypes(project), [], "no local branch is made")
         out = self.show("from-laptop", cwd=project, project=project)
         self.assertIn("Opened Laptop pick and its note", out)
         with Browser() as b:
@@ -417,15 +592,15 @@ class OnGitHub(ShowCheck):
         self.show("from-laptop", cwd=project, project=project)
         self.assertFalse(os.path.exists(git_dir + "/FETCH_HEAD"))
 
-    def test_the_same_name_here_and_on_github_is_one_entry(self):
+    def test_the_same_old_branch_here_and_on_github_is_one_entry(self):
         project = self.project()
-        self.make(project, "calendar")
+        self.old(project, "calendar")
+        self.git(project, "push", "-q", "origin", "prototype/calendar")
         self.show(cwd=project, project=project)
         self.assertEqual(self.git(project, "rev-parse", "prototype/calendar"), self.git(project, "rev-parse", "origin/prototype/calendar"))
-        rows = [row for row in self.show(cwd=project, project=project).splitlines() if row.startswith("calendar")]
-        self.assertEqual(len(rows), 1)
+        self.assertEqual(self.names(self.show(cwd=project, project=project)), ["calendar old"])
         self.git(project, "update-ref", "-d", "refs/heads/prototype/calendar")
-        self.assertEqual(len([row for row in self.show(cwd=project, project=project).splitlines() if row.startswith("calendar")]), 1)
+        self.assertEqual(self.names(self.show(cwd=project, project=project)), ["calendar old"])
 
     def test_with_no_internet_it_lists_this_computer_and_says_it_could_not_check(self):
         project = self.project()
@@ -454,9 +629,11 @@ class OnGitHub(ShowCheck):
         self.addCleanup(silent.close)
         project = self.project()
         self.make(project, "calendar")
+        self.old(project, "todo", board="List")
         self.git(project, "remote", "set-url", "origin", "http://127.0.0.1:%d/x.git" % silent.getsockname()[1])
         silent.settimeout(0.5)
         self.assertIn("Opened Board", self.show("calendar", cwd=project, project=project))
+        self.assertIn("Opened List", self.show("todo", cwd=project, project=project))
         self.assertLess(self.last_seconds, 5)
         with self.assertRaises(socket.timeout):
             silent.accept()
@@ -585,9 +762,12 @@ class Guide(ShowCheck):
         with socket.socket() as closed:
             closed.bind(("127.0.0.1", 0))
             port = closed.getsockname()[1]
-        said = self.show(cwd=plain, ok=False) + self.show("calendar", cwd=project, project=project, ok=False)
+        said = self.show(cwd=plain) + self.show("calendar", cwd=project, project=project, ok=False)
         self.git(project, "remote", "set-url", "origin", "http://127.0.0.1:%d/x.git" % port)
         said += self.show(cwd=project, project=project)
+        self.make(project, "broken")
+        self.write(project + "/prototype/broken/pick.zip", "not a zip\n")
+        said += self.show("broken", cwd=project, project=project, ok=False)
         quoted = re.findall(r"^\| `([^`]+)` \|", guide, re.M)
         self.assertGreaterEqual(len(quoted), 5)
         for message in quoted:
