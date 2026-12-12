@@ -1,0 +1,16 @@
+ts	phase	decision	why	evidence	result
+2026-12-12T22:00:17Z	setup	skip step 2 except the Plan Branch: no Verification Handler, Checks, baseline, judges, PR reviews or verification-layer-paths.txt	the user chose no verification for this run	Execution Agent brief	done
+2026-12-12T22:00:17Z	setup	Plan Branch from origin/cross/plan-55 at f6608e7; Plan PR base cross/plan-55	plan 55's Plan PR #224 is not merged; the user's decision	Execution Agent brief	done
+2026-12-12T22:00:17Z	queue	words entry E3 writes the changed Handover glossary entry into GLOSSARY.md, beside T1	plan 56 has a New Words And Decisions section; SKILL.md step 3.1.5 makes it a fixed entry, and the user's skips name only verification	plan-56.md New Words And Decisions	running
+2026-12-12T22:00:17Z	queue	T1 then T2 one after another, though Parallel entries is 4	T2 depends on T1 and shares tools/meter, docs/meter.md and agents/cross-execute-chef/AGENT.md	plan-56.md Road Map	done
+2026-12-12T22:00:17Z	setup	T3 skipped: no replay, no tools/wait-counts	the user's decision: plan 54's before replays don't exist	Execution Agent brief	done
+2026-12-12T22:25:57Z	T1	main chat left out of the 1-hour extra	it always keeps a 1-hour cache; counting it would charge a cost this change did not cause	T1 report, PR #225	done
+2026-12-12T22:25:57Z	T1	1-hour warning only when one of the three agent types ran; extra line always shown, $0.00 when none	a run with none of them would warn falsely	T1 report, PR #225	done
+2026-12-12T22:25:57Z	run	handover after T1	the Execution Agent's conversation was compacted	cross-execute-chef AGENT.md, Running out of room	done
+2026-12-12T22:34:20Z	T2	a woken Execution Agent writes each answer into its Needs human record first, before reading the note	only the Execution Agent writes the queue file, so the plan's 'answers already in the queue file' needs this order	T2 report, PR #226	done
+2026-12-12T22:34:20Z	T2	Handover note also written before the Results Pages report; a woken agent carries on at step 7 for those answers	that report also ends the turn to wait for the user	T2 report, PR #226	done
+2026-12-12T22:34:20Z	T2	a missing note or one with no readable written: time counts as old	the main agent then starts a fresh agent, which logs woke with no note	T2 report, PR #226	done
+2026-12-12T22:34:20Z	T2	meter counts only strict '- <date> · woke ...' lines inside Road map evolution; a missing plan file prints 'not counted'	so 0 always means no wake-ups	T2 report, PR #226	done
+2026-12-12T22:34:20Z	T2	AGENT.md's ADR 0004 rule names the Handover note as its one exception; handover.md added to the Execution Agent's writer list	the plan puts Run Settings in the note	T2 report, PR #226	done
+2026-12-12T22:34:20Z	T2	55-minute rule defined once in SKILL.md step 1.4, other places point to it	one source for the rule	T2 report, PR #226	done
+2026-12-12T22:34:20Z	run	T2 PR #226 merged by fast-forward without a PR Review (Hands-off)	the user's decision: build without verification	T2 report, PR #226	done
