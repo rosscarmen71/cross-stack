@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0047
 ---
 
 # Building to learn lives in /cross-prototype, not in research

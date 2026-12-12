@@ -298,7 +298,7 @@ A quick drawing of the options of one interview question, shown to help the user
 _Avoid_: mockup, wireframe, demo
 
 **Prototype**:
-Working code, partly dummy where it does not matter, that shows one or more ways *how* a result could be built. Unlike a `Demo`, which shows only *what*. Made by `/cross-prototype` and kept on a branch of its own that is never merged, with only the picked version and a note of the decision.
+Working code, partly dummy where it does not matter, that shows one or more ways *how* a result could be built. Unlike a `Demo`, which shows only *what*. Made by `/cross-prototype` and kept in the project's `prototype/` folder on this computer only, with only the picked version, packed, and a note of the decision.
 _Avoid_: spike, demo, mockup, proof of concept
 
 **Deep Module**:
