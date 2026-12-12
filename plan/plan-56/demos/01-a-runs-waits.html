@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Demo 01 · A run's waits, today and after</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 20px;color:#1d1d1f;background:#fafafa}
+h1{font-size:22px;margin:0}.sub{color:#666;margin:2px 0 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{border:1px solid #ccc;background:#fff;border-radius:16px;padding:5px 12px;cursor:pointer;font:inherit;font-size:14px}
+.tabs button.on{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+.sw{display:inline-flex;border:1px solid #ccc;border-radius:8px;overflow:hidden;margin-bottom:14px}
+.sw button{border:0;background:#fff;padding:6px 16px;cursor:pointer;font:inherit}
+.sw button.on{background:#0969da;color:#fff}
+.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px 16px}
+.tl{font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre;background:#f4f4f6;border-radius:6px;padding:10px;margin:8px 0;overflow-x:auto}
+.money{font-weight:700}.bad{color:#cf222e}.good{color:#1a7f37}.same{color:#6e7781}
+.mem{display:inline-block;height:12px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.note{font-size:13px;color:#555;margin-top:8px}
+.pr{border:1px solid #d0d7de;border-radius:8px;padding:10px 14px;background:#fff;font-size:14px}
+table{border-collapse:collapse;font-size:13.5px}td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}th{background:#f0f0f0}
+</style></head><body>
+<h1>A run's waits, today and after plan 56</h1>
+<div class="sub">Pick a moment, then flip between Today and After. Numbers are examples at a 150k-token memory, Opus 5.5 prices.</div>
+<div class="tabs" id="tabs"></div>
+<div class="sw"><button id="t0" class="on">Today</button><button id="t1">After plan 56</button></div>
+<div class="card" id="view"></div>
+<script>
+const M=[
+{n:"1 · Run boss waits for a builder",
+ today:{tl:"10:01  run boss starts the builder for Task 6.2, waits\n       ……… 25 min ………   (memory kept 5 min → gone)\n10:26  builder reports → run boss re-reads all 150k",bar:150,cost:"$0.75 to remember",cls:"bad"},
+ after:{tl:"10:01  run boss starts the builder for Task 6.2, waits\n       ……… 25 min ………   (memory kept 1 hour → still there)\n10:26  builder reports → run boss reads its memory from the cache",bar:150,cost:"≈ $0.03 to remember (its memory cost ≈ $0.45 more to store, once per run)",cls:"good"},
+ note:"Same agent, same full memory: nothing can be forgotten."},
+{n:"2 · Test keeper waits for the whole suite",
+ today:{tl:"14:10  test keeper starts the 40-min suite in the background\n       ……… 40 min ………\n14:50  suite done → re-reads all 150k",bar:150,cost:"$0.75",cls:"bad"},
+ after:{tl:"14:10  test keeper starts the 40-min suite in the background\n       ……… 40 min ………   (memory still there)\n14:50  suite done → carries on from memory",bar:150,cost:"≈ $0.03",cls:"good"},
+ note:"Biggest single winner: $17.93 saved on test keepers across plans 6–11."},
+{n:"3 · Builder waits for its checker",
+ today:{tl:"11:00  builder starts its checker, waits 20 min\n11:20  verdict → builder re-reads all 90k",bar:90,cost:"$0.45",cls:"bad"},
+ after:{tl:"11:00  builder starts its checker, waits 20 min\n11:20  verdict → builder carries on from memory",bar:90,cost:"≈ $0.02",cls:"good"},
+ note:"Small win ($1.56 over plans 6–11), but it pays."},
+{n:"4 · Run boss waits 3 hours for your answer",
+ today:{tl:"13:00  run boss asks you Q2, nothing else can start → it stops\n       ……… 3 hours ………\n16:00  you answer → the same run boss resumes, re-reads all 150k",bar:150,cost:"$0.75",cls:"bad"},
+ after:{tl:"13:00  run boss asks you Q2 → BEFORE it stops (memory still warm)\n       it writes a note: open entries, Run Settings, choices so far,\n       doubts still open, what it was about to do\n       ……… 3 hours ………   (any memory would be gone by now)\n16:00  you answer → a FRESH run boss reads: the note + your answer\n       + the run's records → re-checks the branch matches them\n       → carries on with your answer",bar:25,cost:"≈ $0.15 (note + records, ~25k)",cls:"good"},
+ note:"You see nothing different: same question, same answer, same next step. Waits under an hour on you still resume the same boss, warm."},
+{n:"5 · Checker waits on a long test run",
+ today:{tl:"09:00  checker starts the layer run, waits 12 min\n09:12  results → checker re-reads its 60k",bar:60,cost:"$0.30",cls:"bad"},
+ after:{tl:"09:00  checker starts the layer run, waits 12 min\n09:12  results → checker re-reads its 60k   (unchanged)",bar:60,cost:"$0.30 (unchanged)",cls:"same"},
+ note:"Checkers stay as today: most of the 43 checkers in plans 6–11 never wait, so a 1-hour memory would cost them $5.23 more than it saves."},
+{n:"6 · The note is missing",
+ today:{tl:"(no notes today)",bar:0,cost:"—",cls:"same"},
+ after:{tl:"16:00  you answer → fresh run boss finds no note\n       → reads the run's records the full way, as today\n       → carries on; the run never stops for this",bar:150,cost:"about today's cost",cls:"same"},
+ note:"The cost section at the end says: \"1 wake-up had no note\"."},
+{n:"7 · The cost section at the end",
+ today:{pr:`<b>## Cost of this run</b><br>Total $118.40 · verification $71.20 · re-loaded after waits $24.90<br><span class="same">…table per agent…</span>`},
+ after:{pr:`<b>## Cost of this run</b><br>Total $97.10 · verification $52.60 · re-loaded after waits $6.20 · 1-hour memory extra $3.10<br>Woke from a note: 2 · woke with no note: 0<br><span class="same">…table per agent…</span>`},
+ note:"Nothing else new appears during a run."}
+];
+let cur=0,after=false;
+const tabs=document.getElementById('tabs');
+M.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.n;b.onclick=()=>{cur=i;draw()};tabs.appendChild(b)});
+t0.onclick=()=>{after=false;draw()};t1.onclick=()=>{after=true;draw()};
+function draw(){
+ [...tabs.children].forEach((b,i)=>b.className=i==cur?'on':'');
+ t0.className=after?'':'on';t1.className=after?'on':'';
+ const m=M[cur],v=after?m.after:m.today;
+ let h=`<h3 style="margin:0 0 6px">${m.n} — ${after?'after plan 56':'today'}</h3>`;
+ if(v.pr){h+=`<div class="pr">${v.pr}</div>`}
+ else{h+=`<div class="tl">${v.tl}</div>`;
+  if(v.bar)h+=`<div>memory re-read on waking: <span class="mem" style="width:${v.bar*2}px;background:${v.cls=='good'?'#1a7f37':v.cls=='bad'?'#cf222e':'#8c959f'}"></span>${v.bar}k</div>`;
+  h+=`<div class="money ${v.cls}">${v.cost}</div>`}
+ h+=`<div class="note">${m.note}</div>`;
+ view.innerHTML=h}
+draw();
+</script>
+</body></html>

@@ -23,7 +23,7 @@ One question decides what happens to it: **does the plan need that part?** A par
 
 1. **Pick the Checks.** Take every Check whose `Kind` is `existing` and whose `Result` is `fail` in `baseline.md`. Leave out `guard` and `new` Checks, and every Check of a plan that is not finished yet (its plan label in the Coverage Map, or its folder `test/plan_<n>/`, and that plan's status). With none left, start no judge and write no `old-problems.md`.
 2. **Start a fresh judge** (`cross-judge-chef`), on the judge model in the Run Settings, briefed `old problems at the start`, with the goal, the project root, the Baseline commit, the plan paths, the Coverage Map and the list of Checks. (`principle-fix-root-causes`)
-3. **Save its verdict** as `plan/plan-<id>/verdicts/old-problems-start.md`.
+3. **Check its verdict's file**, `plan/plan-<id>/verdicts/old-problems-start-<n>.md`, which the judge writes, as `./handle-verification.md`, "Verdict Files", says.
 4. **Write the log**, one line per old problem in its `Old problems` line, as "The Log" says, before you write the queue file. A failure the judge marked `old: no` at the start is a Check that also fails on the Baseline commit for a reason it could not prove: treat it as `needed: yes`.
 5. **Act on each** as "What Happens To Each" says.
 
@@ -78,11 +78,11 @@ The same entry, but no other entry waits for it except the final verification. I
 
 #### A Check of something the project no longer has
 
-When the judge says `cannot be repaired: <what is gone>` and the plan's What Changes From Before does not list that removal, no repair is tried, because a repair must demand the same thing. If the part is needed, write a `needs-human` record of kind `dead end` at once, with the judge's proof, and put it in the ship entry's `waits-for`; the log says `asked Q<k> · open`. If not, it gets one ticket `Bad test: …` for the cause, listing every Check it breaks, and is Not checked. (`principle-never-weaken-a-check`)
+When the judge says `cannot be repaired: <what is gone>` and the plan's What Changes From Before does not list that removal, no repair is tried, because a repair must demand the same thing. If the part is needed, write a `needs-human` record of kind `dead end` at once, with the judge's proof, and put it in the ship entry's `waits-for`, and in the final verification's (`../SKILL.md` step 3.2, "The final verification waits for the PR's questions"); the log says `asked Q<k> · open`. If not, it gets one ticket `Bad test: …` for the cause, listing every Check it breaks, and is Not checked. (`principle-never-weaken-a-check`)
 
 #### Can't run, needed: asked right away
 
-Write a `needs-human` record of kind `only you` ("Telling The User"), saying what stops the Check, what only the user can do, such as "sign in to Google Calendar in the test browser", and that the plan waits for it. Put it in the ship entry's `waits-for`, and in the `waits-for` of every `task` entry that needs that part. Everything else keeps building. When nobody can sort it out now, such as an outside service that is down, the same record asks whether to wait or what to do instead. In the log its last two fields are `asked Q<k> · open`. (`principle-never-block-on-the-human`)
+Write a `needs-human` record of kind `only you` ("Telling The User"), saying what stops the Check, what only the user can do, such as "sign in to Google Calendar in the test browser", and that the plan waits for it. Put it in the ship entry's `waits-for`, in the final verification's (`../SKILL.md` step 3.2, "The final verification waits for the PR's questions"), and in the `waits-for` of every `task` entry that needs that part. Everything else keeps building. When nobody can sort it out now, such as an outside service that is down, the same record asks whether to wait or what to do instead. In the log its last two fields are `asked Q<k> · open`. (`principle-never-block-on-the-human`)
 
 After the answer, start a fresh judge for that Check only, on the Plan Branch's tip. If it passes, the log says `answered`. If it still can't run, write a new `only you` record.
 

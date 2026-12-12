@@ -1,0 +1,15 @@
+ts	phase	decision	why	evidence	result
+2026-12-12T21:35:51Z	setup	skip step 2 except the Plan Branch: no Verification Handler, Checks, baseline, judges, PR reviews or verification-layer-paths.txt	the user chose no verification for this run	Execution Agent brief	done
+2026-12-12T21:35:51Z	setup	no words entry	plan 55's New Words And Decisions section is empty	plan/plan-55.md	done
+2026-12-12T21:35:51Z	queue	Tasks run one after another, T1 to T4, though Parallel entries is 4	the Road Map makes each Task depend on the one before	plan-55.md Road Map	done
+2026-12-12T21:35:51Z	setup	Task 55.4 runs no replay and spends no money; builds tools/judge-counts, docs and Builder Tests only	the user's decision: plan 54's before replays don't exist	Execution Agent brief	done
+2026-12-12T21:38:12Z	T1	green definition put on the same line as the Break every Non-negotiable item	an old Check reading the item line by line still finds every original phrase	95a58e3	done
+2026-12-12T21:38:12Z	T1	breaks moved to a numbered step 9; old Check not run	the plan's How asks for its own step; built without verification	PR #220	risk: plan 34 Check may look for a bullet
+2026-12-12T21:41:54Z	T2	added agents/cross-execute-chef/AGENT.md and playbooks/old-problems.md to T2's file list	both contradict judges writing their own numbered verdict files; old-problems.md is on pending T3's list, which already waits for T2	T2 needs-files report	done
+2026-12-12T21:42:54Z	T2	judge writes its verdict under set -C and takes the next number if a file appears	enforces never over an existing file in the shell	87e1b48	done
+2026-12-12T21:42:54Z	T2	with no verdict name in the brief, the judge falls back to the entry id	covers plan, unlabeled and fix entries	87e1b48	done
+2026-12-12T21:56:09Z	T4	replay folder holds replay.json, logs/ and project/plan/plan-<id>/; falls back to ~/.cross-replays	tools/replay deletes its clone and keeps neither	0d9e5bc	done
+2026-12-12T21:56:09Z	T4	red verdicts and breaks read from judges' replies in the logs, not verdict files	before-55 replays lost most verdict files	0d9e5bc	done
+2026-12-12T21:56:09Z	T4	middle value is the average of the before replays	as tools/replay's benchmark uses	0d9e5bc	done
+2026-12-12T21:56:09Z	ship	plan and Tasks left in progress in the Plan PR; Plan PR Bad news says nothing was verified and no replay ran	the user's decisions for this run	Execution Agent brief	done
+2026-12-12T21:56:09Z	wrap-up	no cross-model review of the decision log	the user's decision: no decision-log review this run	Execution Agent brief	done

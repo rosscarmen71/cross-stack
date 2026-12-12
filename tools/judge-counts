@@ -1,0 +1,506 @@
+#!/usr/bin/env python3
+"""Count, in replays of a /cross-execute run, whether plan 55's fixes happened.
+
+    judge-counts <replay folder>                                  print the plan 55 table for one replay
+    judge-counts <after folder> --before <folder> [--before ...]  add one column per "before" replay and
+                                                                  their middle value, and say if the counts hold
+    ... --write benchmark/plan-6-evonics.md                       also put the table in that file, under the
+                                                                  heading `## Plan 55: judges' order and records`
+
+A replay folder is what tools/replay leaves in benchmark/<name>/run-<n>/, plus two copies (docs/judge-counts.md):
+`logs/`, the chat logs of the run, and `project/`, the project's `plan/plan-<id>/` folder at the end of the
+run. Without them it looks in the replay's workspace, ~/.cross-replays/<name>-run-<n>/. The plan id and the
+chat come from the folder's replay.json.
+
+It counts, for each replay:
+  - red verdicts with a break or try: verdicts whose Result is `problem` or `pass with expected failures`,
+    and of those, the ones whose Breaks or Beyond the Checks line names anything but `none` or `skipped: ...`;
+  - runs of each break: how many verdicts name each folder under breaks/;
+  - verdicts given (verification judges in the logs whose reply has a Result line) and verdict files;
+  - final verifications started while a question the ship entry waits for was open;
+  - breaks per green round (green verdicts with Tests in plain words filled in).
+
+It never stops anything: whatever it cannot count says `not counted, because <reason>`, and it exits 0.
+It reads the chat logs the way tools/meter does, by loading tools/meter. See docs/judge-counts.md.
+"""
+import argparse
+import collections
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import sys
+
+HEADING = "## Plan 55: judges' order and records"
+RED = "Red verdicts with a break or try"
+RUNS = "Runs of each break"
+FILES = "Verdicts given · verdict files"
+EARLY = "Final verifications started under an open ship-held question"
+GREEN = "Breaks per green round"
+ROWS = (RED, RUNS, FILES, EARLY, GREEN)
+DECIDING = (RED, FILES, EARLY, GREEN)
+NOT_VERDICT_FILES = re.compile(r"^(baseline\.md|checks-.*\.md|pr-.*\.md|needs-human\.md|.*-team\.md)$")
+SHIP_KINDS = ("older behavior", "only you")
+
+
+def load_meter():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "meter")
+    loader = importlib.machinery.SourceFileLoader("meter", path)
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader("meter", loader))
+    loader.exec_module(module)
+    return module
+
+
+meter = load_meter()
+
+
+class NotCounted(Exception):
+    pass
+
+
+def number(x):
+    return str(int(round(x))) if abs(x - round(x)) < 0.05 else "%.1f" % x
+
+
+def average(xs):
+    return sum(xs) / len(xs)
+
+
+# ---------------------------------------------------------------- one verdict
+
+
+def field(text, name):
+    """The entries of a verdict's top-level `- **<name>:**` line: its text, then each indented bullet below it.
+    None when the verdict has no such line."""
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        m = re.match(r"^-\s*\*\*%s:\*\*[ \t]*(.*)$" % re.escape(name), line)
+        if not m:
+            continue
+        entries = [m.group(1).strip()] if m.group(1).strip() else []
+        for below in lines[i + 1:]:
+            if re.match(r"^\S", below):
+                break
+            sub = re.match(r"^\s+[-*]\s+(.*)$", below)
+            if sub:
+                entries.append(sub.group(1).strip())
+        return entries
+    return None
+
+
+def is_work(entry):
+    """Whether a Breaks or Beyond the Checks entry says something was tried."""
+    e = entry.strip().strip("`\"'*. ").lower()
+    return bool(e) and not e.startswith(("none", "skipped", "n/a"))
+
+
+def break_name(entry):
+    m = re.search(r"breaks/([^/\s`·|]+)", entry)
+    return m.group(1) if m else entry.split("·")[0].strip().strip("`")
+
+
+class Verdict:
+    def __init__(self, text):
+        m = re.search(r"(?m)^-\s*\*\*Result:\*\*\s*(.+)$", text)
+        result = m.group(1).strip().strip("`*. ").lower()
+        self.red = result.startswith("problem") or result.startswith("pass with expected failures")
+        breaks = field(text, "Breaks") or []
+        beyond = field(text, "Beyond the Checks") or []
+        self.breaks = [break_name(b) for b in breaks if is_work(b)]
+        self.work = bool(self.breaks) or any(is_work(b) for b in beyond)
+        tests = field(text, "Tests in plain words")
+        if tests is None:
+            self.breaking_round = bool(self.breaks)
+        else:
+            self.breaking_round = not (len(tests) == 1 and not is_work(tests[0]))
+
+
+def has_result(text):
+    return re.search(r"(?m)^-\s*\*\*Result:\*\*\s*\S", text or "") is not None
+
+
+def reply_of(agent):
+    """The last text the agent wrote that holds a Result line, else its last text."""
+    texts = []
+    for rec in agent.records:
+        if rec.get("type") != "assistant":
+            continue
+        content = (rec.get("message") or {}).get("content")
+        if isinstance(content, list):
+            text = "\n".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+            if text.strip():
+                texts.append(text)
+    for text in reversed(texts):
+        if has_result(text):
+            return text
+    return texts[-1] if texts else ""
+
+
+def start_of(agent):
+    times = [meter.parse_time(r.get("timestamp")) for r in agent.records]
+    times = [t for t in times if t is not None]
+    return min(times) if times else None
+
+
+# ---------------------------------------------------------------- the queue file
+
+
+def read_queue(path):
+    if not os.path.isfile(path):
+        raise NotCounted("%s was not found" % path)
+    text = open(path, encoding="utf-8", errors="replace").read()
+    rows, header = [], None
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            if header and rows:
+                break
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if header is None:
+            if "waits-for" in cells:
+                header = cells
+            continue
+        if set("".join(cells)) <= set("-: "):
+            continue
+        rows.append(dict(zip(header, cells)))
+    records = {}
+    for part in re.split(r"(?m)^(?=##)", text):
+        m = re.match(r"###\s+(Q\d+)\b([^\n]*)", part)
+        if m:
+            kind = m.group(2).split("·")[-1].strip().lower() if "·" in m.group(2) else ""
+            records.setdefault(m.group(1), {"kind": kind, "answered": "**Answer:**" in part})
+    return text, rows, records
+
+
+def waits(row):
+    return [w.strip() for w in (row.get("waits-for") or "").split(",") if w.strip()]
+
+
+# ---------------------------------------------------------------- times from the logs
+
+
+def queue_writes(agents):
+    """(time, text, old text) of every tool call that writes the queue file."""
+    out = []
+    for agent in agents:
+        for rec in agent.records:
+            if rec.get("type") != "assistant":
+                continue
+            ts = meter.parse_time(rec.get("timestamp"))
+            content = (rec.get("message") or {}).get("content")
+            if ts is None or not isinstance(content, list):
+                continue
+            for block in content:
+                if not (isinstance(block, dict) and block.get("type") == "tool_use"):
+                    continue
+                name, inp = block.get("name"), block.get("input") or {}
+                if name in ("Write", "Edit", "MultiEdit"):
+                    if not str(inp.get("file_path", "")).endswith("execution-queue.md"):
+                        continue
+                    if name == "Write":
+                        out.append((ts, inp.get("content") or "", ""))
+                    elif name == "Edit":
+                        out.append((ts, inp.get("new_string") or "", inp.get("old_string") or ""))
+                    else:
+                        for e in inp.get("edits") or []:
+                            out.append((ts, e.get("new_string") or "", e.get("old_string") or ""))
+                elif name == "Bash" and "execution-queue.md" in (inp.get("command") or ""):
+                    out.append((ts, inp.get("command") or "", ""))
+    out.sort(key=lambda w: w[0])
+    return out
+
+
+def heading_before(text, pos):
+    found = None
+    for m in re.finditer(r"(?m)^###\s+(Q\d+)\b", text):
+        if m.start() > pos:
+            break
+        found = m.group(1)
+    return found
+
+
+def question_times(writes, final_text):
+    """{Q<k>: time first written} and {Q<k>: time its Answer line was first written}."""
+    asked, answered = {}, {}
+    for ts, text, old in writes:
+        for m in re.finditer(r"(?m)^###\s+(Q\d+)\b", text):
+            asked.setdefault(m.group(1), ts)
+        if old and text.count("**Answer:**") <= old.count("**Answer:**"):
+            continue
+        for m in re.finditer(r"\*\*Answer:\*\*", text):
+            q = heading_before(text, m.start())
+            if q is None and old and old in final_text:
+                q = heading_before(final_text, final_text.index(old))
+            if q is not None:
+                answered.setdefault(q, ts)
+    return asked, answered
+
+
+# ---------------------------------------------------------------- one replay
+
+
+def workspace(folder):
+    run = os.path.basename(os.path.normpath(folder))
+    bench = os.path.basename(os.path.dirname(os.path.abspath(folder)))
+    return os.path.join(os.path.expanduser("~"), ".cross-replays", "%s-%s" % (bench, run))
+
+
+def first_dir(*paths):
+    for p in paths:
+        if os.path.isdir(p):
+            return p
+    return None
+
+
+class Replay:
+    def __init__(self, folder):
+        self.folder = folder
+        self.label = os.path.basename(os.path.normpath(folder))
+        self.counts = {}
+        try:
+            self.count()
+        except NotCounted as e:
+            self.counts = dict.fromkeys(ROWS, e)
+        except Exception as e:  # the counts never stop anything
+            self.counts = dict.fromkeys(ROWS, NotCounted("judge-counts failed (%s: %s)" % (type(e).__name__, e)))
+
+    def count(self):
+        if not os.path.isdir(self.folder):
+            raise NotCounted("the replay folder %s was not found" % self.folder)
+        info_path = os.path.join(self.folder, "replay.json")
+        if not os.path.isfile(info_path):
+            raise NotCounted("%s was not found" % info_path)
+        try:
+            info = json.load(open(info_path, encoding="utf-8"))
+        except ValueError:
+            raise NotCounted("%s could not be read" % info_path)
+        self.label = info.get("label") or self.label
+        plan_id, session = str(info.get("plan") or ""), info.get("session")
+        if not plan_id or not session:
+            raise NotCounted("%s names no plan or no session" % info_path)
+        project = first_dir(os.path.join(self.folder, "project"), os.path.join(workspace(self.folder), "project"))
+        plan_dir = os.path.join(project, "plan", "plan-%s" % plan_id) if project else None
+
+        try:
+            files = self.verdict_files(plan_dir)
+        except NotCounted as e:
+            files = e
+        if plan_dir is None:
+            queue = NotCounted("the project files of the replay were not found (no %s)"
+                               % os.path.join(self.folder, "project"))
+        else:
+            try:
+                queue = read_queue(os.path.join(plan_dir, "execution-queue.md"))
+            except NotCounted as e:
+                queue = e
+
+        logs = first_dir(os.path.join(self.folder, "logs"),
+                         os.path.join(workspace(self.folder), "home", ".claude", "projects"))
+        if logs is None:
+            raise NotCounted("the chat logs of the replay were not found (no %s)" % os.path.join(self.folder, "logs"))
+        try:
+            agents, _, bad = meter.load_run(logs, [session])
+        except meter.NotMeasured as e:
+            raise NotCounted(str(e))
+        if bad:
+            raise NotCounted("%s of the chat logs could not be read" % meter.plural(bad, "line"))
+        judges = [a for a in agents if a.agent_type == "cross-judge-chef" and a.kind() == "Judge"]
+        briefs = {a.id: meter.first_user_text(a.records)[1] for a in judges}
+        judges = [a for a in judges if not re.search(r"\bas a tester\b", briefs[a.id], re.I)
+                  and not re.search(r"\btester\b", a.description, re.I)]
+        given = [(a, reply_of(a)) for a in judges]
+        verdicts = [Verdict(text) for a, text in given if has_result(text)]
+        silent = len(given) - len(verdicts)
+
+        red = [v for v in verdicts if v.red]
+        self.counts[RED] = (sum(1 for v in red if v.work), len(red))
+        self.counts[RUNS] = collections.Counter(b for v in verdicts for b in v.breaks)
+        self.counts[FILES] = files if isinstance(files, NotCounted) else (len(verdicts), files, silent)
+        self.counts[GREEN] = [len(v.breaks) for v in verdicts if not v.red and v.breaking_round]
+        try:
+            if isinstance(queue, NotCounted):
+                raise queue
+            self.counts[EARLY] = self.early(queue, judges, briefs, agents)
+        except NotCounted as e:
+            self.counts[EARLY] = e
+
+    @staticmethod
+    def verdict_files(plan_dir):
+        folder = os.path.join(plan_dir, "verdicts") if plan_dir else None
+        if not folder or not os.path.isdir(folder):
+            raise NotCounted("the verdicts folder %s was not found" % (folder or "plan/plan-<id>/verdicts"))
+        return sum(1 for f in os.listdir(folder)
+                   if f.endswith(".md") and os.path.isfile(os.path.join(folder, f)) and not NOT_VERDICT_FILES.match(f))
+
+    @staticmethod
+    def early(queue, judges, briefs, agents):
+        text, rows, records = queue
+        ship = [r for r in rows if re.search(r"\bship", r.get("covers", ""), re.I)]
+        if not ship:
+            raise NotCounted("the queue file has no ship entry")
+        ship_waits = {w for r in ship for w in waits(r)}
+        finals = [r.get("id") for r in rows if r.get("id") in ship_waits and r.get("label") == "verification"
+                  and r.get("run by") == "judge"]
+        if not finals:
+            raise NotCounted("the queue file has no final verification that the ship entry waits for")
+        held = {q for q in ship_waits if re.match(r"^Q\d+$", q)}
+        held |= {q for q, r in records.items() if r["kind"] in SHIP_KINDS}
+        held = {q for q in held if records.get(q, {}).get("kind") != "news"}
+        asked, answered = question_times(queue_writes(agents), text)
+        spans = []
+        for q in sorted(held, key=lambda q: int(q[1:])):
+            if q not in asked:
+                raise NotCounted("the time %s was asked is not in the logs" % q)
+            if records.get(q, {}).get("answered") and q not in answered:
+                raise NotCounted("the time %s was answered is not in the logs" % q)
+            spans.append((asked[q], answered.get(q)))
+        count = 0
+        for a in judges:
+            if not any(re.search(r"\b%s\b" % re.escape(f), briefs[a.id]) for f in finals):
+                continue
+            start = start_of(a)
+            if start is not None and any(s <= start and (e is None or start < e) for s, e in spans):
+                count += 1
+        return count
+
+
+# ---------------------------------------------------------------- the table
+
+
+def cell(row, value):
+    if isinstance(value, NotCounted):
+        return "not counted, because %s" % value
+    if row == RED:
+        return "%d of %d" % value
+    if row == RUNS:
+        return " · ".join("%s %d" % (k, value[k]) for k in sorted(value)) or "none"
+    if row == FILES:
+        given, files, silent = value
+        extra = " (%s gave no verdict)" % meter.plural(silent, "judge") if silent else ""
+        return "%d · %d%s" % (given, files, extra)
+    if row == EARLY:
+        return str(value)
+    if not value:
+        return "no green round"
+    return "%s (%s per green round)" % (", ".join(str(n) for n in value), number(average(value)))
+
+
+def per_round(value):
+    return average(value) if value else None
+
+
+def middle(row, befores):
+    if row == RUNS:
+        return "—", None
+    if not befores:
+        return "—", None
+    for b in befores:
+        if isinstance(b.counts[row], NotCounted):
+            return "not counted, because %s is not counted" % b.label, None
+    vals = [b.counts[row] for b in befores]
+    if row == RED:
+        return "%s of %s" % (number(average([v[0] for v in vals])), number(average([v[1] for v in vals]))), None
+    if row == FILES:
+        return "%s · %s" % (number(average([v[0] for v in vals])), number(average([v[1] for v in vals]))), None
+    if row == EARLY:
+        return number(average(vals)), None
+    rounds = [per_round(v) for v in vals if v]
+    if not rounds:
+        return "no green round", None
+    m = average(rounds)
+    return "%s per green round" % number(m), m
+
+
+def holds(row, after, mid):
+    value = after.counts[row]
+    if row == RUNS:
+        return "—"
+    if isinstance(value, NotCounted):
+        return "not known, because it is not counted"
+    if row == RED:
+        return "yes" if value[0] == 0 else "no"
+    if row == FILES:
+        return "yes" if value[0] == value[1] and not value[2] else "no"
+    if row == EARLY:
+        return "yes" if value == 0 else "no"
+    if mid is None:
+        return "not known, because no before replay with a green round was counted"
+    if not value:
+        return "not known, because the after replay has no green round"
+    return "yes" if per_round(value) >= mid - 1e-9 else "no"
+
+
+def esc(text):
+    return text.replace("|", "\\|")
+
+
+def section(after, befores):
+    header = ["Count"] + [b.label for b in befores] + (["Before (middle)"] if befores else []) + [after.label,
+                                                                                                 "Holds?"]
+    lines = [HEADING, "",
+             "Counted by `tools/judge-counts` from each replay's verdicts, queue file and chat logs "
+             "([how](../docs/judge-counts.md)). Plan 55 is done when every **Holds?** is yes; the money above "
+             "never decides it.", "",
+             "| " + " | ".join(esc(h) for h in header) + " |", "|" + "---|" * len(header)]
+    verdicts = {}
+    for row in ROWS:
+        mid_text, mid = middle(row, befores)
+        verdicts[row] = holds(row, after, mid)
+        cells = [row] + [cell(row, b.counts[row]) for b in befores] + ([mid_text] if befores else [])
+        cells += [cell(row, after.counts[row]), verdicts[row]]
+        lines.append("| " + " | ".join(esc(c) for c in cells) + " |")
+    failed = [r for r in DECIDING if verdicts[r] == "no"]
+    unknown = [r for r in DECIDING if verdicts[r].startswith("not known")]
+    if failed:
+        summary = "do not hold: %s." % "; ".join(failed)
+    elif unknown:
+        summary = "not decided, because %s: %s." % (unknown[0], verdicts[unknown[0]][len("not known, because "):])
+    else:
+        summary = "hold."
+    lines += ["", "**Plan 55's counts:** " + summary, "",
+              "Replays counted: " + "; ".join("%s (`%s`)" % (r.label, r.folder) for r in befores + [after]) + "."]
+    return "\n".join(lines) + "\n"
+
+
+def write_into(path, text):
+    try:
+        old = open(path, encoding="utf-8").read() if os.path.isfile(path) else ""
+        start = old.find(HEADING + "\n")
+        if start == -1 and old.endswith(HEADING):
+            start = len(old) - len(HEADING)
+        if start == -1:
+            new = (old.rstrip("\n") + "\n\n" if old.strip() else "") + text
+        else:
+            nxt = re.search(r"(?m)^## ", old[start + len(HEADING):])
+            rest = old[start + len(HEADING) + nxt.start():] if nxt else ""
+            new = old[:start] + text + ("\n" + rest if rest else "")
+        folder = os.path.dirname(path)
+        if folder:
+            os.makedirs(folder, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(new)
+        return None
+    except OSError as e:
+        return "could not write %s (%s)" % (path, e.strerror or e)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="judge-counts", description="Count plan 55's fixes in replays.")
+    p.add_argument("replay", help="the replay to count: the 'after' one when --before is given")
+    p.add_argument("--before", action="append", default=[], help="a 'before' replay folder; repeat for each")
+    p.add_argument("--write", metavar="FILE", help="also put the table in FILE, such as benchmark/plan-6-evonics.md")
+    args = p.parse_args(argv)
+    befores = [Replay(f) for f in args.before]
+    after = Replay(args.replay)
+    text = section(after, befores)
+    sys.stdout.write(text)
+    if args.write:
+        problem = write_into(args.write, text)
+        if problem:
+            sys.stdout.write("\n(The table was not saved: %s.)\n" % problem)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

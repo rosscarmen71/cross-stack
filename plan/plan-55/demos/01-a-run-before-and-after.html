@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plan 55 · demo 01 · a run, before and after</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 20px;color:#1d1d1f;background:#fafafa}
+h1{font-size:23px;margin:0 0 4px}.sub{color:#666;margin-bottom:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer}
+button.on{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+.mode button.on.today{background:#c22;border-color:#c22}.mode button.on.after{background:#1a7f1a;border-color:#1a7f1a}
+.scene{display:none}.scene.show{display:block}
+.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px 16px;margin:10px 0}
+.file{font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre-wrap;background:#f4f4f6;border-radius:6px;padding:10px;margin:6px 0}
+.red{color:#c22;font-weight:600}.green{color:#1a7f1a;font-weight:600}.grey{color:#999}.amber{color:#a66b00;font-weight:600}
+.note{background:#eef4ff;border-radius:8px;padding:8px 12px;margin-top:8px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}td,th{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f0f0f0}
+.strike{text-decoration:line-through;color:#999}
+</style></head><body>
+<h1>Demo 01 · A run, before and after plan 55</h1>
+<div class="sub">Pick a moment of a run, then flip between <b>Today</b> and <b>After</b>. Names and numbers come from Evonics_Gym plan 6, some made up.</div>
+<div class="bar mode"><button id="mToday" class="today" onclick="setMode('today')">Today</button><button id="mAfter" class="after on" onclick="setMode('after')">After</button></div>
+<div class="bar" id="scenes"></div>
+
+<div class="scene" data-s="1" data-t="1 · A red round">
+<div class="card"><b>Task 6.1's own verification.</b> The judge starts all 175 tests. After 40 s, <code>test_history_steps</code> goes red: a new failure, not an old one.</div>
+<div class="today-only">
+<div class="card"><b>What the judge does</b><div class="file">0:00  starts the whole layer (background)
+0:40  sees <span class="red">F</span> in the output
+0:45  breaks "no product code changes" in a copy   ← <span class="red">while the layer runs</span>
+1:30  hunt try 1, hunt try 2                       ← <span class="red">while the layer runs</span>
+3:10  layer done · investigates the red test</div></div>
+<div class="card"><b>The verdict you could open</b> <span class="red">(today: no file for it was saved)</span><div class="file">- **Breaks:** no-product-code-changes · … · caught <span class="amber">(information only: a Check failed)</span>
+- **Beyond the Checks:** 2 tries · <span class="amber">information only</span>
+- **Result:** <span class="red">problem</span></div>
+<div class="note">After the fix, the next round runs the same break and two new tries again. Plan 6 ran this break 6 times.</div></div>
+</div>
+<div class="after-only">
+<div class="card"><b>What the judge does</b><div class="file">0:00  starts the whole layer (background)
+0:40  sees <span class="red">F</span> · keeps waiting for the layer's end
+3:10  layer done · runs the red test once more · investigates it
+      no break, no hunt</div></div>
+<div class="card"><b>verdicts/V1-1.md</b> <span class="green">(written by the judge before it answered)</span><div class="file">- **Breaks:** skipped: a Check failed
+- **Beyond the Checks:** skipped: a Check failed
+- **Result:** <span class="red">problem</span></div>
+<div class="note">The breaks and the hunt happen once, on the first green round (moment 2).</div></div>
+</div></div>
+
+<div class="scene" data-s="2" data-t="2 · A green round">
+<div class="card"><b>Task 6.1's own verification, after the fix.</b> Every test passes.</div>
+<div class="card"><b>verdicts/<span class="after-only">V1-2</span><span class="today-only">V1</span>.md</b><div class="file">- **Breaks:** no-product-code-changes · removed a cell from the board · breaks/no-product-code-changes/ · 2 Checks failed
+- **Beyond the Checks:** tried an empty history file · … · new
+- **Result:** <span class="green">pass</span></div>
+<div class="note"><span class="today-only">Same as after, but today this file may never be saved.</span><span class="after-only">Nothing here changes: a green round gets every break and the hunt, as today. It only starts them after the layer ends, so this round takes a few minutes longer.</span></div></div></div>
+
+<div class="scene" data-s="3" data-t="3 · Only old red tests">
+<div class="card"><b>The final verification.</b> 7 tests are red, but each is proven old (red before plan 6 started) and the plan doesn't need it. Everything else is green.</div>
+<div class="today-only"><div class="card"><div class="file">"once every Check passed" — 7 are red, so…?   <span class="amber">each judge guesses</span></div></div></div>
+<div class="after-only"><div class="card"><b>verdicts/V2-1.md</b><div class="file">- **Old problems:** 7 · needed: no
+- **Breaks:** 4 Non-negotiables broken · all caught
+- **Beyond the Checks:** 2 tries · new
+- **Result:** <span class="green">pass with old problems</span></div>
+<div class="note">"Green" means no failure except proven old ones the plan doesn't need, so the breaks and the hunt run here.</div></div></div></div>
+
+<div class="scene" data-s="4" data-t="4 · The verdicts folder">
+<div class="card"><b>plan/plan-6/verdicts/ once the run ends</b>
+<table><tr><th>Verdict the run got</th><th>Today</th><th>After</th></tr>
+<tr><td>Task 6.1, round 1 (problem)</td><td class="red">no file</td><td class="green">V1-1.md</td></tr>
+<tr><td>Task 6.1, round 2 (problem)</td><td class="red">no file</td><td class="green">V1-2.md</td></tr>
+<tr><td>Task 6.1, round 3 (pass)</td><td class="red">no file</td><td class="green">V1-3.md</td></tr>
+<tr><td>E1 repair (pass with old problems)</td><td class="red">no file</td><td class="green">V3-1.md</td></tr>
+<tr><td>E4 docs count (pass with old problems)</td><td class="red">no file</td><td class="green">V4-1.md</td></tr>
+<tr><td>Final verification, round 1</td><td>V2-1.md</td><td class="green">V2-1.md</td></tr>
+<tr><td>Final verification, round 2</td><td>V2-2.md</td><td class="green">V2-2.md</td></tr></table>
+<div class="note">Each file is written by the judge itself before it answers, and a later round never replaces an earlier one. A later judge finds every earlier result here instead of rebuilding it.</div></div></div>
+
+<div class="scene" data-s="5" data-t="5 · A question open at the end">
+<div class="card"><b>Everything is built.</b> Two of your questions are open:</div>
+<div class="card"><div class="file">### Q2 · E4 · older behavior
+A test says the docs list 12 things; the plan makes 13. Which is right?
+
+### Q3 · news
+I opened a ticket for an old bug the plan doesn't need.</div></div>
+<div class="card"><b>execution-queue.md</b><table><tr><th>id</th><th>covers</th><th>waits-for</th><th>status</th></tr>
+<tr><td>V2</td><td>final verification</td><td><span class="after-only">V1, V3, V4, <b>Q2</b></span><span class="today-only">V1, V3, V4</span></td><td><span class="after-only">pending</span><span class="today-only red">running (19 min) → problem</span></td></tr>
+<tr><td>E5</td><td>ship the run</td><td>V2, Q2</td><td>pending</td></tr></table>
+<div class="note"><span class="today-only">The final verification runs for 19 minutes, fails on the Q2 test you already know about, and runs again after you answer.</span><span class="after-only">The final verification waits for Q2 and runs once you answer. Q3 is news: nothing waits for it. Any question the PR waits for (older behavior, only you, dead end) holds it the same way.</span></div></div></div>
+
+<script>
+let mode='after',scene=1;
+const sc=[...document.querySelectorAll('.scene')],bar=document.getElementById('scenes');
+sc.forEach(s=>{const b=document.createElement('button');b.textContent=s.dataset.t;b.onclick=()=>{scene=+s.dataset.s;draw()};bar.appendChild(b)});
+function setMode(m){mode=m;draw()}
+function draw(){
+ document.getElementById('mToday').classList.toggle('on',mode==='today');document.getElementById('mAfter').classList.toggle('on',mode==='after');
+ sc.forEach(s=>s.classList.toggle('show',+s.dataset.s===scene));
+ [...bar.children].forEach((b,i)=>b.classList.toggle('on',i+1===scene));
+ document.querySelectorAll('.today-only').forEach(e=>e.style.display=mode==='today'?'':'none');
+ document.querySelectorAll('.after-only').forEach(e=>e.style.display=mode==='after'?'':'none');
+}
+draw();
+</script>
+</body></html>

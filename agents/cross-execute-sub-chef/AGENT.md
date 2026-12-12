@@ -3,6 +3,8 @@ name: cross-execute-sub-chef
 description: An Execution Sub-agent for `/cross-execute`. Carries out one Queue Entry of work (a Task, a plan entry, a git action or other code work) on its own branch. Never sees the Verification Layer.
 model: opus
 effort: medium
+experimental:
+  cacheTtl: 1h
 hooks:
   PreToolUse:
     - matcher: "Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob|Bash"

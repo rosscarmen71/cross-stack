@@ -17,11 +17,13 @@ your-project/
 │       ├── task-2.md
 │       ├── task-2-demos/
 │       ├── execution-queue.md            what the run will do, and how far it is  ☆ worth watching
+│       ├── handover.md                   the Execution Agent's note before a long wait on you, replaced each time, so a fresh one can wake from it
 │       ├── verdicts/                     what each Judge found  ☆ read when stuck
 │       │   ├── baseline.md               the plan's own Checks, and which passed before any work
 │       │   ├── checks-<task id>.md       each Task's Checks, written just before it, and their first result
-│       │   ├── old-problems-start.md     which of the Checks that failed before any work were already broken, and whether the plan needs them
-│       │   └── V1.md
+│       │   ├── old-problems-start-1.md   which of the Checks that failed before any work were already broken, and whether the plan needs them
+│       │   ├── V1-1.md                   one file per verdict, <name>-<n>.md, written by the Judge before it answers and never replaced
+│       │   └── V1-2.md                   the next round of the same check: the highest number is the last verdict
 │       ├── old-problems.md               what was already broken before the run, and what happened to each  ☆ worth a look
 │       ├── tickets/                      only without GitHub: one ticket per old problem the plan doesn't need, such as O2.md
 │       ├── prs/                          the description of each pull request: one per Task, one for the plan  ☆ worth a look
@@ -39,7 +41,7 @@ your-project/
 
 ★ you read and approve it. ☆ useful to look at. Everything else is bookkeeping for the agents.
 
-`.cross-worktrees/` and the evidence folder are hidden from git. The plan files, the verdicts and the Checks are committed on the Plan Branch and arrive in the pull request. The queue file and `file-scopes/` are never committed. `sessions.txt` and `cost.md` are committed on the Plan Branch as the run's very last step, and the Plan PR and the final report end with the short `## Cost of this run` from `cost.md` ([`meter`](meter.md)).
+`.cross-worktrees/` and the evidence folder are hidden from git. The plan files, the verdicts and the Checks are committed on the Plan Branch and arrive in the pull request. The queue file, `handover.md` and `file-scopes/` are never committed. `sessions.txt` and `cost.md` are committed on the Plan Branch as the run's very last step, and the Plan PR and the final report end with the short `## Cost of this run` from `cost.md` ([`meter`](meter.md)).
 
 Every pull request's description is saved in `plan/plan-7/prs/`, one file per Task and one for the plan, and the PR Review's answer to it in `verdicts/pr-<id>.md`. Screenshots in those pull requests live on the Pictures Branch, `cross/plan-7-pictures`, which holds nothing else, is never merged and is kept. The plan's new words and decision records wait in the plan until the Words Entry writes them into `GLOSSARY.md` and `docs/adr/` near the end of the run, so they reach the project only when you merge the last pull request, the Plan PR.
 
@@ -51,7 +53,8 @@ The Checks are **one set** that describes how the project works today, grouped b
 |---|---|---|
 | `/cross-plan`, with you | The plan, the Sub-plans, the demos and their spec files | Your answers |
 | A Verification Handler, at the start of a run for the plan's own Checks, and just before each Task for that Task's | The Checks, the Coverage Maps, the evidence | The plan, the Sub-plans and the demos. Never the code |
-| The Execution Agent, during a run | The queue, the verdicts, the two files for the hook, and the statuses and log inside the plan | The plan and what the other agents report |
+| A Judge, at every verification | Its verdict, as `verdicts/<name>-<n>.md`, before it answers | The Checks, the code and the earlier verdicts |
+| The Execution Agent, during a run | The queue, the Handover note, any verdict a Judge left without a file, the two files for the hook, and the statuses and log inside the plan | The plan and what the other agents report |
 | Execution Sub-agents, one per Task | Your product code and its Builder Tests, on a Task Branch | The Sub-plan and the Judges' verdicts. Never the Checks |
 
 Checks are written Task by Task: each Task's Checks exist, and fail, before its product code is written. The builder writes small Builder Tests of its own as it works, and the Judge runs both kinds. The agent writing the code never opens the Checks, the Coverage Maps or the evidence.
@@ -112,7 +115,7 @@ An entry moves through these statuses:
 
 ## Reading a verdict
 
-Every Judge replies in the same form, saved under `verdicts/`:
+Every Judge replies in the same form, and saves its reply under `verdicts/` before it answers, one file per verdict (`V1-1.md`, `V1-2.md`, …), never replaced. The one with the highest number is the last verdict:
 
 ```md
 - **Verified:** cross/plan-7-task-2 at 4f1c2ab, in .cross-worktrees/cross-plan-7-task-2
@@ -122,9 +125,9 @@ Every Judge replies in the same form, saved under `verdicts/`:
 - **Failures:** one block each: the Check, the requirement, the Task that owns it, the kind of failure (such as `problem`, `cheat` or `fails at its job`), what was observed, and the cause in the code with file and line, then `old: no`, or `old: yes` with the command that shows the same failure on the commit the run started from, its kind (`old bug`, `bad Check` or `can't run`) and whether the plan needs that part
 - **Old problems:** one line per cause: its kind, whether the plan needs it, the Checks and the cause, or none
 - **Checks that contradict the plan:** none
-- **Beyond the Checks:** one line each: what was tried, the command, what happened, and "new" when no earlier verdict tried it, or "skipped:" with the reason
+- **Beyond the Checks:** one line each: what was tried, the command, what happened, and "new" when no earlier verdict tried it, or "skipped:" with the reason, such as `skipped: a Check failed`
 - **Suspicions:** one plain-words line each, with its file, or none
-- **Breaks:** one line each: the Non-negotiable, the break tried, and the Checks that failed on it
+- **Breaks:** one line each: the Non-negotiable, the break tried, and the Checks that failed on it, or `skipped: a Check failed` when a Check failed
 - **Needs your eye:** one line each: the Check, its item, the path to its picture and the path to its demo
   and one line per skill with new results since your last yes, such as /tidy-notes · 3 new · 2 pass · 1 needs your eye · test/evidence/skill-runs/tidy-notes/results.html
 - **Layer Snapshot:** at a Task's own verification and the final one: how all your tests stand after the PR, one row per part with its counts and what changed, and the problems that were already there. It goes into the PR under the Tests part

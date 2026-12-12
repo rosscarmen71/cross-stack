@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Demo 02 · What the "after" replay shows</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 20px;color:#1d1d1f;background:#fafafa}
+h1{font-size:22px;margin:0}.sub{color:#666;margin:2px 0 16px}
+.sw{display:inline-flex;border:1px solid #ccc;border-radius:8px;overflow:hidden;margin-bottom:14px}
+.sw button{border:0;background:#fff;padding:6px 14px;cursor:pointer;font:inherit;font-size:14px}
+.sw button.on{background:#0969da;color:#fff}
+.file{background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:14px 18px}
+.file h2{font-size:17px;margin:0 0 6px}.file h3{font-size:15px;margin:14px 0 4px}
+table{border-collapse:collapse;font-size:13.5px;margin:4px 0}td,th{border:1px solid #ddd;padding:3px 9px;text-align:left}th{background:#f0f0f0}
+.ok{color:#1a7f37;font-weight:700}.no{color:#cf222e;font-weight:700}.mut{color:#6e7781}
+.verdict{margin-top:12px;padding:8px 12px;border-radius:6px;font-weight:600}
+.v-ok{background:#dafbe1}.v-no{background:#ffebe9}
+</style></head><body>
+<h1>What the "after" replay shows</h1>
+<div class="sub"><code>benchmark/plan-6-evonics.md</code>, plan 56 part, after one replay of Evonics_Gym plan 6. Pick a case.</div>
+<div class="sw" id="sw"></div>
+<div class="file" id="f"></div>
+<script>
+const C={
+"Done":{rel:[24.10,22.40,27.30],after:{rel:6.20,extra:3.10,twice_q:0,twice_j:0,missed:0,min:402,slowest:431,jlh:0,woke:2,nonote:0}},
+"Saving too small":{rel:[24.10,22.40,27.30],after:{rel:11.90,extra:3.40,twice_q:0,twice_j:0,missed:0,min:398,slowest:431,jlh:0,woke:2,nonote:0}},
+"Forgot something":{rel:[24.10,22.40,27.30],after:{rel:5.80,extra:3.00,twice_q:1,twice_j:0,missed:0,min:405,slowest:431,jlh:0,woke:2,nonote:0}},
+"Lost a catch":{rel:[24.10,22.40,27.30],after:{rel:6.00,extra:3.10,twice_q:0,twice_j:0,missed:1,min:400,slowest:431,jlh:0,woke:2,nonote:0}},
+"Setting ignored":{rel:[24.10,22.40,27.30],after:{rel:23.80,extra:0,twice_q:0,twice_j:0,missed:0,min:420,slowest:431,jlh:0,woke:2,nonote:0,credits:true}}
+};
+const sw=document.getElementById('sw');let cur="Done";
+Object.keys(C).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{cur=k;draw()};sw.appendChild(b)});
+const $=x=>'$'+x.toFixed(2);
+function draw(){
+ [...sw.children].forEach(b=>b.className=b.textContent==cur?'on':'');
+ const c=C[cur],a=c.after,mid=[...c.rel].sort((x,y)=>x-y)[1],tot=a.rel+a.extra,cut=1-tot/mid;
+ const rows=[
+  ["Re-reading after waits + 1-hour extra",`${$(a.rel)} + ${$(a.extra)} = ${$(tot)}`,`middle ${$(mid)} (range ${$(Math.min(...c.rel))}–${$(Math.max(...c.rel))})`,`at least half less (≤ ${$(mid/2)})`,tot<=mid/2],
+  ["Questions you were asked twice",a.twice_q,"—","0",a.twice_q==0],
+  ["Jobs done twice",a.twice_j,"—","0",a.twice_j==0],
+  ["Failures every \"before\" replay found, not found after",a.missed,"—","0",a.missed==0],
+  ["Run minutes",a.min,`slowest ${a.slowest}`,`≤ ${a.slowest}`,a.min<=a.slowest],
+  ["1-hour writes by judges or helpers",a.jlh,"—","0",a.jlh==0]];
+ let h=`<h2>## Plan 56: agents wake up small</h2>`;
+ if(a.credits)h+=`<p class="no">⚠ No 1-hour writes at all in this replay: Claude Code ignored the setting (usage credits, or a global 5-minute override). Re-run when it can apply.</p>`;
+ h+=`<table><tr><th>What</th><th>After</th><th>Before (3 replays)</th><th>Needed</th><th></th></tr>`;
+ rows.forEach(r=>h+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="${r[4]?'ok':'no'}">${r[4]?'✓':'✗'}</td></tr>`);
+ h+=`</table><p class="mut">Cut: ${(cut*100).toFixed(0)}% · woke from a note: ${a.woke} · woke with no note: ${a.nonote}</p>`;
+ h+=`<h3>By agent type</h3><table><tr><th>Agent</th><th>Re-read after waits, before middle</th><th>After</th><th>1-hour extra</th></tr>
+ <tr><td>Test keepers (Verification Handlers)</td><td>$11.20</td><td>${a.credits?'$11.00':'$1.10'}</td><td>${a.credits?'$0':'$1.40'}</td></tr>
+ <tr><td>Run boss (Execution Agent)</td><td>$7.90</td><td>${a.credits?'$7.70':'$1.30'}</td><td>${a.credits?'$0':'$0.70'}</td></tr>
+ <tr><td>Builders (Execution Sub-agents)</td><td>$2.60</td><td>${a.credits?'$2.70':'$1.40'}</td><td>${a.credits?'$0':'$1.00'}</td></tr>
+ <tr><td>Checkers (judges), unchanged</td><td>$2.40</td><td>$2.40</td><td>$0</td></tr></table>`;
+ const ok=rows.every(r=>r[4])&&!a.credits;
+ h+=`<div class="verdict ${ok?'v-ok':'v-no'}">${ok?'Plan 56 done.':'Plan 56 not done: '+rows.filter(r=>!r[4]).map(r=>r[0]).join(', ')+(a.credits?' (the setting never applied)':'')}</div>`;
+ document.getElementById('f').innerHTML=h}
+draw();
+</script></body></html>
