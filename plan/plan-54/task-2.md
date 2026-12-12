@@ -1,5 +1,5 @@
 # Sub-plan: Every run ends with its cost
-**plan-id:** 54  ·  **task-id:** 54.2  ·  **Date:** 2026-12-12  ·  **Status:** in progress
+**plan-id:** 54  ·  **task-id:** 54.2  ·  **Date:** 2026-12-12  ·  **Status:** done
 **depends-on:** 54.1
 **After this you can:** Finish any `/cross-execute` run and read `## Cost of this run` at the end of the report and the Plan PR
 

@@ -1,5 +1,5 @@
 # Sub-plan: The meter measures a saved run
-**plan-id:** 54  ·  **task-id:** 54.1  ·  **Date:** 2026-12-12  ·  **Status:** in progress
+**plan-id:** 54  ·  **task-id:** 54.1  ·  **Date:** 2026-12-12  ·  **Status:** done
 **depends-on:** none
 **After this you can:** Run `tools/meter measure 6` in Evonics_Gym and read `plan/plan-6/cost.md`: every agent, every test run, within 1% of Claude Code's total
 **Worth attacking:** reading Claude Code's logs ties the meter to their format; the other way (agents report their own usage) was rejected because it costs tokens and cannot measure past runs.
