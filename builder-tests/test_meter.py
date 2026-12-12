@@ -276,3 +276,43 @@ def test_no_warning_when_the_run_started_none_of_the_three(tmp_path):
     done, _ = measure(tmp_path, sessions=("nothing",))
     assert "1-hour memory extra $0.00" in done.stdout
     assert "did not apply" not in done.stdout
+
+
+WOKE_PLAN = os.path.join(HERE, "fixtures", "meter", "plans", "woke.md")
+
+
+def with_plan(tmp_path, source):
+    plan = tmp_path / "plan"
+    plan.mkdir(exist_ok=True)
+    (plan / "plan-9.md").write_text(open(source, encoding="utf-8").read())
+
+
+def test_wake_ups_are_counted_from_the_road_map_evolution(tmp_path):
+    with_plan(tmp_path, WOKE_PLAN)
+    done, text = measure(tmp_path)
+    assert "\nWoke from a note: 2 · woke with no note: 1\n" in done.stdout
+    assert "Woke from a note: 2 · woke with no note: 1" in text
+
+
+def test_wake_ups_follow_the_one_hour_lines(tmp_path):
+    with_plan(tmp_path, WOKE_PLAN)
+    done, _ = measure(tmp_path)
+    lines = [line for line in done.stdout.splitlines() if line]
+    at = next(i for i, line in enumerate(lines) if line.startswith("1-hour memory extra $"))
+    after = lines[at + 2] if lines[at + 1].startswith("1-hour memory did not apply") else lines[at + 1]
+    assert after.startswith("Woke from a note: ")
+
+
+def test_a_road_map_with_no_wake_up_counts_zero(tmp_path):
+    plan = tmp_path / "plan"
+    plan.mkdir()
+    (plan / "plan-9.md").write_text("# Plan\n\n### Road map evolution\n- 2026-01-01: started.\n")
+    done, _ = measure(tmp_path)
+    assert "\nWoke from a note: 0 · woke with no note: 0\n" in done.stdout
+
+
+def test_wake_ups_not_counted_when_the_plan_file_is_missing(tmp_path):
+    done, text = measure(tmp_path)
+    assert done.returncode == 0
+    assert "\nWake-ups: not counted, because plan/plan-9.md was not found.\n" in done.stdout
+    assert "Woke from a note" not in done.stdout
