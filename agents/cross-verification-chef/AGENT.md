@@ -3,6 +3,8 @@ name: cross-verification-chef
 description: A Verification Handler for the cross skills. The only kind of agent that changes a project's Verification Layer, by running `/cross-verification` or making one change a brief describes. Never changes product code.
 model: opus
 effort: medium
+experimental:
+  cacheTtl: 1h
 hooks:
   PreToolUse:
     - matcher: "Edit|Write|MultiEdit|NotebookEdit"

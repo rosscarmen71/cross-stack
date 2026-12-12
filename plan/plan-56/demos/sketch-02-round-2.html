@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plan 56, round 2</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:1050px;margin:24px auto;padding:0 20px;color:#1d1d1f;background:#fafafa}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 6px;border-top:1px solid #ddd;padding-top:18px}
+.sub{color:#666;margin-bottom:18px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.card{flex:1;min-width:230px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px 14px}
+.rec{border:2.5px solid #1a7f37;box-shadow:0 0 0 3px #1a7f3722}
+.tag{background:#1a7f37;color:#fff;font-size:11px;padding:1px 7px;border-radius:9px;margin-left:6px}
+.lbl{font-weight:700}
+.tl{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;white-space:pre;background:#f4f4f6;border-radius:6px;padding:8px;margin:6px 0;overflow-x:auto}
+.decided{background:#eef6ff;border:1px solid #b6d4fe;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}
+</style></head><body>
+<h1>Plan 56 · Agents wake up small · round 2: odd moments</h1>
+<div class="sub">Round 1 is settled. Each question is one odd moment in a run. Green = what I recommend.</div>
+
+<h2>Q7 · You answer a question while the run boss is "asleep"</h2>
+<div class="tl">14:02  boss asks you: "keep the old login page?"  → writes its note, sleeps
+14:40  you answer "keep it"
+14:40  a fresh boss wakes, reads the note + your answer, carries on with "keep it"</div>
+<div class="row"><div class="card rec"><span class="lbl">Your answer is used exactly as today</span> <span class="tag">recommended</span><br>You see no difference. The answer is also written into the run's records (as today), so a later wake-up can't lose it.</div></div>
+
+<h2>Q8 · You stop a run mid-wait and continue tomorrow</h2>
+<div class="row"><div class="card rec"><span class="lbl">Works as today</span> <span class="tag">recommended</span><br>Continuing a run already starts a fresh boss from the run's records. The note just makes that start cheaper.</div></div>
+
+<h2>Q9 · The note is missing or broken when an agent wakes</h2>
+<div class="row">
+<div class="card rec"><span class="lbl">A · Fall back to today's way, and tell you in the cost section</span> <span class="tag">recommended</span><br>It reads everything again (costs like today), the run never stops for this, and the end-of-run cost section says "2 wake-ups had no note".</div>
+<div class="card"><span class="lbl">B · Stop and ask you</span><br>Safer in theory, but it stops a build for something that costs only money.</div>
+</div>
+
+<h2>Q10 · A checker that wakes small: is it still "fresh eyes"?</h2>
+<div class="tl">checker starts the 40-minute test suite → writes its note, sleeps
+suite finishes → fresh checker reads <b>its own</b> note + the results → gives its verdict</div>
+<div class="row"><div class="card rec"><span class="lbl">Yes: the note is the checker's own, never the builder's</span> <span class="tag">recommended</span><br>Nothing from the agent whose work it checks gets into the note, so it stays independent exactly as today.</div></div>
+
+<div class="decided"><b>I'll take care of:</b> waits shorter than 5 minutes stay as today · if the research finds that some agents can simply keep their memory for an hour cheaper than waking small, that is decided in the "how" round with you, not silently.</div>
+
+<h2>Read-back</h2>
+<p>Coverage: users ✅ · success ✅ · failure ✅ · edge cases (this round) · examples ✅</p>
+<b>Done when</b>, on a replay of Evonics_Gym plan 6 against plan 54's 3 "before" replays:
+<ol>
+<li>Every agent a build starts that waits longer than 5 minutes wakes with a small context; your chat is unchanged.</li>
+<li>Money spent re-reading after waits is at least two-thirds lower than the "before" average.</li>
+<li>0 questions asked twice, 0 jobs done twice, every catch the "before" replays made is made.</li>
+<li>The run is no slower than the slowest "before" replay.</li>
+<li>You see nothing new during a run; the cost section shows the saving.</li>
+<li>Q7–Q10 as answered.</li>
+</ol>
+</body></html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plan 56, round 1</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:1050px;margin:24px auto;padding:0 20px;color:#1d1d1f;background:#fafafa}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 6px;border-top:1px solid #ddd;padding-top:18px}
+.sub{color:#666;margin-bottom:18px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.card{flex:1;min-width:230px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px 14px}
+.rec{border:2.5px solid #1a7f37;box-shadow:0 0 0 3px #1a7f3722}
+.rec .tag{background:#1a7f37;color:#fff;font-size:11px;padding:1px 7px;border-radius:9px;margin-left:6px}
+.bad{border-color:#cf222e}
+.lbl{font-weight:700}
+.tl{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;white-space:pre;background:#f4f4f6;border-radius:6px;padding:8px;margin:6px 0;overflow-x:auto}
+.money{color:#cf222e;font-weight:600}.ok{color:#1a7f37;font-weight:600}
+table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #ddd;padding:4px 9px;text-align:left}th{background:#f0f0f0}
+.decided{background:#eef6ff;border:1px solid #b6d4fe;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}
+</style></head><body>
+<h1>Plan 56 · Agents wake up small · round 1</h1>
+<div class="sub">Green outline = what I recommend. Answer in chat, e.g. "yes to all" or "Q3 B".</div>
+
+<h2>The problem, as one story (from Evonics_Gym plan 6)</h2>
+<div class="row">
+<div class="card bad"><div class="lbl">Today</div>
+<div class="tl">10:00  run boss is holding 150k words of memory
+10:01  starts the checker for Task 6.2 and waits
+        ……… 25 minutes, nothing happens ………
+        (memory is kept only 5 minutes, so it is thrown away)
+10:26  checker answers → boss re-reads all 150k</div>
+<span class="money">≈ $0.75 just to remember</span>, and this happened 115 times in 4 plans:
+<span class="money">$75.86 of $233.48 (a third)</span>.</div>
+<div class="card rec"><div class="lbl">After this plan <span class="tag">the map's decision</span></div>
+<div class="tl">10:01  boss writes down where it is, then stops
+        ……… 25 minutes ………
+10:26  checker answers → a fresh boss starts,
+        reads the short note (~20k), carries on</div>
+<span class="ok">≈ $0.10</span>. Same checks, same checker, same answers.</div>
+</div>
+
+<h2>Q1 · The plan's title</h2>
+<div class="row"><div class="card rec"><span class="lbl">"Agents wake up small"</span> <span class="tag">recommended</span><br>The ticket's own name.</div></div>
+
+<h2>Q2 · Which agents wake up small?</h2>
+<p>Who lost the $75.86, in the 4 measured plans:</p>
+<table><tr><th>Who</th><th>What it waits for</th><th>Lost</th></tr>
+<tr><td>Run boss (Execution Agent)</td><td>builders, checkers, your answers</td><td>$26.68</td></tr>
+<tr><td>Test keepers (Verification Handlers)</td><td>the whole test suite running</td><td>$25.07</td></tr>
+<tr><td>Builders (sub-chefs)</td><td>their checker</td><td>$11.19</td></tr>
+<tr><td>Your chat</td><td>you</td><td>$7.58</td></tr>
+<tr><td>Checkers (judges)</td><td>long test runs</td><td>$5.34</td></tr></table>
+<div class="row" style="margin-top:10px">
+<div class="card"><span class="lbl">A · Only the run boss</span><br>Saves at most $26.68 of $75.86.</div>
+<div class="card rec"><span class="lbl">B · Every agent a build starts</span> <span class="tag">recommended</span><br>Boss, test keepers, builders, checkers. Saves at most $68 of $75.86. Your chat stays as it is.</div>
+<div class="card"><span class="lbl">C · B plus your chat</span><br>Your chat would forget the conversation with you while you're away. Only $7.58 more, and it already keeps memory for an hour.</div>
+</div>
+
+<h2>Q3 · How much must it save to count as done?</h2>
+<p>Measured on the meter: plan 6 replayed after this plan, against the 3 "before" replays of plan 6 from plan 54.</p>
+<div class="row">
+<div class="card rec"><span class="lbl">A · Re-reading money down by at least two-thirds</span> <span class="tag">recommended</span><br>e.g. before $25 → after $8 or less. Leaves room for the short notes it now reads.</div>
+<div class="card"><span class="lbl">B · Down by at least half</span><br>Easier to reach; matches the map's "halved" word, but this is the biggest saving on the map.</div>
+<div class="card"><span class="lbl">C · No number, only shown</span><br>As plan 55 did. Plan 55's saving was smaller than the noise; this one is not.</div>
+</div>
+
+<h2>Q4 · What counts as failing? (what must never happen)</h2>
+<p>A fresh agent that reads a short note could forget something. Each of these, seen in the "after" replay, means the plan failed:</p>
+<div class="row">
+<div class="card bad"><span class="lbl">1 · Asks you again</span><br>You answered "keep the old login page"; after waking it asks the same question.</div>
+<div class="card bad"><span class="lbl">2 · Does work twice</span><br>Task 6.2 is already built; after waking it starts Task 6.2 again.</div>
+<div class="card bad"><span class="lbl">3 · Misses a catch</span><br>Before, the checkers caught the fooled test; after, they don't.</div>
+<div class="card bad"><span class="lbl">4 · Not really smaller</span><br>The "short" note grows to 120k, so little is saved.</div>
+</div>
+<div class="row"><div class="card rec"><span class="lbl">Recommended:</span> all four count. Replay shows 0 repeated questions, 0 jobs done twice, every catch the "before" replays made, and Q3's saving (which covers 4).</div></div>
+
+<h2>Q5 · May runs get slower?</h2>
+<div class="row">
+<div class="card rec"><span class="lbl">A · No slower than the slowest "before" replay</span> <span class="tag">recommended</span><br>Waking up adds a minute or so of reading; the long waits dominate anyway.</div>
+<div class="card"><span class="lbl">B · Any slowdown is fine</span><br>Only money matters for this plan.</div>
+</div>
+
+<h2>Q6 · What you see during a run</h2>
+<div class="row"><div class="card rec"><span class="lbl">Nothing new</span> <span class="tag">recommended</span><br>Same messages, same questions, same PRs. Only the cost section at the end (from plan 54) shows less re-reading money.</div></div>
+
+<div class="decided"><b>I'll take care of:</b> waits under 5 minutes stay as today (memory hasn't expired yet, so nothing to save) · the note's exact contents and where it's saved (that is the "how", later).</div>
+</body></html>

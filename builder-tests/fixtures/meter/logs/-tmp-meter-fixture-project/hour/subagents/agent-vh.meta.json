@@ -1,0 +1,1 @@
+{"agentType": "cross-verification-chef", "description": "Write Checks for Task 77.1", "toolUseId": "toolu_hv", "parentAgentId": "chef", "requestShape": "foreground", "finished": true}
