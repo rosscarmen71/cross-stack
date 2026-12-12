@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plan 55 · round 1</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 20px;color:#1d1d1f;background:#fafafa}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:36px 0 8px;border-bottom:2px solid #ddd;padding-bottom:4px}
+.sub{color:#666;margin-bottom:20px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+.row3{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:15px}
+.today{border-left:5px solid #d33}.after{border-left:5px solid #2a2}
+.rec{outline:3px solid #2a6df4;outline-offset:2px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;margin-left:6px;vertical-align:1px}
+.decided{background:#e3f4e3;color:#185c18}.guess{background:#fff2cc;color:#7a5a00}
+.tl{font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre;background:#f4f4f6;border-radius:6px;padding:8px;margin:6px 0;overflow-x:auto}
+.red{color:#c22;font-weight:600}.green{color:#1a7f1a;font-weight:600}.grey{color:#999}
+.q{background:#fff;border:2px solid #333;border-radius:12px;padding:14px 18px;margin:18px 0}
+.q h3{margin:0 0 8px;font-size:17px}
+.reco{background:#eef4ff;border-radius:8px;padding:8px 12px;margin-top:10px}
+.wait{color:#1a7f1a;font-weight:600}.nowait{color:#c22;font-weight:600}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f0f0f0}
+ul{margin:4px 0 4px 18px;padding:0}
+</style></head><body>
+
+<h1>Plan 55 · Judges' order and records · round 1</h1>
+<div class="sub">First the whole plan on one page, then 6 questions. <span class="tag decided">decided</span> = the map already settled it. <span class="tag guess">my guess</span> = I decided it, object if you want.</div>
+
+<h2>The plan at a glance: three fixes, each told with what happened in plan 6</h2>
+
+<div class="card" style="margin-bottom:6px"><h3>1 · The extra tests run only on a green round <span class="tag decided">decided</span></h3>
+A judge has two "extra" jobs beyond running your tests: <b>breaking things on purpose</b> (to prove the tests notice) and <b>hunting for cheats</b>. Its rules already say: only once every test is green.</div>
+<div class="row">
+ <div class="card today"><h3>Today (plan 6, 4 judges out of 4)</h3>
+ <div class="tl">0:00  judge starts all 175 tests   (≈3 min)
+0:40  a test goes <span class="red">red</span>
+0:45  judge starts breaking things + hunting anyway
+3:00  verdict: <span class="red">problem</span> → extra work "information only"
+      … fix … next round does ALL of it again</div>
+ The same break was run <b>6 times</b> in plan 6.</div>
+ <div class="card after"><h3>After</h3>
+ <div class="tl">0:00  judge starts all 175 tests
+0:40  a test goes <span class="red">red</span>
+3:00  tests done → judge explains the red one
+      verdict: <span class="red">problem</span>   (no extra work)
+      … fix … next round: all <span class="green">green</span> → extra work, once</div>
+ Side cost, accepted by the map: a green round takes a few minutes longer, because the extra work no longer overlaps the test run.</div>
+</div>
+
+<div class="card" style="margin:18px 0 6px"><h3>2 · Every verdict is kept as its own file <span class="tag decided">decided</span></h3></div>
+<div class="row">
+ <div class="card today"><h3>Today</h3>3 of plan 6's 4 verdicts were never saved (V1, V3, V4). Later judges rebuilt what they said from older files, and a decision in the log points at a verdict that doesn't exist.</div>
+ <div class="card after"><h3>After</h3>The judge writes its verdict file itself before it answers. Every round is kept: <code>V1-1</code>, <code>V1-2</code>… never one replacing another. <span class="tag guess">my guess: keep every round</span></div>
+</div>
+
+<div class="card" style="margin:18px 0 6px"><h3>3 · The final check waits for your answer when your answer decides it <span class="tag decided">decided</span></h3></div>
+<div class="row">
+ <div class="card today"><h3>Today (plan 6)</h3>
+ <div class="tl">You're asked <b>Q2</b>: "a test says the docs list 12 things,
+the plan makes 13. Which is right?"
+Meanwhile the final check runs anyway: 19 min
+→ <span class="red">problem</span> (only failure: the Q2 test, known already)
+You answer Q2 → final check runs again</div></div>
+ <div class="card after"><h3>After</h3>
+ <div class="tl">You're asked <b>Q2</b>
+Final check <b>waits</b>
+You answer Q2 → final check runs <b>once</b></div>
+ Side cost, accepted by the map: a question only the final check can raise (plan 6's Q3) reaches you after you answer Q2, not at the same time.</div>
+</div>
+
+<div class="card"><b>Not in this plan</b> (later plans on the map): judges reading less, two speeds of test runs, cheaper judges. Breaks are always run again, never reused (map, Q3).</div>
+
+<h2>Questions</h2>
+
+<div class="q"><h3>Q1 · Title</h3>Call the plan <b>"Judges' order and records"</b>, the ticket's name?
+<div class="reco">➡️ Yes.</div></div>
+
+<div class="q"><h3>Q2 · Which of your questions make the final check wait?</h3>
+During a run you get a few kinds of question. The finish line (the PR) already waits for some of them. Four real kinds, and what each option does:
+<table style="margin-top:8px">
+<tr><th>The question you get</th><th>A · only a clash that decides a red test</th><th class="rec">B · every question the PR already waits for</th></tr>
+<tr><td><b>Older behavior:</b> "A test says the docs list 12 things, the plan makes 13. Which is right?"</td><td class="wait">waits</td><td class="wait">waits</td></tr>
+<tr><td><b>Only you:</b> "Sign in to Google Calendar in the test browser, so the calendar test can run. The plan needs it."</td><td class="nowait">runs anyway → "can't run" → runs again after you sign in</td><td class="wait">waits</td></tr>
+<tr><td><b>Dead end:</b> "A test checks a page the project no longer has, and the plan needs it. What now?"</td><td class="nowait">runs anyway → known red → runs again</td><td class="wait">waits</td></tr>
+<tr><td><b>News:</b> "I opened a ticket for an old bug the plan doesn't need."</td><td class="nowait">doesn't wait</td><td class="nowait">doesn't wait</td></tr>
+</table>
+A is the critique's narrow fix. B uses one rule: if the PR can't open until you answer, the final check can't usefully run before it either. In both, everything else in the run keeps building while it waits.
+<div class="reco">➡️ <b>B</b>, because every run of the final check before such an answer gives a result you already know, and then runs again. Why do you want it, if B?</div></div>
+
+<div class="q"><h3>Q3 · What counts as success for the money?</h3>
+This plan's saving is small: in plan 6, the wasted 19-minute final check and the repeated breaks were roughly 6–10% of what the judges cost <span class="tag guess">my guess from the critique's numbers</span>. Two plain re-runs of the same plan may differ by more than that. Plan 54 already set the rule: an "after" counts as a saving only when it is below the whole "before" range.
+<div class="row">
+ <div class="card rec"><h3>A · Prove the behavior, show the money</h3>Done when the "after" replay of plan 6 shows each fix happening, counted: no extra work in a red round, one file per verdict, no final check started while a Q2-kind question was open. The before/after money table is shown; if it isn't below the whole "before" range it says <i>within noise</i>, and the plan is still done.</div>
+ <div class="card"><h3>B · The money must drop</h3>As A, and also the "after" verification dollars must be below the whole "before" range. If not, the plan isn't done (a re-run, or more fixes).</div>
+</div>
+<div class="reco">➡️ <b>A</b>, so luck can't fail a plan whose fixes are proven working. The map's "halved" target is judged across all 7 plans.</div></div>
+
+<div class="q"><h3>Q4 · How many "after" replays of plan 6?</h3>
+<div class="row">
+ <div class="card rec"><h3>A · 1 replay</h3>About $60–130 <span class="tag guess">guess from plan 54's $180–400 for 3</span>. Enough to count the behavior in Q3.</div>
+ <div class="card"><h3>B · 3 replays</h3>About $180–400. Gives a middle value and range to set beside the "before" ones.</div>
+</div>
+<div class="reco">➡️ <b>A</b>, if Q3 is A: the counts prove the fixes, and one run is enough to count them.</div></div>
+
+<div class="q"><h3>Q5 · What must never happen?</h3>
+<ul>
+<li>A green round where the judge skips the breaks or the hunt.</li>
+<li>A verdict a judge gave that has no file.</li>
+<li>A final check that starts while a question from Q2's set is open.</li>
+<li>A final check held up by a question that doesn't decide it (like the "news" row).</li>
+<li>Any catch lost: everything today's checking catches is still caught before the PR (the map's quality rule). On a green round nothing runs less than today.</li>
+</ul>
+<div class="reco">➡️ Yes, this list. Anything to add?</div></div>
+
+<div class="q"><h3>Q6 · Who it reaches</h3>This changes every future <code>/cross-execute</code> run in every project (Evonics_Gym and any other), not only the plan 6 replay. You see it as fewer repeated judge rounds, a final result that arrives after your answer, and a full set of verdict files in each plan's folder.
+<div class="reco">➡️ Yes.</div></div>
+
+<h2>I decided these (object to any)</h2>
+<table>
+<tr><th>Choice</th><th>Why</th></tr>
+<tr><td>⚠ "Every test green" means <b>no failure left except proven old ones the plan doesn't need</b>. So the extra work does run on a final check where old broken tests stay red (Evonics has 7 such).</td><td>Otherwise a project with old red tests could never get its breaks and hunt at all. Hard to undo once runs rely on it.</td></tr>
+<tr><td>A test waiting for <i>your eye</i> (a picture only you can judge) does not stop the extra work.</td><td>Today's rule, kept.</td></tr>
+<tr><td>Every verdict round is its own numbered file, never replaced.</td><td>Later judges (and plan 5's "cite an earlier proof") need the old rounds.</td></tr>
+<tr><td>The judge writes its own verdict file before it answers.</td><td>The critique's fix; it already writes its break files the same way.</td></tr>
+<tr><td>No Catch Proof.</td><td>Map rule: only a cut that changes the last check before the PR needs one, and nothing here is checked less.</td></tr>
+</table>
+</body></html>

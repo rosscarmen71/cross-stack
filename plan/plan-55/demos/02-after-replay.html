@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plan 55 · demo 02 · the after replay</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 20px;color:#1d1d1f;background:#fafafa}
+h1{font-size:23px;margin:0 0 4px}.sub{color:#666;margin-bottom:16px}h2{font-size:18px;margin:26px 0 6px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}td,th{border:1px solid #ddd;padding:6px 8px;text-align:left}th{background:#f0f0f0}
+.green{color:#1a7f1a;font-weight:600}.red{color:#c22;font-weight:600}.amber{color:#a66b00;font-weight:600}
+.bar{display:flex;gap:8px;margin:10px 0}button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer}button.on{background:#1d1d1f;color:#fff}
+.note{background:#eef4ff;border-radius:8px;padding:8px 12px;margin-top:8px}
+code{background:#f0f0f0;padding:1px 4px;border-radius:4px}
+</style></head><body>
+<h1>Demo 02 · What the "after" replay shows</h1>
+<div class="sub"><code>benchmark/plan-6-evonics.md</code> in cross-stack, once plan 55 is built and plan 6 is replayed once with its skills. All numbers are made up.</div>
+<div class="bar"><button id="b1" class="on" onclick="pick(1)">The money is within noise</button><button id="b2" onclick="pick(2)">The money is a saving</button><button id="b3" onclick="pick(3)">A fix didn't happen</button></div>
+
+<h2>Did each fix happen? (counted in the replay's files)</h2>
+<table id="counts"><tr><th>Fix</th><th>What is counted</th><th>Before (middle of 3)</th><th>After plan 55</th><th>Holds?</th></tr>
+<tr><td>Extra work only on green rounds</td><td>Breaks or hunt tries in a verdict with a new failure</td><td>4 of 4 red verdicts</td><td id="c1">0 of 3</td><td id="h1" class="green">yes</td></tr>
+<tr><td></td><td>Runs of the same break (no-product-code-changes)</td><td>6</td><td id="c1b">2 (one per green round)</td><td class="green">—</td></tr>
+<tr><td>Every verdict saved</td><td>Verdicts given vs. files in <code>verdicts/</code></td><td>7 given · 2 files</td><td id="c2">7 given · 7 files</td><td id="h2" class="green">yes</td></tr>
+<tr><td>Final check waits for your answer</td><td>Final verifications started while a question the PR waits for was open</td><td>1 (19 min)</td><td id="c3">0</td><td id="h3" class="green">yes</td></tr>
+<tr><td>Nothing caught less</td><td>Breaks tried on green rounds</td><td>4 per green round</td><td>4 per green round</td><td class="green">yes</td></tr>
+</table>
+
+<h2>Before and after on the meter</h2>
+<table><tr><th></th><th>Before: middle (range)</th><th>After plan 55</th><th>Reads as</th></tr>
+<tr><td>Verification dollars</td><td>$62.40 ($57.30–$68.00)</td><td id="m1">$59.10</td><td id="r1" class="amber">within noise</td></tr>
+<tr><td>Test-run minutes</td><td>41 (36–47)</td><td id="m2">37</td><td id="r2" class="amber">within noise</td></tr>
+<tr><td>Whole-run dollars</td><td>$96.50 ($88.90–$104.20)</td><td id="m3">$92.00</td><td id="r3" class="amber">within noise</td></tr></table>
+<div class="note" id="verdict">Plan 55 is <b>done</b>: every fix is counted as happening, and nothing is caught less. The money is shown as it is; "within noise" doesn't fail the plan.</div>
+
+<script>
+const S={
+1:{c1:'0 of 3',h1:['yes','green'],c2:'7 given · 7 files',h2:['yes','green'],c3:'0',h3:['yes','green'],m:['$59.10','37','$92.00'],r:['within noise','amber'],v:'Plan 55 is <b>done</b>: every fix is counted as happening, and nothing is caught less. The money is shown as it is; "within noise" doesn\'t fail the plan.'},
+2:{c1:'0 of 3',h1:['yes','green'],c2:'7 given · 7 files',h2:['yes','green'],c3:'0',h3:['yes','green'],m:['$52.80','33','$86.10'],r:['saving: below every "before" run','green'],v:'Plan 55 is <b>done</b>, and the money counts as a saving because it is below the whole "before" range.'},
+3:{c1:'1 of 3',h1:['no','red'],c2:'7 given · 6 files',h2:['no','red'],c3:'0',h3:['yes','green'],m:['$58.00','38','$93.40'],r:['within noise','amber'],v:'Plan 55 is <b>not done</b>: a red verdict still has a break, and one verdict has no file. The build goes back to fix it, whatever the money says.'}};
+function pick(n){const s=S[n];[1,2,3].forEach(i=>document.getElementById('b'+i).classList.toggle('on',i===n));
+c1.textContent=s.c1;c2.textContent=s.c2;c3.textContent=s.c3;
+[['h1',s.h1],['h2',s.h2],['h3',s.h3]].forEach(([id,v])=>{const e=document.getElementById(id);e.textContent=v[0];e.className=v[1]});
+['m1','m2','m3'].forEach((id,i)=>document.getElementById(id).textContent=s.m[i]);
+['r1','r2','r3'].forEach(id=>{const e=document.getElementById(id);e.textContent=s.r[0];e.className=s.r[1]});
+verdict.innerHTML=s.v}
+</script></body></html>
