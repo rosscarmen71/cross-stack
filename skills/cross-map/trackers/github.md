@@ -55,4 +55,4 @@ Pass every text with `--body-file -` and a quoted heredoc (`<<'EOF'`), so the sh
 
 ## Prototype files
 
-Link to them as `https://github.com/<owner>/<repo>/tree/<branch>/<path>`. `/cross-prototype` makes the branch.
+Name them by their folder, as `prototype/<name>/ (this computer only)`. `/cross-prototype` saves them there, in the project's `prototype/` folder, which git skips, so they are never on GitHub and the path opens only on this computer.

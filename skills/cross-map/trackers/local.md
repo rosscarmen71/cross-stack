@@ -48,4 +48,4 @@ The last two sections are written as `templates/ticket.md` says, and left out wh
 
 ## Prototype files
 
-Link to them as `<branch>:<path>`. `/cross-prototype` makes the branch. In a folder that is not a git repository, keep them in `maps/<map-name>/files/` and link to the path.
+Name them by their folder, as `prototype/<name>/ (this computer only)`, the same as on GitHub. `/cross-prototype` saves them there, in a git repository or not.
