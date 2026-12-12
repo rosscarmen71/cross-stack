@@ -150,8 +150,8 @@ An agent started by another agent to do one piece of that agent's split work, un
 _Avoid_: worker, child, delegate
 
 **Handover**:
-A fresh agent taking over a long job from one that is running out of room, right after a check passed, with a Handover note of what is done, what is left and what was tried.
-_Avoid_: hand-off, relay, restart
+A fresh agent taking over a long job from one that is running out of room, or that ended to wait for the user and may have waited an hour or more, with a Handover note of what is done, what is left, what was tried and what is still in doubt.
+_Avoid_: hand-off, relay, restart, wake-up note
 
 **Brief**:
 The five-part message that starts a `Helper` or any other agent: goal, files, inherited rules, what to return, and what is already ruled out.
