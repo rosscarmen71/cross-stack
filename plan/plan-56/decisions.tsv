@@ -14,3 +14,4 @@ ts	phase	decision	why	evidence	result
 2026-12-12T22:34:20Z	T2	AGENT.md's ADR 0004 rule names the Handover note as its one exception; handover.md added to the Execution Agent's writer list	the plan puts Run Settings in the note	T2 report, PR #226	done
 2026-12-12T22:34:20Z	T2	55-minute rule defined once in SKILL.md step 1.4, other places point to it	one source for the rule	T2 report, PR #226	done
 2026-12-12T22:34:20Z	run	T2 PR #226 merged by fast-forward without a PR Review (Hands-off)	the user's decision: build without verification	T2 report, PR #226	done
+2026-12-12T22:36:06Z	ship	Plan PR #227 opened into cross/plan-55 without a PR Review; plan and Tasks stay in progress	the user's decisions 1 and 2	E2 report	done
