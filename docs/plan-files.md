@@ -17,6 +17,7 @@ your-project/
 │       ├── task-2.md
 │       ├── task-2-demos/
 │       ├── execution-queue.md            what the run will do, and how far it is  ☆ worth watching
+│       ├── handover.md                   the Execution Agent's note before a long wait on you, replaced each time, so a fresh one can wake from it
 │       ├── verdicts/                     what each Judge found  ☆ read when stuck
 │       │   ├── baseline.md               the plan's own Checks, and which passed before any work
 │       │   ├── checks-<task id>.md       each Task's Checks, written just before it, and their first result
@@ -40,7 +41,7 @@ your-project/
 
 ★ you read and approve it. ☆ useful to look at. Everything else is bookkeeping for the agents.
 
-`.cross-worktrees/` and the evidence folder are hidden from git. The plan files, the verdicts and the Checks are committed on the Plan Branch and arrive in the pull request. The queue file and `file-scopes/` are never committed. `sessions.txt` and `cost.md` are committed on the Plan Branch as the run's very last step, and the Plan PR and the final report end with the short `## Cost of this run` from `cost.md` ([`meter`](meter.md)).
+`.cross-worktrees/` and the evidence folder are hidden from git. The plan files, the verdicts and the Checks are committed on the Plan Branch and arrive in the pull request. The queue file, `handover.md` and `file-scopes/` are never committed. `sessions.txt` and `cost.md` are committed on the Plan Branch as the run's very last step, and the Plan PR and the final report end with the short `## Cost of this run` from `cost.md` ([`meter`](meter.md)).
 
 Every pull request's description is saved in `plan/plan-7/prs/`, one file per Task and one for the plan, and the PR Review's answer to it in `verdicts/pr-<id>.md`. Screenshots in those pull requests live on the Pictures Branch, `cross/plan-7-pictures`, which holds nothing else, is never merged and is kept. The plan's new words and decision records wait in the plan until the Words Entry writes them into `GLOSSARY.md` and `docs/adr/` near the end of the run, so they reach the project only when you merge the last pull request, the Plan PR.
 
@@ -53,7 +54,7 @@ The Checks are **one set** that describes how the project works today, grouped b
 | `/cross-plan`, with you | The plan, the Sub-plans, the demos and their spec files | Your answers |
 | A Verification Handler, at the start of a run for the plan's own Checks, and just before each Task for that Task's | The Checks, the Coverage Maps, the evidence | The plan, the Sub-plans and the demos. Never the code |
 | A Judge, at every verification | Its verdict, as `verdicts/<name>-<n>.md`, before it answers | The Checks, the code and the earlier verdicts |
-| The Execution Agent, during a run | The queue, any verdict a Judge left without a file, the two files for the hook, and the statuses and log inside the plan | The plan and what the other agents report |
+| The Execution Agent, during a run | The queue, the Handover note, any verdict a Judge left without a file, the two files for the hook, and the statuses and log inside the plan | The plan and what the other agents report |
 | Execution Sub-agents, one per Task | Your product code and its Builder Tests, on a Task Branch | The Sub-plan and the Judges' verdicts. Never the Checks |
 
 Checks are written Task by Task: each Task's Checks exist, and fail, before its product code is written. The builder writes small Builder Tests of its own as it works, and the Judge runs both kinds. The agent writing the code never opens the Checks, the Coverage Maps or the evidence.
