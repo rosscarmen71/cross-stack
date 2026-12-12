@@ -197,6 +197,7 @@ One last PR, from the Plan Branch `cross/plan-<id>` into the branch the run star
 | `## Risk` | Whether it is easy to undo, and what could break |
 | `## Not included` | What was left out. Also one `Old <bug \| test problem>, not fixed because the plan doesn't need it: <ticket link>` line per ticket of the run |
 | `## Choices made for you` | Each undecided choice, and why |
+| `## Cost of this run` | Always last. What the run cost, as `tools/meter` prints it. Only the Execution Agent's last step adds it, after the PR is open (`../SKILL.md` step 4.4); the tour is written without it. The PR review skips it |
 
 Title: `7 feat(calendar): events with times, colors and repeats`. Body:
 
@@ -264,4 +265,4 @@ The PR review sends a PR back if:
    * A line that breaks it: `## What changed` says "added EventColorProvider to the DI container".
    * A line that does not break it: `## Try it` says "Run `npm start` and open the calendar.", the exact command the user types.
 
-Each line is named under the one rule it breaks. Rule 2 is work in the diff, or described as done, that the Sub-plan or plan does not ask for. Vague or empty wording, such as "and some other improvements" or "Probably fine.", is rule 1. Rule 3 is a claim that something works or was checked, shown with no proof. Rule 5 is a word the user meets while reading what the PR says. An exact command the user is told to run to see the result, written in a code span or block, in `## Try it`, `## Try all of it` or as the run behind a before and after, is a step to copy like "add an event", not a word to look up, so it never breaks rule 5, whether or not its output is shown. A missing output is rule 3 or 4. The same file, function or setting named in a sentence about the change, such as "`agenda.py` now sorts by time", breaks rule 5.
+Each line is named under the one rule it breaks. Rule 2 is work in the diff, or described as done, that the Sub-plan or plan does not ask for. Vague or empty wording, such as "and some other improvements" or "Probably fine.", is rule 1. Rule 3 is a claim that something works or was checked, shown with no proof. Rule 5 is a word the user meets while reading what the PR says. An exact command the user is told to run to see the result, written in a code span or block, in `## Try it`, `## Try all of it` or as the run behind a before and after, is a step to copy like "add an event", not a word to look up, so it never breaks rule 5, whether or not its output is shown. A missing output is rule 3 or 4. The same file, function or setting named in a sentence about the change, such as "`agenda.py` now sorts by time", breaks rule 5. The Plan PR's `## Cost of this run` is never reviewed, and adding it starts no new review.
