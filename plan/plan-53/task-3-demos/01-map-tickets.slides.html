@@ -1,0 +1,50 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Plan 53 — where prototypes and research are saved</title>
+<style>
+html,body{margin:0;height:100%;font:18px/1.5 -apple-system,system-ui,sans-serif;color:#222;background:#f4f4f2}
+.slide{display:none;box-sizing:border-box;max-width:1100px;margin:0 auto;padding:40px 50px;min-height:100%}
+.slide.on{display:block}h1{font-size:28px;margin:0 0 18px}.n{position:fixed;bottom:12px;right:20px;color:#888;font-size:14px}
+.row{display:flex;gap:20px;flex-wrap:wrap}.col{flex:1;min-width:300px}
+.box{background:#fff;border:1px solid #ccc;border-radius:10px;padding:14px;margin-top:8px}
+.before{border-color:#e0a060;background:#fff8ef}.after{border-color:#2a7;background:#f2fbf6;border-width:2px}
+.lab{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.before .lab{color:#b6701c}.after .lab{color:#2a7}
+pre{font:14px/1.45 ui-monospace,monospace;background:#fff;border:1px solid #ddd;border-radius:6px;padding:10px;margin:8px 0;white-space:pre-wrap}
+.chat{background:#eef2ff;border-left:4px solid #58f}.ok{color:#2a7;font-weight:700}.no{color:#c33;font-weight:700}
+.hint{color:#888;font-size:14px;margin-top:24px}
+</style></head><body>
+
+<section class="slide"><h1>Where your prototypes and research end up</h1>
+<p>Running example: on your laptop, you prototype a <b>calendar</b> (versions A, B, C, you pick B) and, inside a map, research <b>"how other tools handle undo"</b>.</p>
+<div class="row">
+<div class="col box before"><div class="lab">Today</div>
+<pre>prototype   → hidden branch prototype/calendar,
+              pushed to GitHub
+map research → only a comment on the ticket</pre></div>
+<div class="col box after"><div class="lab">After plan 53</div>
+<pre>prototype   → folder prototype/calendar/
+map research → research/01-undo.md (+ .html)
+              and still the comment on the ticket
+both        → this computer only</pre></div></div>
+<p class="hint">Use ← → to move between slides.</p></section>
+
+<section class="slide"><h1>Inside a map</h1>
+<div class="row">
+<div class="col box after"><div class="lab">Prototype ticket</div>
+<pre>Prototype: How should the calendar look?   (closed)
+Answer: pick B — "I can see what I have started"
+Prototype: prototype/calendar/ (this computer only)</pre></div>
+<div class="col box after"><div class="lab">Research ticket</div>
+<pre>Research: How do other tools handle undo?  (closed)
+## Research findings
+… full report text, as today …
+Saved: research/01-undo.md (and .html), this computer only</pre>
+<pre>Cross_Skills/research/
+  01-undo.md
+  01-undo.html</pre></div></div></section>
+
+<div class="n" id="n"></div>
+<script>
+const s=[...document.querySelectorAll('.slide')];let i=0;
+function show(){s.forEach((x,k)=>x.classList.toggle('on',k===i));document.getElementById('n').textContent=(i+1)+' / '+s.length}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&i<s.length-1)i++;if(e.key==='ArrowLeft'&&i>0)i--;show()});
+addEventListener('click',e=>{if(e.clientX>innerWidth/2){if(i<s.length-1)i++}else if(i>0)i--;show()});show();
+</script></body></html>

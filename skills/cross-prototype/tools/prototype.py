@@ -5,19 +5,22 @@
     prototype.py save <folder> --pick B              keep B and a note
     prototype.py save <folder> --pick B --no-code    keep only a note that names B
     prototype.py save <folder> --rejected            keep only a note
-    prototype.py push prototype/calendar             try a failed push again
 
 `start` prints a new folder outside the project. Put the versions in its versions/ folder, and
-decision.json next to that at the verdict. What is kept goes on a branch of its own,
-prototype/<name>, without touching the project's files. When the chat ends without a verdict, a
-small background helper deletes the folder. Python 3 standard library only.
+decision.json next to that at the verdict. What is kept goes in the project's own folder, as
+prototype/<name>/note.md and, with the code, prototype/<name>/pick.zip: the pick's files, packed so
+that the project's tests, lint and build never read them. prototype/ is at the git top folder, or in
+the project's folder without git, and git skips it on this computer only (one line in info/exclude).
+Nothing is committed or pushed. When the chat ends without a verdict, a small background helper deletes
+the folder. Python 3 standard library only.
 
 A session folder is <root>/<name>-<random>/. Its session.json says who owns it and how far a save got:
     {"made_by": "cross-prototype", "folder": "calendar-1f2e3d4c", "name": "calendar", "question": "...",
      "project": "/path", "owner": {"pid": 123, "started": 1796600000},
-     "save": {"project": "/path", "to": null, "date": "2026-12-07", "what": "...",
-              "name": "calendar-2", "commit": "<id>", "done": true}}
-Files that are kept are held as {path: (git mode, bytes)}.
+     "save": {"project": "/path", "to": "/path/prototype", "date": "2026-12-07", "what": "...",
+              "name": "calendar-2", "done": true}}
+Files that are kept are held as {path: (git mode, bytes)}. Prototypes saved before plan 53 are on
+branches named prototype/<name>, under prototypes/<name>/; read_commit still reads them.
 """
 
 import argparse
@@ -25,13 +28,13 @@ import calendar
 import contextlib
 import datetime
 import fcntl
+import io
 import itertools
 import json
 import os
 import re
 import secrets
 import select
-import shlex
 import shutil
 import signal
 import stat
@@ -40,6 +43,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 
 ROOT = Path(os.path.realpath(os.environ.get("CROSS_PROTOTYPE_HOME") or os.path.expanduser("~/.cache/cross-prototype")))
@@ -167,7 +171,7 @@ def load_session(folder):
     marker = folder / "session.json"
     if not os.path.lexists(folder):
         raise Failed("%s is gone. Either it was already saved, or its chat ended and the versions were deleted. "
-                     "Saved prototypes are on the branches named prototype/..." % folder)
+                     "Saved prototypes are in the project's prototype/ folder." % folder)
     try:
         if folder.parent != ROOT or folder.is_symlink() or marker.is_symlink():
             raise ValueError
@@ -229,17 +233,10 @@ def delete_session(folder):
 
 
 def undo_save(folder, session):
-    """Remove whatever an unfinished save left outside and inside the session folder."""
+    """Remove the half-written copy that an unfinished save left in the prototype folder."""
     save = session.get("save")
-    if not save:
-        return
-    if save["to"]:
+    if save:
         remove(Path(save["to"]) / ("." + folder.name))
-        return
-    remove(folder / "saving")
-    for args in (["worktree", "remove", "--force", "--force", folder / "saving"], ["update-ref", "-d", private_ref(folder)]):
-        with contextlib.suppress(Failed):
-            git(save["project"], *args)
 
 
 def delete_if_ended(folder):
@@ -311,7 +308,7 @@ def titled(letter, decision):
     return "%s (%s)" % (letter, decision["versions"][letter]["name"])
 
 
-def render_note(decision, pick, keep_code, name, date, in_git):
+def render_note(decision, pick, keep_code, name, date):
     others = [letter for letter in decision["versions"] if letter != pick]
     tried = []
     for letter, version in sorted(decision["versions"].items()):
@@ -326,16 +323,11 @@ def render_note(decision, pick, keep_code, name, date, in_git):
     run = decision["run"]
     if not keep_code:
         open_again = "The code was not kept."
-    elif not in_git:
-        open_again = "Open `pick/index.html`, next to this note, in a browser."
-        if run:
-            open_again += " To run it by hand, in the `pick` folder:\n\n    " + run
     else:
-        pick_folder = "$d/prototypes/%s/pick" % name
-        copy = 'd=$(mktemp -d) && git archive prototype/%s | tar -x -C "$d" && ' % name
-        show = 'cd "%s"\n    %s' % (pick_folder, run) if run else 'python3 -m webbrowser "file://%s/index.html"' % pick_folder
-        open_again = ("    show-prototype %s\n\nOr by hand, in the project's folder. It opens a temporary copy:\n\n    %s%s"
-                      % (name, copy, show))
+        open_again = ("The pick is packed in `pick.zip`, next to this note. Ask Claude to show the saved prototype "
+                      "%s, or run:\n\n    show-prototype %s" % (name, name))
+        if run:
+            open_again += "\n\nIt runs with this command, in the unpacked folder:\n\n    " + run
 
     return string.Template(TEMPLATE.read_text(encoding="utf-8")).substitute(
         question=escape(decision["question"]), date=date,
@@ -454,21 +446,49 @@ def read_pick(folder, letter):
     return files
 
 
-def numbered(name):
-    return itertools.chain([name], ("%s-%d" % (name, n) for n in itertools.count(2)))
+# Packing
+
+ZIP_TIME = (1980, 1, 1, 0, 0, 0)
+ZIP_MODES = {"100644": stat.S_IFREG | 0o644, "100755": stat.S_IFREG | 0o755, "120000": stat.S_IFLNK | 0o777}
+
+
+def pack(files):
+    """The files as zip bytes, the same bytes for the same files. Programs and links inside the pick are kept."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as packed:
+        for path in sorted(files):
+            mode, content = files[path]
+            info = zipfile.ZipInfo(path.replace(os.sep, "/"), ZIP_TIME)
+            info.create_system = 3
+            info.external_attr = ZIP_MODES[mode] << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            packed.writestr(info, content)
+    return out.getvalue()
+
+
+def unpack(data):
+    """{path: (git mode, bytes)} of a pick.zip that pack made, for write_tree. Refuses paths that leave the folder."""
+    files = {}
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as packed:
+            for info in packed.infolist():
+                parts = info.filename.split("/")
+                if info.is_dir():
+                    continue
+                if info.filename.startswith("/") or {"", ".", "..", ".git"} & set(parts) or "\\" in info.filename:
+                    raise Failed("pick.zip holds %s, which is outside its own folder." % info.filename)
+                kind = info.external_attr >> 16
+                mode = ("120000" if stat.S_ISLNK(kind) else "100755" if kind & 0o100 else "100644")
+                files["/".join(parts)] = (mode, packed.read(info))
+    except (zipfile.BadZipFile, OSError) as error:
+        raise Failed("pick.zip cannot be read: %s" % error)
+    return files
 
 
 # Saving
 
-def private_ref(folder):
-    return "refs/heads/prototype/" + folder.name
-
-
-def branch_commit(project, branch):
-    try:
-        return line(git(project, "rev-parse", "--verify", "--quiet", "refs/heads/%s^{commit}" % branch))
-    except Failed:
-        return None
+def numbered(name):
+    return itertools.chain([name], ("%s-%d" % (name, n) for n in itertools.count(2)))
 
 
 def has_origin(project):
@@ -479,15 +499,8 @@ def has_origin(project):
         return False
 
 
-def taken_names(project):
-    refs = line(git(project, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes", "refs/tags"))
-    if has_origin(project):
-        with contextlib.suppress(Failed):
-            refs += "\n" + line(git(project, "ls-remote", "--heads", "origin", "prototype/*", timeout=15))
-    return {name.lower() for name in re.findall(r"/prototype/([^/\n]+)", refs)}
-
-
 def read_commit(project, commit):
+    """{path: (git mode, bytes)} of every file in a commit. Reads the prototypes saved on branches before plan 53."""
     rows = [row.split(b"\t", 1) for row in git(project, "ls-tree", "-r", "-z", "--full-tree", commit).split(b"\0") if row]
     blobs = git(project, "cat-file", "--batch", data=b"".join(info.split()[2] + b"\n" for info, _ in rows))
     files, at = {}, 0
@@ -499,85 +512,38 @@ def read_commit(project, commit):
     return files
 
 
-def on_branch(name, files):
-    return {"prototypes/%s/%s" % (name, path): entry for path, entry in files.items()}
-
-
-def commit_checks(project):
-    """Git options that make the project's commit checks run in another folder too."""
+def top_folder(project, in_git):
+    """Where prototype/ goes: the git top folder, or the project's folder without git."""
+    if not in_git:
+        return project
     try:
-        hooks = os.fsdecode(git(project, "config", "--type=path", "--get", "core.hooksPath")).rstrip("\n")
+        return Path(os.path.realpath(os.fsdecode(git(project, "rev-parse", "--show-toplevel")).rstrip("\n")))
     except Failed:
-        return []
-    # Git looks for a relative path, such as Husky's, in the folder of the commit, where the project's files are not.
-    top = os.fsdecode(git(project, "rev-parse", "--show-toplevel")).rstrip("\n")
-    return ["-c", "core.hooksPath=" + os.path.join(top, hooks)]
+        raise Failed("%s is inside git's own files, not in a folder of the project. Run it from the project's folder." % project)
 
 
-def commit_files(project, folder, name, files):
-    """Commit files, and nothing else, on this session's private branch. Returns the commit."""
-    # An empty commit to start from works in every git version, also in a project with no commits yet.
-    # Blobs are stored straight from memory, so ignore rules, line-ending settings and filters cannot change them.
-    work = folder / "saving"
-    tree = line(git(project, "hash-object", "-t", "tree", "-w", "--stdin"))
-    start = line(git(project, "-c", "user.name=cross-prototype", "-c", "user.email=cross-prototype@localhost",
-                     "commit-tree", tree, "-m", "empty"))
-    git(project, "worktree", "add", "--detach", "--no-checkout", work, start)
-    git(work, "symbolic-ref", "HEAD", private_ref(folder))
-    write_tree(work, files)
-    index = [b"%s %s\t%s\0" % (mode.encode(), git(work, "hash-object", "-w", "--stdin", data=content).strip(), os.fsencode(path))
-             for path, (mode, content) in files.items()]
-    git(work, "update-index", "-z", "--index-info", data=b"".join(index))
-    try:
-        git(work, *commit_checks(project), "commit", "--quiet", "-m", "chore: save prototype " + name, timeout=300)
-    except Failed as error:
-        raise Failed("Git, or the project's own commit checks, refused the save:\n%s" % error)
-    commit = line(git(work, "rev-parse", "HEAD"))
-    if line(git(work, "rev-list", "--count", commit)) != "1":
-        raise Failed("The side branch would hold more than the prototype.")
-    remove(work)
-    git(project, "worktree", "remove", "--force", "--force", work)
-    return commit
-
-
-def save_on_branch(folder, session, kept):
-    save = session["save"]
-    project, taken = save["project"], taken_names(save["project"])
-    if branch_commit(project, "prototype"):
-        raise Failed("The project has a branch named \"prototype\", so git cannot make one named \"prototype/...\". "
-                     "Ask the user whether they want to rename that branch.")
-    for name in numbered(session["name"]):
-        if name in taken:
-            continue
-        commit = commit_files(project, folder, name, on_branch(name, kept(name)))
-        # Read the versions again, so that this compares with what is about to be deleted.
-        if read_commit(project, commit) != on_branch(name, kept(name)):
-            raise Failed("What was saved is not the same as the version that was picked. "
-                         "The project's commit checks may have changed the files.")
-        save.update(name=name, commit=commit)
-        write_session(folder, session)
-        # From here a stop signal could leave a saved branch that is reported as not saved.
-        on_stop(signal.SIG_IGN)
-        problem = None
-        try:
-            git(project, "update-ref", "--stdin", data=("create refs/heads/prototype/%s %s\ndelete %s %s\n" % (
-                name, commit, private_ref(folder), commit)).encode())
-        except Failed as error:
-            problem = error
-        found = branch_commit(project, "prototype/" + name)
-        if found == commit:
-            undo_save(folder, session)
+def skip_in_git(project):
+    """Make git skip prototype/ on this computer only: one line in info/exclude, added once. No tracked file changes."""
+    exclude = project / os.fsdecode(git(project, "rev-parse", "--git-path", "info/exclude")).rstrip("\n")
+    exclude.parent.mkdir(parents=True, exist_ok=True)
+    with open(exclude, "a+b") as handle:
+        handle.seek(0)
+        text = handle.read()
+        if b"/prototype/" in text.splitlines():
             return
-        on_stop(stop)
-        if found is None:
-            raise problem or Failed("The side branch could not be made.")
-        undo_save(folder, session)
+        handle.write((b"" if not text or text.endswith(b"\n") else b"\n") + b"/prototype/\n")
 
 
 def save_in_folder(folder, session, kept):
+    """Write what is kept to the first free <to>/<name>, <name>-2, ... A name that is there, even empty, is skipped."""
     save = session["save"]
     to = Path(save["to"])
-    to.mkdir(parents=True, exist_ok=True)
+    try:
+        to.mkdir(exist_ok=True)
+    except OSError as error:
+        raise Failed("The folder %s could not be made: %s" % (to, error))
+    if to.is_symlink() or not to.is_dir():
+        raise Failed("%s is not a folder, so nothing can be saved in it. Ask the user whether to rename it." % to)
     part = to / ("." + folder.name)
     for name in numbered(session["name"]):
         if os.path.lexists(to / name):
@@ -592,12 +558,13 @@ def save_in_folder(folder, session, kept):
         write_session(folder, session)
         on_stop(signal.SIG_IGN)
         try:
-            os.rename(part, to / name)
-            return
-        except OSError:
+            # mkdir claims the name, so that an empty folder someone else makes meanwhile is never replaced.
+            os.mkdir(to / name)
+        except FileExistsError:
             on_stop(stop)
-            if not os.path.lexists(to / name):
-                raise
+            continue
+        os.rename(part, to / name)
+        return
 
 
 def already_saved(save, kept):
@@ -606,26 +573,11 @@ def already_saved(save, kept):
     if not name:
         return False
     try:
-        if save["to"]:
-            return read_tree(Path(save["to"]) / name) == kept(name)
-        return (branch_commit(save["project"], "prototype/" + name) == save["commit"]
-                and read_commit(save["project"], save["commit"]) == on_branch(name, kept(name)))
+        found = read_tree(Path(save["to"]) / name)
+        return {path: content for path, (_, content) in found.items()} == {
+            path: content for path, (_, content) in kept(name).items()}
     except (Failed, OSError):
         return False
-
-
-def push_branch(project, branch):
-    """Push one branch to origin. Returns why it failed, or None."""
-    ref = "refs/heads/" + branch
-    try:
-        git(project, "push", "--quiet", "--no-follow-tags", "--recurse-submodules=no", "origin", ref + ":" + ref, timeout=60)
-        return None
-    except Failed as error:
-        return str(error)
-
-
-def push_again(project, branch):
-    return "python3 %s push %s --project %s" % (shlex.quote(os.path.abspath(__file__)), branch, shlex.quote(str(project)))
 
 
 # Commands
@@ -721,62 +673,45 @@ def save_kept(args, folder, session):
     keep_code = bool(pick) and not args.no_code
     project = project_folder(args.project or session["project"])
     in_git = has_git(project)
-    if in_git and args.to:
-        raise Failed("This project uses git, so the prototype goes on a side branch. Leave out --to.")
-    if not in_git and not args.to:
-        raise Failed("This project does not use git, so there is no side branch to save on. Ask the user which folder "
-                     "to save in, then run the same command with --to <that folder>.")
-    to = Path(os.path.realpath(os.path.expanduser(args.to))) if args.to else None
-    if to and ROOT in [to, *to.parents]:
-        raise Failed("%s is inside the temporary files, which are deleted. Choose another folder." % to)
+    to = top_folder(project, in_git) / "prototype"
+    if ROOT in [to, *to.parents]:
+        raise Failed("%s is inside the temporary files, which are deleted. Run it from the project's folder." % to)
 
     earlier = session.get("save", {})
     date = datetime.date.today().isoformat()
+    code = {"pick.zip": ("100644", pack(read_pick(folder, pick)))} if keep_code else {}
 
     def kept(name, date=date):
-        files = {"note.md": ("100644", render_note(decision, pick, keep_code, name, date, in_git))}
-        if keep_code:
-            files.update({"pick/" + path: entry for path, entry in read_pick(folder, pick).items()})
-        return files
+        return dict({"note.md": ("100644", render_note(decision, pick, keep_code, name, date))}, **code)
 
-    kept(session["name"])
+    if code and unpack(code["pick.zip"][1]) != read_pick(folder, pick):
+        raise Failed("pick.zip would not hold exactly the version that was picked.")
     undo_save(folder, session)
-    if (earlier.get("project"), earlier.get("to")) == (str(project), to and str(to)):
+    if (earlier.get("project"), earlier.get("to")) == (str(project), str(to)):
         if already_saved(earlier, lambda name: kept(name, earlier["date"])):
             return
 
-    what = ("version %s and a note of the decision" % titled(pick, decision) if keep_code else
+    what = ("version %s, packed in pick.zip, and a note of the decision" % titled(pick, decision) if keep_code else
             "only a note, which says that %s was picked. Its code is not kept" % titled(pick, decision) if pick else
             "only a note, which says that every version was rejected")
-    session["save"] = {"project": str(project), "to": to and str(to), "date": date, "what": what}
+    session["save"] = {"project": str(project), "to": str(to), "date": date, "what": what}
     write_session(folder, session)
     try:
-        (save_in_folder if to else save_on_branch)(folder, session, kept)
+        if in_git:
+            skip_in_git(to.parent)
+        save_in_folder(folder, session, kept)
     except BaseException:
         undo_save(folder, session)
         raise
 
 
 def finish(folder, session):
-    """Push what is saved, delete the temporary files and say what happened. Nothing here can undo the save."""
+    """Delete the temporary files and say what happened. Nothing here can undo the save."""
     on_stop(signal.SIG_IGN)
     save = session["save"]
-    said = ["Saved %s." % save["what"]]
-    if save["to"]:
-        said.append("Folder: %s" % (Path(save["to"]) / save["name"]))
-    else:
-        branch = "prototype/" + save["name"]
-        said.append("Side branch: %s (never merge it)" % branch)
-        if has_origin(save["project"]):
-            problem = push_branch(save["project"], branch)
-            if problem:
-                said.append("It is safe on this computer, but it is not on GitHub yet. The reason:\n  %s\nTo try again:\n  %s"
-                            % (problem.replace("\n", "\n  "), push_again(save["project"], branch)))
-            else:
-                said.append("It is on GitHub too.")
-        else:
-            said.append("It is on this computer only, because the project has no GitHub address (no remote named origin).")
-        said.append("The project's own files have not changed.")
+    said = ["Saved %s." % save["what"],
+            "Folder: %s" % (Path(save["to"]) / save["name"]),
+            "It is on this computer only: nothing was committed or pushed."]
     os.sync()
     save["done"] = True
     with contextlib.suppress(OSError):
@@ -789,24 +724,9 @@ def finish(folder, session):
     print("\n".join(said))
 
 
-def push(args):
-    project = project_folder(args.project or os.getcwd())
-    if not args.branch.startswith("prototype/") or not NAME.fullmatch(args.branch[len("prototype/"):]):
-        raise Failed("Only a saved prototype can be pushed, such as prototype/calendar.")
-    if not has_git(project) or not branch_commit(project, args.branch):
-        raise Failed("There is no branch %s in %s." % (args.branch, project))
-    if not has_origin(project):
-        raise Failed("The project has no GitHub address (no remote named origin).")
-    problem = push_branch(project, args.branch)
-    if problem:
-        raise Failed("%s is safe on this computer, but it is not on GitHub yet. The reason:\n%s\nTo try again:\n%s"
-                     % (args.branch, problem, push_again(project, args.branch)))
-    print("%s is on GitHub now." % args.branch)
-
-
 def main():
     parser = argparse.ArgumentParser(prog="prototype.py", description="Hold, save and delete the versions of a prototype.")
-    commands = parser.add_subparsers(dest="command", required=True, metavar="{start,save,push}")
+    commands = parser.add_subparsers(dest="command", required=True, metavar="{start,save}")
     command = commands.add_parser("start", help="make a folder for the versions, and print it")
     command.add_argument("--name", required=True, help="a short name, such as todo-list-look")
     command.add_argument("--question", required=True, help="what the prototype decides")
@@ -817,11 +737,7 @@ def main():
     verdict.add_argument("--pick", metavar="LETTER", help="the version the user picked")
     verdict.add_argument("--rejected", action="store_true", help="the user rejected every version")
     command.add_argument("--no-code", action="store_true", help="keep only the note, not the picked version")
-    command.add_argument("--to", metavar="DIR", help="where to save, for a project without git")
     command.add_argument("--project", help="the project's folder, if it is not the one given to start")
-    command = commands.add_parser("push", help="try a failed push again")
-    command.add_argument("branch", help="such as prototype/calendar")
-    command.add_argument("--project", help="the project's folder; this folder when left out")
     command = commands.add_parser("watch")
     command.add_argument("folder")
     args = parser.parse_args()
@@ -832,7 +748,7 @@ def main():
     sys.stderr.reconfigure(errors="replace")
     failed = {"start": "Nothing was started. ", "save": "This command saved nothing and deleted nothing. "}.get(args.command, "")
     try:
-        {"start": start, "save": save, "push": push, "watch": watch}[args.command](args)
+        {"start": start, "save": save, "watch": watch}[args.command](args)
     except (Failed, OSError, KeyboardInterrupt) as error:
         return failed + str(error)
 

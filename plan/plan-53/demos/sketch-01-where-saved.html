@@ -1,0 +1,57 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sketch 01: where saved things go</title>
+<style>
+body{font:16px/1.5 -apple-system,system-ui,sans-serif;max-width:1050px;margin:30px auto;padding:0 20px;color:#222}
+h1{font-size:23px}h2{font-size:19px;margin-top:38px;border-top:2px solid #eee;padding-top:18px}
+.row{display:flex;gap:16px;flex-wrap:wrap}.card{flex:1;min-width:260px;border:1px solid #ccc;border-radius:10px;padding:14px;background:#fafafa}
+.rec{border:3px solid #2a7;background:#f2fbf6}.tag{font-size:12px;font-weight:700;color:#2a7}
+.tree{font-family:ui-monospace,monospace;font-size:13px;white-space:pre;background:#fff;border:1px solid #ddd;padding:8px;border-radius:6px;margin-top:8px}
+.good{color:#2a7;font-weight:600}.bad{color:#c33;font-weight:600}
+</style></head><body>
+<h1>Round 1 — what you get once this is built</h1>
+<p>Running example: on your laptop, inside a map, you prototype a <b>calendar</b> (you pick B) and research <b>"how other tools handle undo"</b>.</p>
+
+<h2>Q1 — Does the <code>prototype/</code> folder reach GitHub?</h2>
+<div class="row">
+<div class="card rec"><span class="tag">RECOMMENDED</span><br><b>A. This computer only</b>, same as <code>research/</code> today.
+<div class="tree">Cross_Skills/                (your laptop)
+  prototype/calendar/   ← B + note
+  research/01-undo.md
+
+GitHub: nothing new</div>
+<span class="good">✓</span> Nothing ends up in your PRs or on main.<br>
+<span class="bad">✗</span> On another computer, or if the folder is deleted, the prototype is gone. The map ticket's link opens only on this laptop.</div>
+<div class="card"><b>B. On GitHub too</b> (saved into the project like any file)
+<div class="tree">Cross_Skills/
+  prototype/calendar/   ← B + note
+
+GitHub main → prototype/calendar/ …</div>
+<span class="good">✓</span> Safe, and the ticket link opens anywhere.<br>
+<span class="bad">✗</span> Rough prototype code lands in your project's history and every PR that touches it.</div>
+</div>
+
+<h2>Q2 — Must a saved prototype stay invisible to the project's own checks?</h2>
+<p>In a code project, a <code>prototype/</code> folder sits beside the real code. Two cases:</p>
+<div class="row">
+<div class="card"><b>Case 1 — it's seen</b>
+<div class="tree">npm test
+  ✗ prototype/calendar/index.js
+    'fakeTodos' is not defined
+  → your tests fail because of a sketch</div></div>
+<div class="card rec"><span class="tag">RECOMMENDED: must never happen</span><br><b>Case 2 — it's skipped</b>
+<div class="tree">npm test
+  ✓ 212 passed
+  (prototype/ is never read)</div></div>
+</div>
+
+<h2>Q3 — Map research: what do you get?</h2>
+<div class="row">
+<div class="card rec"><span class="tag">RECOMMENDED</span>
+<div class="tree">research/01-undo.md      ← the report
+research/01-undo.html    ← its drawn page
+
+GitHub issue "Research: undo"
+  ## Research findings  (full text, as today)
+  Saved: research/01-undo.md</div>
+The ticket keeps the full text, so another computer still can read it. The file is extra.</div>
+</div>
+</body></html>

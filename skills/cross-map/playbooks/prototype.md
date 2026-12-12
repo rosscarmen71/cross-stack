@@ -17,14 +17,14 @@ The ticket's question is easier to react to than to describe: how something shou
 
    That skill decides how many ways to show, asks the user before it builds, and revises with them. Every question it asks goes to the user.
 3. The result is right only when the user says so.
-4. `/cross-prototype` saves it on a branch of its own. Link to that branch from the ticket, and save nothing again.
+4. `/cross-prototype` saves it in the project's `prototype/<name>/` folder, on this computer only. Name that folder in the ticket, with the name `/cross-prototype` reports (it may be `calendar-2` when `calendar` is taken), as `Prototype: prototype/<name>/ (this computer only)`, and save nothing again.
 
 ## Leaves Behind
 
-* **The user says one is right:** their pick, the changes they asked for and why, with a link to any saved files.
+* **The user says one is right:** their pick, the changes they asked for and why, and the `Prototype: prototype/<name>/ (this computer only)` line.
 * **They do not:** notes with what was shown and their reasons.
 
 ## Never
 
 * Pick for the user.
-* Use prototype code in the project's own code, or merge its branch.
+* Use prototype code in the project's own code, or commit or push anything in `prototype/`.

@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sketch 02: keeping the project's checks blind to prototype/</title>
+<style>
+body{font:16px/1.5 -apple-system,system-ui,sans-serif;max-width:1050px;margin:30px auto;padding:0 20px;color:#222}
+h1{font-size:23px}.row{display:flex;gap:16px;flex-wrap:wrap}.card{flex:1;min-width:300px;border:1px solid #ccc;border-radius:10px;padding:14px;background:#fafafa}
+.rec{border:3px solid #2a7;background:#f2fbf6}.tag{font-size:12px;font-weight:700;color:#2a7}
+pre{font:13px/1.45 ui-monospace,monospace;background:#fff;border:1px solid #ddd;padding:8px;border-radius:6px;white-space:pre-wrap}
+.good{color:#2a7;font-weight:700}.bad{color:#c33;font-weight:700}
+</style></head><body>
+<h1>Q5 — How does a saved prototype stay out of your project's tests, lint and build?</h1>
+<p>The problem: hiding <code>prototype/</code> from git does <b>not</b> hide it from tools like <code>tsc</code>, <code>jest</code> or ESLint, which read every file in the folder. A calendar prototype written in TypeScript with a fake part:</p>
+<pre>prototype/calendar/pick/app.ts    let todos: Todo[] = fakeTodos   ← fakeTodos doesn't exist
+$ npx tsc
+<span class="bad">error TS2304: Cannot find name 'fakeTodos'.  (prototype/calendar/pick/app.ts)</span></pre>
+<div class="row">
+<div class="card rec"><span class="tag">RECOMMENDED</span><br><b>A. Pack the pick into one file</b>
+<pre>prototype/
+  calendar/
+    note.md        ← readable, why B won
+    pick.zip       ← the code, packed
+
+$ npx tsc     <span class="good">✓</span>  (tools never open a .zip)</pre>
+To open it: say "show my calendar prototype" and it opens in the browser, as today.<br>
+<span class="good">✓</span> Works in every project, whatever tools it uses.<br>
+<span class="bad">✗</span> You can't browse the code in Finder or your editor without unpacking it.</div>
+<div class="card"><b>B. Plain files</b>, hidden from git only
+<pre>prototype/
+  calendar/
+    note.md
+    pick/index.html
+    pick/app.ts
+
+$ npx tsc     <span class="bad">✗</span>  in some projects</pre>
+<span class="good">✓</span> Double-click <code>index.html</code>, or read the code in your editor.<br>
+<span class="bad">✗</span> Breaks the rule you set: some projects' checks will fail because of a sketch. Which tools do this is my guess, not checked.</div>
+</div>
+</body></html>

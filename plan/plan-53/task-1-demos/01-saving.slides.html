@@ -1,0 +1,102 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Plan 53 — where prototypes and research are saved</title>
+<style>
+html,body{margin:0;height:100%;font:18px/1.5 -apple-system,system-ui,sans-serif;color:#222;background:#f4f4f2}
+.slide{display:none;box-sizing:border-box;max-width:1100px;margin:0 auto;padding:40px 50px;min-height:100%}
+.slide.on{display:block}h1{font-size:28px;margin:0 0 18px}.n{position:fixed;bottom:12px;right:20px;color:#888;font-size:14px}
+.row{display:flex;gap:20px;flex-wrap:wrap}.col{flex:1;min-width:300px}
+.box{background:#fff;border:1px solid #ccc;border-radius:10px;padding:14px;margin-top:8px}
+.before{border-color:#e0a060;background:#fff8ef}.after{border-color:#2a7;background:#f2fbf6;border-width:2px}
+.lab{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.before .lab{color:#b6701c}.after .lab{color:#2a7}
+pre{font:14px/1.45 ui-monospace,monospace;background:#fff;border:1px solid #ddd;border-radius:6px;padding:10px;margin:8px 0;white-space:pre-wrap}
+.chat{background:#eef2ff;border-left:4px solid #58f}.ok{color:#2a7;font-weight:700}.no{color:#c33;font-weight:700}
+.hint{color:#888;font-size:14px;margin-top:24px}
+</style></head><body>
+
+<section class="slide"><h1>Where your prototypes and research end up</h1>
+<p>Running example: on your laptop, you prototype a <b>calendar</b> (versions A, B, C, you pick B) and, inside a map, research <b>"how other tools handle undo"</b>.</p>
+<div class="row">
+<div class="col box before"><div class="lab">Today</div>
+<pre>prototype   → hidden branch prototype/calendar,
+              pushed to GitHub
+map research → only a comment on the ticket</pre></div>
+<div class="col box after"><div class="lab">After plan 53</div>
+<pre>prototype   → folder prototype/calendar/
+map research → research/01-undo.md (+ .html)
+              and still the comment on the ticket
+both        → this computer only</pre></div></div>
+<p class="hint">Use ← → to move between slides.</p></section>
+
+<section class="slide"><h1>You pick B</h1>
+<div class="row">
+<div class="col box before"><div class="lab">Today</div>
+<pre class="chat">Saved pick B and the note on the side branch
+prototype/calendar (pushed to GitHub).
+Versions A and C are deleted. Your project has not changed.</pre>
+<pre>Cross_Skills/      (Finder)
+  skills/ …        ← no calendar to be seen</pre></div>
+<div class="col box after"><div class="lab">After</div>
+<pre class="chat">Saved pick B (packed, so your project's checks never read it)
+and the note in prototype/calendar/, on this computer only.
+Versions A and C are deleted. Your project's own files have not changed.
+To open it again, ask to see your calendar prototype.</pre>
+<pre>Cross_Skills/      (Finder)
+  prototype/
+    calendar/
+      note.md      ← why B won, what is real / fake
+      pick.zip     ← pick B, packed
+  skills/ …</pre></div></div></section>
+
+<section class="slide"><h1>You reject all three</h1>
+<div class="box after"><div class="lab">After</div>
+<pre class="chat">Saved only the note in prototype/calendar/. The versions are deleted.
+Try again with new versions, or stop?</pre>
+<pre>prototype/
+  calendar/
+    note.md        ← "none of them", and what was wrong</pre></div>
+<p>No verdict before the chat ends → nothing is saved, as today.</p></section>
+
+<section class="slide"><h1>It never leaves this computer</h1>
+<div class="row">
+<div class="col box after"><div class="lab">git status</div>
+<pre>$ git status
+On branch main
+nothing to commit, working tree clean</pre>
+<p><span class="ok">✓</span> <code>prototype/</code> and <code>research/</code> are skipped by git.</p></div>
+<div class="col box after"><div class="lab">GitHub</div>
+<pre>branches:  main
+           (no prototype/calendar)
+PRs:       no prototype or research files</pre></div></div></section>
+
+<section class="slide"><h1>Your project's own checks never see it</h1>
+<p>Sample code project, with a saved prototype that has an error in it:</p>
+<div class="row">
+<div class="col box before"><div class="lab">Must never happen</div>
+<pre>$ npm test
+✗ prototype/calendar/index.js
+  'fakeTodos' is not defined
+<span class="no">FAIL</span></pre></div>
+<div class="col box after"><div class="lab">After</div>
+<pre>prototype/calendar/pick.zip   ← the code is packed
+$ npm test
+✓ 212 passed
+$ npm run lint
+✓ no problems
+$ npm run build
+✓ built</pre></div></div></section>
+
+<section class="slide"><h1>A project without git</h1>
+<div class="row">
+<div class="col box before"><div class="lab">Today</div>
+<pre class="chat">This folder has no git, so I can't make a branch.
+Where should I put the files?</pre></div>
+<div class="col box after"><div class="lab">After</div>
+<pre class="chat">Saved pick B and the note in prototype/calendar/.</pre>
+<p>No question asked.</p></div></div></section>
+
+<div class="n" id="n"></div>
+<script>
+const s=[...document.querySelectorAll('.slide')];let i=0;
+function show(){s.forEach((x,k)=>x.classList.toggle('on',k===i));document.getElementById('n').textContent=(i+1)+' / '+s.length}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&i<s.length-1)i++;if(e.key==='ArrowLeft'&&i>0)i--;show()});
+addEventListener('click',e=>{if(e.clientX>innerWidth/2){if(i<s.length-1)i++}else if(i>0)i--;show()});show();
+</script></body></html>
