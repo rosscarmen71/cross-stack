@@ -63,6 +63,7 @@ The printed section holds:
 - the total in dollars, the number of agents, and the number of test runs and their minutes;
 - what each of the 3 groups cost, and its share: **verification** (judges, Check writers and reviewers, Verification Handlers, PR reviews), **building** (agents that change code) and **running the run** (the main chat, the Execution Agent, moves, git steps and everything else);
 - what was spent re-loading what agents forgot after a wait;
+- what the 1-hour cache cost on top of the 5-minute one, and a warning when it did not apply;
 - the 5 costliest kinds of agent;
 - Claude Code's own total for the same chats, and how far the meter's total is from it in %.
 
@@ -89,6 +90,8 @@ Notes that can appear above the total:
 - **Task.** The Task id the description names, such as `Task 6.1`, else `—`.
 - **Working and waiting.** Waiting is the time from each answer to the agent's next request: time spent on its tools, on its own agents and on idling. Working is the rest of the time from its first request to its last answer.
 - **Re-loaded.** The dollars of cache writes in the first answer after a gap of more than 5 minutes, when the agent's cache has expired and its context is written again.
+- **1-hour memory extra.** For every agent the run started, its 1-hour cache write tokens times the 1-hour minus the 5-minute write price of its model: on Opus 5.5, 1.2 million tokens cost $3.60 more. The main chat is left out, because it always keeps a 1-hour cache. Tokens on a model with no price add `+ price unknown`.
+- **1-hour memory did not apply.** Shown when the run started an Execution Agent, a Verification Handler or an Execution Sub-agent and none of them made a 1-hour write. These three ask for the 1-hour cache in their own frontmatter (`experimental:` with `cacheTtl: 1h`). Claude Code ignores it while a subscription draws on usage credits, before version 2.1.248, and when `subagentPromptCacheTtl`, `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` or `FORCE_PROMPT_CACHING_5M` sets 5 minutes. Such a run re-loads as before. Runs from before plan 56 always show it.
 - **Test runs.** Each Bash command that runs the project's `record_run` runner (`-p record_run`, `python <home>/record_run.py`, a `record_run.mjs` reporter) or the first part of the `Run all` command of `<home>/coverage/layer.md`. Commands that only name the runner, such as `grep` or a script being written, do not count. Minutes run from the command to its result. A command run in the background is timed to the notice that it ended, and says `background, minutes not measured` when no such notice is in the logs. Checks is `--task <id>` when one was given, `all` when the command runs the whole layer, else the test paths it named. With no Layer File, `all` means at least the widest set of paths any run of the same chats used.
 
 ## If something goes wrong
@@ -100,6 +103,7 @@ The meter never stops a run. When it cannot measure, it prints `Cost: not measur
 | `the saved chat logs for this run could not be read (<path> not found)` | Check `--logs`, or that `~/.claude/projects` exists on this computer |
 | `session <id> has no saved log` | The id is wrong or its log was deleted. Run `meter find <plan-id>` for the right ids |
 | `no chat was given and plan/plan-<id>/sessions.txt was not found` | Give `--session`, or run it from the project's root |
+| `1-hour memory did not apply (…)` | Check `claude --version` is 2.1.248 or later, that no setting or environment variable sets the subagent cache to 5 minutes, and whether the run drew on usage credits |
 | `Claude Code's own total: not recorded` | Claude Code writes its total when a chat ends, so a chat still open or cut off has none. The meter's own total is still shown |
 
 The meter writes nothing but the `--out` file and the terminal. It never changes the logs.
