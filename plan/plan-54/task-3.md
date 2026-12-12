@@ -1,5 +1,5 @@
 # Sub-plan: The plan 6 benchmark
-**plan-id:** 54  ·  **task-id:** 54.3  ·  **Date:** 2026-12-12  ·  **Status:** in progress
+**plan-id:** 54  ·  **task-id:** 54.3  ·  **Date:** 2026-12-12  ·  **Status:** discarded
 **depends-on:** 54.2
 **After this you can:** Open `benchmark/plan-6-evonics.md` and see 3 measured "before" runs and the target
 **Worth attacking:** a replay that runs PRs in a throwaway GitHub repo is costly to change once later plans compare against it; the other way (no PRs) would leave PR review out of verification's cost.

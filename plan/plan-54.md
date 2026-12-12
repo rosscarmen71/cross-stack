@@ -1,7 +1,7 @@
 
 # Plan: The meter: each agent's tokens, cost and minutes
 
-**id:** 54  ·  **Date:** 2026-12-12  ·  **Status:** in progress
+**id:** 54  ·  **Date:** 2026-12-12  ·  **Status:** done
 
 ## Depends-on Plans
 - none
@@ -111,6 +111,7 @@ The 3 runs before the build are the saved runs of Evonics_Gym plans 6, 7 and 11,
 - 2026-12-12 · T3 (Task 54.3) needs-human (Q1): `tools/replay`, docs/replay.md and 25 Builder Tests built at 1d643ae on `cross/plan-54-task-3` (not merged, no PR yet); a dry run on Evonics_Gym's data works and the real Evonics_Gym snapshot is unchanged. No replay has run and the `evonics-gym-replay` repo is not created: a separate Claude Code config folder is not logged in, and only the user can make a login token. Also asks whether GitHub Actions run in the replay repo (recommended off). Choices: real HOME kept, `~/.claude` paths rewritten to the replay config; guard hook and pre-push hook keep every call and push away from the real Evonics_Gym; "middle value" is the average of the 3, as demo 02 computes it; workspaces in `~/.cross-replays/`. E2 (ship) waits for T3.
 - 2026-12-12 · Q1 answered: "Can you just skip it?" The user dropped Task 54.3 (the replays): T3 is `skipped`. No replay ran, no money was spent, and the `evonics-gym-replay` repo was never created. Branch `cross/plan-54-task-3` stays at 1d643ae with `tools/replay`, docs/replay.md and its Builder Tests, with no PR and no merge. T3 taken out of E2's waits-for, so the run ships 54.1 and 54.2.
 - 2026-12-12 · Closing: E1, T1 and T2 done; T3 skipped at the user's request (Q1); E2 ships the Plan PR. Nothing was verified, at the user's request: no Checks, judges, PR reviews or test-suite runs, only each builder's own Builder Tests. The plan and its Tasks stay `in progress`.
+- 2026-12-12 · After the merge (#218), the user said "mark plan 54 done without 54.3": the plan and Tasks 54.1 and 54.2 set to `done`, Task 54.3 to `discarded`, and its branch `cross/plan-54-task-3` deleted. Not verified: no Checks or judges ran on 54.1 or 54.2. "The benchmark exists" and "The real Evonics_Gym is untouched" are not met, because 54.3 was dropped.
 
 ## New Words And Decisions
 
