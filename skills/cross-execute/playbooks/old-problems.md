@@ -23,7 +23,7 @@ One question decides what happens to it: **does the plan need that part?** A par
 
 1. **Pick the Checks.** Take every Check whose `Kind` is `existing` and whose `Result` is `fail` in `baseline.md`. Leave out `guard` and `new` Checks, and every Check of a plan that is not finished yet (its plan label in the Coverage Map, or its folder `test/plan_<n>/`, and that plan's status). With none left, start no judge and write no `old-problems.md`.
 2. **Start a fresh judge** (`cross-judge-chef`), on the judge model in the Run Settings, briefed `old problems at the start`, with the goal, the project root, the Baseline commit, the plan paths, the Coverage Map and the list of Checks. (`principle-fix-root-causes`)
-3. **Save its verdict** as `plan/plan-<id>/verdicts/old-problems-start.md`.
+3. **Check its verdict's file**, `plan/plan-<id>/verdicts/old-problems-start-<n>.md`, which the judge writes, as `./handle-verification.md`, "Verdict Files", says.
 4. **Write the log**, one line per old problem in its `Old problems` line, as "The Log" says, before you write the queue file. A failure the judge marked `old: no` at the start is a Check that also fails on the Baseline commit for a reason it could not prove: treat it as `needed: yes`.
 5. **Act on each** as "What Happens To Each" says.
 
