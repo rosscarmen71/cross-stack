@@ -181,7 +181,7 @@ RULES:
 
 STEPS, for the Execution Agent:
 1. **Start what is ready.** An entry is ready when it is `pending` and every entry in its `waits-for` is `done`. Start ready entries in Road Map order, then queue order, as far as `Parallel entries` allows, and mark each `running`. Follow no order other than `waits-for`. A `with <id>` entry is marked `running` together with its entry.
-   An entry may also start when exactly one entry of its `waits-for` is not `done`, and that one is a `task` entry `in review`: it is built on top of it (`playbooks/pr-events.md`, "Building On A Waiting PR"). The final verification starts only when every entry it waits for is `done`.
+   An entry may also start when exactly one entry of its `waits-for` is not `done`, and that one is a `task` entry `in review`: it is built on top of it (`playbooks/pr-events.md`, "Building On A Waiting PR"). The final verification starts only when every entry it waits for is `done` and every `Q<k>` it waits for has an answer.
 2. **Run each entry by its label and `run by`.**
    * A `task` entry: run the Handler Playbook `./playbooks/handle-task.md`.
    * A `checks` entry: run `./playbooks/handle-verification.md`, *Steps, For A Checks Entry*.
@@ -228,7 +228,8 @@ STEPS, for the Execution Agent:
 
 To add a file, write it to `plan/plan-<id>/file-scopes/<worktree folder>.txt` under a line `# added for a repair: <why>`, add a dated line to `road map evolution` naming the entry, the file and why, and resume the same builder with SendMessage. A helper worktree (`handle-task.md` step 3.4) uses the same list. The Road Map does not change, and an entry that waits keeps the status `running`. Every added file appears in the Task PR's `## Choices made for you` as `Also changed <file>, which the plan didn't list, because <why>`.
 When a builder repairs a design, add one line about the repair to the brief of every later Task that depends on it, and a dated line to `road map evolution`.
-When a clash with older behavior has no way to keep both (`older behavior`), the plan is not finished until the user answers: the ship entry waits for that answer.
+When a clash with older behavior has no way to keep both (`older behavior`), the plan is not finished until the user answers: the ship entry waits for that answer, and so does the final verification, as the next rule says.
+**The final verification waits for the PR's questions.** Whenever a `needs-human` record goes into the ship entry's `waits-for`, put its `Q<k>` in the final verification's `waits-for` too, unless the final verification is already `running` or `done`. A `news` record goes into no `waits-for`.
 
 A `## Needs human` record has this form:
 
