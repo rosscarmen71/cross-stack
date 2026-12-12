@@ -1,6 +1,6 @@
 ---
 name: cross-prototype
-description: Show how something could look or work in small, rough versions that really run, so the user can try them and decide. Proposes first and builds only after the user says go, then keeps only the pick and a short note on a side branch. Not for building the real thing.
+description: Show how something could look or work in small, rough versions that really run, so the user can try them and decide. Proposes first and builds only after the user says go, then keeps only the pick, packed, and a short note in the project's `prototype/` folder, on this computer only. Not for building the real thing.
 disable-model-invocation: true
 ---
 
@@ -18,8 +18,8 @@ Paths below are relative to this file's real location (resolve the symlink first
 
 * **Nothing before go.** Build, install, sign up for and pay for nothing until the user says go to your proposal. This holds when they typed the command, named the way to do it, or said yes to another skill's offer.
 * **The user decides.** Say which version you would choose and why, but never pick. Silence is not a verdict. "I like B" is not a pick until they confirm it.
-* **Never touch the project or real data.** Read any project file you need. Write only in the folder that `prototype.py start` prints, your own test scripts and test copies too (in `<folder>/scratch/`), so that they are deleted with the rest. The one exception is the lines the user says yes to adding to their plan (step 6).
-* **Save and delete only with `prototype.py`.** Never commit, push, copy out or remove a session's folder by hand. If it fails, pass on its reason and fix the cause. Never work around it.
+* **Never touch the project or real data.** Read any project file you need. Write only in the folder that `prototype.py start` prints, your own test scripts and test copies too (in `<folder>/scratch/`), so that they are deleted with the rest. The exceptions are what `prototype.py save` writes (`prototype/<name>/` and one `/prototype/` line in git's `info/exclude`), and the lines the user says yes to adding to their plan (step 6).
+* **Save and delete only with `prototype.py`.** Never commit, push, copy out or remove a session's folder by hand, and never commit or push a saved prototype. If it fails, pass on its reason and fix the cause. Never work around it.
 * **Build it yourself, in this chat.** Start no agent to build a version. If you are a background agent, build nothing: hand the question back to the main agent.
 * **Never show a broken version as if it worked.** Open and try every version yourself first. Fix what fails, or say plainly that it does not work.
 * **Plain words.** The user may not read code. They judge by clicking and watching, or from a small results table when there is nothing to click.
@@ -77,7 +77,7 @@ STEPS:
    * **Change:** show the changed proposal, and still build nothing.
    * **Stop:** say that nothing was built and nothing was saved. Return to the caller, if there is one.
 
-**Data.** Use made-up data. Use a copy of real data only when the answer depends on it, and say so in the proposal, including that the copy is saved, and pushed, with the version they pick. Never work on the real data itself.
+**Data.** Use made-up data. Use a copy of real data only when the answer depends on it, and say so in the proposal, including that the copy is saved with the version they pick. Never work on the real data itself.
 
 ## 2. Build
 
@@ -154,10 +154,9 @@ For a version inside the switcher page, count the lines in its block.
    prototype.py save <folder> --pick B --no-code   # only the note
    ```
 
-   * **No git:** it says so and saves nothing. Ask the user where to put the files, then add `--to <folder>`.
+   It saves in `prototype/<name>/` at the git top folder, or in the project's folder without git, with no question: `note.md`, and with the code `pick.zip`, the pick packed so that the project's tests, lint and build never read it. A name that is taken gets `-2`, `-3`, and a folder that is there is never changed. Git skips `prototype/` on this computer only, nothing is committed or pushed, and no other file of the project changes.
    * **It could not save:** every version is still there. Tell the user why.
-   * **It could not push:** the pick is safe on this computer, and the other versions are deleted. Say that it is not on GitHub yet. When they ask, try again with the command it printed.
-4. **Say what happened:** what was saved, the side branch's name, what was deleted, and that the project has not changed. Go to step 6.
+4. **Say what happened:** what was saved, the folder it is in, that it is on this computer only, and what was deleted. Go to step 6.
 
 ## 5. After A Rejection
 
@@ -177,17 +176,17 @@ For a version inside the switcher page, count the lines in its block.
 * **A plan is being written, and there is a pick:** show the exact lines you would add to it, and ask. Add exactly the lines they agree to, or none. Never put the prototype itself in the plan.
   * the decision, and why if they gave a reason
   * which real code to reuse, and that the fake parts are not reused
-  * `Prototype: prototype/<name>`
+  * `Prototype: prototype/<name>/ (this computer only)`
 * **Another skill called you:** return this, and carry on with that skill. A map ticket's answer is written by `/cross-map`.
 
   ```
   Decision: <the pick and the changes they asked for, or "none of them", or "no verdict">
   Why: <their reason, what was wrong, or "No reason given">
-  Prototype: <the side branch, whether it is on GitHub, and whether it holds the pick or only the note; or "nothing saved">
+  Prototype: <the folder, prototype/<name>/ on this computer only, and whether it holds the pick or only the note; or "nothing saved">
   ```
 * **Neither:** say where the pick and the note are, and stop. Offer nothing more.
 
-The side branch is never merged. The real build may reuse the real parts of the pick, which go through the same tests and review as any other code. It never reuses the fake parts.
+The prototype folder is never committed. The real build may reuse the real parts of the pick, which go through the same tests and review as any other code. It never reuses the fake parts.
 
 ## Show A Saved Prototype
 
