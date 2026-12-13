@@ -1,0 +1,40 @@
+{
+ "format": 1,
+ "project": "planted",
+ "commit": "0123456789abcdef0123456789abcdef01234567",
+ "files": {
+  "changed": [],
+  "fingerprint": "0"
+ },
+ "started": "2026-12-13T10:00:00+00:00",
+ "finished": "2026-12-13T10:00:05+00:00",
+ "whole_run": "2026-12-13T10:00:00+00:00",
+ "command": "pytest t",
+ "checks": [
+  {
+   "id": "t/test_a.py::test_one",
+   "result": "pass",
+   "reason": "",
+   "message": "",
+   "evidence": "",
+   "seconds": 0.1,
+   "ran_at": "2026-12-13T10:00:00+00:00",
+   "commit": "0123456789abcdef0123456789abcdef01234567",
+   "catches": "",
+   "misses": ""
+  },
+  {
+   "id": "t/test_a.py::test_two",
+   "result": "fail",
+   "reason": "",
+   "message": "expected 0 rows, got 1",
+   "evidence": "",
+   "seconds": 0.1,
+   "ran_at": "2026-12-13T10:00:01+00:00",
+   "commit": "0123456789abcdef0123456789abcdef01234567",
+   "catches": "",
+   "misses": ""
+  },
+  {
+   "id": "t/test_a.py::test_three",
+   
