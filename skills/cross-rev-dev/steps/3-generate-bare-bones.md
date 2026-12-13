@@ -5,6 +5,8 @@ The steps that i took:
 
 
 * I also asked in a seperat sections "/cross-mode what is the fastest possible way I can create the minimal working version of the final project descriped in the final-product-def folder? You can conduct external research if needed using cross-research. If you do do research, you must show me the report at the end. For every claim that you make in the final action plan on how to execute the minimal working version before I see it you must run adversarial review on each claim and revise as needed. You may call grill meat grill what or grill how sessions as needed if you need more guidance about the intended final product from me, but you must always ask first and specify exactly the specific thing you need to understand better and why. I may tell you that that should be added to the fog. At the end, give me the final report of your recommended plan of action, include how and why you came up with each claim you make and don't hesitate to identify things that you are somewhat uncertain about or things where you could make a number of decisions and they are equally viable."
+* after i asked for a visual version of the final report to be created.
+* i then aproved that report and had it be added to a the final-product-def folder in the root of the repo with the file name minimal-working-version
 
 
 
