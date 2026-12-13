@@ -162,7 +162,9 @@ STEPS:
    * for each new or altered Check: `red for the right reason`, `red for the wrong reason` or `green`, with a reason, and for each guard Check whether it really is already true and would catch a break;
    * any Check that looks weakened compared with the spec.
    * for every changed existing Check, `approved` or `rejected` on three questions (`principle-maker-never-has-the-last-word`): did the plan ask for it, or is it a repair that still demands the same thing? Does it check less? Does it still fail on every break the old version failed on? For the third question, the judge runs the old and the new version against the same broken throwaway copies, never the project.
+   **Saved tricks.** Tell the judge to save every Fooling Trick it proves (a change, run in a throwaway worktree, that breaks what a Check is meant to catch while the Check still passes) before it removes that worktree: `<path to cross-verification>/tools/layer-tricks save <task id> --from <the throwaway worktree> --slug <a few words> --check <check id> --says "<what passes anyway>"`, with `<task id>` the Task of the Check, or `plan --plan <id>` for a plan-level item. It names the file it prints, `plan/plan-<id>/layer/breaks/<task id>/<nn>-<slug>.py`, in the item's reason. From the second judge of a loop on, tell it to run `layer-tricks run <task id> --at <the commit it judges>` first, for every Task in scope, and give its line for every saved trick before it hunts for new ones. A `FOOLED` trick leaves its item `partial`. A trick whose Checks were all deleted prints `NO LONGER APPLIES` and is only reported. On `PATCH NO LONGER APPLIES` the judge plants the same trick on the new code and saves it with `--replace <nn>`.
 4. **Handle disputes.** Fix every result that is not `covered` or `red for the right reason` under step 5's rules, re-run step 6.1, and spawn a **new** judge. Repeat up to the `fix attempts` from step 0, then return the dispute as still open (step 7.5).
+   From the third judge on, a point argued for the second time with no new run behind it (a command the judge ran this round, with its output) is dismissed with the reason, and not fixed. The loop ends on a round that proves no new Fooling Trick and in which every saved trick is `CAUGHT` or `NO LONGER APPLIES`. At the `fix attempts` limit, each saved trick still `FOOLED` is returned as the open dispute, with its file and `python3 <its file> --at <commit>`, so the user can run it.
    A `rejected` change to an existing Check is undone, then a fresh Verification Handler (`cross-verification-chef`) redoes it and a new judge looks again (`principle-maker-never-has-the-last-word`). Each redo uses one fix attempt.
 
 ## 7. Return
@@ -176,7 +178,7 @@ Return a summary with exactly these parts and nothing else:
 2. The path to the Coverage Map. In a one-set project, the path to every Coverage Map it changed, and to the Layer File.
 3. The Checks added, altered and removed, each with its `final verification` item.
 4. The red-first result, one line per Check: name · `existing`, `guard` or `new` · `pass` or `fail`.
-5. Any judge dispute still open, with the judge's reason.
+5. Any judge dispute still open, with the judge's reason. A Fooling Trick still `FOOLED` gets its file and `python3 <its file> --at <commit>`. Every point dismissed in step 6.4, with its reason.
 6. In a one-set project, every Missed Impact: an old Check the plan would change or make wrong with no line of What Changes From Before, left as it is, for the user to decide. The plan is not finished until the user answers.
 7. Every `needs-human` Check, one per item marked 🟡, each with the path to its picture and to its demo, for the user to judge (`principle-prefer-visual-verification`).
 
