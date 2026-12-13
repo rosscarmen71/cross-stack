@@ -159,7 +159,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 * **Helpers on purpose.** Do the work yourself unless you can name what a helper makes clearly better, such as a big change whose reading would fill the chat, or separate parts that share no files. Code-writing helpers are `cross-mode-chef` agents, fresh for every new piece of work [principle-use-helpers-on-purpose].
 * **The maker never has the last word.** Every finished job is checked by a fresh agent before the PR Review, except a change to only wording, such as a typo. After a fix that didn't help, a fresh `cross-mode-chef` takes the next try, with the list of what was tried [principle-maker-never-has-the-last-word].
 * **Tests.** The maker may add tests, never change or delete existing ones. When a job needs an existing test changed, it goes through `playbooks/broken-test.md` steps 3 and 4: another agent changes it and a second fresh agent reviews it [principle-maker-never-has-the-last-word].
-* **No limit on tries.** Each fix proves its cause first. Two fixes that failed on one assumption mean that assumption is tested before a third [principle-attack-the-premise]. Ask the user only at a real dead end, saying exactly why.
+* **No limit on tries.** Each fix proves its cause first. Two fixes that failed on one assumption mean that assumption is tested before a third [principle-attack-the-premise]. Ask the user only at a real dead end, saying exactly why. The PR Review is the one exception: it stops after 3 more fresh reviewers and asks the user, as `job-pr` says.
 
 You own every helper's work. Review the diff and write your own summary, don't pass through what it said. A second opinion is the same prompt against a different model. Agreement is high-signal.
 

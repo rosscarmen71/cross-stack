@@ -27,7 +27,7 @@ Every cross skill that changes a project without a plan ends in one kind of PR, 
 * **Start:** `git fetch origin`, then `git worktree add -b <branch> .cross-worktrees/<branch with every "/" replaced by "-"> origin/<default branch>`. Find the default branch with `git symbolic-ref refs/remotes/origin/HEAD`. Add `.cross-worktrees/` to `.git/info/exclude` if missing, as `../cross-execute/playbooks/new-branch.md` does. Without a remote, start from the local default branch and say so.
 * **A bug found during a job** whose fix needs that job's change starts from that job's Job Branch, and its PR says `> **Merge #<n> first.**` as plan 38's first lines do.
 * **The user's folder** is never switched, pulled, reset or committed in, and nothing from it reaches the branch unless the job made it.
-* **Scratch folder:** `.cross-worktrees/scratch-<branch with "/" replaced by "-">/` holds `pr.md`, `pr-review.md` and the job's own notes. It is never committed.
+* **Scratch folder:** `.cross-worktrees/scratch-<branch with "/" replaced by "-">/` holds `pr.md`, `pr-review.md`, `broken-lines.md` and the job's own notes. It is never committed.
 
 ## Writing It
 
@@ -43,7 +43,7 @@ Every cross skill that changes a project without a plan ends in one kind of PR, 
 ## Checking It
 
 1. **The job's checker.** A fresh agent that did not do the job checks it (`principle-maker-never-has-the-last-word`) and writes the plain-words findings for `## Tests`. A change to only wording, such as a typo, gets no checker.
-2. **The PR Review.** Before the PR opens, and after every change to its description or code, a fresh `cross-judge-chef` reviews the description as "Reviewing A PR" in `../../agents/cross-judge-chef/AGENT.md` says, with the user's request word for word and the job's notes (for example a Behavior List) in place of the Sub-plan and demos. Its verdict goes to `pr-review.md` in the scratch folder. Fix each send-back and review again, with no limit on tries (ADR 0033). Tell the user only at a real dead end.
+2. **The PR Review.** Before the PR opens, and after every change to its description or code, a fresh `cross-judge-chef` reviews the description as "Reviewing A PR" in `../../agents/cross-judge-chef/AGENT.md` says, with the user's request word for word and the job's notes (for example a Behavior List) in place of the Sub-plan and demos. Its verdict goes to `pr-review.md` in the scratch folder. On a send-back, add its `Broken:` lines to `broken-lines.md` beside it, delete each disputed line rather than rewording it, fix the rest, and review again with a fresh reviewer, whose brief also holds `broken-lines.md`. After the first send-back, at most 3 more fresh reviewers review it; when the last still sends back, ask the user, with the disputed lines, as an open dispute. Fixing a failing Check keeps no limit (ADR 0033).
 
 ## Opening It
 

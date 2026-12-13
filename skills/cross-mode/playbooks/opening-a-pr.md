@@ -25,7 +25,7 @@ A helper never opens a PR.
 1. A fresh `cross-judge-chef` briefed "check a /cross-mode job", with the user's request word for word, the Job Branch and its worktree. None for a change to only wording [principle-maker-never-has-the-last-word].
 2. Fix each `send back`, then check again, with no limit.
 3. Write the description in the Job Branch's scratch folder, as `pr.md`.
-4. The PR Review, as `job-pr` says.
+4. The PR Review, as `job-pr` says: a disputed line is deleted, never reworded, and after 3 more fresh reviewers the user is asked.
 5. Push the Job Branch and open the PR.
 6. Start the watcher.
 7. The final reply, opening with the user's goal.
