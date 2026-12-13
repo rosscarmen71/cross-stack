@@ -11,6 +11,8 @@ cross-execute-sub-chef  may not read, search or edit the Verification Layer, may
 cross-runner-chef       every agent an Execution Sub-agent starts, other than its judge or Verification Handler.
                         Same rules as cross-execute-sub-chef. Claude Code does not apply
                         an agent's hook to the agents it starts, so these carry their own.
+                        Neither may read, search or name in a shell command a plan's
+                        layer/ folder (plan/*/layer/), where judges keep saved tricks and proofs.
 cross-execute-chef      may not edit the Verification Layer and may not run Checks.
 cross-verification-chef inside a worktree under .cross-worktrees/, may edit only the
                         Verification Layer. In the Plan Branch's worktree (cross-plan-<id>)
@@ -48,6 +50,8 @@ WRITE_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 SEARCH_TOOLS = {"Grep", "Glob"}
 NAME_ONLY_GREP_MODES = {None, "files_with_matches", "count"}
 SHELL_JOINS = re.compile(r"[;&|`\n]|\$\(|[<>]\(")
+HIDDEN_FROM_BUILDERS = ("plan", "*", "layer")
+HIDDEN_REASON = "saved tricks and proofs under plan/*/layer/ are never opened by the agent doing the work."
 
 
 def deny(reason):
@@ -220,6 +224,29 @@ def contains_layer(path, layer):
     return any(under(p, rel) for p in layer)
 
 
+def hidden(path):
+    """True when the path is in plan/*/layer/ of its checkout. A wildcard in the path counts as reaching it."""
+    rel = relative(path)
+    if rel is None:
+        return False
+    parts = rel.split(os.sep)
+    return len(parts) >= len(HIDDEN_FROM_BUILDERS) and all(
+        fnmatch.fnmatch(part, want) or fnmatch.fnmatch(want, part) for part, want in zip(parts, HIDDEN_FROM_BUILDERS))
+
+
+def holds_hidden(folder):
+    """True when a plan/*/layer/ folder exists inside this folder, so a search of it would reach it."""
+    rel = relative(folder)
+    if rel is None:
+        return False
+    parts = [] if rel == "." else rel.split(os.sep)
+    if len(parts) >= len(HIDDEN_FROM_BUILDERS):
+        return hidden(folder)
+    if not all(fnmatch.fnmatch(part, want) for part, want in zip(parts, HIDDEN_FROM_BUILDERS)):
+        return False
+    return bool(glob.glob(os.path.join(folder, *HIDDEN_FROM_BUILDERS[len(parts):])))
+
+
 def absolute(path, cwd):
     path = os.path.expanduser(path)
     if not os.path.isabs(path):
@@ -275,12 +302,14 @@ def main():
             if check_command in command and not own_tests and not paths_first:
                 deny(refused + "only a judge runs Checks. Ask for a verification instead.")
         if sub_agent:
-            for token in re.split(r"[\s=<>|;&()`\"']+", command):
-                token = before_wildcard(token)
+            for raw in re.split(r"[\s=<>|;&()`\"']+", command):
+                token = before_wildcard(raw)
                 if not token or token.startswith("-") or ("/" not in token and not token.startswith("~")):
                     continue
                 if in_layer(absolute(token, cwd), layer):
                     deny(refused + token + " is part of the Verification Layer, which you never open.")
+                if hidden(absolute(raw, cwd)):
+                    deny(refused + raw + ": " + HIDDEN_REASON)
         for check_command in commands:
             if check_command in command and not own_tests:
                 deny(refused + "only a judge runs Checks. Ask for a verification instead.")
@@ -324,6 +353,8 @@ def main():
         target = tool_input.get("file_path", "")
         if target and in_layer(absolute(target, cwd), layer):
             deny(refused + "the Verification Layer, its Coverage Maps and the Evidence are never opened by the agent doing the work.")
+        if target and hidden(absolute(target, cwd)):
+            deny(refused + HIDDEN_REASON)
         return
 
     if tool in SEARCH_TOOLS:
@@ -332,6 +363,10 @@ def main():
         prefix = before_wildcard(pattern or "")
         if in_layer(base, layer) or (prefix and in_layer(absolute(prefix, base), layer)):
             deny(refused + "do not search the Verification Layer.")
+        if hidden(base) or (pattern and hidden(absolute(pattern, base))):
+            deny(refused + HIDDEN_REASON)
+        if tool == "Grep" and holds_hidden(base) and tool_input.get("output_mode") not in NAME_ONLY_GREP_MODES:
+            deny(refused + "this search would show lines of saved tricks or proofs under plan/*/layer/. Search a narrower folder, or list matching files only.")
         if tool == "Grep" and contains_layer(base, layer) and tool_input.get("output_mode") not in NAME_ONLY_GREP_MODES:
             deny(refused + "this search would show lines of the Verification Layer. Search a narrower folder, or list matching files only.")
         return

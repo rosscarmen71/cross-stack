@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 01 · A run of plan 6, today and after</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5d6678; --line:#d9dde6; --today:#8a3b2f; --after:#1f7a4d; --blue:#2f5fd0; }
+  body { font: 15px/1.5 -apple-system, system-ui, sans-serif; color:var(--ink); max-width:1080px; margin:20px auto; padding:0 20px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--mute); margin:0 0 14px; }
+  .moments { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .moments button { border:1px solid var(--line); background:#fff; border-radius:18px; padding:5px 12px; cursor:pointer; font-size:14px; }
+  .moments button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .toggle { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:12px; }
+  .toggle button { border:0; padding:6px 16px; background:#fff; cursor:pointer; font-weight:600; }
+  .toggle button.on.t { background:var(--today); color:#fff; } .toggle button.on.a { background:var(--after); color:#fff; }
+  .panel { border:1px solid var(--line); border-radius:12px; padding:16px 18px; min-height:330px; }
+  .panel h2 { margin:0 0 4px; font-size:18px; } .story { color:var(--mute); margin:0 0 12px; }
+  .tl { display:flex; gap:3px; align-items:center; margin:8px 0; flex-wrap:wrap; }
+  .b { height:24px; border-radius:3px; font-size:11px; color:#fff; display:flex; align-items:center; justify-content:center; padding:0 4px; }
+  .whole { background:#3b4a6b; min-width:60px; } .fast { background:#7fb3a0; min-width:22px; } .judge { background:#7d5ba6; }
+  pre { background:#0f1420; color:#dfe6f3; padding:10px 12px; border-radius:8px; font-size:12.5px; overflow:auto; margin:8px 0; }
+  .num { display:inline-block; font-weight:700; font-size:20px; margin-right:4px; }
+  .stats { display:flex; gap:22px; margin:6px 0 10px; } .stats div { color:var(--mute); font-size:13px; }
+  .ask { border:2px solid var(--blue); border-radius:10px; padding:10px 14px; background:#f2f6ff; }
+  .ask button { margin:6px 6px 0 0; border:1px solid var(--blue); background:#fff; border-radius:6px; padding:4px 10px; cursor:pointer; }
+  .ask .picked { margin-top:8px; color:var(--after); font-weight:600; }
+  del { color:#a3302a; } ins { color:var(--after); text-decoration:none; }
+  .note { font-size:13px; color:var(--mute); margin-top:10px; }
+  .nav { margin-top:12px; display:flex; justify-content:space-between; }
+  .nav button { border:1px solid var(--line); background:#fff; border-radius:6px; padding:5px 12px; cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>A run of Evonics_Gym plan 6, today and after plan 57</h1>
+<p class="sub">One Task, 6.1 "History tests". Every test still runs at every check, as today. Pick a moment, then switch between Today and After. All numbers are made up but sized like plan 6.</p>
+<div class="moments" id="moments"></div>
+<div class="toggle"><button class="t" id="bt">Today</button><button class="a" id="ba">After</button></div>
+<div class="panel" id="panel"></div>
+<div class="nav"><button id="prev">← Previous moment</button><button id="next">Next moment →</button></div>
+
+<script>
+const M = [
+ { name:"1 · A check-in", story:"The builder of 6.1 changes <code>app/history.py</code>. A judge checks the work so far.",
+   today:`<div class="stats"><div><span class="num">175</span>tests run</div><div><span class="num">3:05</span>test time</div><div><span class="num">64</span>judge turns</div></div>
+   <div class="tl"><div class="b whole">whole layer</div><div class="b judge">judge compares 175 tests by hand</div></div>
+   <p>The judge reads the plan, the test map and the 14.6 KB instruction page, then goes through all 175 results one by one against the Baseline.</p>`,
+   after:`<div class="stats"><div><span class="num">175</span>tests run</div><div><span class="num">3:05</span>test time</div><div><span class="num">11</span>judge turns</div></div>
+   <div class="tl"><div class="b whole">whole layer, as today</div><div class="b judge">judge reads the list + what changed</div></div>
+   <p>All 175 tests still run. The compare tool, not the judge, sorts them:</p>
+<pre>Baseline: 702cd005 (verdicts/old-problems-start-1.md)
+Ran 175 of 175
+pass 164 · old 9 · new 2
+NEW  test_history.py::test_empty_day      fail  "expected 0 rows, got 1"
+NEW  test_history.py::test_week_total     fail  "KeyError: 'week'"   (6.1 target, unfinished)
+OLD  test_docs.py::test_counts            fail  same message as old-problems-start-1</pre>
+   <p>The judge reads this, the last verdict and the diff since it. It still investigates both new failures itself.</p>` },
+ { name:"2 · Test-writer's fix round", story:"Before 6.1 is built, a coverage judge proves: \"<code>test_empty_day</code> passes even if history is never saved.\" The test-writer fixes that test.",
+   today:`<div class="tl"><div class="b whole">whole</div><div class="b whole">whole, reversed</div><div class="b judge">new judge rebuilds every trick</div></div>
+   <p>~6 minutes of tests. The new judge never sees the earlier trick, so it builds its own again in a scratchpad. Plan 6 did this 4 times.</p>`,
+   after:`<div class="tl"><div class="b whole">whole</div><div class="b whole">whole, reversed</div><div class="b judge">new judge: saved tricks first, then hunts</div></div>
+   <p>The tests still run the same way. What changes is the trick: it is now a file every later judge runs first.</p>
+<pre>plan/plan-6/layer/breaks/6.1/01-history-never-saved.py   ← proven in round 1
+round 2 judge:  trick-01 … caught ✓   then looks for new tricks
+round 2 result: no new proven trick, every saved trick caught → loop ends</pre>
+   <p>Rounds stop piling up: the loop ends once a round proves nothing new and catches every saved trick.</p>` },
+ { name:"3 · Old failures", story:"9 tests already failed before plan 6 started. A later judge sees them failing again.",
+   today:`<div class="tl"><div class="b whole">new Baseline worktree</div><div class="b whole">re-run all 9 there</div></div>
+   <p>Every verdict re-proves all 9 on a starting point that never moved. About 60 s plus verdict text, each time. Plan 6 did it in 6 verdicts.</p>`,
+   after:`<pre>OLD  8 tests   same test · same Baseline 702cd005 · same message  → cited from old-problems-start-1.md
+RE-PROVE 1 test  test_docs.py::test_counts   message changed:
+        was "expected 412 tests, got 412"   now "expected 412 tests, got 415"</pre>
+   <p>Only the test whose message changed goes back to the Baseline. Breaks are still always re-run.</p>` },
+ { name:"4 · A loop gets stuck", story:"Round 4 of the test-writer's fix loop is the limit (3 more judges). One proven trick is still not caught.",
+   today:`<p>The dispute is returned as open, in words. You read a description of the problem with no way to try it yourself. Earlier rounds' tricks are gone.</p>`,
+   after:`<div class="ask"><b>Question for you · Task 6.1</b><br>
+   <code>test_week_total</code> can still be fooled after 4 judges. Trick (proven in round 3):<br>
+   <code>python3 plan/plan-6/layer/breaks/6.1/03-week-hardcoded.py --at HEAD</code> → the test passes with the week total hard-coded.<br>
+   <button onclick="pick(this)">A · One more round</button><button onclick="pick(this)">B · Accept the test as "partial" and go on</button><button onclick="pick(this)">C · Stop the plan</button>
+   <div class="picked" id="picked"></div></div>
+   <p class="note">The same question as today's open dispute, plus the command so you can try the trick.</p>` },
+ { name:"5 · PR review", story:"The PR text says: \"History pages load in 7 s instead of 15 s.\" The reviewer: \"not proven\".",
+   today:`<pre>round 4: <del>History pages load in 7 s instead of 15 s.</del>
+         <ins>History pages load about twice as fast.</ins>   ← reworded, new claim
+round 5: "twice as fast" not proven … reworded again
+… 9 rounds, 3 hours, about $10.50</pre>`,
+   after:`<pre>round 1: <del>History pages load in 7 s instead of 15 s.</del>   ← line deleted, not reworded
+round 2: fresh reviewer gets broken-lines.md (round 1's line) → ok</pre>
+   <p>At the limit, you're asked instead of another round.</p>` },
+ { name:"6 · Task end and before the PR", story:"6.1's own verification, then the final verification before the Plan PR.",
+   today:`<div class="tl"><div class="b whole">whole layer</div><div class="b judge">judge reads everything, compares by hand</div></div>`,
+   after:`<div class="tl"><div class="b whole">whole layer, nothing reused</div><div class="b judge">judge reads everything, starting from the tool's list</div></div>
+   <p>Unchanged where it matters: all 175 tests run, the judge reads the plan, the test map and the evidence in full, and runs every break and the hunt. Only the hand comparison is gone.</p>
+   <p class="note">Test minutes stay about the same as today; this plan saves judge work, not test time.</p>` }
+];
+let i=0, side='after';
+const ms=document.getElementById('moments');
+M.forEach((m,k)=>{const b=document.createElement('button');b.textContent=m.name;b.onclick=()=>{i=k;draw()};ms.appendChild(b)});
+document.getElementById('bt').onclick=()=>{side='today';draw()};
+document.getElementById('ba').onclick=()=>{side='after';draw()};
+document.getElementById('prev').onclick=()=>{i=(i+M.length-1)%M.length;draw()};
+document.getElementById('next').onclick=()=>{i=(i+1)%M.length;draw()};
+function pick(b){document.getElementById('picked').textContent='You picked: '+b.textContent+'. The run goes on from your answer.'}
+function draw(){
+  [...ms.children].forEach((b,k)=>b.classList.toggle('on',k===i));
+  document.getElementById('bt').classList.toggle('on',side==='today');
+  document.getElementById('ba').classList.toggle('on',side==='after');
+  const m=M[i];
+  document.getElementById('panel').innerHTML=`<h2>${m.name} · ${side==='today'?'Today':'After plan 57'}</h2><p class="story">${m.story}</p>`+m[side];
+}
+draw();
+</script>
+</body>
+</html>

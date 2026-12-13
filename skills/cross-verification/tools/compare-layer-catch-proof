@@ -1,0 +1,482 @@
+#!/usr/bin/env python3
+"""Replay every Caught Break through `compare-layer --json`, 3 times each, and diff the answer with the judge's.
+
+    compare-layer-catch-proof [--evonics <folder>] [--runs 3] [--out <path>]
+
+A Caught Break is a failing Check that a judge sorted as old or new (or a Run Record that cannot be read, which makes
+every Check fail). The judge's answer is the truth; the tool must give it every time. The breaks come from
+  * the saved verdicts of Evonics_Gym (default ~/Evonics_Gym) and of this repository, replayed against that
+    project's real Run Records where the commit matches, else against a Run Record planted from the verdict,
+  * the planted cases in test/fixtures/plan-57/planted.json, one for every edge case of plan 57's demo 04.
+Every replay happens in a throwaway git repository. Old-failure proofs are saved by `compare-layer --save-proof`
+from a worktree of the Baseline commit, as a judge does. The table goes to plan/plan-57/catch-proof.md.
+Exit 0 when every Caught Break matched in every run, 1 when any did not. Nothing in the projects it reads changes.
+Python 3 standard library only.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+TOOL = HERE / "compare-layer"
+FIXTURES = REPO / "test" / "fixtures" / "plan-57"
+DEFAULT_OUT = REPO / "plan" / "plan-57" / "catch-proof.md"
+DEFAULT_EVONICS = Path.home() / "Evonics_Gym"
+CHECK_TOKEN = re.compile(r"[\w/.-]+::[\w\[\]\-.,=]+|\btest_\w+(?:\[[^\]\s]+\])?")
+
+
+@dataclass
+class Scenario:
+    """One Run Record, its Baseline files and proofs, and the judge's answer for every Check that is not pass."""
+    group: str
+    label: str
+    expect: dict
+    checks: list = field(default_factory=list)
+    baseline: list = field(default_factory=list)
+    proofs: list = field(default_factory=list)
+    layer: bool = False
+    unreadable: bool = False
+    no_record_arg: bool = False
+    in_repo: bool = False
+    record_text: object = None
+    record_bytes: object = None
+    record_file: object = None
+    record_missing: bool = False
+    baseline_text: object = None
+
+
+@dataclass
+class Outcome:
+    """What `compare-layer` answered in one run of one scenario."""
+    code: int
+    states: dict
+    first_line: str
+    problem: str = ""
+
+
+class Lab:
+    """A throwaway git repository with a Baseline commit B, M and N after it, a merge H of both, an unrelated U."""
+
+    def __init__(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="catch-proof-")).resolve()
+        self.repo = self.dir / "repo"
+        self.repo.mkdir()
+        self.env = dict(os.environ, GIT_AUTHOR_NAME="proof", GIT_AUTHOR_EMAIL="proof@example.com",
+                        GIT_COMMITTER_NAME="proof", GIT_COMMITTER_EMAIL="proof@example.com",
+                        GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null")
+        self.git(self.repo, "init", "-q")
+        tree = self.git(self.repo, "mktree", stdin="")
+        commit = lambda name, *parents: self.git(self.repo, "commit-tree", tree,
+                                                 *sum((["-p", p] for p in parents), []), "-m", name)
+        self.commits = {"B": commit("B")}
+        self.commits["M"] = commit("M", self.commits["B"])
+        self.commits["N"] = commit("N", self.commits["B"])
+        self.commits["H"] = commit("H", self.commits["M"], self.commits["N"])
+        self.commits["U"] = commit("U")
+        self.commits["X"] = "deadbeef" * 5
+        self.git(self.repo, "update-ref", "refs/heads/main", self.commits["H"])
+        self.git(self.repo, "symbolic-ref", "HEAD", "refs/heads/main")
+        self.base_tree = self.dir / "baseline-worktree"
+        self.git(self.repo, "worktree", "add", "-q", "--detach", str(self.base_tree), self.commits["B"])
+        self.runs = 0
+
+    def git(self, cwd, *args, stdin=None):
+        proc = subprocess.run(["git", *args], cwd=str(cwd), env=self.env, input=stdin, capture_output=True, text=True)
+        if proc.returncode:
+            raise RuntimeError("git %s: %s" % (" ".join(args), proc.stderr.strip()))
+        return proc.stdout.strip()
+
+    def close(self):
+        shutil.rmtree(str(self.dir), ignore_errors=True)
+
+    def tool(self, folder, plan, *args):
+        proc = subprocess.run([sys.executable, str(TOOL), str(folder), "--plan", str(plan), *args],
+                              capture_output=True, text=True, env=self.env)
+        return proc
+
+
+def record_json(lab, commit, checks):
+    entries = []
+    for c in checks:
+        entry = {"id": c["id"], "result": c.get("result", "fail"), "reason": c.get("reason", ""),
+                 "message": c.get("message", ""), "evidence": "", "seconds": 0.1, "ran_at": "2026-12-13T10:00:00+00:00",
+                 "commit": commit, "catches": "", "misses": ""}
+        entries.append(entry)
+    return {"format": 1, "project": "catch-proof", "commit": commit,
+            "files": {"changed": [], "fingerprint": ""}, "started": "2026-12-13T10:00:00+00:00",
+            "finished": "2026-12-13T10:00:05+00:00", "whole_run": "2026-12-13T10:00:00+00:00",
+            "command": "planted", "checks": entries}
+
+
+def baseline_file_text(lab, spec):
+    lines = ["Commit: %s" % lab.commits[spec["at"]], "", "| Check | Kind | Result |", "|---|---|---|"]
+    lines += ["| %s | existing | %s |" % (name, result) for name, result in spec["rows"]]
+    return "\n".join(lines) + "\n"
+
+
+def substitute(obj, lab):
+    if isinstance(obj, str):
+        return re.sub(r"\{([BMNHUX])\}", lambda m: lab.commits[m.group(1)], obj)
+    if isinstance(obj, list):
+        return [substitute(o, lab) for o in obj]
+    if isinstance(obj, dict):
+        return {k: substitute(v, lab) for k, v in obj.items()}
+    return obj
+
+
+def set_up(lab, scenario, plan):
+    """Write the scenario's files and save its proofs; return (folder, record path, problem)."""
+    plan_dir = lab.repo / "plan" / ("plan-%d" % plan)
+    verdicts = plan_dir / "verdicts"
+    verdicts.mkdir(parents=True)
+    (verdicts / "baseline.md").write_text("Commit: %s\n" % lab.commits["B"], encoding="utf-8")
+    work = lab.dir / ("case-%d" % plan)
+    work.mkdir()
+    folder = REPO if scenario.in_repo else lab.repo
+    if scenario.layer:
+        folder = lab.repo / "layers" / ("case-%d" % plan)
+        shutil.copytree(str(FIXTURES / "layer"), str(folder))
+    record = work / "run-record.json"
+    if scenario.record_missing:
+        record = work / "no-such-record.json"
+    elif scenario.record_file:
+        shutil.copy(str(FIXTURES / scenario.record_file), str(record))
+    elif scenario.record_bytes is not None:
+        record.write_bytes(scenario.record_bytes)
+    elif scenario.record_text is not None:
+        record.write_text(scenario.record_text, encoding="utf-8")
+    else:
+        record.write_text(json.dumps(record_json(lab, lab.commits["H"], scenario.checks), ensure_ascii=False),
+                          encoding="utf-8")
+    if scenario.proofs:
+        base_record = work / "baseline-record.json"
+        base_record.write_text(json.dumps(record_json(lab, lab.commits["B"], [
+            {"id": p["id"], "result": "fail", "message": p["message"]} for p in scenario.proofs]), ensure_ascii=False),
+            encoding="utf-8")
+        for p in scenario.proofs:
+            made = lab.tool(lab.base_tree, plan, "--record", str(base_record), "--save-proof", p["id"])
+            if made.returncode != 0:
+                return folder, record, "could not save the proof of %s: %s" % (p["id"], made.stdout.strip())
+    (verdicts / "baseline.md").unlink()
+    for spec in scenario.baseline:
+        (verdicts / spec["file"]).write_text(baseline_file_text(lab, spec), encoding="utf-8")
+    if scenario.baseline_text is not None:
+        (verdicts / "baseline.md").write_text("Commit: %s\n\n%s" % (lab.commits["B"], scenario.baseline_text),
+                                              encoding="utf-8")
+    return folder, record, ""
+
+
+def run_once(lab, folder, plan, record, scenario):
+    given = [] if scenario.no_record_arg else ["--record", str(record)]
+    proc = lab.tool(folder, plan, *given, "--json")
+    states = {}
+    problem = ""
+    try:
+        for item in json.loads(proc.stdout):
+            if set(item) != {"id", "state", "why"}:
+                problem = "a JSON item has the keys %s" % sorted(item)
+            if item["id"] in states and states[item["id"]] != item["state"]:
+                problem = "the id %s is listed twice with different states" % item["id"]
+            states[item["id"]] = item["state"]
+    except (ValueError, TypeError, KeyError):
+        problem = "stdout was not the JSON list: %r" % proc.stdout[:120]
+    text = lab.tool(folder, plan, *given) if scenario.unreadable else None
+    return Outcome(proc.returncode, states, text.stdout.splitlines()[0] if text and text.stdout else "", problem)
+
+
+@dataclass
+class Result:
+    """The tool against one Caught Break over every run."""
+    group: str
+    label: str
+    check: str
+    answer: str
+    matched: int
+    runs: int
+    said: str
+
+
+def replay(lab, scenario, plan, runs):
+    """One Result per Caught Break of the scenario, plus how many Checks the judge called pass but the tool did not."""
+    folder, record, problem = set_up(lab, scenario, plan)
+    outcomes = [run_once(lab, folder, plan, record, scenario) for _ in range(runs)] if not problem else []
+    results, false_alarms = [], 0
+    if scenario.unreadable:
+        wanted = "every Check fail (exit 2, ALL FAIL)"
+        ok = [o.code == 2 and o.first_line.startswith("ALL FAIL:") and not o.problem
+              and (o.states or not scenario.layer) and all(s == "new" for s in o.states.values()) for o in outcomes]
+        said = [("exit %d, %s" % (o.code, o.first_line[:40] or "no ALL FAIL line")) for o in outcomes][:1]
+        results.append(Result(scenario.group, scenario.label, scenario.label, wanted, sum(ok), runs,
+                              problem or (said[0] if said else "")))
+        return results, 0
+    for check, answer in sorted(scenario.expect.items()):
+        ok = [not o.problem and o.states.get(check) == answer for o in outcomes]
+        said = next((o.states.get(check, "missing") for o in outcomes if o.states.get(check) != answer), "")
+        results.append(Result(scenario.group, scenario.label, check, answer, sum(ok), runs, problem or said))
+    judged_pass = {c["id"] for c in scenario.checks if c.get("result", "fail") == "pass" and c["id"] not in scenario.expect}
+    for o in outcomes:
+        false_alarms += sum(1 for c in judged_pass if o.states.get(c) != "pass")
+    return results, false_alarms
+
+
+def planted_scenarios():
+    scenarios = []
+    for raw in json.loads((FIXTURES / "planted.json").read_text(encoding="utf-8")):
+        s = Scenario(raw["group"], raw["label"], raw.get("expect", {}), checks=raw.get("checks", []),
+                     baseline=raw.get("baseline", []), proofs=raw.get("proofs", []), layer=raw.get("layer", False),
+                     unreadable=raw.get("unreadable", False), no_record_arg=raw.get("no_record_arg", False),
+                     in_repo=raw.get("in_repo", False), record_text=raw.get("record_text"),
+                     record_bytes=bytes.fromhex(raw["record_hex"]) if "record_hex" in raw else None,
+                     record_file=raw.get("record_file"), record_missing=raw.get("record_missing", False))
+        if "record_json" in raw:
+            s.record_text = json.dumps(raw["record_json"])
+        scenarios.append(s)
+    return scenarios
+
+
+def old_problem_names(plan_dir):
+    """O1 -> the Check names its line in old-problems.md gives."""
+    names = {}
+    path = plan_dir / "old-problems.md"
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            hit = re.match(r"- (O\d+) ·", line)
+            if hit:
+                names[hit.group(1)] = CHECK_TOKEN.findall(line.split(" \u00b7 ")[4] if line.count(" \u00b7 ") >= 5 else "")
+    return names
+
+
+def expand_old_ids(text):
+    out = []
+    for first, last in re.findall(r"\bO(\d+)(?:\s*[–-]\s*O?(\d+))?", text):
+        out += ["O%d" % n for n in range(int(first), int(last or first) + 1)]
+    return out
+
+
+def failures_of(verdict_text, problems):
+    """(names, judge's answer, quoted message) for each failure line of a verdict that has an old: yes/no answer."""
+    lines, inside, found = verdict_text.splitlines(), False, []
+    for line in lines:
+        if line.startswith("- **Failures:**"):
+            inside, line = True, line[len("- **Failures:**"):]
+        elif line.startswith("- **"):
+            inside = False
+        if not inside:
+            continue
+        answer = re.search(r"old: (yes|no)", line)
+        if not answer:
+            continue
+        head = re.sub(r"^\s*(- )?", "", line).split(" · ")[0]
+        names = CHECK_TOKEN.findall(head)
+        for o in expand_old_ids(head):
+            names += problems.get(o, [])
+        names = [n for n in dict.fromkeys(names) if not any(m != n and m.endswith(n) for m in names)]
+        quoted = re.search(r'"([^"\n]{8,})"', line)
+        found.append((names, "old" if answer.group(1) == "yes" else "new", quoted.group(1) if quoted else ""))
+    return found
+
+
+def evonics_scenarios(root, notes):
+    """Scenarios from Evonics_Gym's saved verdicts: against the real Run Record of that commit when one is saved."""
+    scenarios = []
+    runs_dir = root / "verification" / "evidence" / "runs"
+    records = []
+    if runs_dir.is_dir():
+        for path in sorted(runs_dir.glob("*.json")):
+            try:
+                records.append((path, json.loads(path.read_text(encoding="utf-8"))))
+            except ValueError:
+                notes.append("%s is not valid JSON and was not replayed" % path.name)
+    paired = set()
+    for plan_dir in sorted((root / "plan").glob("plan-*")):
+        verdicts = plan_dir / "verdicts"
+        baseline = verdicts / "baseline.md"
+        if not baseline.is_file():
+            continue
+        n = plan_dir.name.split("-")[-1]
+        problems = old_problem_names(plan_dir)
+        base_rows = baseline.read_text(encoding="utf-8").split("\n", 1)[-1]
+        for verdict in sorted(verdicts.glob("*.md")):
+            if verdict.name == "baseline.md" or verdict.name.startswith(("pr-", "checks-", "old-problems-start")):
+                continue
+            text = verdict.read_text(encoding="utf-8")
+            failures = failures_of(text, problems)
+            if not failures:
+                continue
+            group = "Evonics_Gym plan %s verdicts" % n
+            verified = re.search(r"\*\*Verified:\*\*.*?\bat ([0-9a-f]{7,40})\b", text)
+            record = next(((p, r) for p, r in records
+                           if verified and r.get("commit", "").startswith(verified.group(1))), None)
+            if record:
+                paired.add(record[0].name)
+                scenarios.append(real_record_scenario(group, verdict.name, record, failures, base_rows, notes))
+            else:
+                scenarios.append(verdict_only_scenario(group, verdict.name, failures, base_rows, notes))
+    for path, rec in records:
+        if path.name not in paired:
+            notes.append("Run Record %s (commit %s) has no saved verdict that names it, so no judge's answer to replay"
+                         % (path.name, rec.get("commit", "")[:7]))
+    return [s for s in scenarios if s.expect]
+
+
+def real_record_scenario(group, name, record, failures, base_rows, notes):
+    path, rec = record
+    entries = rec["checks"]
+    ids = [e["id"] for e in entries]
+    failing = {e["id"]: e for e in entries if e["result"] != "pass"}
+    expect, proofs, passing_named = {}, [], 0
+    for names, answer, _ in failures:
+        for short in names:
+            fits = [i for i in ids if i == short or i.endswith("::" + short)]
+            if len(fits) != 1:
+                continue
+            if fits[0] not in failing:
+                passing_named += 1
+                continue
+            expect[fits[0]] = answer
+    for check in expect:
+        if expect[check] == "old":
+            proofs.append({"id": check, "message": failing[check]["message"]})
+    unstated = [i for i in failing if i not in expect]
+    if unstated:
+        notes.append("%s, %s: %d failing Check(s) of %s are not named with an answer, so they are not replayed"
+                     % (group, name, len(unstated), path.name))
+    if passing_named:
+        notes.append("%s, %s: %d named failure(s) pass in %s (found by the hunt or the breaks, not by the Run Record)"
+                     % (group, name, passing_named, path.name))
+    sc = Scenario(group, "%s with Run Record %s" % (name, path.name), expect,
+                  [{"id": e["id"], "result": e["result"], "reason": e.get("reason", ""), "message": e.get("message", "")}
+                   for e in entries], proofs=proofs)
+    sc.baseline_text = base_rows
+    return sc
+
+
+def verdict_only_scenario(group, name, failures, base_rows, notes):
+    expect, checks, proofs, rows = {}, [], [], []
+    for names, answer, quoted in failures:
+        for check in names:
+            if check in expect:
+                continue
+            message = quoted or "%s failed (as written in %s)" % (check, name)
+            expect[check] = answer
+            checks.append({"id": check, "result": "fail", "message": message})
+            if answer == "old":
+                proofs.append({"id": check, "message": message})
+                rows.append([check, "fail"])
+            else:
+                rows.append([check, "pass"])
+    unnamed = sum(1 for names, _, _ in failures if not names)
+    if unnamed:
+        notes.append("%s, %s: %d failure line(s) name no Check (a group, or a finding of the hunt), so not replayed"
+                     % (group, name, unnamed))
+    sc = Scenario(group, "%s, planted from its failures" % name, expect, checks, proofs=proofs)
+    sc.baseline = [{"file": "baseline.md", "at": "B", "rows": rows}]
+    return sc
+
+
+def local_verdicts(notes):
+    """This repository's saved verdicts. Its tests write no Run Record, so there is no Check failure to replay."""
+    plans = sorted((REPO / "plan").glob("plan-*/verdicts"), key=lambda p: int(p.parent.name.split("-")[-1]))
+    named = sum(1 for folder in plans for path in folder.glob("*.md")
+                if not path.name.startswith("pr-") and failures_of(path.read_text(encoding="utf-8"), {}))
+    notes.append("cross-stack: %d saved verdict folder(s) in plan/, %d file(s) with a failure that names a Check and an "
+                 "old: answer. Its tests write no Run Record, so its judges compare by hand; the planted case "
+                 "\"cross-stack's own folder\" replays what the tool does there" % (len(plans), named))
+    if not plans:
+        return "cross-stack verdicts"
+    return "cross-stack verdicts, plans %s\u2013%s" % (plans[0].parent.name.split("-")[-1], plans[-1].parent.name.split("-")[-1])
+
+
+def label_of(answers):
+    words = {"new": "new failure", "old": "old failure"}
+    return ", ".join(words.get(a, a) for a in sorted(answers, key=lambda a: a != "new"))
+
+
+def table(results, runs, cross_stack):
+    groups = {}
+    for r in results:
+        groups.setdefault(r.group, []).append(r)
+    lines = ["| Where the breaks come from | Judge's answer | Caught Breaks | Tool matched | |", "|---|---|---|---|---|"]
+    lines.append("| %s | none to replay: no Check failure in them | 0 | none | ✓ |" % cross_stack)
+    for group, rs in groups.items():
+        full = sum(1 for r in rs if r.matched == r.runs)
+        part = [r for r in rs if r.matched != r.runs]
+        matched = "%d × %d" % (full, runs) + "".join(", %d × %d" % (1, r.matched) for r in part)
+        lines.append("| %s | %s | %d | %s | %s |" % (group, label_of({r.answer for r in rs}), len(rs), matched,
+                                                      "✓" if not part else "✗"))
+    return lines
+
+
+def write_report(out, results, runs, false_alarms, notes, scenarios, cross_stack):
+    total = len(results)
+    clean = sum(1 for r in results if r.matched == r.runs)
+    misses = [r for r in results if r.matched != r.runs]
+    digest = hashlib.sha256(TOOL.read_bytes()).hexdigest()[:12]
+    lines = ["# Catch Proof: compare-layer", "",
+             "Run %s on `compare-layer` (sha256 %s…). Every Caught Break is replayed %d times through "
+             "`compare-layer --json` in a throwaway git repository, and the tool must give the judge's answer every "
+             "time." % (datetime.now().astimezone().strftime("%Y-%m-%d %H:%M"), digest, runs), ""]
+    lines += table(results, runs, cross_stack)
+    lines += ["", ("**Pass: %d Caught Breaks in %d scenarios, matched %d of %d, %d of %d times each.**"
+                   % (total, scenarios, clean, total, runs, runs)) if not misses else
+              ("**Rejected: %d of %d Caught Breaks were answered differently from the judge at least once. Judges keep "
+               "comparing by hand, and plan 57 is not done.**" % (len(misses), total))]
+    lines += ["", "Other Checks the judge called pass that the tool did not (counted over all runs): %d." % false_alarms]
+    if misses:
+        lines += ["", "## Misses", "", "| Where | Break | Judge's answer | Tool said | Runs matched |", "|---|---|---|---|---|"]
+        lines += ["| %s | %s: `%s` | %s | %s | %d of %d |" % (r.group, r.label, r.check, r.answer, r.said or "?",
+                                                            r.matched, r.runs) for r in misses]
+    lines += ["", "## What was not replayed", ""] + ["- %s" % n for n in notes]
+    lines += ["", "## Replay it", "", "```", "skills/cross-verification/tools/compare-layer-catch-proof", "```", ""]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines), encoding="utf-8")
+    return len(misses)
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="compare-layer-catch-proof", description=__doc__.split("\n")[0])
+    parser.add_argument("--evonics", default=str(DEFAULT_EVONICS), help="the Evonics_Gym folder to read (default ~/Evonics_Gym)")
+    parser.add_argument("--runs", type=int, default=3, help="how many times each Caught Break is replayed")
+    parser.add_argument("--out", default=str(DEFAULT_OUT), help="where to write the table")
+    args = parser.parse_args()
+    notes = []
+    scenarios = planted_scenarios()
+    root = Path(args.evonics)
+    if (root / "plan").is_dir():
+        scenarios = evonics_scenarios(root, notes) + scenarios
+    else:
+        notes.append("Evonics_Gym was not found at %s: its verdicts were not replayed" % root)
+    cross_stack = local_verdicts(notes)
+    lab, results, false_alarms = Lab(), [], 0
+    try:
+        for n, scenario in enumerate(scenarios, 100):
+            try:
+                rs, extra = replay(lab, scenario, n, args.runs)
+            except Exception as error:
+                rs = [Result(scenario.group, scenario.label, c, a, 0, args.runs, "harness: %s: %s" % (type(error).__name__, error))
+                      for c, a in scenario.expect.items()] or [Result(scenario.group, scenario.label, scenario.label,
+                                                                       "every Check fail", 0, args.runs, str(error))]
+                extra = 0
+            results += rs
+            false_alarms += extra
+    finally:
+        lab.close()
+    misses = write_report(Path(args.out), results, args.runs, false_alarms, notes, len(scenarios), cross_stack)
+    print("%d Caught Breaks, %d matched every run, %d did not. Table: %s"
+          % (len(results), len(results) - misses, misses, args.out))
+    return 1 if misses else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

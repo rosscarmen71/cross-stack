@@ -49,6 +49,7 @@ Every run starts from these defaults. The brief you were spawned with lists any 
 | Model: Verification Handlers | `opus`, effort `medium` | Set in `cross-verification-chef`. |
 | Judge requirements | none | Extra instructions given to every judge. |
 | Mode | `Hands-on` | Who merges each Task PR. `Hands-on`: the user merges each Task PR; the run keeps building meanwhile. Other value: `Hands-off` (each Task PR, fix PR and small PR into the Plan Branch is merged for the user once the PR Review says `ok`). In both modes only the user merges the Plan PR, and no setting changes that (ADR 0039). It also decides what happens with a `Major Change` the plan did not settle: `Hands-on` asks first, and `Hands-off` makes the pick a top professional would make and puts it first in the PR's `## Bad news`. Every other open choice is decided the same way in both: see `handle-task.md`, `Choices`. |
+| Fix attempts | 3 | For review loops only: after the first `send back` of a PR Review, how many more fresh reviewers may review it before the user is asked (`playbooks/opening-a-pr.md`). Fixing a failing Check has no limit (ADR 0033). |
 | Shipping cadence | one PR at the end | Carried out by `playbooks/shipping.md`. |
 | Branching strategy | plan branch | `cross/plan-<id>` from the latest main on GitHub, one branch and worktree per entry of work under `.cross-worktrees/`, merged back into the plan branch. Carried out by the git playbooks. |
 | Wait for the user after step 3.1 | no | |

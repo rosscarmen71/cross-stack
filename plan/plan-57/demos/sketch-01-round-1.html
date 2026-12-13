@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 57 · Round 1</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5d6678; --line:#d9dde6; --ok:#1f7a4d; --okbg:#e8f5ee; --guess:#8a5a00; --guessbg:#fff4dc; --bad:#a3302a; --badbg:#fbeceb; --rec:#2f5fd0; }
+  body { font: 15px/1.5 -apple-system, system-ui, sans-serif; color:var(--ink); max-width:1100px; margin:24px auto; padding:0 20px; }
+  h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:19px; margin:36px 0 8px; border-top:1px solid var(--line); padding-top:20px; }
+  .sub { color:var(--mute); margin:0 0 16px; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:10px; font-weight:600; }
+  .decided { background:var(--okbg); color:var(--ok); } .guess { background:var(--guessbg); color:var(--guess); }
+  .row { display:flex; gap:14px; flex-wrap:wrap; } .row > * { flex:1 1 300px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fff; }
+  .card h3 { margin:0 0 6px; font-size:15px; }
+  .rec { border:2px solid var(--rec); box-shadow:0 0 0 3px #2f5fd022; } .rec h3::after { content:"  ← I'd pick this"; color:var(--rec); font-size:12px; }
+  .q { font-weight:700; font-size:17px; margin:0 0 6px; }
+  .story { background:#f6f7fa; border-left:4px solid #9aa3b5; padding:8px 12px; margin:8px 0 12px; border-radius:4px; }
+  .tl { display:flex; gap:3px; align-items:flex-end; margin:6px 0 2px; flex-wrap:wrap; }
+  .b { height:26px; border-radius:3px; font-size:11px; color:#fff; display:flex; align-items:center; justify-content:center; }
+  .whole { background:#3b4a6b; width:34px; } .fast { background:#7fb3a0; width:12px; } .final { background:#2f5fd0; width:34px; }
+  .lg span { display:inline-flex; align-items:center; gap:4px; margin-right:14px; font-size:13px; color:var(--mute); }
+  .lg i { width:14px; height:12px; border-radius:2px; display:inline-block; }
+  table { border-collapse:collapse; width:100%; font-size:14px; } td, th { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#f3f5f9; }
+  .yes { color:var(--ok); font-weight:600; } .no { color:var(--bad); font-weight:600; }
+  .small { font-size:13px; color:var(--mute); }
+  .pill { font-family: ui-monospace, Menlo, monospace; font-size:13px; background:#eef1f7; padding:0 5px; border-radius:4px; }
+  ul.tight { margin:4px 0; padding-left:20px; } ul.tight li { margin:2px 0; }
+</style>
+</head>
+<body>
+
+<h1>Plan 57: Two speeds, and the judge reads less</h1>
+<p class="sub">Round 1 of "what". The map already decided most of this plan. The page shows what's decided, what I'm guessing, and the 6 questions left.</p>
+
+<h2>The whole plan on one picture</h2>
+<div class="row">
+  <div class="card">
+    <h3>① Two speeds <span class="tag decided">decided</span></h3>
+    While a Task is being built, a check-in runs only that Task's tests plus every test that reads something that changed. <b>If unsure, the test runs.</b> The whole layer still runs at each Task's end and before every PR, with nothing reused.
+  </div>
+  <div class="card">
+    <h3>② A tool compares, not the judge <span class="tag decided">decided</span></h3>
+    A small tool sorts every test into "passed / old failure / new failure" against the last good result. The judge starts from its list instead of comparing ~175 tests by hand. Because it is used in the final check before the PR, it needs a <b>Catch Proof</b>.
+  </div>
+</div>
+<div class="row" style="margin-top:14px">
+  <div class="card">
+    <h3>③ Old failures cited, not re-proven <span class="tag decided">decided</span></h3>
+    If the same test fails with <b>the exact same message</b> on the same starting point, a later judge points to the earlier proof. A new or changed message is proven again. <b>Breaks are always re-run.</b>
+  </div>
+  <div class="card">
+    <h3>④ Fix loops that settle <span class="tag decided">decided</span></h3>
+    Every proven trick that fooled a test is saved as a file. Each new judge re-runs them all first. From round 3, a point argued twice with no new proof is dropped. A trick still not caught at the limit comes to <b>you</b>.
+  </div>
+</div>
+<div class="row" style="margin-top:14px">
+  <div class="card"><h3>Done when? <span class="tag guess">Q1, Q2</span></h3>What number on the plan 6 replay says this plan worked.</div>
+  <div class="card"><h3>How far it reaches <span class="tag guess">Q3, Q4, Q5</span></h3>The test-writer's fix rounds, the PR-review loop, and how much the judge reads.</div>
+  <div class="card"><h3>What counts as failing <span class="tag guess">Q6</span></h3>The list of things that must never happen.</div>
+</div>
+
+<h2>The running example: Evonics_Gym plan 6 (one Task, 6.1)</h2>
+<p class="small">Each block is one run of the tests. Big dark block = the whole layer (~3 min). Small green block = a fast run (only what's needed, seconds to a minute).</p>
+<p><b>Today</b> — 18 to 25 whole runs, about 68 minutes of test time:</p>
+<div class="tl">
+  <div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b final">PR</div>
+</div>
+<p><b>After</b> (my guess) — about 6 whole runs, the rest fast:</p>
+<div class="tl">
+  <div class="b whole"></div><div class="b whole"></div><div class="b whole"></div>
+  <div class="b fast"></div><div class="b fast"></div><div class="b fast"></div><div class="b fast"></div><div class="b fast"></div><div class="b fast"></div><div class="b fast"></div><div class="b fast"></div><div class="b fast"></div><div class="b fast"></div>
+  <div class="b whole">6.1</div><div class="b whole">6.1</div><div class="b final">PR</div>
+</div>
+<div class="lg"><span><i style="background:#3b4a6b"></i>whole layer</span><span><i style="background:#7fb3a0"></i>fast run</span><span><i style="background:#2f5fd0"></i>final check before the PR (whole, unchanged)</span></div>
+
+<!-- ============ Q1 ============ -->
+<h2>Q1 · What number says this plan worked?</h2>
+<div class="story">We replay plan 6 after this plan is built. The meter shows minutes of test time and money spent on judges, next to the 3 "before" replays. Which result means <b>done</b>?</div>
+<div class="row">
+  <div class="card rec"><h3>A · Counts + test time halved</h3>
+    <ul class="tight"><li>Counts show each change happening (fast runs at check-ins, old proofs cited, saved tricks re-run).</li><li>Test time ≤ <b>half</b> the "before" middle value (e.g. 68 → 34 min or less).</li><li>Money is shown but doesn't decide.</li></ul>
+    <p class="small">Why: test time should drop a lot (my guess ~21 → ~6 whole runs), far beyond the swing between re-runs. How much judge money drops is not measured yet, so making money decide could fail a good plan on noise.</p></div>
+  <div class="card"><h3>B · Counts only</h3>Like plan 55: done when each change is seen happening. Minutes and money are shown, neither decides.</div>
+  <div class="card"><h3>C · Time and money both halved</h3>Test time ≤ half <b>and</b> judge money ≤ half. Strictest, may fail on noise.</div>
+</div>
+
+<!-- ============ Q2 ============ -->
+<h2>Q2 · The "after" replay costs money. Run it?</h2>
+<div class="story">To get the Q1 number, plan 6 is replayed once more in your private <span class="pill">evonics-gym-replay</span> copy, after this plan is built. <b>About $60–$130 and a few hours</b> (my guess, same size as plan 55's). It needs plan 54's 3 "before" replays done first (your agreed follow-up, $180–$400).</div>
+<div class="row">
+  <div class="card rec"><h3>A · Yes, one "after" replay</h3>Gives the minutes and money number. If it would cost more than $150, it stops and asks you.</div>
+  <div class="card"><h3>B · No replay</h3>Saves the money. Then Q1 can only be checked with small test runs of <span class="pill">/cross-execute</span>: you'd see each change happen, but get <b>no minutes or money number</b>.</div>
+</div>
+
+<!-- ============ Q3 ============ -->
+<h2>Q3 · Should the test-writer's fix rounds be fast too?</h2>
+<div class="story">Before 6.1 is built, the test-writer writes its tests. A judge says: <i>"Test X can be fooled."</i> The test-writer fixes X.<br>
+<b>Today:</b> the whole layer runs, then again in reverse order (~6 min), then a new judge. Plan 6 had 4 such judges → <b>about 8 of its whole runs</b>.</div>
+<div class="row">
+  <div class="card rec"><h3>A · Fast fix rounds</h3>After a fix, only X, the Task's tests and tests that read what X changed run (twice, to catch flaky ones). <b>One</b> whole run + reverse run when the test-writer hands over.
+  <div class="tl"><div class="b whole"></div><div class="b fast"></div><div class="b fast"></div><div class="b fast"></div><div class="b whole">hand</div></div></div>
+  <div class="card"><h3>B · Leave as today</h3>Every fix round runs the whole layer twice.
+  <div class="tl"><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div><div class="b whole"></div></div></div>
+</div>
+
+<!-- ============ Q4 ============ -->
+<h2>Q4 · When a PR reviewer says a line isn't proven</h2>
+<div class="story">Real example, the Move PR: round 4's reviewer said <i>"'7 vs 15 minutes per page' isn't proven."</i> The builder reworded it, round 5 found a new unproven line in the rewrite… <b>9 rounds, 3 hours, about $10.50.</b></div>
+<div class="row">
+  <div class="card rec"><h3>A · Delete it, then ask you</h3>The builder <b>deletes</b> a disputed line instead of rewording it. Each new reviewer gets the earlier "broken" lines. After the limit, you're asked.<p class="small">Cost: your PR text says a little less.</p></div>
+  <div class="card"><h3>B · One reword, then delete</h3>The builder may reword once, with proof attached. If that's disputed too, it's deleted. Limit, then you.</div>
+  <div class="card"><h3>C · Only add a limit</h3>Rewording as today, but after the limit you're asked.</div>
+</div>
+
+<!-- ============ Q5 ============ -->
+<h2>Q5 · How much does the judge read?</h2>
+<div class="story">6.1's builder fixes one file, and a judge checks it.<br><b>Today:</b> the judge re-reads the plan, the test map, a 14.6 KB instruction page, and compares ~175 tests by hand (28–114 turns for the biggest judges).</div>
+<div class="row">
+  <div class="card rec"><h3>A · Short at check-ins, full at the end</h3>At check-ins and fix rounds: the tool's list + the last verdict + what changed since. At a Task's end and before the PR: everything, as today, but starting from the tool's list.<p class="small">Matches the two speeds. No Catch Proof needed beyond the tool's.</p></div>
+  <div class="card"><h3>B · Short everywhere</h3>Biggest saving, but the last check before the PR reads less, so it needs its own Catch Proof on past catches (costly).</div>
+  <div class="card"><h3>C · Tool only</h3>The judge uses the tool's list but reads everything as today. Smallest saving.</div>
+</div>
+
+<!-- ============ Q6 ============ -->
+<h2>Q6 · Is this the full list of "must never happen"?</h2>
+<table>
+<tr><th>#</th><th>Must never happen</th><th>Example</th></tr>
+<tr><td>1</td><td>A fast run skips a test that reads something that changed.</td><td>A new test file is added; the docs test that counts tests is skipped.</td></tr>
+<tr><td>2</td><td>A Task merges without a whole run on its last commit.</td><td>6.1 merges on a fast run's pass.</td></tr>
+<tr><td>3</td><td>The tool calls a test "passed" or "old" where a past judge found a new failure.</td><td>One such miss in the Catch Proof → the tool is rejected.</td></tr>
+<tr><td>4</td><td>A trick proven in one round is not re-run in a later round.</td><td>Round 3 forgets round 1's "empty history" trick.</td></tr>
+<tr><td>5</td><td>An old proof is cited when the failure message changed.</td><td>Same test, new message, cited as old.</td></tr>
+<tr><td>6</td><td>A loop goes past its limit without asking you.</td><td>A 5th coverage judge starts on its own.</td></tr>
+</table>
+
+<h2>I decided these (object to any)</h2>
+<ul>
+  <li>⚠ <b>Unsure what a test reads → it runs.</b> Safe but slower; from the map. Hard to undo only in the sense that the reading-tracking is new tooling.</li>
+  <li>Tests that use the network or the clock follow the same rule. Fetching only changed pages belongs to the tidying plan.</li>
+  <li>A verdict lists only counts and every test that didn't pass. Passing tests are counted, not named.</li>
+  <li>The limit for fix loops is today's (3 more judges), as a run setting you can change when you run a plan.</li>
+  <li>The tool's Catch Proof replays every saved test run and verdict from cross-stack and Evonics_Gym. It is code, so it must match every time.</li>
+  <li>A stuck loop asks you the same question as today's open dispute, plus the trick's command so you can try it yourself.</li>
+</ul>
+</body>
+</html>
