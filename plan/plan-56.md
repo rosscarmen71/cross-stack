@@ -1,7 +1,7 @@
 
 # Plan: Agents wake up small
 
-**id:** 56  ·  **Date:** 2026-12-12  ·  **Status:** in progress
+**id:** 56  ·  **Date:** 2026-12-12  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 

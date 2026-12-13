@@ -1,7 +1,7 @@
 
 # Plan: Judges' order and records
 
-**id:** 55  ·  **Date:** 2026-12-12  ·  **Status:** in progress
+**id:** 55  ·  **Date:** 2026-12-12  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 
