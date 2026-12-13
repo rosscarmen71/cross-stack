@@ -593,6 +593,9 @@ def save_proof(args):
     if base != head:
         return refuse("this folder is at %s, not at the Baseline commit %s" % (head[:7], base[:7]))
     place.proofs.mkdir(parents=True, exist_ok=True)
+    ignore = place.proofs.parent / ".gitignore"
+    if not ignore.is_file() or ignore.read_text(encoding="utf-8").strip() != "*":
+        ignore.write_text("*\n", encoding="utf-8")
     target = place.proofs / proof_name(check, base, entry.message)
     existing = read_proof(target) if target.exists() else None
     if existing is not None and existing.check == check and existing.baseline == base and existing.message == entry.message:

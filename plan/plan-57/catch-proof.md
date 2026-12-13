@@ -1,6 +1,6 @@
 # Catch Proof: compare-layer
 
-Run 2026-12-13 03:07 on `compare-layer` (sha256 37c8dbf5ccc1…). Every Caught Break is replayed 3 times through `compare-layer --json` in a throwaway git repository, and the tool must give the judge's answer every time.
+Run 2026-12-13 03:24 on `compare-layer` (sha256 a96e3798e512…). Every Caught Break is replayed 3 times through `compare-layer --json` in a throwaway git repository, and the tool must give the judge's answer every time.
 
 | Where the breaks come from | Judge's answer | Caught Breaks | Tool matched | |
 |---|---|---|---|---|
