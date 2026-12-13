@@ -1,7 +1,7 @@
 
 # Plan: The judge compares by tool and reads less
 
-**id:** 57  ·  **Date:** 2026-12-12  ·  **Status:** approved
+**id:** 57  ·  **Date:** 2026-12-12  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 
