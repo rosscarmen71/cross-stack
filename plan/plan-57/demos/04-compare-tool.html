@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo 04 · The compare tool and its Catch Proof</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5d6678; --line:#d9dde6; --ok:#1f7a4d; --okbg:#e8f5ee; --bad:#a3302a; --badbg:#fbeceb; }
+  body { font: 15px/1.5 -apple-system, system-ui, sans-serif; color:var(--ink); max-width:1080px; margin:20px auto; padding:0 20px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--mute); }
+  .tabs { display:flex; gap:6px; margin:14px 0; } .tabs button { border:1px solid var(--line); background:#fff; border-radius:18px; padding:5px 14px; cursor:pointer; }
+  .tabs button.on { background:var(--ink); color:#fff; }
+  .row { display:flex; gap:14px; flex-wrap:wrap; } .row > * { flex:1 1 440px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:12px 14px; } .card h3 { margin:0 0 6px; font-size:15px; }
+  pre { background:#0f1420; color:#dfe6f3; padding:10px 12px; border-radius:8px; font-size:12.5px; overflow:auto; max-height:300px; margin:6px 0; }
+  table { border-collapse:collapse; width:100%; font-size:14px; } td, th { border:1px solid var(--line); padding:6px 8px; text-align:left; } th { background:#f3f5f9; }
+  .okc { color:var(--ok); font-weight:700; } .badc { color:var(--bad); font-weight:700; }
+  .sw { margin:10px 0; } .sw label { margin-right:14px; cursor:pointer; }
+  .verdict { margin-top:12px; padding:10px 14px; border-radius:10px; font-weight:600; }
+  .verdict.ok { background:var(--okbg); color:var(--ok); } .verdict.bad { background:var(--badbg); color:var(--bad); }
+  .small { font-size:13px; color:var(--mute); }
+</style>
+</head>
+<body>
+<h1>The compare tool, and how it proves it misses nothing</h1>
+<p class="sub">The tool does the exact pass/fail comparison a judge does by hand today. Numbers and names are made up.</p>
+<div class="tabs" id="tabs"><button data-t="a" class="on">What the judge starts from</button><button data-t="b">Edge cases</button><button data-t="c">Catch Proof</button></div>
+<div id="a">
+ <div class="row">
+  <div class="card"><h3>Today: the judge does it by hand</h3>
+<pre id="long"></pre>
+  <p class="small">The judge finds the Baseline in the verdict files, then reads and compares all 175 lines, inside its big context.</p></div>
+  <div class="card"><h3>After: the tool's lines</h3>
+<pre>Baseline: 702cd005 (verdicts/old-problems-start-1.md)
+Ran 175 of 175 (whole run)
+pass 162 · old 9 · new 3
+NEW  test_history.py::test_empty_day     fail           "expected 0 rows, got 1"
+NEW  test_history.py::test_week_total    could-not-run  crashed: KeyError: 'week'
+NEW  test_visual.py::test_home_page      untrusted      passed, then failed
+OLD  test_docs.py::test_counts           fail   same message as old-problems-start-1
+OLD  … 8 more, each naming its proof
+Layer Snapshot: 175 tests · 162 pass · 13 not passing</pre>
+  <p class="small">Every NEW line still goes to the judge, who investigates it, runs the breaks and the hunt. Only the comparing is done by code.</p></div>
+ </div>
+</div>
+<div id="b" style="display:none">
+<table>
+<tr><th>What the tool sees</th><th>What it prints</th></tr>
+<tr><td><code>could-not-run</code> or <code>untrusted</code></td><td>NEW, counted as <b>fail</b></td></tr>
+<tr><td>A run record it cannot read</td><td>every Check <b>fail</b>; the judge compares by hand as today</td></tr>
+<tr><td>Failing, same Check, Baseline and message as a saved proof</td><td>OLD, naming the proof</td></tr>
+<tr><td>Failing, message changed by one character</td><td>NEW (back to the Baseline)</td></tr>
+<tr><td>A Check added this run, failing</td><td>NEW</td></tr>
+<tr><td>A Check with no Baseline result at all</td><td>NEW</td></tr>
+</table>
+</div>
+<div id="c" style="display:none">
+ <p class="sub">Run once during the build. Every Caught Break in what the tool does: each past verdict's failures (the old setup caught them), plus planted breaks for the cases no past verdict reached. 3 runs each. The tool is code, so it must give the judge's answer every time.</p>
+ <div class="sw"><label><input type="radio" name="r" value="0" checked> Example: every row matches</label><label><input type="radio" name="r" value="1"> Example: one miss</label></div>
+ <table id="cpt"></table>
+ <div class="verdict" id="cpv"></div>
+</div>
+<script>
+let L='';for(let i=1;i<=175;i++){L+=`test_${String(i).padStart(3,'0')} ... ${i==41||i==88||i==120?'FAIL':(i%19==0?'FAIL (was FAIL on 702cd005?)':'ok')}\n`}
+document.getElementById('long').textContent=L;
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['a','b','c'].forEach(t=>document.getElementById(t).style.display=t===b.dataset.t?'':'none')});
+const rows=[["Evonics_Gym plan 6, 7 verdicts","new failure, old failure","41","41 × 3"],["Evonics_Gym plans 5, 7–11","new failure, old failure","118","118 × 3"],["cross-stack plans 50–56","new failure, old failure","27","27 × 3"],["Planted: message changed by one number","new","9","9 × 3"],["Planted: untrusted, could-not-run","new","8","8 × 3"],["Planted: unreadable run record","every Check fail","3","3 × 3"],["Planted: Check added this run","new","6","6 × 3"]];
+function cp(m){let h='<tr><th>Where the breaks come from</th><th>Judge\'s answer</th><th>Caught Breaks</th><th>Tool matched</th><th></th></tr>';
+ rows.forEach((r,i)=>{const miss=m&&i===3;h+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${miss?'8 × 3, 1 × 0':r[3]}</td><td>${miss?'<span class="badc">✗</span>':'<span class="okc">✓</span>'}</td></tr>`});
+ document.getElementById('cpt').innerHTML=h;const v=document.getElementById('cpv');
+ v.className='verdict '+(m?'bad':'ok');v.textContent=m?'Rejected: one miss. Judges keep comparing by hand, and plan 57 is not done.':'Pass: 212 Caught Breaks, matched 3 times each.';}
+document.querySelectorAll('input[name=r]').forEach(r=>r.onchange=()=>cp(r.value==='1'));cp(false);
+</script>
+</body>
+</html>

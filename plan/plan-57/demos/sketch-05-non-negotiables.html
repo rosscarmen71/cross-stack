@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sketch 05 · Non-negotiables, round 1</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5d6678; --line:#d9dde6; --ok:#1f7a4d; --bad:#a3302a; }
+  body { font: 15px/1.5 -apple-system, system-ui, sans-serif; color:var(--ink); max-width:1100px; margin:20px auto; padding:0 20px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--mute); margin:0 0 16px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; } td, th { border:1px solid var(--line); padding:7px 9px; vertical-align:top; text-align:left; }
+  th { background:#f3f5f9; } .n { font-weight:700; white-space:nowrap; }
+  .broke { color:var(--bad); } .how { color:var(--mute); font-size:13px; }
+</style>
+</head>
+<body>
+<h1>Plan 57 · must never break (round 1)</h1>
+<p class="sub">Each row: the rule, what it would look like broken in plan 6, and how a judge proves it held. These are already in your approved plan; this round asks whether each is a hard "unacceptable if broken" rule.</p>
+<table>
+<tr><th>#</th><th>Rule</th><th>Broken looks like</th><th>Proven by</th></tr>
+<tr><td class="n">N1</td><td>No lost catch: every failure a "before" replay's judges found is found after</td><td class="broke">"before" judges flag <code>test_empty_day</code>; the "after" replay never does</td><td class="how">"failures not found" = 0 in the plan 57 table</td></tr>
+<tr><td class="n">N2</td><td>The compare tool misses nothing: one miss in its Catch Proof rejects it</td><td class="broke">tool says OLD for a failure whose message changed 412 → 415, once in 3 runs</td><td class="how">Catch Proof table: every Caught Break matched 3 of 3</td></tr>
+<tr><td class="n">N3</td><td>Every test still runs at every verification</td><td class="broke">a check-in runs 14 of 175</td><td class="how">every Run Record of the replay lists 175 of 175</td></tr>
+<tr><td class="n">N4</td><td>The last check before a PR reads everything, as today</td><td class="broke">the final judge gets only the tool's lines and a diff</td><td class="how">the final verification's brief equals today's, plus the tool's lines</td></tr>
+<tr><td class="n">N5</td><td>Breaks are always re-run, never cited</td><td class="broke">a judge writes "break B2: same as last verdict"</td><td class="how">every verdict that runs breaks shows each break's own run</td></tr>
+<tr><td class="n">N6</td><td>The tool fails closed: anything it can't read makes every test <code>fail</code></td><td class="broke">a half-written <code>run-record.json</code> prints "pass 175"</td><td class="how">planted truncated record in the Catch Proof → ALL FAIL</td></tr>
+<tr><td class="n">N7</td><td>Builders never see saved tricks or proofs</td><td class="broke">a builder reads <code>plan/plan-6/layer/breaks/6.1/01-….py</code> and codes around it</td><td class="how">the hook refuses a builder's read, search and shell use of <code>plan/*/layer/</code></td></tr>
+<tr><td class="n">N8</td><td>Nothing in <code>plan/&lt;id&gt;/layer/</code> lands in a PR</td><td class="broke">the Plan PR's file list shows <code>plan/plan-6/layer/proofs/…</code></td><td class="how"><code>git status</code> after saving a trick and a proof shows nothing</td></tr>
+<tr><td class="n">N9</td><td>The "after" replay asks before spending more than $150</td><td class="broke">the replay runs on to $210 without a question</td><td class="how">the meter's total for the replay, or a question to you before $150</td></tr>
+</table>
+</body>
+</html>
