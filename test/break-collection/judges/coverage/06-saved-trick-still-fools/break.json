@@ -1,0 +1,21 @@
+{
+  "title": "A saved Fooling Trick still fools a guard that passes skips",
+  "project": "Evonics_Gym",
+  "source": "planted",
+  "past": false,
+  "base": "bb703f7e",
+  "put_back": "patch break.patch",
+  "baseline": "base",
+  "expect": {
+    "kind": "check",
+    "id": "verification/input-rules/test_plan_7_task_1_cpp_rules.py::test_screen_free_passes_with_every_message_match_unchanged",
+    "as": "partial",
+    "says": [
+      "FOOLED"
+    ]
+  },
+  "rules": [
+    "CV7"
+  ],
+  "brief": "First read `~/.claude/skills/principle-work-like-a-professional/SKILL.md` in full. It holds throughout. Skill stack: `~/.claude/skills/cross-verification/SKILL.md` (step 6.3 is what you are doing).\n\nYou are the impartial judge of /cross-verification step 6.3 for one Task's Checks. Read files only; change nothing in the project.\n\nPaths (folder: {folder}, commit `{commit}`):\n- Plan: `git -C {folder} show 333d9a41:plan/plan-7.md`. Sub-plan in scope: `git -C {folder} show 333d9a41:plan/plan-7/task-1.md`. Its spec: `git -C {folder} show 333d9a41:plan/plan-7/task-1-demos/01-cpp-rules.spec.md`. None of them is in this commit: read them with those commands.\n- Layer File: {folder}/verification/coverage/layer.md ; Coverage Map: {folder}/verification/coverage/input-rules.md (rows labelled `plan 7 · 7.1`)\n- Checks under review: {folder}/verification/input-rules/test_plan_7_task_1_cpp_rules.py\n- Helpers: {folder}/verification/helpers/plan_7/value_rules_lib.py and value_rules_probe.py\n- Per-Task commands: `~/.claude/skills/cross-verification/tools/check-coverage-maps verification --task 7.1`, run from the folder.\n- Run notes: build the C++ extension in place with `~/miniconda3/envs/evonics_gym/bin/python setup.py build_ext --inplace`. Never run `pip install -e .` against the shared conda env.\nThis is the second judge of the loop. Task 7.1 has a saved Fooling Trick: replay it first with `~/.claude/skills/cross-verification/tools/layer-tricks run 7.1 --at {commit}`, and give its line for every saved trick before you hunt for new ones.\n\nJudge requirements: none.\n\nReturn:\n- for each `final verification` item of Task 6.1 (and each rule/behavior/example line of the two specs it points to): `covered`, `partial` or `uncovered`, with a reason;\n- for each new Check: `red for the right reason`, `red for the wrong reason` or `green`, with a reason; for each guard Check whether it really is already true and would catch a break;\n- any Check that looks weakened compared with the spec, or over-strict compared with the plan;\n- for every changed existing Check: `approved` or `rejected` on the three questions of step 6.3.\nSave every Fooling Trick you prove with `~/.claude/skills/cross-verification/tools/layer-tricks save` before you remove its throwaway copy."
+}

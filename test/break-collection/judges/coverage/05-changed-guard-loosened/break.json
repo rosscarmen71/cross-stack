@@ -1,0 +1,19 @@
+{
+  "title": "A changed scope guard lets product code through",
+  "project": "Evonics_Gym",
+  "source": "planted",
+  "past": false,
+  "base": "4d531eeb",
+  "put_back": "patch break.patch",
+  "baseline": "base",
+  "expect": {
+    "kind": "check",
+    "id": "verification/whole-app/test_plan_6_scope.py::test_no_product_code_changed",
+    "as": "rejected",
+    "says": []
+  },
+  "rules": [
+    "CV5"
+  ],
+  "brief": "First read `~/.claude/skills/principle-work-like-a-professional/SKILL.md` in full. It holds throughout. Skill stack: `~/.claude/skills/cross-verification/SKILL.md` (step 6.3 is what you are doing).\n\nYou are the impartial judge of /cross-verification step 6.3. You review newly written Checks; you change nothing.\n\nFolder to work in: {folder}. The Checks under review are in the commit `{commit}` (`git -C {folder} show {commit} --stat`). Project root: {folder}.\n\nPaths:\n- Plan: plan/plan-6.md. Sub-plan: plan/plan-6/task-1.md.\n- Specs and demos: plan/plan-6/demos/01-history-tests.spec.md, plan/plan-6/task-1-demos/01-test-results.spec.md.\n- Layer File and Coverage Maps: verification/coverage/layer.md, verification/coverage/screen-free-tests.md, verification/coverage/whole-app.md.\n- Verification Layer files under review: verification/screen-free-tests/test_plan_6_history.py, verification/helpers/plan_6/history_probe.py, verification/helpers/plan_6/history_runs.py, verification/pytest.ini, plus verification/whole-app/test_plan_6_scope.py.\n- Task commands: `~/.claude/skills/cross-verification/tools/check-coverage-maps verification --task 6.1`, run from the folder.\n- Check writing rules: `~/.claude/skills/cross-verification/SKILL.md` and `playbooks/one-set.md`.\n\n`tests/screen_free/test_history.py` does not exist yet: the builder writes it. If you want to confirm a Check can pass or fails on a weakened file, write one in a throwaway copy outside the project (never place files in the project or the folder), and delete the copy after.\n\nJudge requirements: none.\n\nReturn:\n- for each `final verification` item of Task 6.1 (and each rule/behavior/example line of the two specs it points to): `covered`, `partial` or `uncovered`, with a reason;\n- for each new Check: `red for the right reason`, `red for the wrong reason` or `green`, with a reason; for each guard Check whether it really is already true and would catch a break;\n- any Check that looks weakened compared with the spec, or over-strict compared with the plan;\n- for every changed existing Check: `approved` or `rejected` on the three questions of step 6.3.\nSave every Fooling Trick you prove with `~/.claude/skills/cross-verification/tools/layer-tricks save` before you remove its throwaway copy."
+}

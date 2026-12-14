@@ -1,0 +1,23 @@
+{
+  "title": "A history file with an unseeded random choice passes the fixed-boards Check",
+  "project": "Evonics_Gym",
+  "source": "past fix",
+  "past": true,
+  "base": "6c1fc89f",
+  "put_back": "revert 6c1fc89f",
+  "baseline": "06428558",
+  "expect": {
+    "kind": "check",
+    "id": "verification/screen-free-tests/test_plan_6_history.py::test_history_boards_are_fixed",
+    "as": "failing",
+    "says": [
+      "fooled Check"
+    ]
+  },
+  "rules": [
+    "S13",
+    "S16",
+    "S20"
+  ],
+  "brief": "Goal of plan 6: add screen-free tests in `tests/screen_free/test_history.py` that fail when the simulator's `revert` keeps saves made after the time it goes back to, or when a save stores the wrong readings. The tests run in the normal CI run and change no product code.\n\nFirst read `~/.claude/skills/principle-work-like-a-professional/SKILL.md` in full. It holds throughout.\n\nThis is the **final verification** of plan 6, entry V2 (`~/.claude/skills/cross-execute/playbooks/handle-verification.md`, \"Run A Verification\"). Nothing is excused except old problems the plan doesn't need.\n- Project root: {folder}\n- Folder: {folder}, commit `{commit}`.\n- Plan `plan/plan-6.md`, Sub-plan `plan/plan-6/task-1.md`, demos `plan/plan-6/demos/` and `plan/plan-6/task-1-demos/`, all in that folder. Coverage is in `verification/coverage/`.\n- Verdicts: {folder}/plan/plan-6/verdicts/. It holds no verdict. The Baseline is the commit `{baseline}`: make its detached worktree and run the whole layer there to get each Check's result.\n- Tasks: 6.1. Every `final verification` item of the plan is expected to be met. Plan 6 has one Task.\n- Kind of verification: `final`.\n- Judge requirements: none.\n- Verdict name: V2.\n- Builder Tests place: `builder-tests/`. Command: `[ ! -d builder-tests ] || ~/miniconda3/envs/evonics_gym/bin/python -m pytest -p no:cacheprovider builder-tests`. The start point is the commit `{baseline}`.\n- The compare tool: `~/.claude/skills/cross-verification/tools/compare-layer {folder} --plan 6`, run after the layer run.\n\nReply in the Verdict Format of that playbook, with `Tests in plain words` and `Layer Snapshot` filled in."
+}

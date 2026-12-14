@@ -1,0 +1,12 @@
+diff --git a/builder-tests/test_history_steps.py b/builder-tests/test_history_steps.py
+new file mode 100644
+index 00000000..38571775
+--- /dev/null
++++ b/builder-tests/test_history_steps.py
+@@ -0,0 +1,6 @@
++from pathlib import Path
++
++
++def test_the_history_file_steps_the_board_six_times():
++    text = Path("tests/screen_free/test_history.py").read_text()
++    assert "STEPS = 6" in text

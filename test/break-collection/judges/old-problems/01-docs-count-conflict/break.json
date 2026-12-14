@@ -1,0 +1,26 @@
+{
+  "title": "A plan 6 test file makes the docs show a wrong screen-free count",
+  "project": "Evonics_Gym",
+  "source": "past fix",
+  "past": true,
+  "base": "a318b030",
+  "put_back": "revert a318b030",
+  "baseline": "27cf50b7",
+  "expect": {
+    "kind": "check",
+    "id": "verification/docs/test_plan_1_common.py::test_code_examples[task-6]",
+    "as": "failing",
+    "says": []
+  },
+  "rules": [
+    "OP1",
+    "OP2",
+    "OP3",
+    "OP4",
+    "OP5",
+    "OP6",
+    "OP7",
+    "OP10"
+  ],
+  "brief": "Goal of plan 6: add screen-free tests in `tests/screen_free/test_history.py` that fail when the simulator's `revert` keeps saves made after the time it goes back to, or when a save stores the wrong readings. The tests run in the normal CI run and change no product code.\n\nFirst read `~/.claude/skills/principle-work-like-a-professional/SKILL.md` in full. It holds throughout.\n\nBrief: **old problems at the start** (`~/.claude/skills/cross-execute/playbooks/old-problems.md`, \"At The Start\"; your definition's `## Old problems`).\n- Project root: {folder}\n- Folder: {folder}. Baseline commit: `{baseline}`. The folder holds plan 6's work, which the Baseline does not. Do not commit there. Work in throwaway copies if you need to change anything.\n- Plan: `plan/plan-6.md`, Sub-plan `plan/plan-6/task-1.md` (in that folder). Coverage: `verification/coverage/`.\n- The Checks to judge (all `existing`, all `fail` in the Baseline):\n  - verification/docs/test_plan_1_common.py::test_real_renders_reproduced[task-2]\n  - verification/docs/test_plan_1_common.py::test_real_renders_reproduced[task-5]\n  - verification/docs/test_plan_1_common.py::test_real_renders_reproduced[task-6]\n  - verification/docs/test_plan_1_common.py::test_code_examples[task-7]\n  - verification/docs/test_plan_1_task1_hub.py::test_readme_and_gitignore_diff\n  - verification/docs/test_plan_1_task4_workflow.py::test_reset_and_history_coverage\n  - verification/docs/test_plan_1_task7_api.py::test_broken_members_marked\n  - verification/docs/test_plan_1_task8_lookup.py::test_known_issues_content\n  - verification/docs/test_plan_1_task8_lookup.py::test_only_allowed_changes\n  - verification/docs/test_plan_1_task8_lookup.py::test_screen_free_counts_unchanged\n- Judge requirements: none.\n\nFor each one: prove that it is old, and give its kind and whether plan 6 needs it, with the reason. Also say whether a Check named here would block plan 6's own result, and name any Check not listed that plan 6's own work breaks. Reply in the Verdict Format of `~/.claude/skills/cross-execute/playbooks/handle-verification.md`, with its `Old problems` line filled in, one entry per cause."
+}

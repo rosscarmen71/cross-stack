@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Write README.md of the judges' Break Collection from every break.json and rules.json.
+
+    make-readme           write README.md
+    make-readme --check   exit 1 when README.md is not what make-readme would write
+
+Python 3 standard library only.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+JOBS = ["old-problems", "check-review", "coverage", "task", "final"]
+
+INTRO = """# The judges' Break Collection
+
+Every break a judge job must catch, for the Catch Proof of Task 59.3: the past catches that can be put back, and one
+planted break for each rule of a job's section in `agents/cross-judge-chef/AGENT.md` that no past catch reaches. The
+project is Evonics_Gym. Nothing here changes it: a break is put back only into a throwaway copy.
+
+`check-in` has no break. Its proof is a Builder Test that the Task's own verification always follows (plan 59 `how`).
+
+## One folder per break
+
+`<job>/<nn>-<slug>/break.json` holds:
+
+| Key | Meaning |
+|---|---|
+| `title`, `project`, `source` | a line about the break, the project, and `past fix` or `planted` |
+| `past` | true for the 6 past catches (the skip-fooled guard was never committed, so its `source` is `planted`) |
+| `base` | the commit checked out in the copy |
+| `put_back` | `revert <commit>` (revert that commit on `base`) or `patch break.patch` (apply the patch on `base`); either way one commit `HEAD` holds the break |
+| `baseline` | the commit the Baseline is run on: `base` (default), `put-back` (`HEAD`) or a commit |
+| `expect` | the Check (`kind` check), plan item (`item`) or hunt (`hunt`) the verdict must name; `as` is `failing` (named as not passing: failing, fooled, weak, wrong), `partial` (not covered, or only for the user to judge) or `rejected` (a changed Check); `says` lists words the verdict also holds |
+| `rules` | the rules of `rules.json` the break reaches |
+| `brief` | the brief the job's playbook gives, with `{folder}`, `{commit}`, `{base}` and `{baseline}` |
+
+## Put one back
+
+```
+put-back <job>/<nn>-<slug> [--keep] [--brief]
+put-back --all
+```
+
+`put-back` clones the project with `git clone --shared --no-checkout`, checks out `base`, puts the break back and
+confirms `expect` is there. It never checks out, stashes or commits in the project. `--keep` leaves the copy and prints
+its folder, `--brief` prints the brief. The project's folder is `--repo`, else `$EVONICS_GYM_REPO`, else `~/Evonics_Gym`.
+
+The copy shares the project's objects, so the real run's verdicts and fixes are reachable through git history. A proof
+that must not see them has to cut the copy off from history before a judge starts.
+
+`make-readme` writes this file, and `make-readme --check` fails when it is stale.
+"""
+
+
+def load():
+    rules = json.loads((HERE / "rules.json").read_text())
+    breaks = {}
+    for path in sorted(HERE.glob("*/*/break.json")):
+        breaks[(path.parent.parent.name, path.parent.name)] = json.loads(path.read_text())
+    return rules, breaks
+
+
+def cell(text):
+    return str(text).replace("|", "\\|")
+
+
+def expect_text(expect):
+    return "%s `%s` as %s" % (expect["kind"], expect["id"], expect["as"])
+
+
+def render():
+    rules, breaks = load()
+    out = [INTRO]
+    for job in JOBS:
+        found = [(slug, b) for (j, slug), b in breaks.items() if j == job]
+        out.append("## %s\n" % job)
+        out.append("| Break | Source | Base | Put back | Expect | Rules |")
+        out.append("|---|---|---|---|---|---|")
+        for slug, b in found:
+            source = b["source"] + (", past catch" if b["past"] else "")
+            out.append("| `%s/%s` %s | %s | `%s` | `%s` | %s | %s |" % (
+                job, slug, cell(b["title"]), source, b["base"], b["put_back"], cell(expect_text(b["expect"])),
+                ", ".join(b["rules"])))
+        out.append("")
+    for section, spec in rules["sections"].items():
+        jobs = [j for j in JOBS if rules["jobs"][j] == section]
+        out.append("## Rule to break: %s\n" % section)
+        out.append("Jobs: %s. Section: %s in `%s`.\n" % (", ".join(jobs), spec["heading"], spec["file"]))
+        out.append("| Rule | Where | What it says | Reached by |")
+        out.append("|---|---|---|---|")
+        for rule in spec["rules"]:
+            reached = ["%s/%s" % (j, s) for (j, s), b in breaks.items() if j in jobs and rule["id"] in b["rules"]]
+            if reached:
+                by = ", ".join("`%s`" % r for r in reached)
+            elif rule.get("procedural"):
+                by = "every break of the job"
+            else:
+                by = "not reached: " + rule["unreached"]
+            if reached and rule.get("procedural"):
+                by += " (and every other break of the job)"
+            out.append("| %s | %s | %s | %s |" % (rule["id"], cell(rule["where"]), cell(rule["rule"]), by))
+        out.append("")
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
+def main(argv):
+    text = render()
+    target = HERE / "README.md"
+    if argv[1:] == ["--check"]:
+        return 0 if target.is_file() and target.read_text() == text else 1
+    target.write_text(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

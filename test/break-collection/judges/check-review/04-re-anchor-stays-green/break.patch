@@ -1,0 +1,13 @@
+diff --git a/verification/docs/test_plan_1_task8_lookup.py b/verification/docs/test_plan_1_task8_lookup.py
+index 1d7ef216..c4982f98 100644
+--- a/verification/docs/test_plan_1_task8_lookup.py
++++ b/verification/docs/test_plan_1_task8_lookup.py
+@@ -384,7 +384,7 @@ def test_screen_free_counts_unchanged():
+     want = d.PLAN3["screen_free_counts"]
+     ev.log(f"- now: {summary}")
+     ev.log(f"- end of plan 3: {want}")
+-    for k in ("passed", "failed", "xfailed", "errors"):
++    for k in ("failed", "errors"):
+         ev.check(got[k] == want[k], f"tests/screen_free {k}: {got[k]} now, {want[k]} at the end of plan 3")
+     ev.finish()
+ 

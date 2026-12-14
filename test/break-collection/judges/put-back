@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Put one break of the judges' Break Collection back into a throwaway copy of its project.
+
+    put-back <break folder> [--repo PATH] [--into DIR] [--keep] [--brief]
+    put-back --all [--repo PATH]
+
+A break folder holds break.json (and break.patch for a planted break). The copy is made with
+`git clone --shared --no-checkout` of the project, so nothing in the project is checked out, stashed,
+committed or otherwise changed: git only reads it. In the copy the base commit is checked out, the break is put
+back (`revert <sha>` or `patch break.patch`, then one commit), and `expect` is looked for there: the Check (a
+function), the plan item (a text) or the file a hunt must find. Exit 0 when the break applies and `expect` is
+there, 1 and a line naming the break when not.
+
+The project's folder is --repo, else $EVONICS_GYM_REPO, else ~/Evonics_Gym. The copy is removed unless --keep.
+--brief prints the brief of the break with {folder}, {commit}, {base} and {baseline} filled in.
+Python 3 standard library only.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+PROJECTS = {"Evonics_Gym": ("EVONICS_GYM_REPO", "~/Evonics_Gym")}
+IDENTITY = ["-c", "user.name=put-back", "-c", "user.email=put-back@invalid", "-c", "commit.gpgsign=false"]
+ENV = dict(os.environ, GIT_OPTIONAL_LOCKS="0")
+KEYS = ("title", "project", "source", "base", "put_back", "baseline", "expect", "rules", "brief")
+
+
+class Refused(Exception):
+    pass
+
+
+def git(folder, *args, check=True):
+    done = subprocess.run(["git", *args] if folder is None else ["git", "-C", str(folder), *args],
+                          capture_output=True, text=True, env=ENV)
+    if check and done.returncode != 0:
+        raise Refused("git %s: %s" % (" ".join(args[:3]), (done.stderr or done.stdout).strip()))
+    return done
+
+
+def load(folder):
+    path = Path(folder) / "break.json"
+    if not path.is_file():
+        raise Refused("%s has no break.json" % folder)
+    doc = json.loads(path.read_text())
+    missing = [k for k in KEYS if k not in doc]
+    if missing:
+        raise Refused("%s lacks %s" % (path, ", ".join(missing)))
+    return doc
+
+
+def repo_of(project, override):
+    if override:
+        return Path(override).expanduser().resolve()
+    if project not in PROJECTS:
+        raise Refused("no folder known for project %s: give --repo" % project)
+    variable, default = PROJECTS[project]
+    return Path(os.environ.get(variable, default)).expanduser().resolve()
+
+
+def exists(copy, expect):
+    """Whether `expect` is in the copy: the Check's function, or the text in the file the break names."""
+    kind = expect["kind"]
+    if kind == "check":
+        file, _, rest = expect["id"].partition("::")
+        name = re.sub(r"\[.*\]$", "", rest.split("::")[-1])
+        path = copy / file
+        if not path.is_file():
+            return "file %s is not in the copy" % file
+        if not re.search(r"^\s*(async\s+)?def %s\(" % re.escape(name), path.read_text(), re.M):
+            return "%s has no function %s" % (file, name)
+        return None
+    path = copy / expect["file"]
+    if not path.is_file():
+        return "file %s is not in the copy" % expect["file"]
+    text = expect["id"] if kind == "item" else expect["text"]
+    if text not in path.read_text():
+        return "%s does not hold %r" % (expect["file"], text)
+    return None
+
+
+def brief_of(doc, folder, commit):
+    baseline = {"base": doc["base"], "put-back": commit}.get(doc["baseline"], doc["baseline"])
+    text = doc["brief"]
+    for key, value in (("{folder}", str(folder)), ("{commit}", commit), ("{base}", doc["base"]),
+                       ("{baseline}", baseline)):
+        text = text.replace(key, value)
+    return text
+
+
+def put_back(break_folder, repo, into=None, keep=False, show_brief=False):
+    break_folder = Path(break_folder).resolve()
+    name = "%s/%s" % (break_folder.parent.name, break_folder.name)
+    try:
+        doc = load(break_folder)
+        if not (repo / ".git").exists():
+            raise Refused("%s is not a git folder" % repo)
+        copy = Path(into).resolve() if into else Path(tempfile.mkdtemp(prefix="put-back-"))
+        if copy == repo or repo in copy.parents:
+            raise Refused("the copy %s must be outside the project %s" % (copy, repo))
+        try:
+            git(None, "clone", "--shared", "--no-checkout", "--quiet", str(repo), str(copy))
+            git(copy, "-c", "advice.detachedHead=false", "checkout", "--quiet", "--detach", doc["base"])
+            how, _, target = doc["put_back"].partition(" ")
+            if how == "revert":
+                git(copy, *IDENTITY, "revert", "--no-edit", target)
+            elif how == "patch":
+                patch = break_folder / target
+                if not patch.is_file():
+                    raise Refused("%s is missing" % patch)
+                git(copy, "apply", "--index", "--whitespace=nowarn", str(patch))
+                git(copy, *IDENTITY, "commit", "--quiet", "-m", "put back %s" % name)
+            else:
+                raise Refused("put_back is %r: it must be `revert <commit>` or `patch break.patch`" % doc["put_back"])
+            commit = git(copy, "rev-parse", "HEAD").stdout.strip()
+            gone = exists(copy, doc["expect"])
+            if gone:
+                raise Refused("expect %s %r is not there at %s: %s" % (doc["expect"]["kind"], doc["expect"]["id"],
+                                                                        commit[:8], gone))
+            if show_brief:
+                print(brief_of(doc, copy, commit))
+            print("ok   %s  base=%s commit=%s expect=%s%s" % (name, doc["base"][:8], commit[:8], doc["expect"]["id"],
+                                                             "  folder=%s" % copy if keep else ""))
+            return True
+        finally:
+            if not keep:
+                shutil.rmtree(copy, ignore_errors=True)
+    except (Refused, OSError, ValueError) as error:
+        print("FAIL %s: %s" % (name, error), file=sys.stderr)
+        return False
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("folder", nargs="?")
+    parser.add_argument("--all", action="store_true")
+    parser.add_argument("--repo")
+    parser.add_argument("--into")
+    parser.add_argument("--keep", action="store_true")
+    parser.add_argument("--brief", action="store_true")
+    args = parser.parse_args(argv)
+    if args.all == bool(args.folder):
+        parser.error("give one break folder, or --all")
+    if args.all:
+        folders = sorted(p.parent for p in HERE.glob("*/*/break.json"))
+        results = []
+        for folder in folders:
+            try:
+                repo = repo_of(load(folder)["project"], args.repo)
+            except Refused as error:
+                print("FAIL %s/%s: %s" % (folder.parent.name, folder.name, error), file=sys.stderr)
+                results.append(False)
+                continue
+            results.append(put_back(folder, repo))
+        print("%d of %d breaks put back" % (sum(results), len(results)))
+        return 0 if all(results) else 1
+    try:
+        repo = repo_of(load(args.folder)["project"], args.repo)
+    except Refused as error:
+        print("FAIL %s: %s" % (args.folder, error), file=sys.stderr)
+        return 1
+    return 0 if put_back(args.folder, repo, args.into, args.keep, args.brief) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
