@@ -1,6 +1,6 @@
 # Old Problem Ticket
 
-The ticket the Execution Agent makes for an old problem the plan doesn't need and can't fix (`../playbooks/old-problems.md`, "Tickets"). It is a GitHub issue in the project's repo, labelled `old problem`. Without a remote, or without `gh`, it is the file `plan/plan-<id>/tickets/O<n>.md`, with the same title and body. Write it in plain words, for someone who has never read the code.
+The ticket the Execution Agent makes for an old problem the plan doesn't need and can't fix (`../playbooks/old-problems.md`, "Tickets"). It is a GitHub issue in the project's repo, labelled `old problem`. Without a remote, or without `gh`, it is the file `plan/plan-<id>/tickets/O<n>.md`, with the same title and body. Write it in plain words, for someone who has never read the code. An overtaken Check gets no ticket: it has its own question (`../SKILL.md`, "Overtaken Checks").
 
 ## Label
 

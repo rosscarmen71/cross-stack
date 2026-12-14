@@ -1,7 +1,7 @@
 
 # Plan: Tidying, shared work and stale Checks
 
-**id:** 58  ·  **Date:** 2026-12-13  ·  **Status:** approved
+**id:** 58  ·  **Date:** 2026-12-13  ·  **Status:** in progress
 
 >Note: all plans within a project must have a unique numeric `id`.
 

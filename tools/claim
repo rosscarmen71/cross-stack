@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Let one run on this computer own a Shared Job while the others wait.
+
+    claim take <job> --plan 58           win the Claim, or report who owns it
+    claim renew <job> --plan 58          write `last written` again (the owner does this at each finished Queue Entry and wake-up)
+    claim release <job> --plan 58        give the Claim up: the job may be taken again
+    claim release <job> --plan 58 --proven [--result TEXT]
+                                         keep the Claim and mark the job proven, so waiting runs build on it
+    claim show <job>                     print the Claim's owner.md
+
+A Claim is the folder `<git common dir>/cross/claims/<job>/`, made by one atomic `mkdir`, holding `owner.md`
+with the plan id, the run start, the job, a `last written` time and whether the job is proven. Git never
+sees it. `--plan` may be left out when CROSS_PLAN is set. CLAIM_NOW (for example 2026-12-13T12:00:00Z) sets
+the clock, for tests.
+
+A Claim whose `last written` is over 2 hours old and whose job is not proven may be taken over by `take`.
+The takeover is guarded by a second `mkdir`, so two waiting runs never both take over.
+
+Exit codes of `take`: 0 you own it (a takeover prints one line first), 1 another run owns it, 3 the job is
+proven (build on its result), 2 could not be read. `renew` and `release` exit 1 when the Claim is not yours.
+`show` exits 1 when there is no Claim.
+
+Python 3 standard library only.
+"""
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta, timezone
+from typing import Optional
+
+STALE_AFTER = timedelta(hours=2)
+LOCK_ABANDONED_AFTER = 300
+TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+JOB = re.compile(r"[a-z0-9][a-z0-9-]*")
+OWNER_FILE = "owner.md"
+WON, OWNED, PROVEN, TOOK_OVER = "won", "owned", "proven", "took-over"
+
+
+@dataclass(frozen=True)
+class Owner:
+    plan: str
+    job: str
+    started: str
+    last_written: str
+    proven: bool = False
+    result: str = ""
+
+    def render(self) -> str:
+        return (
+            "# Claim: %s\n\n- plan: %s\n- job: %s\n- run started: %s\n- last written: %s\n- proven: %s\n- result: %s\n"
+            % (self.job, self.plan, self.job, self.started, self.last_written, "yes" if self.proven else "no", self.result)
+        )
+
+
+def stamp(moment: datetime) -> str:
+    return moment.strftime(TIME_FORMAT)
+
+
+def parse_time(text: str) -> datetime:
+    return datetime.strptime(text, TIME_FORMAT).replace(tzinfo=timezone.utc)
+
+
+def clock() -> datetime:
+    fixed = os.environ.get("CLAIM_NOW")
+    return parse_time(fixed) if fixed else datetime.now(timezone.utc).replace(microsecond=0)
+
+
+def claims_dir(cwd: Optional[str] = None) -> str:
+    done = subprocess.run(
+        ["git", "rev-parse", "--git-common-dir"], capture_output=True, text=True, cwd=cwd, timeout=20
+    )
+    if done.returncode != 0:
+        raise SystemExit("claim: not inside a git project")
+    return os.path.join(os.path.abspath(os.path.join(cwd or os.getcwd(), done.stdout.strip())), "cross", "claims")
+
+
+def job_dir(root: str, job: str) -> str:
+    if not JOB.fullmatch(job):
+        raise SystemExit("claim: a job is lower-case words joined by `-`, not %r" % job)
+    return os.path.join(root, job)
+
+
+def write_owner(folder: str, owner: Owner) -> None:
+    temp = os.path.join(folder, "%s.%d.tmp" % (OWNER_FILE, os.getpid()))
+    with open(temp, "w", encoding="utf-8") as handle:
+        handle.write(owner.render())
+    os.replace(temp, os.path.join(folder, OWNER_FILE))
+
+
+def read_owner(folder: str, job: str) -> Optional[Owner]:
+    """The Claim's owner, None when the folder is gone. A folder whose owner.md is not there yet is being
+    made by the winner of the `mkdir`, so wait for it briefly, then read the folder's own time."""
+    path = os.path.join(folder, OWNER_FILE)
+    for _ in range(40):
+        try:
+            with open(path, encoding="utf-8") as handle:
+                return parse_owner(handle.read(), job)
+        except FileNotFoundError:
+            if not os.path.isdir(folder):
+                return None
+            time.sleep(0.025)
+    try:
+        written = stamp(datetime.fromtimestamp(os.stat(folder).st_mtime, timezone.utc))
+    except FileNotFoundError:
+        return None
+    return Owner("?", job, written, written)
+
+
+def parse_owner(text: str, job: str) -> Owner:
+    fields = dict(re.findall(r"^- ([a-z ]+): ?(.*)$", text, re.M))
+    written = fields.get("last written", "")
+    return Owner(
+        plan=fields.get("plan", "?"),
+        job=fields.get("job", job),
+        started=fields.get("run started", written),
+        last_written=written,
+        proven=fields.get("proven", "no") == "yes",
+        result=fields.get("result", ""),
+    )
+
+
+def is_stale(owner: Owner, now: datetime) -> bool:
+    return not owner.proven and now - parse_time(owner.last_written) > STALE_AFTER
+
+
+def take_over(folder: str, job: str, plan: str, seen: Owner, now: datetime) -> bool:
+    """Rewrite a stale Claim for `plan`. Only the run that makes the lock folder gets to look again and
+    rewrite it, so of two waiting runs one takes over and the other finds a fresh Claim."""
+    lock = folder + ".takeover"
+    try:
+        os.mkdir(lock)
+    except FileExistsError:
+        try:
+            if time.time() - os.stat(lock).st_mtime > LOCK_ABANDONED_AFTER:
+                os.rmdir(lock)
+        except OSError:
+            pass
+        return False
+    try:
+        current = read_owner(folder, job)
+        if current != seen or not is_stale(current, now):
+            return False
+        write_owner(folder, Owner(plan, job, stamp(now), stamp(now)))
+        return True
+    finally:
+        os.rmdir(lock)
+
+
+def take(root: str, job: str, plan: str, now: datetime):
+    """(outcome, owner). WON: yours now. TOOK_OVER: yours now, and `owner` is the stale one you replaced.
+    OWNED: another run holds it. PROVEN: its job is proven, so build on its result."""
+    folder = job_dir(root, job)
+    os.makedirs(root, exist_ok=True)
+    owner = None
+    for _ in range(5):
+        try:
+            os.mkdir(folder)
+        except FileExistsError:
+            pass
+        else:
+            write_owner(folder, Owner(plan, job, stamp(now), stamp(now)))
+            return WON, None
+        owner = read_owner(folder, job)
+        if owner is None:
+            continue
+        if owner.plan == plan:
+            write_owner(folder, replace(owner, last_written=stamp(now)))
+            return WON, None
+        if owner.proven:
+            return PROVEN, owner
+        if not is_stale(owner, now):
+            return OWNED, owner
+        if take_over(folder, job, plan, owner, now):
+            return TOOK_OVER, owner
+    return OWNED, owner
+
+
+def renew(root: str, job: str, plan: str, now: datetime):
+    folder = job_dir(root, job)
+    owner = read_owner(folder, job)
+    if owner is None or owner.plan != plan:
+        return False, owner
+    write_owner(folder, replace(owner, last_written=stamp(now)))
+    return True, owner
+
+
+def release(root: str, job: str, plan: str, now: datetime, proven: bool, result: str):
+    folder = job_dir(root, job)
+    owner = read_owner(folder, job)
+    if owner is None:
+        return True, None
+    if proven:
+        if owner.plan != plan:
+            return False, owner
+        write_owner(folder, replace(owner, proven=True, last_written=stamp(now), result=result))
+        return True, owner
+    if owner.plan != plan and not owner.proven:
+        return False, owner
+    try:
+        os.remove(os.path.join(folder, OWNER_FILE))
+        os.rmdir(folder)
+    except FileNotFoundError:
+        pass
+    return True, owner
+
+
+def wait_line(owner: Owner) -> str:
+    return "%s owned by plan %s (since %s), waiting for it to be proven" % (owner.job, owner.plan, owner.started)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="claim", description="Own a Shared Job while other runs wait.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("take", "renew", "release", "show"):
+        one = sub.add_parser(name)
+        one.add_argument("job")
+        if name != "show":
+            one.add_argument("--plan", default=os.environ.get("CROSS_PLAN"), help="your plan id")
+        if name == "release":
+            one.add_argument("--proven", action="store_true", help="keep the Claim and mark the job proven")
+            one.add_argument("--result", default="", help="one line the waiting runs read, with --proven")
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    root = claims_dir()
+    now = clock()
+    if args.command == "show":
+        owner = read_owner(job_dir(root, args.job), args.job)
+        if owner is None:
+            print("no claim on %s" % args.job)
+            return 1
+        sys.stdout.write(owner.render())
+        return 0
+    if not args.plan:
+        print("claim: say which plan you are with --plan <id>", file=sys.stderr)
+        return 2
+    plan = str(args.plan)
+    if args.command == "take":
+        outcome, owner = take(root, args.job, plan, now)
+        if outcome == TOOK_OVER:
+            print("plan %s's %s claim was stale; plan %s took it over" % (owner.plan, args.job, plan))
+        if outcome in (WON, TOOK_OVER):
+            print("took %s" % args.job)
+            return 0
+        if outcome == PROVEN:
+            print("%s proven by plan %s" % (args.job, owner.plan))
+            if owner.result:
+                print("result: %s" % owner.result)
+            return 3
+        print(wait_line(owner))
+        return 1
+    if args.command == "renew":
+        done, owner = renew(root, args.job, plan, now)
+    else:
+        done, owner = release(root, args.job, plan, now, args.proven, args.result)
+    if not done:
+        print("%s is not yours: %s" % (args.job, wait_line(owner)) if owner else "no claim on %s" % args.job)
+        return 1
+    print("%s %s" % ("renewed" if args.command == "renew" else "released", args.job))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

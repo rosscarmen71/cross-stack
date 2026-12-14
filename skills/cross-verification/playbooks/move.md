@@ -126,7 +126,7 @@ STEPS:
 
 ### Started by a build
 
-`/cross-execute` starts a move when a plan is built or continued in a project whose Checks are filed by plan (`../../cross-execute/SKILL.md`, step 2, "Move old Checks first"). `/cross-verification` used on its own never starts one.
+`/cross-execute` starts a move when a plan is built or continued in a project whose Checks are filed by plan (`../../cross-execute/SKILL.md`, step 2, "Move old Checks first"). `/cross-verification` used on its own never starts one. Only the run that holds the `move-checks` Claim starts it; a run that lost the Claim waits and builds on the winner's Move PR. A run that took over a stale Claim first deletes the stopped run's unproven `cross/move-checks` branch and worktree.
 
 GOALS:
 * The move is done by a fresh Verification Handler, proven, and handed back as a branch and PR text, before the plan's first Task.
@@ -142,7 +142,7 @@ GOALS:
 * Nothing is lost between the moment the move's PR opens and the moment it is merged, and the plan that is built meanwhile builds on top of it.
 
 STEPS:
-1. Plans built meanwhile are built on top of the move, in the one set, and their PRs start with `Merge the move first: #<n>` (`../../cross-execute/playbooks/pr-events.md`, "The Move PR", says what the build does for each event).
+1. Plans built meanwhile, including the plans that waited for the Claim, are built on top of the move, in the one set, and their PRs start with `Merge the move first: #<n>` (`../../cross-execute/playbooks/pr-events.md`, "The Move PR", says what the build does for each event).
 2. Before the merge, the move catches up with main: merge main into the move's branch, move any new `<verification home>/plan_<n>/` the same way, count again, and run `check-move` against the new base, with the merge base as `--before`.
 3. Update the PR's numbers and lists from the new count.
 4. A comment that asks for a change (a removed Check back, another Area) is made on `cross/move-checks` with this playbook, `check-move` and the fresh agent run again.

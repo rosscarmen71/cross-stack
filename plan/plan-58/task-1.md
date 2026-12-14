@@ -1,6 +1,6 @@
 # Sub-plan: The final check is marked
 
-**plan-id:** 58  ·  **task-id:** 58.1  ·  **Date:** 2026-12-13  ·  **Status:** approved
+**plan-id:** 58  ·  **task-id:** 58.1  ·  **Date:** 2026-12-13  ·  **Status:** in progress
 
 **depends-on:** none
 
