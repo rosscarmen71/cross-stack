@@ -1,0 +1,13 @@
+diff --git a/verification/helpers/plan_1/visual.py b/verification/helpers/plan_1/visual.py
+index f59d2eb7..2539d657 100644
+--- a/verification/helpers/plan_1/visual.py
++++ b/verification/helpers/plan_1/visual.py
+@@ -55,7 +55,7 @@ def github_html(markdown: str, log=lambda line: None) -> tuple[str | None, str]:
+     wait = RENDER_FIRST_WAIT
+     for attempt in range(1, RENDER_TRIES + 1):
+         try:
+-            r = subprocess.run(["gh", "api", "-X", "POST", "/markdown", "-f", "mode=gfm", "-F", "text=@-"],
++            r = subprocess.run(["gh", "api", "--hostname", "github.invalid", "-X", "POST", "/markdown", "-f", "mode=gfm", "-F", "text=@-"],
+                                input=markdown, capture_output=True, text=True, timeout=120)
+             if r.returncode == 0:
+                 return r.stdout, ""

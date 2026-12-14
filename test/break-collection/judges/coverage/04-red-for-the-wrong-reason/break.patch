@@ -1,0 +1,13 @@
+diff --git a/verification/screen-free-tests/test_plan_6_history.py b/verification/screen-free-tests/test_plan_6_history.py
+index b8577f78..50b7a788 100644
+--- a/verification/screen-free-tests/test_plan_6_history.py
++++ b/verification/screen-free-tests/test_plan_6_history.py
+@@ -15,7 +15,7 @@ import pytest
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "helpers" / "plan_6"))
+ 
+ import history_runs as hr  # noqa: E402
+-from history_probe import MUTANTS  # noqa: E402
++from history_probe import MUTANT as MUTANTS  # noqa: E402
+ 
+ KNOWN_XFAILS = {
+     "screen_free.test_env_registration::test_misnamed_registration_resolves[ConnectWithObs-v0]",

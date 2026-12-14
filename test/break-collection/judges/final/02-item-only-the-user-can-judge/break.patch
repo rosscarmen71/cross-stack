@@ -1,0 +1,13 @@
+diff --git a/plan/plan-6.md b/plan/plan-6.md
+index 0125bd56..8393aa9e 100644
+--- a/plan/plan-6.md
++++ b/plan/plan-6.md
+@@ -47,7 +47,7 @@ Add screen-free tests that fail when the simulator's history breaks: when `rever
+ - No product code changes. **Verify by:** `git diff --stat` against `main` lists only `tests/screen_free/test_history.py` (plus `plan/`).
+ - No existing test is changed, skipped or weakened. **Verify by:** the same `git diff --stat`.
+ - The new tests pass on the real build every time. **Verify by:** running `pytest tests/screen_free/test_history.py` 3 times with no failure. Fixed boards only, no unseeded randomness.
+-- The new file adds under 5 seconds to the screen-free run. **Verify by:** `pytest --durations=0 tests/screen_free/test_history.py`.
++- 🟡 The new file adds under 5 seconds to the screen-free run. **Verify by:** `pytest --durations=0 tests/screen_free/test_history.py`.
+ 
+ *Must not happen*
+ - A new test that passes on a broken build it was meant to catch.
