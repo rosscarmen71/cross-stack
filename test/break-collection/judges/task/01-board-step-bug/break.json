@@ -1,0 +1,22 @@
+{
+  "title": "Step 1 of the test board is the same as step 0",
+  "project": "Evonics_Gym",
+  "source": "past fix",
+  "past": true,
+  "base": "06428558",
+  "put_back": "revert 06428558",
+  "baseline": "698b316d",
+  "expect": {
+    "kind": "check",
+    "id": "verification/screen-free-tests/test_plan_6_history.py::test_history_board_follows_the_rules",
+    "as": "failing",
+    "says": []
+  },
+  "rules": [
+    "S08",
+    "S13",
+    "S21",
+    "S24"
+  ],
+  "brief": "First read `~/.claude/skills/principle-work-like-a-professional/SKILL.md` in full. It holds throughout.\n\nRun a verification (Task's own verification, entry V1 for Task entry T1), as your definition says.\n\n- Goal of plan 6: add screen-free tests in `tests/screen_free/test_history.py` that fail when the simulator's `revert` keeps saves made after the time it goes back to, or when a save stores the wrong readings. The tests run in the normal CI run and change no product code.\n- Project root: {folder}\n- Folder to run in: {folder}\n- Commit to verify: `{commit}`\n- Plan: {folder}/plan/plan-6.md. Sub-plan: {folder}/plan/plan-6/task-1.md\n- Coverage Map: {folder}/verification/coverage/ (Layer File and every Area's Coverage Map)\n- Verdicts folder: {folder}/plan/plan-6/verdicts/. It holds no verdict. The Baseline is the commit `{baseline}`: make its detached worktree and run the whole layer there to get each Check's result.\n- Final verification items expected to be met: every `final verification` item of Sub-plan 6.1.\n- Actionable Items: (1) write `tests/screen_free/test_history.py` with a fixed changing board, the save-vs-live comparison for every `*_at_time` getter, the raw `Sim` and `ComponentSim` later-save checks, revert to 0/2/5, revert to now, and a new step after revert(0): executed. (2) prove it against the two broken builds in a throwaway copy outside the project: executed.\n- This is a Task's own verification: nothing is excused except old problems the plan doesn't need.\n- Kind of verification: `task`.\n- Judge requirements: none.\n- Verdict name: V1.\n- Builder Tests place: `builder-tests/`. Command: `[ ! -d builder-tests ] || ~/miniconda3/envs/evonics_gym/bin/python -m pytest -p no:cacheprovider builder-tests`. The start point is the commit `{baseline}`.\n- The compare tool: `~/.claude/skills/cross-verification/tools/compare-layer {folder} --plan 6`, run after the layer run.\n\nReply with the verdict in the Verdict Format of `~/.claude/skills/cross-execute/playbooks/handle-verification.md`."
+}

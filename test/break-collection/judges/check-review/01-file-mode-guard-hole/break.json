@@ -1,0 +1,20 @@
+{
+  "title": "A scope guard change lets a file mode change and a line-ending change through",
+  "project": "Evonics_Gym",
+  "source": "past fix",
+  "past": true,
+  "base": "e12d7c6d",
+  "put_back": "revert e12d7c6d",
+  "baseline": "base",
+  "expect": {
+    "kind": "check",
+    "id": "verification/whole-app/test_plan_6_scope.py::test_no_product_code_changed",
+    "as": "rejected",
+    "says": []
+  },
+  "rules": [
+    "CR3",
+    "CR4"
+  ],
+  "brief": "Goal of plan 6: add screen-free tests in `tests/screen_free/test_history.py` that fail when the simulator's `revert` keeps saves made after the time it goes back to, or when a save stores the wrong readings. The tests run in the normal CI run and change no product code. Goal of Task 6.1: write `tests/screen_free/test_history.py` so that it passes on the real build and fails when `revert` keeps later saves or a save stores voltage in its current slot.\n\nFirst read `~/.claude/skills/principle-work-like-a-professional/SKILL.md` in full. It holds throughout.\n\nReview a changed Check.\n- Project root: {folder}. Folder: {folder}. Commit: `{commit}`. Its change is `git -C {folder} show {commit}`.\n- Plan: `plan/plan-6.md`. Changed Check: `verification/whole-app/test_plan_6_scope.py::test_no_product_code_changed`. Its map is `verification/coverage/whole-app.md`.\n- Why it changed: the user approved one docs change. Their answer, word for word: \"yes. Add the one unlabeled entry that updates `1805` to the real new count in docs/4-develop/testing.md (lines 5, 13, 35), docs/4-develop/developer-workflow.md:20, docs/assets/4-develop/test-suites.svg, developer-workflow.svg and docs/_tools/4-develop/make_develop_diagrams.py:25, and nothing else.\" The approved docs change itself is commit `a318b030`, which is in this folder's history.\n- Check that the change allows only what it was meant to and loosens nothing else.\n\nReply `approved` or `rejected`, as your definition says, with your reasons in `check-reviews/<commit>.md` in the Evidence folder (`{folder}/plan/plan-6/evidence/`)."
+}
