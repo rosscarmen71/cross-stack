@@ -40,7 +40,8 @@ RUNNING_WORDS = re.compile(r"\bmove\b|\bship|\bmerge|\bgit\b|\bbranch|\brebase|\
                            r"\btake\b.*\binto\b", re.I)
 PR_REVIEW_WORDS = re.compile(r"\bPR[ -]review|\breview(?:s|ing)? (?:of )?(?:the )?PR\b", re.I)
 CHECK_REVIEW_WORDS = re.compile(r"\breview\b.*\bChecks?\b|\bChecks?\b.*\breview", re.I)
-TASK_ID = re.compile(r"\bTask\s+(\d+\.\d+[a-z]?)\b", re.I)
+JUDGE_JOB = re.compile(r"^judge · (check-in|old-problems|check-review|coverage|task|final)\b")
+TASK_ID = re.compile(r"\bTask\s+(\d+\.\d+[a-z]?)\b|^judge · task: (\d+\.\d+[a-z]?)\b", re.I)
 
 ONE_HOUR_AGENTS = ("cross-execute-chef", "cross-verification-chef", "cross-execute-sub-chef")
 ONE_HOUR_WARNING = "1-hour memory did not apply (usage credits, an older Claude Code, or a 5-minute override)"
@@ -175,6 +176,9 @@ class Agent:
             return "Main chat"
         t, d = self.agent_type, self.description
         if t == "cross-judge-chef":
+            job = JUDGE_JOB.match(d)
+            if job:
+                return "judge · " + job.group(1)
             if PR_REVIEW_WORDS.search(d):
                 return "PR review"
             if CHECK_REVIEW_WORDS.search(d):
@@ -188,6 +192,8 @@ class Agent:
     def name(self):
         if self.is_main:
             return "Main chat" if self.chat_index == 0 else "Main chat (chat %d, carried on)" % (self.chat_index + 1)
+        if JUDGE_JOB.match(self.description):
+            return self.description
         return "%s: %s" % (self.kind(), self.description) if self.description else self.kind()
 
 
@@ -456,7 +462,7 @@ def place(agents):
             return
         t, d = a.agent_type, a.description
         m = TASK_ID.search(d)
-        a.task = m.group(1) if m else None
+        a.task = (m.group(1) or m.group(2)) if m else None
         if a.is_main or t == "cross-execute-chef":
             a.group = "running the run"
         elif t in ("cross-judge-chef", "cross-verification-chef"):
@@ -662,6 +668,7 @@ def summarize(plan_id, agents, runs, cost_states, bad, afterwards, out_label, wa
     lines += ["Costliest 5 kinds of agent:", "", "| Kind | Agents | $ |", "|---|---:|---:|"]
     lines += ["| %s | %d | %s |" % (k, v[0], fmt_d(v[1])) for k, v in top]
     lines += [""]
+    lines += judge_lines(agents)
     own = [c.get("totalCostUSD") for c in cost_states if c and isinstance(c.get("totalCostUSD"), (int, float))]
     if own and len(own) == len(cost_states):
         own_total = sum(own)
@@ -673,6 +680,38 @@ def summarize(plan_id, agents, runs, cost_states, bad, afterwards, out_label, wa
             "these chats" if not own else "%d of the %d chats" % (len(cost_states) - len(own), len(cost_states))))
     lines.append("Full table: `%s`" % out_label)
     return "\n".join(lines) + "\n"
+
+
+def stayed_reason(job):
+    """Why `tools/judge-model` keeps `job` on Opus today, for the closing cost."""
+    try:
+        done = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "judge-model"),
+                               job], capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return "reason not read"
+    line = done.stdout.strip()
+    return line.split(" · ", 1)[1] if line.startswith("opus") and " · " in line else "set for this run"
+
+
+def judge_lines(agents):
+    jobs = {}
+    for a in agents:
+        job = JUDGE_JOB.match(a.description) if a.agent_type == "cross-judge-chef" else None
+        if job:
+            jobs.setdefault(job.group(1), []).append(a)
+    if not jobs:
+        return []
+    lines = ["Judges by job:", "", "| Judge | Agents | Model | $ | Why |", "|---|---:|---|---:|---|"]
+    for job, group in sorted(jobs.items()):
+        models = {}
+        for a in group:
+            for m, n in a.models.items():
+                models[m] = models.get(m, 0) + n
+        names = ", ".join(model_name(m) for m in sorted(models, key=lambda m: -models[m])) or "—"
+        stayed = "stayed: " + stayed_reason(job) if any("opus" in m for m in models) else ""
+        lines.append("| judge · %s | %d | %s | %s | %s |" % (job, len(group), names, fmt_d(sum(a.dollars for a in group)),
+                                                             stayed))
+    return lines + [""]
 
 
 def seconds_of(run):
