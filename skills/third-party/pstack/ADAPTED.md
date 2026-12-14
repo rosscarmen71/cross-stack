@@ -12,7 +12,7 @@ Every skill and agent below that is not a principle also has one added line, und
 
 | Skill or agent | pstack path | Path here | Who starts it | Version | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `how` | `skills/how` | `skills/how` | the user or a step | 0.15.36 (`05b49176`) |  |
+| `how` | `skills/how` | `skills/how` | the user or a step | 0.15.36 (`05b49176`) | Reads a project's Understand-Anything graph first, when there is one, and passes what it names to its agents as leads. |
 | `why` | `skills/why` | `skills/why` | only the user | 0.15.36 (`05b49176`) |  |
 | `correct` | `skills/correct` | `skills/correct` | only the user | 0.15.36 (`05b49176`) | Makes one local commit for each mistake. Pushes nothing and opens no PR. |
 | `reflect` | `skills/reflect` | `skills/reflect` | only the user | 0.15.36 (`05b49176`) | Asks before adding to the project's GitHub issues. Edits a skill of this stack in place only after the user's yes and commits nothing. For a skill from elsewhere, shows the change and asks where to put it. Hands off to `skill-creator` where pstack used Cursor's `create-skill`. |
@@ -27,7 +27,7 @@ Every skill and agent below that is not a principle also has one added line, und
 | `figure-it-out` | `skills/figure-it-out` | `skills/figure-it-out` | the user or a step | 0.15.36 (`05b49176`) |  |
 | `show-me-your-work` | `skills/show-me-your-work` | `skills/show-me-your-work` | the user or a step | 0.15.36 (`05b49176`) | Reads only the current project's chats. |
 | `no-comments` | `skills/no-comments` | `skills/no-comments` | the user or a step | 0.15.36 (`05b49176`) |  |
-| `blast-radius` | `skills/blast-radius` | `skills/blast-radius` | the user or a step | 0.15.36 (`05b49176`) | Moved from `skills/third-party/pstack/blast-radius/`. Keeps its quick look at PRs and commits in place of `why`. |
+| `blast-radius` | `skills/blast-radius` | `skills/blast-radius` | the user or a step | 0.15.36 (`05b49176`) | Moved from `skills/third-party/pstack/blast-radius/`. Keeps its quick look at PRs and commits in place of `why`. Starts step 3 from a project's Understand-Anything graph, when there is one, as leads. |
 | `unslop` | `skills/unslop` | `skills/unslop` | any agent | 0.15.36 (`05b49176`) |  |
 | `technical-writing` | `skills/technical-writing` | `skills/technical-writing` | any agent | 0.15.36 (`05b49176`) |  |
 | `benchmark-checklist` | `skills/benchmark-checklist` | `skills/benchmark-checklist` | any agent | 0.15.36 (`05b49176`) |  |

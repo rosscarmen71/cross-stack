@@ -212,6 +212,15 @@ ln -sf "$PWD/rules/cross-doors.md" ~/.claude/rules/cross-doors.md
 
 A big cross skill, such as `/cross-plan` or `/cross-map`, opens only when you type it, name it in words, or say yes to Claude's offer, or as a step of another big skill you already opened. Claude offers one only when its one job clearly fits your request, in a single question that ends with "(yes/no)". For an everyday job it just does the job.
 
+**Understand-Anything (optional).** [Understand-Anything](https://github.com/Egonex-AI/Understand-Anything) (MIT) builds a graph of a project that `how`, `blast-radius`, `/cross-design` and `/cross-critique` read first when it exists. Install it as a Claude Code plugin by typing these in Claude Code:
+
+```
+/plugin marketplace add Egonex-AI/Understand-Anything
+/plugin install understand-anything
+```
+
+Then type `/understand` in a project to build its graph. It starts many agents, so the first run can cost a lot. The cross skills never build or refresh a graph themselves, and their agents ignore its auto-update messages; the `Understand-Anything` section of [`cross-doors.md`](rules/cross-doors.md) has the rules. Leave `--auto-update` off in a project where `/cross-execute` runs, so its many commits don't each ask for a graph update.
+
 **Testing skills.** A build tests a skill by running it in a test home of its own, which needs a login token.
 Run `claude setup-token` once, and export `CLAUDE_CODE_OAUTH_TOKEN` in the shell that starts a build.
 Without it, every Check that runs a skill fails and says so, and is never skipped.

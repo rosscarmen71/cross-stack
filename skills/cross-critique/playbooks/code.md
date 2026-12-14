@@ -27,7 +27,7 @@ A break that fits none of them goes under `Other`.
 
 ## Steps
 
-1. **Split the target into parts**, such as one folder, module or screen each, for the Coverage Grid.
+1. **Split the target into parts**, such as one folder, module or screen each, for the Coverage Grid. When the project has an Understand-Anything graph, use its layers to split it and what it says uses each part to aim **Knock-on damage**, as the `Understand-Anything` section of `cross-doors.md` says.
 2. **Decide which kinds apply** to each part. The first six apply everywhere. For the rest, write applies or skipped, with a one-line reason, such as "no shared state".
 3. **One round or a test team.** Name `principle-use-helpers-on-purpose` here and follow it. One round of `interrogate` covers the target when one attacker can hold all its parts and kinds in one go. When it can't, the target needs a test team (`swarm`), with each tester given its own parts and kinds. Ask first, as step 3 of `SKILL.md` says.
 4. **Attack with `interrogate`.** Run it from inside the copy, with the target as its scope, and each adversary in its own copy as step 2 of `SKILL.md` says. Every adversary gets all the parts and the kinds that apply, added to interrogate's own brief. The intent it attacks is what the target's own docs, names and README promise, so it asks the user nothing. Its "Dropped" findings are not thrown away: each one becomes a hunch. With a test team, run `swarm` from inside the copy the same way, each tester with its own slice of parts.
