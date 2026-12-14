@@ -1,7 +1,7 @@
 
 # Plan: Cheaper judges
 
-**id:** 59  ·  **Date:** 2026-12-13  ·  **Status:** in progress
+**id:** 59  ·  **Date:** 2026-12-13  ·  **Status:** done
 
 >Note: all plans within a project must have a unique numeric `id`.
 
