@@ -36,6 +36,3 @@ Once all functionality has been demonstrated, the user and we have utilized the 
     1) Ask the agent to "Reacall why you chose to do ____the_thing_done_in_the_updated_codebase_that_differs_from_final_product___. Report evidence of the resoning you found back to me. Then ask me if i want to update the final product definition for the next build sesion."
     2) If i say that I do want to update the final product definition, ask for it to be added to the "The Delta" of "prototype-product-delta.md" in the format "___name_of_updated_code_base___, but the final product _______the_quality_of_the_final_product_in_as_much_verifyed_detail_as_posible_______." I ask to be show this prase that will be added befor so i can ajust it if need be. Then ask the agent "How could definition of the final product have been differant such that the agent would have made the intended choises choices. Get my aproval beofor you upate the final-product-def folder."
 
-## STEP 3: Research Fog
-
-run step 4 again at ____plath_to_4-research-fog.md___.
