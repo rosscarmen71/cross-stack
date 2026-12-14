@@ -23,6 +23,7 @@ Nothing else opens a door. Never start one because it looks useful. Reading a do
 | `/cross-design` | Help decide any system or architecture question that other parts depend on |
 | `/cross-critique` | Find what is broken, badly designed or could be better, and make a ticket for each |
 | `/cross-survey` | Write a survey you send to people for their views |
+| `/cross-rev-dev` | Take a working prototype to its final product, through the Delta, the Bare Bones, the Fog and a minimal working version |
 | `grill-what`, `grill-how`, `grill-non-negotiables`, `grilling` | Interview the user |
 | `find-best-practice` | Find how a thing is done: the camps, which to follow, and the official rules |
 | `research-options` | Find the strongest different ways to do one thing, and pick one for you |
