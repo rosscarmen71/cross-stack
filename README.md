@@ -36,6 +36,7 @@ There are three ways in, as the first three rows below; every other door does on
 | [`/cross-design`](skills/cross-design/SKILL.md) | Talk through a system or architecture question | A design you agree on, as a picture plus a story; no code changes |
 | [`/cross-critique`](skills/cross-critique/SKILL.md) | Point it at some code or a skill | One parent ticket, and one ticket for each proven problem; no code changes |
 | [`/cross-survey`](skills/cross-survey/SKILL.md), never offered: type it, or add a `Survey:` ticket to a map | Name a topic or a stuck decision, then edit the survey and send it yourself | A survey for people's views, with checked facts, open in the survey editor |
+| [`/cross-rev-dev`](skills/cross-rev-dev/SKILL.md), a draft | Bring a working prototype, answer its grilling rounds, approve each file | A `final-product-def/` folder with the Delta, Bare Bones and Fog, then a minimal working version on its own branch |
 | [`grilling`](skills/third-party/matt_pocock/grilling/SKILL.md), [`/grill-what`](skills/grill-what/SKILL.md), [`/grill-how`](skills/grill-how/SKILL.md), [`/grill-non-negotiables`](skills/grill-non-negotiables/SKILL.md) | Answer questions until an idea is pinned down | A list of decisions, directions or must-haves |
 
 ## A walk-through
