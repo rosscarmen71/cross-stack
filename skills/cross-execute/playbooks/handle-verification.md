@@ -22,6 +22,7 @@ Apply `principle-incremental-verification`.
    * the `final verification` items expected to be met by now, or the Tasks named in the entry;
    * inside a Task, the list of Actionable Items, each marked executed or not yet executed;
    * whether this is a Task's own verification or the final verification, where nothing is excused but old problems the plan doesn't need;
+   * the kind of verification, named in one word: `check-in` for a verification point inside a Task before its own verification and each fix round there, `task` for a Task's own verification in every round, `final` for the final verification in every round. The judge sets `CROSS_VERIFICATION_RUN` to it in every layer run it starts;
    * the judge requirements from the Run Settings;
    * the verdict name, under which the judge saves its verdict ("Verdict Files" below): inside a Task, the id of the Task's `with` verification entry, for every verification point and for its own verification, or the id of the builder's entry when it has no `with` entry; for a `verification` entry run by a judge, that entry's id, in every fix round too; after merged Task PRs, `merged-<short commit>`, with the short commit of the Plan Branch tip it verifies;
    * the compare tool's lines: the command `<path to cross-verification>/tools/compare-layer <the folder to run in> --plan <id>`, which the judge runs after its layer run and starts from. You never run it or read its lines.
