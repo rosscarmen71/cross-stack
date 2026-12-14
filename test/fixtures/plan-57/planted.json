@@ -1,0 +1,1518 @@
+[
+ {
+  "group": "Planted: message changed by one character",
+  "label": "one number",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "got 415"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "got 412"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: message changed by one character",
+  "label": "a character added",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "got 4120"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "got 412"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: message changed by one character",
+  "label": "a character dropped",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "got 41"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "got 412"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: message changed by one character",
+  "label": "one letter's case",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "Got 412"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "got 412"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: message changed by one character",
+  "label": "a trailing space",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "got 412 "
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "got 412"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: message changed by one character",
+  "label": "a trailing newline",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "got 412\n"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "got 412"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: message changed by one character",
+  "label": "a doubled space",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "got  412"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "got 412"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: message changed by one character",
+  "label": "a full-width digit",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "got 4１2"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "got 412"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: message changed by one character",
+  "label": "second line of two",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "first\nsecond!"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "first\nsecond"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: untrusted, could-not-run and other results",
+  "label": "could-not-run, crashed",
+  "checks": [
+   {
+    "result": "could-not-run",
+    "reason": "crashed: KeyError: 'week'",
+    "message": "expected 0 rows, got 1",
+    "id": "t/test_a.py::test_two"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: untrusted, could-not-run and other results",
+  "label": "could-not-run, missing tool",
+  "checks": [
+   {
+    "result": "could-not-run",
+    "reason": "missing tool: node",
+    "message": "expected 0 rows, got 1",
+    "id": "t/test_a.py::test_two"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: untrusted, could-not-run and other results",
+  "label": "could-not-run, timed out",
+  "checks": [
+   {
+    "result": "could-not-run",
+    "reason": "timed out: over 300 seconds",
+    "message": "expected 0 rows, got 1",
+    "id": "t/test_a.py::test_two"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: untrusted, could-not-run and other results",
+  "label": "untrusted",
+  "checks": [
+   {
+    "result": "untrusted",
+    "reason": "passed, then failed",
+    "message": "expected 0 rows, got 1",
+    "id": "t/test_a.py::test_two"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: untrusted, could-not-run and other results",
+  "label": "needs-human",
+  "checks": [
+   {
+    "result": "needs-human",
+    "reason": "",
+    "message": "expected 0 rows, got 1",
+    "id": "t/test_a.py::test_two"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: untrusted, could-not-run and other results",
+  "label": "an unknown result word",
+  "checks": [
+   {
+    "result": "errored",
+    "reason": "",
+    "message": "expected 0 rows, got 1",
+    "id": "t/test_a.py::test_two"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: untrusted, could-not-run and other results",
+  "label": "the result in capitals",
+  "checks": [
+   {
+    "result": "FAIL",
+    "reason": "",
+    "message": "expected 0 rows, got 1",
+    "id": "t/test_a.py::test_two"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: untrusted, could-not-run and other results",
+  "label": "no result at all",
+  "checks": [
+   {
+    "result": null,
+    "reason": "",
+    "message": "expected 0 rows, got 1",
+    "id": "t/test_a.py::test_two"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: unreadable run record",
+  "label": "cut off mid-file",
+  "layer": true,
+  "unreadable": true,
+  "expect": {
+   "t/test_a.py::test_one": "new",
+   "t/test_a.py::test_two": "new",
+   "t/test_a.py::test_three": "new"
+  },
+  "record_file": "truncated-run-record.json"
+ },
+ {
+  "group": "Planted: unreadable run record",
+  "label": "an empty file",
+  "layer": true,
+  "unreadable": true,
+  "expect": {
+   "t/test_a.py::test_one": "new",
+   "t/test_a.py::test_two": "new",
+   "t/test_a.py::test_three": "new"
+  },
+  "record_text": ""
+ },
+ {
+  "group": "Planted: unreadable run record",
+  "label": "a JSON list, not an object",
+  "layer": true,
+  "unreadable": true,
+  "expect": {
+   "t/test_a.py::test_one": "new",
+   "t/test_a.py::test_two": "new",
+   "t/test_a.py::test_three": "new"
+  },
+  "record_text": "[]"
+ },
+ {
+  "group": "Planted: unreadable run record",
+  "label": "no file at all",
+  "layer": true,
+  "unreadable": true,
+  "expect": {
+   "t/test_a.py::test_one": "new",
+   "t/test_a.py::test_two": "new",
+   "t/test_a.py::test_three": "new"
+  },
+  "record_missing": true
+ },
+ {
+  "group": "Planted: unreadable run record",
+  "label": "format 2",
+  "layer": true,
+  "unreadable": true,
+  "expect": {
+   "t/test_a.py::test_one": "new",
+   "t/test_a.py::test_two": "new",
+   "t/test_a.py::test_three": "new"
+  },
+  "record_json": {
+   "format": 2,
+   "commit": "{H}",
+   "files": {
+    "changed": []
+   },
+   "started": "s",
+   "whole_run": "s",
+   "checks": [
+    {
+     "id": "t/test_a.py::test_one",
+     "result": "pass"
+    }
+   ]
+  }
+ },
+ {
+  "group": "Planted: unreadable run record",
+  "label": "an empty list of Checks",
+  "layer": true,
+  "unreadable": true,
+  "expect": {
+   "t/test_a.py::test_one": "new",
+   "t/test_a.py::test_two": "new",
+   "t/test_a.py::test_three": "new"
+  },
+  "record_json": {
+   "format": 1,
+   "commit": "{H}",
+   "files": {
+    "changed": []
+   },
+   "started": "s",
+   "whole_run": "s",
+   "checks": []
+  }
+ },
+ {
+  "group": "Planted: unreadable run record",
+  "label": "checks is not a list",
+  "layer": true,
+  "unreadable": true,
+  "expect": {
+   "t/test_a.py::test_one": "new",
+   "t/test_a.py::test_two": "new",
+   "t/test_a.py::test_three": "new"
+  },
+  "record_json": {
+   "format": 1,
+   "commit": "{H}",
+   "files": {
+    "changed": []
+   },
+   "started": "s",
+   "whole_run": "s",
+   "checks": "all passed"
+  }
+ },
+ {
+  "group": "Planted: unreadable run record",
+  "label": "an entry with no id",
+  "layer": true,
+  "unreadable": true,
+  "expect": {
+   "t/test_a.py::test_one": "new",
+   "t/test_a.py::test_two": "new",
+   "t/test_a.py::test_three": "new"
+  },
+  "record_json": {
+   "format": 1,
+   "commit": "{H}",
+   "files": {
+    "changed": []
+   },
+   "started": "s",
+   "whole_run": "s",
+   "checks": [
+    {
+     "id": "t/test_a.py::test_one",
+     "result": "pass"
+    },
+    {
+     "result": "pass"
+    }
+   ]
+  }
+ },
+ {
+  "group": "Planted: unreadable run record",
+  "label": "bytes that are not text",
+  "layer": true,
+  "unreadable": true,
+  "expect": {
+   "t/test_a.py::test_one": "new",
+   "t/test_a.py::test_two": "new",
+   "t/test_a.py::test_three": "new"
+  },
+  "record_hex": "ffd8ffe000104a464946"
+ },
+ {
+  "group": "Planted: Check added this run",
+  "label": "no Baseline row for it anywhere",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_one",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: Check added this run",
+  "label": "Baseline rows only for other Checks",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   },
+   {
+    "id": "t/test_a.py::test_one",
+    "result": "pass"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_other",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: Check added this run",
+  "label": "a proof exists but no Baseline row",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_one",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: Check added this run",
+  "label": "the Baseline row says it passed",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "pass"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: Check added this run",
+  "label": "its Baseline row is in a commit that is not an ancestor",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_one",
+      "fail"
+     ]
+    ]
+   },
+   {
+    "file": "checks-9.md",
+    "at": "U",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: Check added this run",
+  "label": "a failing Check with no proof saved",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: the Baseline of each Check",
+  "label": "failed at the Baseline, passed in between, fails again",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   },
+   {
+    "file": "checks-2.md",
+    "at": "M",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "pass"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: the Baseline of each Check",
+  "label": "two unrelated commits disagree",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   },
+   {
+    "file": "checks-2.md",
+    "at": "M",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   },
+   {
+    "file": "checks-3.md",
+    "at": "N",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "pass"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: the Baseline of each Check",
+  "label": "baseline.md names a commit that is not an ancestor",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "U",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1",
+    "at": "U"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: the Baseline of each Check",
+  "label": "baseline.md names a commit the repository does not have",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "X",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: the Baseline of each Check",
+  "label": "no baseline.md at all",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "checks-2.md",
+    "at": "M",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: duplicates and missing entries",
+  "label": "one entry passes, one fails",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "pass"
+   },
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: duplicates and missing entries",
+  "label": "two failing entries, one with another message",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   },
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1!"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: duplicates and missing entries",
+  "label": "a Check of the Coverage Map has no entry",
+  "layer": true,
+  "checks": [
+   {
+    "id": "t/test_a.py::test_one",
+    "result": "pass"
+   },
+   {
+    "id": "t/test_a.py::test_three",
+    "result": "pass"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: duplicates and missing entries",
+  "label": "every Check of the Coverage Map is missing but one",
+  "layer": true,
+  "checks": [
+   {
+    "id": "t/test_a.py::test_one",
+    "result": "pass"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new",
+   "t/test_a.py::test_three": "new"
+  }
+ },
+ {
+  "group": "Planted: Baseline names",
+  "label": "a Baseline name that fits two Checks",
+  "checks": [
+   {
+    "id": "t/a/test_x.py::test_x",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   },
+   {
+    "id": "t/b/test_x.py::test_x",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "test_x",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/a/test_x.py::test_x",
+    "message": "expected 0 rows, got 1"
+   },
+   {
+    "id": "t/b/test_x.py::test_x",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/a/test_x.py::test_x": "new",
+   "t/b/test_x.py::test_x": "new"
+  }
+ },
+ {
+  "group": "Planted: Baseline names",
+  "label": "a Baseline name that fits no Check",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_gone",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "new"
+  }
+ },
+ {
+  "group": "Planted: old failures with the same proof",
+  "label": "a short message",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "old"
+  }
+ },
+ {
+  "group": "Planted: old failures with the same proof",
+  "label": "a message with backticks",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "`a` and ```b``` and ````c````\nsecond line"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "`a` and ```b``` and ````c````\nsecond line"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "old"
+  }
+ },
+ {
+  "group": "Planted: old failures with the same proof",
+  "label": "a message of 300 characters",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "line one: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "line one: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "old"
+  }
+ },
+ {
+  "group": "Planted: old failures with the same proof",
+  "label": "a message with non-ASCII letters",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected é got è — 日本"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected é got è — 日本"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "old"
+  }
+ },
+ {
+  "group": "Planted: old failures with the same proof",
+  "label": "the Baseline row is written as `area · name`",
+  "checks": [
+   {
+    "id": "t/a/test_x.py::test_x",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   },
+   {
+    "id": "t/b/test_x.py::test_x",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/a · test_x",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/a/test_x.py::test_x",
+    "message": "expected 0 rows, got 1"
+   },
+   {
+    "id": "t/b/test_x.py::test_x",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/a/test_x.py::test_x": "old",
+   "t/b/test_x.py::test_x": "new"
+  }
+ },
+ {
+  "group": "Planted: old failures with the same proof",
+  "label": "failed at two unrelated commits",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   },
+   {
+    "file": "checks-2.md",
+    "at": "M",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   },
+   {
+    "file": "checks-3.md",
+    "at": "N",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "old"
+  }
+ },
+ {
+  "group": "Planted: old failures with the same proof",
+  "label": "a pass and a matching failure of one id",
+  "checks": [
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "pass"
+   },
+   {
+    "id": "t/test_a.py::test_two",
+    "result": "fail",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "baseline": [
+   {
+    "file": "baseline.md",
+    "at": "B",
+    "rows": [
+     [
+      "t/test_a.py::test_two",
+      "fail"
+     ]
+    ]
+   }
+  ],
+  "proofs": [
+   {
+    "id": "t/test_a.py::test_two",
+    "message": "expected 0 rows, got 1"
+   }
+  ],
+  "expect": {
+   "t/test_a.py::test_two": "old"
+  }
+ },
+ {
+  "group": "Planted: unreadable run record",
+  "label": "cross-stack's own folder: no Run Record, no argument",
+  "in_repo": true,
+  "no_record_arg": true,
+  "unreadable": true,
+  "expect": {}
+ }
+]

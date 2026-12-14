@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 57 in plain words</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5d6678; --line:#d9dde6; --min:#3b6fb6; --money:#b5740e; --ok:#1f7a4d; --bad:#a3302a; --q:#7d5ba6; }
+  body { font: 16px/1.55 -apple-system, system-ui, sans-serif; color:var(--ink); max-width:1060px; margin:24px auto; padding:0 20px; }
+  h1 { font-size:26px; margin:0 0 6px; } h2 { font-size:20px; margin:40px 0 10px; padding-top:18px; border-top:1px solid var(--line); }
+  .lead { font-size:17px; color:var(--mute); margin:0 0 10px; }
+  .big { font-size:18px; background:#f4f6fb; border-radius:10px; padding:14px 18px; }
+  .flow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:12px 0; }
+  .step { border:1.5px solid var(--ink); border-radius:8px; padding:8px 12px; background:#fff; text-align:center; min-width:110px; }
+  .step small { display:block; color:var(--mute); font-size:12px; }
+  .arrow { color:var(--mute); font-size:20px; }
+  .loop { border:2px dashed var(--bad); border-radius:12px; padding:10px 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .loop b { color:var(--bad); }
+  .meters { display:flex; gap:16px; flex-wrap:wrap; margin:12px 0; }
+  .meter { flex:1 1 280px; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .meter .n { font-size:28px; font-weight:700; }
+  .min { color:var(--min); } .money { color:var(--money); }
+  .tag { display:inline-block; font-size:12px; font-weight:700; padding:1px 8px; border-radius:10px; margin-left:4px; }
+  .tmin { background:#e6eefa; color:var(--min); } .tmoney { background:#fbf1de; color:var(--money); }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  .prob { border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .prob h3 { margin:0 0 6px; font-size:16px; }
+  .pair { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:8px; }
+  .now, .after { border-radius:8px; padding:8px 10px; font-size:14px; }
+  .now { background:#fbeceb; } .after { background:#e8f5ee; }
+  .now b, .after b { display:block; font-size:12px; letter-spacing:.04em; }
+  .dots { display:flex; gap:3px; flex-wrap:wrap; margin:4px 0; } .dot { width:13px; height:13px; border-radius:2px; background:#3b4a6b; } .dot.l { background:#c9d3e6; }
+  .stuck { border:3px solid var(--q); border-radius:12px; padding:14px 16px; background:#f6f2fb; }
+  .stuck h3 { margin:0 0 6px; color:var(--q); }
+  table { border-collapse:collapse; width:100%; font-size:15px; } td, th { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; } th { background:#f3f5f9; }
+  .yes { color:var(--ok); font-weight:700; } .meh { color:var(--bad); font-weight:700; }
+  .words td:first-child { font-weight:600; white-space:nowrap; }
+</style>
+</head>
+<body>
+
+<h1>Plan 57 in plain words</h1>
+<p class="lead">What problem it solves, what it changes, and where the open question sits.</p>
+<p class="big"><b>In one line:</b> when you build a plan, an AI checks the work over and over. Each check reruns every test and re-reads everything from scratch. Plan 57 makes those checks <b>redo less of what they already did</b>, so building costs less time and money, while the final check before every PR stays exactly as thorough as today.</p>
+
+<h2>1 · What happens today when you build a plan</h2>
+<p>Take Evonics_Gym plan 6. It had one piece of work, Task 6.1 "History tests". Along the way the work gets checked many times:</p>
+<div class="flow">
+  <div class="step">Write the tests<small>tests for 6.1</small></div><span class="arrow">→</span>
+  <div class="loop"><b>repeats</b>
+    <div class="step">A judge checks<small>AI reviewer</small></div><span class="arrow">→</span>
+    <div class="step">Something to fix<small>a builder fixes it</small></div><span class="arrow">↺</span>
+  </div><span class="arrow">→</span>
+  <div class="step">Final check<small>before the PR</small></div><span class="arrow">→</span>
+  <div class="step">PR</div>
+</div>
+<p>Every time a judge checks, it does <b>all</b> of this from the beginning:</p>
+<div class="flow">
+  <div class="step">Runs all 175 tests<small>~3–6 minutes</small></div><span class="arrow">+</span>
+  <div class="step">Reads the plan, the test list, a long rule page<small>a big read</small></div><span class="arrow">+</span>
+  <div class="step">Compares 175 results by hand<small>with the last good run</small></div><span class="arrow">+</span>
+  <div class="step">Re-proves old failures<small>even if nothing changed</small></div>
+</div>
+<div class="meters">
+  <div class="meter"><span class="tag tmin">time</span><div class="n min">25 whole runs</div>in plan 6, about 68 minutes of tests</div>
+  <div class="meter"><span class="tag tmoney">money</span><div class="n money">most of the cost</div>is judges re-reading and comparing (the 12 most expensive judges were 57% of judge cost)</div>
+</div>
+
+<h2>2 · The four problems this plan fixes, and what each fix saves</h2>
+<div class="grid">
+  <div class="prob">
+    <h3>① Every check reruns every test <span class="tag tmin">time</span></h3>
+    <div class="pair">
+      <div class="now"><b>TODAY</b>A small fix → all 175 tests again.<div class="dots">%DOTS175%</div></div>
+      <div class="after"><b>FIX: "two speeds"</b>Checks along the way run only the tests the fix could affect. The big check at the end still runs all of them.<div class="dots">%DOTS40%</div></div>
+    </div>
+  </div>
+  <div class="prob">
+    <h3>② The AI compares 175 results by hand <span class="tag tmoney">money</span></h3>
+    <div class="pair">
+      <div class="now"><b>TODAY</b>The judge reads 175 lines and works out which are new failures. Expensive, because every step re-reads its whole memory.</div>
+      <div class="after"><b>FIX: "the compare tool"</b>A small program sorts them (passed / old failure / new failure) in a second. The judge reads ~10 lines and spends its effort on the new failures.</div>
+    </div>
+  </div>
+  <div class="prob">
+    <h3>③ Old failures are re-proven every time <span class="tag tmin">time</span> <span class="tag tmoney">money</span></h3>
+    <div class="pair">
+      <div class="now"><b>TODAY</b>9 tests were already broken before plan 6. Every check proves again, from scratch, that they're old. Done 6 times.</div>
+      <div class="after"><b>FIX: "cite the proof"</b>Same test, same starting point, same error message → point to the earlier proof. Any change in the message → prove it again.</div>
+    </div>
+  </div>
+  <div class="prob">
+    <h3>④ Fix loops don't settle <span class="tag tmin">time</span> <span class="tag tmoney">money</span></h3>
+    <div class="pair">
+      <div class="now"><b>TODAY</b>Each new reviewer starts blank and finds a "new" problem in the last fix. Plan 6: 4 test reviewers. One PR: 9 review rounds, 3 hours, $10.50.</div>
+      <div class="after"><b>FIX: "carry the proof forward"</b>Proven tricks are saved and re-run by each new reviewer. A disputed PR line is deleted, not reworded. The loop ends when nothing new is proven, or asks you.</div>
+    </div>
+  </div>
+</div>
+<p>What never changes: <b>the final check before every PR</b> still runs all tests and reads everything. That's the promise that keeps quality the same.</p>
+
+<h2>3 · Where we're stuck</h2>
+<div class="stuck">
+  <h3>Fix ① "two speeds" turned out to save little time</h3>
+  <p>To skip a test safely, the computer has to know which files each test reads. Three designers worked out how to record that. They also found that the slow tests can never be skipped:</p>
+  <div class="flow">
+    <div class="step" style="background:#efe7f8">Task 6.1's own tests<small>137 s · always run</small></div>
+    <div class="step" style="background:#f8ecdc">3 tests that start other programs<small>112 s · always run</small></div>
+    <div class="step" style="background:#e3f2ec">168 other tests<small>87 s · could skip</small></div>
+  </div>
+  <p>So a "fast" check is still about <b>80%</b> of a full run. It also touches only 7 of plan 6's 25 runs. Total time saved: maybe <b>10–20%</b>, not the half you approved. And it's the most complicated part to build.</p>
+  <p>Fixes ②, ③ and ④ are where this plan really saves, and mostly they save <b>money</b>, not minutes. The big time savings are in the next plan on the map, "Tidying": the 10 tests that fail forever (about a third of every run) and the 60-second visual docs test.</p>
+</div>
+
+<h2>4 · The choice, in these words</h2>
+<table>
+<tr><th></th><th>What happens to fix ①</th><th>Fixes ② ③ ④</th><th>What decides "done"</th><th>Next step</th></tr>
+<tr><td><b>A</b> (recommended)</td><td>Taken back to the map to decide again with these numbers</td><td>Kept, waiting</td><td>Decided again in that chat</td><td>A new chat on the map first; this one stops</td></tr>
+<tr><td><b>B</b></td><td>Built anyway</td><td>Built</td><td>Judge money falls, and the counts hold. Time is shown.</td><td>Carry on in this chat</td></tr>
+<tr><td><b>C</b></td><td>Built anyway</td><td>Built</td><td>Test time at most half (likely fails)</td><td>Carry on in this chat</td></tr>
+</table>
+
+<h2>Words on this page</h2>
+<table class="words">
+<tr><td>Judge</td><td>An AI that checks the work and says pass or fail. A new one each time, so it isn't biased.</td></tr>
+<tr><td>Check-in</td><td>A check along the way, while a Task is still being built.</td></tr>
+<tr><td>Final check</td><td>The big check before a PR. Runs every test, reads everything.</td></tr>
+<tr><td>Old failure</td><td>A test that was already broken before the plan started.</td></tr>
+<tr><td>Trick</td><td>A way a reviewer proved a test can be fooled (it passes when it shouldn't).</td></tr>
+<tr><td>Map</td><td>The list of decisions this whole effort is working through. Plan 57 is plan 5 of 7 on it.</td></tr>
+</table>
+<script>
+document.body.innerHTML = document.body.innerHTML
+  .replace('%DOTS175%', '<span class="dot"></span>'.repeat(60))
+  .replace('%DOTS40%', '<span class="dot"></span>'.repeat(14) + '<span class="dot l"></span>'.repeat(46));
+</script>
+</body>
+</html>

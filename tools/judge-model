@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""Print the model and effort a Judge Job's judge runs on.
+
+    judge-model <job>                    `sonnet high` when the job's Catch Proof allows it, else
+                                         `opus medium · <why it stayed on Opus>`
+    judge-model <job> --root <folder>    read the proof index and the hashed files from <folder> (for tests)
+    judge-model miss <job> --check <id> --at <commit>
+                                         record that the job's judge passed a break that <id> catches at <commit>
+    judge-model misses                   list every open Judge Miss, one per line
+    judge-model close <job> --proof <file>
+                                         close the job's Judge Miss when <file> proves the job again (below)
+
+The Judge Jobs are check-in, old-problems, check-review, coverage, task and final. Every spawn site of a judge
+runs this and passes the model and effort it prints to the spawn. It prints `sonnet high` alone only when all
+of these hold, and fails closed to `opus medium` with the reason on anything else, a parse problem included:
+
+  1. the job has a section in a Catch Proof listed in `test/break-collection/judges/proofs.md`;
+  2. the newest such section says `result: sonnet high`;
+  3. the two sha256s it records, of `agents/cross-judge-chef/AGENT.md` and of the job's briefing playbook,
+     match today's files;
+  4. no open Judge Miss exists: the file `<git common dir>/cross/judge-misses/<job>.md`. With one open, it prints
+     `opus medium · missed <Check> at <commit>` (`open Judge Miss` when the file names no break).
+
+A Judge Miss file holds one line per missed break, written by `miss` and never twice for the same pair:
+
+    # Judge Miss: <job>
+
+    - missed: <Check id> at <commit>
+
+`close` deletes the file, so the job is judged by its proof again, only when <file> is the newest Catch Proof of
+the job, its section for the job says `result: sonnet high` with current sha256s, and a row of its table names
+every missed Check id in the Break cell. Otherwise it exits 1 with the reason and the miss stays open. The
+Break Collection in the run's PR is the record of what was missed, so a closed miss keeps no history here.
+
+The proof index lists one Catch Proof per line as `- plan/plan-<n>/catch-proof.md`; blank lines and `#` lines
+are ignored. A Catch Proof holds one section per Judge Job, headed `## Judge Job: <job>`, with these lines in it
+(any other text in the section, such as the table, is ignored):
+
+    - judge file sha256: <64 hex digits>
+    - briefing playbook sha256: <64 hex digits>
+    - result: sonnet high
+    - result: opus medium · <why>
+
+The newest section is the one of the highest plan number, and the last one in that file. `--root` defaults to
+the folder above this file's `tools/`. Python 3 standard library only.
+"""
+
+import argparse
+import hashlib
+import os
+import re
+import subprocess
+import sys
+from typing import List, Optional, Tuple
+
+JUDGE_FILE = "agents/cross-judge-chef/AGENT.md"
+INDEX = "test/break-collection/judges/proofs.md"
+VERIFICATION = "skills/cross-execute/playbooks/handle-verification.md"
+PLAYBOOKS = {
+    "check-in": VERIFICATION,
+    "old-problems": "skills/cross-execute/playbooks/old-problems.md",
+    "check-review": "skills/cross-execute/playbooks/handle-task.md",
+    "coverage": "skills/cross-verification/SKILL.md",
+    "task": VERIFICATION,
+    "final": VERIFICATION,
+}
+COMMANDS = ("miss", "misses", "close")
+PROVEN = "sonnet high"
+STAYED = "opus medium"
+INDEX_LINE = re.compile(r"- (plan/plan-(\d+)/catch-proof\.md)")
+SECTION = re.compile(r"## Judge Job: ([a-z0-9-]+)\s*$")
+FIELD = re.compile(r"- (judge file sha256|briefing playbook sha256|result): ?(.*?)\s*$")
+SHA256 = re.compile(r"[0-9a-fA-F]{64}")
+COMMIT = re.compile(r"[0-9a-f]{7,40}")
+MISSED = re.compile(r"- missed: (\S+) at (%s)" % COMMIT.pattern)
+
+
+class Unreadable(Exception):
+    pass
+
+
+def sha256_of(root: str, rel: str) -> str:
+    try:
+        with open(os.path.join(root, rel), "rb") as handle:
+            return hashlib.sha256(handle.read()).hexdigest()
+    except OSError as error:
+        raise Unreadable("%s cannot be read (%s)" % (rel, error.strerror or error))
+
+
+def read_text(root: str, rel: str) -> str:
+    try:
+        with open(os.path.join(root, rel), encoding="utf-8") as handle:
+            return handle.read()
+    except (OSError, UnicodeDecodeError) as error:
+        raise Unreadable("%s cannot be read (%s)" % (rel, getattr(error, "strerror", None) or error))
+
+
+def listed_proofs(root: str) -> List[Tuple[int, str]]:
+    """(plan number, path) for each proof the index lists; None of them when the index is not there."""
+    if not os.path.exists(os.path.join(root, INDEX)):
+        return []
+    found = []
+    for line in read_text(root, INDEX).splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        match = INDEX_LINE.fullmatch(line.strip())
+        if not match:
+            raise Unreadable("%s has a line that is not `- plan/plan-<n>/catch-proof.md`: %r" % (INDEX, line.strip()))
+        found.append((int(match.group(2)), match.group(1)))
+    return sorted(found)
+
+
+def sections_of(text: str, job: str) -> List[dict]:
+    """Every section for `job` in one proof, in file order, as {field: value, "breaks": first cell of each table row}."""
+    sections, current = [], None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            heading = SECTION.fullmatch(line)
+            current = {} if heading and heading.group(1) == job else None
+            if current is not None:
+                sections.append(current)
+            continue
+        if current is not None and line.strip().startswith("|"):
+            current.setdefault("breaks", []).append(line.strip().strip("|").split("|")[0])
+            continue
+        field = FIELD.fullmatch(line.strip()) if current is not None else None
+        if field:
+            if field.group(1) in current:
+                raise Unreadable("a %s section has `%s` twice" % (job, field.group(1)))
+            current[field.group(1)] = field.group(2)
+    return sections
+
+
+def newest_section(root: str, job: str) -> Optional[Tuple[str, dict]]:
+    newest = None
+    for _, path in listed_proofs(root):
+        found = sections_of(read_text(root, path), job)
+        if found:
+            newest = (path, found[-1])
+    return newest
+
+
+def misses_dir(root: str) -> str:
+    done = subprocess.run(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        capture_output=True, text=True, cwd=root, timeout=20,
+    )
+    if done.returncode != 0:
+        raise Unreadable("%s is not inside a git project, so open misses cannot be read" % root)
+    return os.path.join(done.stdout.strip(), "cross", "judge-misses")
+
+
+def choose(root: str, job: str) -> str:
+    """The line to print. `sonnet high` alone, or `opus medium · <reason>`."""
+    try:
+        return decide(root, job)
+    except (Unreadable, subprocess.SubprocessError, OSError) as error:
+        return "%s · proof unreadable: %s" % (STAYED, error)
+
+
+def decide(root: str, job: str) -> str:
+    found = newest_section(root, job)
+    if found is None:
+        return "%s · no Catch Proof" % STAYED
+    path, section = found
+    result = section.get("result", "")
+    if result != PROVEN:
+        if result.startswith(STAYED + " ·") and result[len(STAYED) + 2:].strip():
+            return result
+        raise Unreadable("%s: the %s result must be `%s` or `%s · <why>`, not %r" % (path, job, PROVEN, STAYED, result))
+    if not is_current(root, job, path, section):
+        return "%s · proof stale: judge instructions changed" % STAYED
+    missed = open_misses(root, job)
+    if missed is not None:
+        return "%s · %s" % (STAYED, describe(missed))
+    return PROVEN
+
+
+def is_current(root: str, job: str, path: str, section: dict) -> bool:
+    for field, rel in (("judge file sha256", JUDGE_FILE), ("briefing playbook sha256", PLAYBOOKS[job])):
+        recorded = section.get(field, "")
+        if not SHA256.fullmatch(recorded):
+            raise Unreadable("%s: the %s section has no valid `%s`" % (path, job, field))
+        if recorded.lower() != sha256_of(root, rel):
+            return False
+    return True
+
+
+def describe(misses: List[Tuple[str, str]]) -> str:
+    return "missed " + ", ".join("%s at %s" % m for m in misses) if misses else "open Judge Miss"
+
+
+def miss_path(root: str, job: str) -> str:
+    return os.path.join(misses_dir(root), job + ".md")
+
+
+def open_misses(root: str, job: str) -> Optional[List[Tuple[str, str]]]:
+    """None when no miss is open, else the (Check id, commit) pairs the file names, empty when it names none."""
+    path = miss_path(root, job)
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        found = [MISSED.fullmatch(line.strip()) for line in handle]
+    return [(m.group(1), m.group(2)) for m in found if m]
+
+
+def record_miss(root: str, job: str, check: str, commit: str) -> str:
+    if (check, commit) in (open_misses(root, job) or []):
+        return "already recorded: %s missed %s at %s" % (job, check, commit)
+    path = miss_path(root, job)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "a", encoding="utf-8") as handle:
+        if handle.tell() == 0:
+            handle.write("# Judge Miss: %s\n\n" % job)
+        handle.write("- missed: %s at %s\n" % (check, commit))
+    return "recorded: %s missed %s at %s" % (job, check, commit)
+
+
+def refusal(root: str, job: str, proof: str) -> Optional[str]:
+    """Why `proof` cannot close the job's miss, or None when it can."""
+    newest = newest_section(root, job)
+    if newest is None or not os.path.exists(proof) or os.path.realpath(proof) != os.path.realpath(os.path.join(root, newest[0])):
+        return "%s is not the newest Catch Proof of %s (%s)" % (proof, job, newest[0] if newest else "it has none")
+    path, section = newest
+    if section.get("result") != PROVEN:
+        return "the %s section of %s does not say `result: %s`" % (job, path, PROVEN)
+    if not is_current(root, job, path, section):
+        return "the %s section of %s is stale: judge instructions changed" % (job, path)
+    for check, _ in open_misses(root, job) or []:
+        pattern = re.compile(r"(?<![\w-])%s(?![\w-])" % re.escape(check))
+        if not any(pattern.search(cell) for cell in section.get("breaks", [])):
+            return "the %s section of %s has no break row naming %s" % (job, path, check)
+    return None
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="judge-model", description="Print the model and effort of a Judge Job.")
+    parser.add_argument("job", help="one of: %s" % ", ".join(PLAYBOOKS))
+    parser.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        help="the folder holding the proof index and the hashed files")
+    return parser
+
+
+def run_command(argv: List[str]) -> int:
+    parser = argparse.ArgumentParser(prog="judge-model " + argv[0])
+    parser.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    if argv[0] != "misses":
+        parser.add_argument("job", choices=list(PLAYBOOKS))
+    if argv[0] == "miss":
+        parser.add_argument("--check", required=True)
+        parser.add_argument("--at", required=True, type=str.lower)
+    if argv[0] == "close":
+        parser.add_argument("--proof", required=True)
+    args = parser.parse_args(argv[1:])
+    root = os.path.abspath(args.root)
+    try:
+        if argv[0] == "miss":
+            if not COMMIT.fullmatch(args.at) or any(c.isspace() for c in args.check):
+                parser.error("--at must be a commit hash and --check one word")
+            print(record_miss(root, args.job, args.check, args.at))
+        elif argv[0] == "misses":
+            found = [(job, open_misses(root, job)) for job in PLAYBOOKS]
+            lines = ["%s · %s" % (job, describe(misses)) for job, misses in found if misses is not None]
+            print("\n".join(lines) or "no open Judge Miss")
+        else:
+            if open_misses(root, args.job) is None:
+                print("no open Judge Miss for %s" % args.job)
+                return 0
+            why = refusal(root, args.job, args.proof)
+            if why:
+                print("judge-model close: refused, the miss stays open: %s" % why, file=sys.stderr)
+                return 1
+            os.remove(miss_path(root, args.job))
+            print("closed: %s is judged by its proof again" % args.job)
+    except (Unreadable, subprocess.SubprocessError, OSError) as error:
+        print("judge-model %s: %s" % (argv[0], error), file=sys.stderr)
+        return 2
+    return 0
+
+
+def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in COMMANDS:
+        return run_command(argv)
+    args, rest = build_parser().parse_known_args(argv)
+    if rest:
+        print("judge-model: unexpected %s" % " ".join(rest), file=sys.stderr)
+        return 2
+    if args.job not in PLAYBOOKS:
+        print("judge-model: unknown Judge Job %r (one of: %s)" % (args.job, ", ".join(PLAYBOOKS)), file=sys.stderr)
+        return 2
+    print(choose(os.path.abspath(args.root), args.job))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

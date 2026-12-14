@@ -12,6 +12,8 @@ In Claude Code, read [the Claude Code adapter](../third-party/pstack/claude-code
 
 Explore the codebase to answer "how does X work?" questions. Produce architectural explanations at the level of a senior engineer onboarding onto a subsystem, enough to build a working mental model, not so much that it reads like annotated source code.
 
+When the project has an Understand-Anything graph, read it first, as the `Understand-Anything` section of `cross-doors.md` says, and give each explorer or explainer the files and flows it names for their angle, marked as leads to check.
+
 Every spawn is an `Agent` subagent with `subagent_type: "Explore"`, and the brief says "do not edit files". Explorers use the `how explorer` line in the `~/.claude/rules/pstack-models.md` rule (default `sonnet xhigh`), and every explainer uses the `how explainer` line (default `opus xhigh`). Set `model` to that line's value, or to the default if the rule or the line is missing. Leave `model` unset when the value is `auto` or `inherit-parent`. If the Agent tool rejects a model, use the default and say so. If it rejects the default, use the closest valid model of the same family from its error message. Pick each subagent's reasoning level for the job, per the Subagents section of [the Claude Code adapter](../third-party/pstack/claude-code.md).
 
 ## 1. Assess complexity

@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+"""Save every Fooling Trick a coverage judge proves as a runnable file, and replay a Task's saved tricks.
+
+    layer-tricks save <task id> --from <throwaway worktree> --slug <slug> --check <check id> [--check ...]
+                      [--run <command> ...] [--says "<what passes anyway>"] [--prepare <command>]
+                      [--replace <nn>] [--plan <plan id>] [--folder <folder>]
+    layer-tricks run <task id> [--at <commit>] [--plan <plan id>] [--folder <folder>]
+
+A trick is saved as plan/plan-<id>/layer/breaks/<task id>/<nn>-<slug>.py, in the same plan folder compare-layer
+keeps its proofs in (the main checkout, found through `git --git-common-dir`). The file is one self-contained
+script: `python3 <file> --at <commit>` plants the change in a throwaway worktree of <commit>, runs the Checks it
+names there, removes the worktree, and exits 0 CAUGHT, 1 FOOLED, 2 NO LONGER APPLIES (every Check it names was
+deleted) or PATCH NO LONGER APPLIES (the change no longer fits the code). A Check that could not run never
+catches a trick.
+
+save takes the change from the throwaway worktree the judge proved it in (`git diff` against its HEAD, new files
+included) and each Check's run command from the Coverage Maps, or from --run, one per --check, in the same order.
+It refuses a change already saved for the Task. --replace <nn> writes a new change into trick <nn> only when its
+old change no longer applies at the new copy's HEAD. Whenever it writes, plan/plan-<id>/layer/.gitignore holds
+`*`, so nothing in layer/ lands in a commit. Exit 0 saved, 1 refused, 64 bad command line.
+
+run prints one line per saved trick of the Task, then the counts. Exit 0 when every trick is CAUGHT or NO LONGER
+APPLIES, 1 otherwise. --plan defaults to the plan of a task id such as 6.1.
+Python 3 standard library only.
+"""
+
+import argparse
+import ast
+import hashlib
+import importlib.machinery
+import importlib.util
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+USAGE_EXIT = 64
+SAVED, REFUSED = 0, 1
+
+STATUS_BY_EXIT = {0: "CAUGHT", 1: "FOOLED", 2: "NO LONGER APPLIES"}
+SETTLED = {"CAUGHT", "NO LONGER APPLIES"}
+STATUSES = ("CAUGHT", "FOOLED", "NO LONGER APPLIES", "PATCH NO LONGER APPLIES")
+
+
+def load_tool(name):
+    sys.dont_write_bytecode = True
+    module_name = name.replace("-", "_")
+    loader = importlib.machinery.SourceFileLoader(module_name, str(HERE / name))
+    spec = importlib.util.spec_from_loader(module_name, loader)
+    module = sys.modules[module_name] = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+def git(folder, *args, check=False):
+    proc = subprocess.run(["git", *args], cwd=str(folder), capture_output=True, text=True, timeout=300)
+    if check and proc.returncode != 0:
+        raise RuntimeError("git %s: %s" % (" ".join(args), (proc.stderr or proc.stdout).strip()))
+    return proc
+
+
+TRICK_SCRIPT = r'''#!/usr/bin/env python3
+"""Fooling Trick @@NAME@@ of plan @@PLAN@@, Task @@TASK@@.
+
+    python3 <this file> --at <commit>
+
+Plants its change in a throwaway worktree of <commit>, runs the Checks it names there, and removes the worktree.
+Exit 0 CAUGHT, 1 FOOLED, 2 NO LONGER APPLIES or PATCH NO LONGER APPLIES. A Check that could not run (a crash,
+a skip, a timeout, a missing tool, no assertion failed) never catches it.
+Saved by skills/cross-verification/tools/layer-tricks. Python 3 standard library only.
+"""
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+SAYS = @@SAYS@@
+PROVEN_AT = @@PROVEN_AT@@
+SAVED = @@SAVED@@
+PREPARE = @@PREPARE@@
+CHECKS = @@CHECKS@@
+PATCH = @@PATCH@@
+
+LIMIT = 600
+ASSERTION_FAILED = re.compile(r"AssertionError|AssertionFailedError|ERR_ASSERTION|^\s*E\s+assert\b|^--- FAIL:", re.M)
+DID_NOT_RUN = (
+    (re.compile(r"^FAILED \(.*\berrors=\d+", re.M), "an error, not a failed assertion"),
+    (re.compile(r"^=+ .*\b\d+ errors?\b.*=+$", re.M), "an error, not a failed assertion"),
+    (re.compile(r"^panic:", re.M), "a panic, not a failed assertion"),
+    (re.compile(r"\bRan 0 tests\b|\bno tests ran\b|\bNO TESTS RAN\b", re.I), "no test ran"),
+    (re.compile(r"\bOK \(skipped=|\b\d+ skipped\b", re.M), "skipped"),
+)
+
+
+def git(folder, *args):
+    return subprocess.run(["git", *args], cwd=folder, capture_output=True, text=True)
+
+
+def repository():
+    for folder in (os.getcwd(), os.path.dirname(os.path.abspath(__file__))):
+        proc = git(folder, "rev-parse", "--show-toplevel")
+        if proc.returncode == 0 and proc.stdout.strip():
+            return proc.stdout.strip()
+    return None
+
+
+def still_there(copy, check):
+    """False only when the copy has Coverage Maps and none of their rows names the Check."""
+    listed = git(copy, "ls-files", "-z")
+    maps = [p for p in listed.stdout.split("\0") if p.endswith("-coverage.md")
+            or (re.search(r"(^|/)coverage/[^/]+\.md$", p) and not p.endswith("layer.md"))]
+    if not maps:
+        return True
+    for name in maps:
+        try:
+            with open(os.path.join(copy, name), encoding="utf-8") as handle:
+                for line in handle:
+                    if line.lstrip().startswith("|") and check in [c.strip().strip("`") for c in line.split("|")]:
+                        return True
+        except (OSError, UnicodeDecodeError):
+            return True
+    return False
+
+
+def run_check(copy, check):
+    """("caught", why), ("passed", why) or ("could-not-run", why)."""
+    try:
+        proc = subprocess.run(check["run"], shell=True, cwd=copy, capture_output=True, text=True, timeout=LIMIT)
+    except subprocess.TimeoutExpired:
+        return "could-not-run", "timed out: over %d seconds" % LIMIT
+    out = (proc.stdout or "") + (proc.stderr or "")
+    for pattern, why in DID_NOT_RUN:
+        if pattern.search(out):
+            return "could-not-run", why
+    if proc.returncode == 0:
+        return "passed", "the Check passed with the change in"
+    if proc.returncode in (126, 127):
+        return "could-not-run", "missing tool: exit %d" % proc.returncode
+    if not ASSERTION_FAILED.search(out):
+        return "could-not-run", "exit %d with no failed assertion" % proc.returncode
+    return "caught", "failed on an assertion"
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Plant this Fooling Trick at a commit and run its Checks.")
+    parser.add_argument("--at", default="HEAD", help="the commit to plant it on (default: HEAD)")
+    args = parser.parse_args()
+    repo = repository()
+    if repo is None:
+        print("FOOLED: could not run: not inside a git repository")
+        return 1
+    commit = git(repo, "rev-parse", "--verify", "--quiet", args.at + "^{commit}").stdout.strip()
+    if not commit:
+        print("FOOLED: could not run: %s is not a commit of %s" % (args.at, repo))
+        return 1
+    scratch = tempfile.mkdtemp(prefix="fooling-trick-")
+    copy = os.path.join(scratch, "copy")
+    try:
+        made = git(repo, "worktree", "add", "--detach", copy, commit)
+        if made.returncode != 0:
+            print("FOOLED: could not run: no throwaway worktree: %s" % made.stderr.strip())
+            return 1
+        present = [c for c in CHECKS if still_there(copy, c["id"])]
+        if not present:
+            print("NO LONGER APPLIES: every Check it names was deleted at %s: %s"
+                  % (commit[:7], ", ".join(c["id"] for c in CHECKS)))
+            return 2
+        planted = subprocess.run(["git", "apply", "--whitespace=nowarn", "-"], cwd=copy, input=PATCH,
+                                 capture_output=True, text=True)
+        if planted.returncode != 0:
+            first = (planted.stderr.strip().splitlines() or ["git apply failed"])[0]
+            print("PATCH NO LONGER APPLIES at %s: %s" % (commit[:7], first))
+            return 2
+        if PREPARE:
+            prepared = subprocess.run(PREPARE, shell=True, cwd=copy, capture_output=True, text=True)
+            if prepared.returncode != 0:
+                print("FOOLED: could not run: the prepare command exited %d" % prepared.returncode)
+                return 1
+        results = [(c["id"],) + run_check(copy, c) for c in present]
+        caught = [r for r in results if r[1] == "caught"]
+        if caught:
+            print("CAUGHT by %s" % ", ".join(r[0] for r in caught))
+        else:
+            print("FOOLED at %s: %s" % (commit[:7], SAYS))
+        for check, state, why in results:
+            print("  %s  %s  %s" % (state, check, why))
+        for c in CHECKS:
+            if c not in present:
+                print("  deleted  %s" % c["id"])
+        return 0 if caught else 1
+    finally:
+        git(repo, "worktree", "remove", "--force", copy)
+        shutil.rmtree(scratch, ignore_errors=True)
+        git(repo, "worktree", "prune")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'''
+
+
+def python_text(text):
+    """A Python literal for the patch, kept readable when a raw string can hold it."""
+    if "'''" not in text and "\r" not in text and not text.endswith("\\"):
+        return "r'''" + text + "'''"
+    return repr(text)
+
+
+def trick_source(name, plan, task, says, proven_at, saved, prepare, checks, patch):
+    values = {
+        "@@NAME@@": name, "@@PLAN@@": plan, "@@TASK@@": task,
+        "@@SAYS@@": repr(says), "@@PROVEN_AT@@": repr(proven_at), "@@SAVED@@": repr(saved),
+        "@@PREPARE@@": repr(prepare), "@@CHECKS@@": repr(checks), "@@PATCH@@": python_text(patch),
+    }
+    source = TRICK_SCRIPT
+    for key in ("@@NAME@@", "@@PLAN@@", "@@TASK@@", "@@SAYS@@", "@@PROVEN_AT@@", "@@SAVED@@", "@@PREPARE@@",
+                "@@CHECKS@@"):
+        source = source.replace(key, values[key])
+    return source.replace("@@PATCH@@", values["@@PATCH@@"])
+
+
+def saved_patch(path):
+    """The change a saved trick plants, read by running nothing."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+        hit = re.search(r"^PATCH = ", text, re.M)
+        stop = text.find("\n\nLIMIT = ", hit.end()) if hit else -1
+        if stop < 0:
+            return None
+        patch = ast.literal_eval(text[hit.end():stop])
+    except (OSError, UnicodeDecodeError, SyntaxError, ValueError):
+        return None
+    return patch if isinstance(patch, str) else None
+
+
+def fingerprint(patch):
+    return hashlib.sha256(patch.encode("utf-8")).hexdigest()
+
+
+class Place:
+    """The plan folder and the task's breaks folder, found the way compare-layer finds them."""
+
+    def __init__(self, folder, plan, task):
+        self.compare = load_tool("compare-layer")
+        located = self.compare.locate(folder, plan)
+        self.home = located.home
+        self.layer = located.plan_dir / "layer"
+        self.breaks = self.layer / "breaks" / task
+
+    def tricks(self):
+        if not self.breaks.is_dir():
+            return []
+        return sorted(p for p in self.breaks.glob("*.py") if re.match(r"\d+-", p.name))
+
+    def run_commands(self):
+        """Each Check's run command from the Coverage Maps, in a one-set project."""
+        if self.home is None:
+            return {}
+        ccm = self.compare.load_check_coverage_maps()
+        out = {}
+        for path in sorted((self.home / "coverage").glob("*.md")):
+            if path.name == "layer.md":
+                continue
+            try:
+                cmap = ccm.parse_map(path, path.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            for row in cmap.checks:
+                if row.get("Check") and row.get("Run"):
+                    out.setdefault(row["Check"].strip("`"), row["Run"].strip("`"))
+        return out
+
+    def keep_out_of_git(self):
+        self.layer.mkdir(parents=True, exist_ok=True)
+        ignore = self.layer / ".gitignore"
+        if not ignore.is_file() or ignore.read_text(encoding="utf-8").strip() != "*":
+            ignore.write_text("*\n", encoding="utf-8")
+
+
+def change_in(copy):
+    """The throwaway worktree's HEAD and its change against HEAD, new files included."""
+    head = git(copy, "rev-parse", "--verify", "HEAD", check=True).stdout.strip()
+    if git(copy, "symbolic-ref", "-q", "HEAD").returncode == 0:
+        raise RuntimeError("its HEAD is a branch, and a throwaway worktree is detached")
+    git(copy, "add", "--intent-to-add", "--all", check=True)
+    patch = git(copy, "diff", "--binary", "HEAD", check=True).stdout
+    return head, patch
+
+
+def applies_at(repo_folder, commit, patch):
+    scratch = tempfile.mkdtemp(prefix="layer-tricks-")
+    copy = Path(scratch) / "copy"
+    try:
+        git(repo_folder, "worktree", "add", "--detach", str(copy), commit, check=True)
+        proc = subprocess.run(["git", "apply", "--check", "--whitespace=nowarn", "-"], cwd=str(copy), input=patch,
+                              capture_output=True, text=True)
+        return proc.returncode == 0
+    finally:
+        git(repo_folder, "worktree", "remove", "--force", str(copy))
+        shutil.rmtree(scratch, ignore_errors=True)
+        git(repo_folder, "worktree", "prune")
+
+
+def save(args):
+    def refuse(why):
+        print("Refused: %s" % why)
+        return REFUSED
+
+    copy = Path(args.copy).resolve()
+    if not copy.is_dir():
+        return refuse("%s is not a folder" % copy)
+    try:
+        head, patch = change_in(copy)
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        return refuse("%s is not a detached throwaway worktree with a commit: %s" % (copy, error))
+    if not patch.strip():
+        return refuse("%s holds no change against its HEAD %s" % (copy, head[:7]))
+    if args.run and len(args.run) != len(args.check):
+        return refuse("give one --run per --check, in the same order, or none")
+    place = Place(args.folder, args.plan, args.task)
+    known = {} if args.run else place.run_commands()
+    checks = []
+    for n, check in enumerate(args.check):
+        run = args.run[n] if args.run else known.get(check)
+        if not run:
+            return refuse("%s has no run command in the Coverage Maps: give it with --run" % check)
+        checks.append({"id": check, "run": run})
+    tricks = place.tricks()
+    for path in tricks:
+        old = saved_patch(path)
+        if old is not None and fingerprint(old) == fingerprint(patch):
+            return refuse("this change is already saved as %s" % path)
+    slug = re.sub(r"[^a-z0-9]+", "-", args.slug.lower()).strip("-")[:48] or "trick"
+    if args.replace:
+        target = next((p for p in tricks if p.name.split("-", 1)[0] == "%02d" % int(args.replace)), None)
+        if target is None:
+            return refuse("no saved trick %s in %s" % (args.replace, place.breaks))
+        old = saved_patch(target)
+        if old is not None and applies_at(copy, head, old):
+            return refuse("%s still applies at %s: replay it instead" % (target.name, head[:7]))
+        name = target.stem
+    else:
+        numbers = [int(p.name.split("-", 1)[0]) for p in tricks]
+        name = "%02d-%s" % (max(numbers, default=0) + 1, slug)
+        target = place.breaks / (name + ".py")
+    stamp = datetime.now().astimezone().isoformat(timespec="seconds")
+    source = trick_source(name, args.plan, args.task, args.says or "", head, stamp, args.prepare or "", checks, patch)
+    place.keep_out_of_git()
+    place.breaks.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(str(target), "w" if args.replace else "x", encoding="utf-8", newline="\n") as handle:
+            handle.write(source)
+    except FileExistsError:
+        return refuse("%s was saved a moment ago by someone else" % target.name)
+    target.chmod(0o755)
+    print("Saved trick: %s" % target)
+    print("Run it: python3 %s --at %s" % (target, head[:7]))
+    return SAVED
+
+
+def replay(args):
+    place = Place(args.folder, args.plan, args.task)
+    tricks = place.tricks()
+    if not tricks:
+        print("No saved tricks for Task %s in %s" % (args.task, place.breaks))
+        return 0
+    found = git(args.folder, "rev-parse", "--verify", "--quiet", args.at + "^{commit}")
+    commit = found.stdout.strip() if found.returncode == 0 else ""
+    if not commit:
+        print("FOOLED: %s is not a commit here, so no saved trick ran" % args.at)
+        return 1
+    tally = {status: 0 for status in STATUSES}
+    for path in tricks:
+        try:
+            proc = subprocess.run([sys.executable, str(path), "--at", commit], cwd=str(Path(args.folder).resolve()),
+                                  capture_output=True, text=True)
+            lines = (proc.stdout or "").splitlines()
+            first = lines[0] if lines else "exit %d, nothing printed" % proc.returncode
+        except (OSError, subprocess.SubprocessError) as error:
+            proc, first = None, "could not run: %s" % error
+        code = proc.returncode if proc is not None else 1
+        status = STATUS_BY_EXIT.get(code, "FOOLED")
+        if code == 2 and first.startswith("PATCH NO LONGER APPLIES"):
+            status = "PATCH NO LONGER APPLIES"
+        tally[status] += 1
+        detail = first[len(status):].lstrip(": ") if first.startswith(status) else first
+        print("%-23s  %s  %s" % (status, path.name, detail))
+    print(" · ".join("%s %d" % (status.lower(), tally[status]) for status in STATUSES))
+    print("Saved tricks at %s: %s" % (commit[:7], "settled" if all(
+        tally[s] == 0 for s in STATUSES if s not in SETTLED) else "not settled"))
+    return 0 if all(tally[s] == 0 for s in STATUSES if s not in SETTLED) else 1
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        sys.stderr.write("%s: error: %s\n" % (self.prog, message))
+        sys.exit(USAGE_EXIT)
+
+
+def build_parser():
+    parser = Parser(prog="layer-tricks", description="Save and replay the Fooling Tricks of a Task.")
+    sub = parser.add_subparsers(dest="command", required=True, parser_class=Parser)
+    for name, helptext in (("save", "save a proven Fooling Trick"), ("run", "replay every saved trick of a Task")):
+        cmd = sub.add_parser(name, help=helptext)
+        cmd.add_argument("task", help="the Task id, such as 6.1, or plan for a plan-level item")
+        cmd.add_argument("--plan", help="the plan id (default: the part of the Task id before the dot)")
+        cmd.add_argument("--folder", default=".", help="the project folder or a worktree of it (default: here)")
+        if name == "run":
+            cmd.add_argument("--at", default="HEAD", help="the commit to plant each trick on (default: HEAD)")
+            continue
+        cmd.add_argument("--from", dest="copy", required=True, help="the throwaway worktree the trick was proven in")
+        cmd.add_argument("--slug", required=True, help="a few words that name the trick, such as history-never-saved")
+        cmd.add_argument("--check", action="append", required=True, help="a Check the trick fools; repeat for each")
+        cmd.add_argument("--run", action="append", help="the command that runs only that Check, one per --check")
+        cmd.add_argument("--says", help="one plain line: what passes although it is broken")
+        cmd.add_argument("--prepare", help="a command that prepares a fresh worktree, such as installing dependencies")
+        cmd.add_argument("--replace", help="the number of a saved trick whose change no longer applies")
+    return parser
+
+
+def main(argv=None):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", args.task):
+        parser.error("the Task id must be letters, digits, dots or dashes, such as 6.1")
+    if not args.plan:
+        hit = re.fullmatch(r"(\d+)\.\d+", args.task)
+        if not hit:
+            parser.error("give --plan: %s names no plan" % args.task)
+        args.plan = hit.group(1)
+    if not re.fullmatch(r"\d+", args.plan):
+        parser.error("--plan must be a number, such as 6")
+    if args.command == "save" and args.replace and not re.fullmatch(r"\d+", args.replace):
+        parser.error("--replace must be a trick's number, such as 3")
+    try:
+        return save(args) if args.command == "save" else replay(args)
+    except Exception as error:
+        print("FOOLED: internal error: %s: %s" % (type(error).__name__, error))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

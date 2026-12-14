@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sketch 04 · How, round 1</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5d6678; --line:#d9dde6; --rec:#1f7a4d; --recbg:#eef8f2; --bad:#a3302a; }
+  body { font: 15px/1.5 -apple-system, system-ui, sans-serif; color:var(--ink); max-width:1100px; margin:20px auto; padding:0 20px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--mute); margin:0 0 18px; }
+  .q { border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-bottom:20px; }
+  .q h2 { font-size:18px; margin:0 0 4px; } .story { color:var(--mute); margin:0 0 10px; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .opt { border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .opt.rec { border:2px solid var(--rec); background:var(--recbg); }
+  .opt h3 { margin:0 0 6px; font-size:15px; } .tag { font-size:12px; color:var(--rec); font-weight:700; }
+  pre { background:#0f1420; color:#dfe6f3; padding:8px 10px; border-radius:6px; font-size:12.5px; overflow:auto; margin:6px 0; }
+  .plus { color:var(--rec); } .minus { color:var(--bad); }
+  ul { margin:4px 0 0 18px; padding:0; }
+</style>
+</head>
+<body>
+<h1>Plan 57 · how, round 1</h1>
+<p class="sub">Three choices you would notice. Green outline = my recommendation. Running example: Evonics_Gym plan 6, Task 6.1.</p>
+
+<div class="q">
+<h2>Q1 · Where do saved tricks and old-failure proofs live?</h2>
+<p class="story">Round 1's judge proves a trick: "the history test passes even if history is never saved". It saves it. Round 2's judge works in a different worktree and must find it. Builders must never see it.</p>
+<div class="opts">
+ <div class="opt rec"><span class="tag">RECOMMENDED</span><h3>A · In the plan's folder</h3>
+<pre>Evonics_Gym/plan/plan-6/layer/
+  breaks/6.1/01-history-never-saved.py
+  proofs/test_counts@702cd00@4f1a9c2e.md</pre>
+ <ul><li class="plus">You can open and run them; they sit next to the plan and its verdicts</li>
+ <li class="plus">Builders blocked by the same rule that hides the layer today</li>
+ <li class="minus">Needs its own git-ignore so it never lands in a PR</li></ul></div>
+ <div class="opt"><h3>B · Git's hidden shared folder</h3>
+<pre>Evonics_Gym/.git/cross-verification/verification/
+  tricks/01-history-never-saved/apply.py
+  proofs.jsonl</pre>
+ <ul><li class="plus">Invisible to every worktree, never in a PR</li>
+ <li class="minus">You can't see it in your folder; the question's command points inside .git</li>
+ <li class="minus">Lost on a fresh clone</li></ul></div>
+</div></div>
+
+<div class="q">
+<h2>Q2 · A decision record says fixes have no limit. The approved plan says loops stop at a limit and ask you.</h2>
+<p class="story">The PR text keeps getting "not proven" from fresh reviewers (Move PR: 9 rounds, 3 hours, ~$10.50). Decision record 0033 says: never count fixes, ask only at a dead end. Plan 57's approved demos say: after 3 more reviewers, ask you.</p>
+<div class="opts">
+ <div class="opt rec"><span class="tag">RECOMMENDED</span><h3>A · New decision record: review loops stop at 3 and ask</h3>
+<pre>Fixing a failing test     → no limit, as 0033 says
+PR review / coverage loop → 3 more fresh reviewers,
+                            then a question to you</pre>
+ <ul><li class="plus">Keeps the plan you approved</li>
+ <li class="plus">Same in every PR review: /cross-execute, job PRs, /cross-mode, /cross-map</li>
+ <li class="minus">You get a question where today the run would keep going</li></ul></div>
+ <div class="opt"><h3>B · Keep "no limit" everywhere</h3>
+<pre>PR review loop → deletes disputed lines, keeps going
+                 until a reviewer says ok</pre>
+ <ul><li class="plus">Never interrupts you</li>
+ <li class="minus">Changes the approved plan (demo 01 moment 4 and 5, the "past the limit" count): back to step 1</li></ul></div>
+</div></div>
+
+<div class="q">
+<h2>Q3 · cross-stack's own tests have no Run Record, so the compare tool has nothing to read there.</h2>
+<p class="story">A cross-stack plan's judge finishes a layer run. Evonics_Gym writes a Run Record the tool sorts; cross-stack's layer is plain <code>unittest discover</code> and writes none.</p>
+<div class="opts">
+ <div class="opt rec"><span class="tag">RECOMMENDED</span><h3>A · Leave cross-stack as it is</h3>
+<pre>compare tool: no Run Record → every Check "fail"
+judge: compares by hand, as today</pre>
+ <ul><li class="plus">Smallest plan; the safe fallback is already in the approved rules</li>
+ <li class="minus">cross-stack plans' judges get no help from the tool</li></ul></div>
+ <div class="opt"><h3>B · Give cross-stack's layer the ready-made runner</h3>
+<pre>test/record_run.py  (from the unittest runner template)
+layer.md "Run all" → writes a Run Record</pre>
+ <ul><li class="plus">The tool helps every cross-stack plan too</li>
+ <li class="minus">One more Task; changes how cross-stack's own tests are run</li></ul></div>
+</div></div>
+</body>
+</html>

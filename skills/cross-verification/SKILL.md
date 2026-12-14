@@ -31,11 +31,11 @@ Update the project's Verification Layer so that it passes if and only if the pro
   * **One Sub-plan in a named worktree**: only that Task, plus any plan-level item it inherits. Build the layer in that worktree, and commit the Checks there, on the branch checked out in it. A `checks` entry of `/cross-execute` asks for this.
 * With no plan or Sub-plan path, follow `./playbooks/without-a-plan.md` instead of steps 2 to 7. First, run `tools/pr-watch check --jobs` and handle what it prints, as `job-pr` "After It Opens" says.
 * **Optional:** Run Settings from the caller (normally `/cross-execute`) with any of:
-  * `judge model`: the model the judge runs on.
+  * `judge model`: the model the judge runs on. `per Judge Job`, or none given, means the model and effort `python3 <skill-dir>/../../tools/judge-model coverage` prints.
   * `judge requirements`: extra instructions for the judge.
   * `fix attempts`: how many times a judge's dispute is fixed and judged again.
 
-If none are given, the judge runs on the parent model with no extra requirements, and a dispute is fixed and judged again up to 3 times.
+If none are given, the judge runs on the model `judge-model coverage` prints with no extra requirements, and a dispute is fixed and judged again up to 3 times.
 
 ## Output
 
@@ -90,6 +90,7 @@ STEPS:
    * **Record it** in two lines, `**Builder tests:** <folder or glob>` and `**Run builder tests:** <command>`: in the Layer File after `**Evidence:**` in a one-set project, or in the header of the plan's Coverage Map in a project filed by plan, copied from the newest map that has them.
    * **Confirm it runs no Check.** Run the command once and compare what ran with `List all` (one set) or with the Checks in the Coverage Maps (filed by plan). A place with no Builder Tests yet runs nothing. If one did, narrow the command, never the Checks.
 7. **Add the runner** to a one-set project (or one that gets the one set now) that has none, so every run leaves a Run Record. For `unittest`, copy `./templates/runners/unittest-record-run.py` unchanged to `<verification home>/record_run.py`. For `pytest`, copy `./templates/runners/pytest-record-run.py` unchanged to `<verification home>/record_run.py` and load it with `-p record_run` (`<verification home>` on `PYTHONPATH`). For `node:test`, copy `./templates/runners/node-test-record-run.mjs` unchanged to `<verification home>/record_run.mjs` and load it with `--test-reporter=<verification home>/record_run.mjs`. For any other framework, write a small runner in that framework that meets `./templates/run-record.md`. Point the Layer File's `Run all` at it, such as `python3 <verification home>/record_run.py && <path to cross-verification>/tools/check-coverage-maps <verification home>`, and commit both with the rest of the work. A project filed by plan gets no runner.
+   * **The kind of run.** The judge sets `CROSS_VERIFICATION_RUN` in the environment of every layer run it starts: `check-in` at a check-in or fix round, `task` at a Task's own verification, `final` at the final verification. A Check may read it to tell the last check before a PR from the others. A project may ignore it: a Check that does not read it runs as before. A layer run started by hand has no variable set and behaves as before.
 
 ## 2. Read The Plan And Tasks
 
@@ -146,6 +147,7 @@ For each Check, in to-do order:
 5. Record it. In a one-set project, its row in its Area's Coverage Map (Check, what it requires today, run command, Evidence location, labels) and one history row at the bottom of that map for each change, as `./playbooks/one-set.md` says: `added`, `reused`, `changed` or `repaired`. Never edit an old history row. In a project filed by plan, record it in the Coverage Map: item, Check, run command, Evidence location, status (`new`, `guard`, `existing-cited`, `altered` or `removed`).
    In a one-set project, a `final verification` item you give no Check goes in its Area's `## Not tested` table: what was approved, why no Check covers it in plain words, and its labels. Whenever you name or change Areas, or what one uses, update the Layer File's `## Areas` table: each Area, what it is in one plain line, and the Areas it uses.
 6. For a removal, delete the Check. In a one-set project, also delete its row and add a `removed` history row with the plan and its What Changes From Before line, keeping every old history row. In a project filed by plan, mark it `removed` in the map with the `final verification` item that made it obsolete.
+   The user's answer to an Overtaken Check question (`remove`) stands in for the What Changes From Before line: the `removed` row's `Why` begins `by answer <record>`, then names the plan and the commit that overtook the Check. A `re-anchor` answer is a change (`./playbooks/one-set.md` rule 3). A `keep red` answer changes no Check: add a `reused` row, with `Why` as `by answer <record>: kept red`, the plan and the commit. No other change stands on an answer.
 
 ## 6. Prove Red And Judge
 
@@ -157,12 +159,14 @@ STEPS:
 1. **Run the whole layer.** Every Check that was not added or altered still passes. Every guard Check passes. Every other new or altered Check fails for the right reason. Fix anything else under step 5's rules and re-run.
    Then run the whole layer a second time in reverse order, where the runner has an option for it, otherwise each Check on its own. A Check whose result changed is a flaky Check: repair it so it demands the same thing reliably, never re-run it until it happens to pass (`principle-never-weaken-a-check`).
 2. **Run each Task's Checks on their own**, using the per-Task commands in the Coverage Map, and confirm each group runs without the others. In a one-set project, step 6.1 runs the Layer File's `Run all`, which ends with `check-coverage-maps`, so a failing checker is a failing layer; a Task's commands are what `check-coverage-maps <verification home> --task <task id>` prints.
-3. **Spawn the judge** as a fresh sub-agent on the `judge model` from step 0. Give it only paths: the plan and Sub-plans, every demo and spec, the Coverage Map, the Verification Layer's files, and the Evidence of the run from step 6.1. Add the `judge requirements`. Give it no summary, reasoning or history of your own. Ask it to return:
+3. **Spawn the judge** as a fresh sub-agent on the `judge model` from step 0 (when it is `per Judge Job`, the model and effort `judge-model coverage` prints), described `judge · coverage`. Give it only paths: the plan and Sub-plans, every demo and spec, the Coverage Map, the Verification Layer's files, and the Evidence of the run from step 6.1. Add the `judge requirements`. Give it no summary, reasoning or history of your own. Ask it to return:
    * for each `final verification` item: `covered`, `partial` or `uncovered`, with a reason;
    * for each new or altered Check: `red for the right reason`, `red for the wrong reason` or `green`, with a reason, and for each guard Check whether it really is already true and would catch a break;
    * any Check that looks weakened compared with the spec.
    * for every changed existing Check, `approved` or `rejected` on three questions (`principle-maker-never-has-the-last-word`): did the plan ask for it, or is it a repair that still demands the same thing? Does it check less? Does it still fail on every break the old version failed on? For the third question, the judge runs the old and the new version against the same broken throwaway copies, never the project.
-4. **Handle disputes.** Fix every result that is not `covered` or `red for the right reason` under step 5's rules, re-run step 6.1, and spawn a **new** judge. Repeat up to the `fix attempts` from step 0, then return the dispute as still open (step 7.5).
+   **Saved tricks.** Tell the judge to save every Fooling Trick it proves (a change, run in a throwaway worktree, that breaks what a Check is meant to catch while the Check still passes) before it removes that worktree: `<path to cross-verification>/tools/layer-tricks save <task id> --from <the throwaway worktree> --slug <a few words> --check <check id> --says "<what passes anyway>"`, with `<task id>` the Task of the Check, or `plan --plan <id>` for a plan-level item. It names the file it prints, `plan/plan-<id>/layer/breaks/<task id>/<nn>-<slug>.py`, in the item's reason. From the second judge of a loop on, tell it to run `layer-tricks run <task id> --at <the commit it judges>` first, for every Task in scope, and give its line for every saved trick before it hunts for new ones. A `FOOLED` trick leaves its item `partial`. A trick whose Checks were all deleted prints `NO LONGER APPLIES` and is only reported. On `PATCH NO LONGER APPLIES` the judge plants the same trick on the new code and saves it with `--replace <nn>`.
+4. **Handle disputes.** Fix every result that is not `covered` or `red for the right reason` under step 5's rules, re-run step 6.1, and spawn a **new** judge, as step 6.3 says. Repeat up to the `fix attempts` from step 0, then return the dispute as still open (step 7.5).
+   From the third judge on, a point argued for the second time with no new run behind it (a command the judge ran this round, with its output) is dismissed with the reason, and not fixed. The loop ends on a round that proves no new Fooling Trick and in which every saved trick is `CAUGHT` or `NO LONGER APPLIES`. At the `fix attempts` limit, each saved trick still `FOOLED` is returned as the open dispute, with its file and `python3 <its file> --at <commit>`, so the user can run it.
    A `rejected` change to an existing Check is undone, then a fresh Verification Handler (`cross-verification-chef`) redoes it and a new judge looks again (`principle-maker-never-has-the-last-word`). Each redo uses one fix attempt.
 
 ## 7. Return
@@ -176,8 +180,8 @@ Return a summary with exactly these parts and nothing else:
 2. The path to the Coverage Map. In a one-set project, the path to every Coverage Map it changed, and to the Layer File.
 3. The Checks added, altered and removed, each with its `final verification` item.
 4. The red-first result, one line per Check: name · `existing`, `guard` or `new` · `pass` or `fail`.
-5. Any judge dispute still open, with the judge's reason.
-6. In a one-set project, every Missed Impact: an old Check the plan would change or make wrong with no line of What Changes From Before, left as it is, for the user to decide. The plan is not finished until the user answers.
+5. Any judge dispute still open, with the judge's reason. A Fooling Trick still `FOOLED` gets its file and `python3 <its file> --at <commit>`. Every point dismissed in step 6.4, with its reason.
+6. In a one-set project, every Missed Impact: an old Check the plan would change or make wrong with no line of What Changes From Before, left as it is, for the user to decide. The plan is not finished until the user answers. An Overtaken Check of a finished plan is not a Missed Impact: it has its own question and the plan does not wait.
 7. Every `needs-human` Check, one per item marked 🟡, each with the path to its picture and to its demo, for the user to judge (`principle-prefer-visual-verification`).
 
 ## Its Job PR

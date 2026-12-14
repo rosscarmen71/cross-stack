@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan 57 · Round 2</title>
+<style>
+  :root { --ink:#1d2330; --mute:#5d6678; --line:#d9dde6; --ok:#1f7a4d; --okbg:#e8f5ee; --rec:#2f5fd0; }
+  body { font: 15px/1.5 -apple-system, system-ui, sans-serif; color:var(--ink); max-width:1100px; margin:24px auto; padding:0 20px; }
+  h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:19px; margin:32px 0 8px; border-top:1px solid var(--line); padding-top:18px; }
+  .sub { color:var(--mute); }
+  .row { display:flex; gap:14px; flex-wrap:wrap; } .row > * { flex:1 1 300px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .card h3 { margin:0 0 6px; font-size:15px; }
+  .rec { border:2px solid var(--rec); box-shadow:0 0 0 3px #2f5fd022; } .rec h3::after { content:"  ← I'd pick this"; color:var(--rec); font-size:12px; }
+  .story { background:#f6f7fa; border-left:4px solid #9aa3b5; padding:8px 12px; margin:8px 0 12px; border-radius:4px; }
+  .pair { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin:10px 0; }
+  .case { border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .case b.r { color:var(--ok); }
+  .pill { font-family: ui-monospace, Menlo, monospace; font-size:13px; background:#eef1f7; padding:0 5px; border-radius:4px; }
+  .rb { background:var(--okbg); border-radius:10px; padding:12px 16px; }
+  ol li { margin:3px 0; }
+</style>
+</head>
+<body>
+<h1>Plan 57 · Round 2</h1>
+<p class="sub">Round 1: you said yes to every recommendation (Q1–Q6 A, title kept, my choices accepted).</p>
+
+<h2>Q7 · Who does this change apply to?</h2>
+<div class="story">Two speeds, the compare tool and the fix-loop changes are in <span class="pill">/cross-execute</span> and <span class="pill">/cross-verification</span>. So they change <b>every</b> plan you build: cross-stack's own plans (like this one) and Evonics_Gym's.</div>
+<div class="row">
+  <div class="card rec"><h3>A · Every project, the same</h3>Any project that has a test runner gets two speeds. A project with no runner (tests filed by plan) keeps running everything, as today.</div>
+  <div class="card"><h3>B · Only when a project switches it on</h3>A setting per project. Nothing changes until you turn it on.</div>
+</div>
+
+<h2>Q8 · Edge cases: is any of these on the wrong side?</h2>
+<p class="sub">Each case shows what happens after this plan. Point at any you'd change.</p>
+<div class="pair">
+  <div class="case"><b>Can't tell what a test reads</b> (e.g. it opens a browser)<br>→ <b class="r">it runs at every check-in</b>, like today.</div>
+  <div class="case"><b>A fast run fails a test of another Task</b><br>→ <b class="r">treated as a failure, same as today</b>: the judge looks into it.</div>
+  <div class="case"><b>The compare tool can't read a run record</b><br>→ <b class="r">every test counts as failed</b>, and the judge compares by hand as today.</div>
+  <div class="case"><b>A test fails, then passes when re-run</b><br>→ <b class="r">"untrusted", never "passed"</b>. The judge looks into it.</div>
+  <div class="case"><b>The starting point (Baseline) moves</b>, e.g. another Task merged<br>→ <b class="r">old proofs no longer count</b>; failures are proven again on the new starting point.</div>
+  <div class="case"><b>A saved trick no longer applies</b> (the test it fooled was deleted)<br>→ <b class="r">it's reported as "no longer applies"</b>, never silently dropped.</div>
+</div>
+
+<h2>Read-back</h2>
+<div class="rb">
+<p>Coverage: users ⏳ (Q7) · success ✅ · failure ✅ · edge cases ⏳ (Q8) · examples ✅</p>
+<p><b>Done when:</b></p>
+<ol>
+  <li>While a Task is built, check-ins and fix rounds (the builder's and the test-writer's) run only that Task's tests plus every test that reads something that changed. If unsure, the test runs.</li>
+  <li>The whole layer runs, with nothing reused, at each Task's end, when the test-writer hands over, and before every PR.</li>
+  <li>A compare tool sorts every test as passed, old failure or new failure. Judges start from its list. Its Catch Proof matches every saved verdict from cross-stack and Evonics_Gym, with no miss.</li>
+  <li>A later judge cites an earlier proof only when the test, the starting point and the failure message are all the same. Breaks always re-run.</li>
+  <li>Every proven trick is saved as a file and re-run first by every later judge. From round 3, a point argued twice with no new proof is dropped. At the limit (a run setting, 3 more judges by default), an uncaught trick comes to you with its command.</li>
+  <li>A PR reviewer's disputed line is deleted, not reworded. Each new reviewer sees the earlier broken lines. At the limit, you're asked.</li>
+  <li>At check-ins the judge reads the tool's list, the last verdict and what changed since. At a Task's end and before the PR it reads everything.</li>
+  <li>None of the 6 "must never happen" things happen.</li>
+  <li>One "after" replay of plan 6 (stops and asks above $150) shows each change happening, and test time at or under half the "before" middle value. Money is shown but doesn't decide.</li>
+</ol>
+</div>
+</body>
+</html>

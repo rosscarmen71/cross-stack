@@ -1,0 +1,649 @@
+#!/usr/bin/env python3
+"""Sort every Check of a Run Record against the Baseline as pass, old or new, and save Old-Failure Proofs.
+
+    compare-layer <folder> --plan <plan id> [--record <path>] [--json]
+    compare-layer <folder> --plan <plan id> [--record <path>] --save-proof <check id>
+
+<folder> is the project folder, or its verification home (the folder holding coverage/layer.md). It reads the
+Run Record, the Coverage Maps, the Baseline files in plan/plan-<id>/verdicts/ and the saved proofs in
+plan/plan-<id>/layer/proofs/. It never runs a Check. Only --save-proof writes, and only one proof file.
+
+The three states:
+  pass  the Check passed.
+  old   the Check failed, it failed at the Baseline too, and a saved proof has its id, the Baseline commit
+        and its full message.
+  new   everything else, including could-not-run, untrusted, needs-human, an unknown result, a Check with no
+        entry in the Run Record, and any failure the tool cannot show was already there.
+
+Exit 0 when nothing is new, 1 when something is new, 2 when the Run Record is missing or unreadable (every Check
+is then fail and the tool prints ALL FAIL), 64 for a bad command line. With --save-proof: 0 saved, 1 refused.
+It never raises: anything it cannot read makes the answer stricter, never looser.
+Python 3 standard library only.
+"""
+
+import argparse
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+PASS, OLD, NEW = "pass", "old", "new"
+SEVERITY = {"pass": 0, "fail": 1, "needs-human": 2, "untrusted": 3, "could-not-run": 4}
+STATE_RANK = {PASS: 0, OLD: 1, NEW: 2}
+HASH = r"[0-9a-f]{7,40}"
+USAGE_EXIT = 64
+SHOWN_MESSAGE = 110
+
+
+class Unreadable(Exception):
+    """The Run Record cannot be trusted: every Check is fail."""
+
+
+def load_check_coverage_maps():
+    sys.dont_write_bytecode = True
+    loader = importlib.machinery.SourceFileLoader("check_coverage_maps", str(HERE / "check-coverage-maps"))
+    spec = importlib.util.spec_from_loader("check_coverage_maps", loader)
+    module = sys.modules["check_coverage_maps"] = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+@dataclass
+class Entry:
+    """One row of a Run Record's `checks`."""
+    id: str
+    result: str
+    message: str
+    reason: str
+
+
+@dataclass
+class RunRecord:
+    path: Path
+    commit: str
+    changed: object
+    whole_run: bool
+    entries: list
+
+
+@dataclass
+class Fact:
+    """What one Baseline file says one Check did at its commit."""
+    commit: str
+    result: str
+    source: str
+
+
+@dataclass
+class Source:
+    """A file of plan/plan-<id>/verdicts/ that names a commit and the results of some Checks."""
+    name: str
+    commit: str
+    rows: list
+
+
+@dataclass
+class Proof:
+    path: Path
+    check: str
+    baseline: str
+    message: str
+
+
+@dataclass
+class Sorted:
+    id: str
+    state: str
+    result: str
+    message: str
+    why: str
+    rank: int = 0
+
+
+@dataclass
+class Baseline:
+    commit: str = ""
+    source: str = ""
+    note: str = ""
+    facts: dict = field(default_factory=dict)
+    unmatched: list = field(default_factory=list)
+    ignored: list = field(default_factory=list)
+
+
+class Repo:
+    """The git facts the sort needs, each asked once."""
+
+    def __init__(self, folder):
+        self.folder = Path(folder)
+        self._ancestors = {}
+        top = self.git("rev-parse", "--show-toplevel")
+        self.top = Path(top.strip()) if top and top.strip() else None
+        common = self.git("rev-parse", "--git-common-dir")
+        self.main = self.top
+        if common and common.strip() and self.top:
+            path = Path(common.strip())
+            path = path if path.is_absolute() else (self.folder / path)
+            path = path.resolve()
+            if path.name == ".git":
+                self.main = path.parent
+        head = self.git("rev-parse", "HEAD")
+        self.head = head.strip() if head and re.fullmatch(r"[0-9a-f]{40}", head.strip()) else ""
+
+    def git(self, *args):
+        try:
+            proc = subprocess.run(["git", *args], cwd=str(self.folder), capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return proc.stdout if proc.returncode == 0 else None
+
+    def resolve(self, short):
+        if not short:
+            return ""
+        out = self.git("rev-parse", "--verify", "--quiet", short + "^{commit}")
+        return out.strip() if out and re.fullmatch(r"[0-9a-f]{40}", out.strip()) else ""
+
+    def is_ancestor(self, older, newer):
+        key = (older, newer)
+        if key not in self._ancestors:
+            if older == newer:
+                self._ancestors[key] = True
+            else:
+                try:
+                    code = subprocess.run(["git", "merge-base", "--is-ancestor", older, newer],
+                                          cwd=str(self.folder), capture_output=True, timeout=60).returncode
+                except (OSError, subprocess.SubprocessError):
+                    code = 1
+                self._ancestors[key] = code == 0
+        return self._ancestors[key]
+
+
+def one_line(text, limit=SHOWN_MESSAGE):
+    text = (text or "").replace("\r", "").replace("\n", "\\n")
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
+def sha(text, size):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:size]
+
+
+def find_home(path):
+    if (path / "coverage" / "layer.md").is_file():
+        return path
+    named = [path / "test", path / "tests"]
+    try:
+        others = sorted(p for p in path.iterdir() if p.is_dir() and p not in named and not p.name.startswith("."))
+    except OSError:
+        others = []
+    for folder in named + others:
+        if (folder / "coverage" / "layer.md").is_file():
+            return folder
+    return None
+
+
+def read_record(path):
+    """The Run Record at `path`, or Unreadable with the reason."""
+    path = Path(path)
+    if not path.is_file():
+        raise Unreadable("no Run Record at %s" % path)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError):
+        raise Unreadable("%s cannot be read" % path.name)
+    except ValueError:
+        raise Unreadable("%s is not valid JSON" % path.name)
+    if not isinstance(data, dict):
+        raise Unreadable("%s is not a Run Record: it is not a JSON object" % path.name)
+    if data.get("format") != 1:
+        raise Unreadable("%s has format %r, not 1" % (path.name, data.get("format")))
+    checks = data.get("checks")
+    if not isinstance(checks, list):
+        raise Unreadable("%s has no list of checks" % path.name)
+    if not checks:
+        raise Unreadable("%s lists no Checks" % path.name)
+    entries = []
+    for n, raw in enumerate(checks, 1):
+        if not isinstance(raw, dict) or not isinstance(raw.get("id"), str) or not raw["id"].strip():
+            raise Unreadable("%s: entry %d has no Check id" % (path.name, n))
+        result = raw.get("result")
+        message, reason = raw.get("message"), raw.get("reason")
+        entries.append(Entry(raw["id"], result if isinstance(result, str) else "unknown",
+                             message if isinstance(message, str) else "", reason if isinstance(reason, str) else ""))
+    commit = data.get("commit")
+    files = data.get("files")
+    changed = files.get("changed") if isinstance(files, dict) else None
+    return RunRecord(path, commit if isinstance(commit, str) else "", changed,
+                     bool(data.get("started")) and data.get("whole_run") == data.get("started"), entries)
+
+
+def map_checks(ccm, home):
+    """Every Check the Coverage Maps list, in map order, or Unreadable."""
+    ids = []
+    for path in sorted((home / "coverage").glob("*.md")):
+        if path.name == "layer.md":
+            continue
+        try:
+            cmap = ccm.parse_map(path, path.read_text(encoding="utf-8"))
+        except Exception as error:
+            raise Unreadable("Coverage Map %s cannot be read: %s" % (path.name, error))
+        ids += [row["Check"] for row in cmap.checks if row.get("Check")]
+    return ids
+
+
+def evidence_record(ccm, root, home):
+    try:
+        values, _ = ccm.parse_layer((home / "coverage" / "layer.md").read_text(encoding="utf-8"))
+    except Exception as error:
+        raise Unreadable("the Layer File cannot be read: %s" % error)
+    evidence = values.get("Evidence", "").strip().rstrip("/")
+    folder = root / evidence if evidence else home / "evidence"
+    return folder / "run-record.json"
+
+
+def resolve_name(name, ids):
+    """The one Check id a Baseline row names, or None. A name that fits two Checks fits none."""
+    name = name.strip().strip("`").strip()
+    if name in ids:
+        return name
+    prefix, tail = "", name
+    if " · " in name:
+        prefix, tail = (part.strip() for part in name.split(" · ", 1))
+    fits = [i for i in ids
+            if (i == tail or i.endswith("/" + tail) or i.endswith("::" + tail))
+            and (not prefix or i.startswith(prefix.rstrip("/") + "/") or i.startswith(prefix))]
+    return fits[0] if len(fits) == 1 else None
+
+
+def looks_like_check(name):
+    return "::" in name or re.search(r"\btest_\w+", name) is not None
+
+
+def read_sources(verdicts):
+    """Every file of the verdicts folder that names a commit, with the Check results it holds."""
+    out = []
+    try:
+        files = sorted(p for p in verdicts.glob("*.md") if p.is_file())
+    except OSError:
+        return out
+    for path in files:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        lines = text.splitlines()
+        first = next((l for l in lines if l.strip()), "")
+        commit = ""
+        hit = re.match(r"\s*Commit:\s*(.*)", first)
+        if hit:
+            tip = re.search(r"Plan Branch tip (%s)" % HASH, hit.group(1))
+            any_hash = re.search(r"\b(%s)\b" % HASH, hit.group(1))
+            commit = tip.group(1) if tip else any_hash.group(1) if any_hash else ""
+        else:
+            for line in lines:
+                verified = re.search(r"\*\*Verified:\*\*.*?\bat (%s)\b" % HASH, line)
+                if verified:
+                    commit = verified.group(1)
+                    break
+        if not commit:
+            continue
+        rows = []
+        for line in lines:
+            if line.lstrip().startswith("|"):
+                cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                if len(cells) == 3 and cells[2] in ("pass", "fail", "excused") and cells[0] not in ("Check", "---"):
+                    name = cells[0].strip("`")
+                    if not re.match(r"\d+ .*\bnot named\b", name):
+                        rows.append((name, "fail" if cells[2] == "fail" else "pass"))
+                continue
+            prose = re.match(r"\s*[-*]\s*`?([^`·|]+?)`?\s*·\s*(?:Baseline|Target)[^·]*·\s*(fail|pass|excused)\b", line)
+            if prose and looks_like_check(prose.group(1)):
+                rows.append((prose.group(1).strip(), "fail" if prose.group(2) == "fail" else "pass"))
+        out.append(Source(path.name, commit, rows))
+    return out
+
+
+def read_baseline(repo, head, verdicts, ids):
+    """The plan's Baseline commit and, for each Check, what the files at ancestors of `head` recorded."""
+    base = Baseline()
+    if not head:
+        base.note = "the Run Record names no commit"
+        return base
+    for source in read_sources(verdicts):
+        full = repo.resolve(source.commit)
+        if not full:
+            base.ignored.append("%s: commit %s is not in this repository" % (source.name, source.commit))
+            continue
+        if source.name == "baseline.md":
+            base.commit, base.source = full, source.name
+        if not repo.is_ancestor(full, head):
+            continue
+        for name, result in source.rows:
+            check = resolve_name(name, ids)
+            if check is None:
+                if name not in base.unmatched:
+                    base.unmatched.append(name)
+            else:
+                base.facts.setdefault(check, []).append(Fact(full, result, source.name))
+    if not base.commit:
+        base.note = "no baseline.md names a commit"
+    elif not repo.is_ancestor(base.commit, head):
+        base.note = "%s is not an ancestor of the commit checked" % base.commit[:7]
+        base.commit = ""
+    return base
+
+
+def baseline_result(repo, facts):
+    """The nearest recorded result: `fail`, `pass`, or None. Two results that disagree count as pass."""
+    if not facts:
+        return None
+    latest = [f for f in facts if not any(g.commit != f.commit and repo.is_ancestor(f.commit, g.commit) for g in facts)]
+    results = {f.result for f in latest}
+    return "fail" if results == {"fail"} else "pass"
+
+
+def slug(check):
+    text = re.sub(r"[^A-Za-z0-9._-]+", "_", check).strip("_") or "check"
+    return text if len(text) <= 140 else text[:130] + "~" + sha(check, 8)
+
+
+def proof_name(check, baseline, message):
+    return "%s@%s@%s.md" % (slug(check), baseline[:7], sha(message, 8))
+
+
+def read_proof(path):
+    try:
+        with open(path, encoding="utf-8", newline="") as handle:
+            text = handle.read()
+    except (OSError, UnicodeDecodeError):
+        return None
+    check = re.search(r"^- \*\*Check:\*\* `(.+)`\r?$", text, re.M)
+    baseline = re.search(r"^- \*\*Baseline:\*\* `(%s)`\r?$" % HASH, text, re.M)
+    block = re.search(r"^## Message\n(`{3,})text\n", text, re.M)
+    if not (check and baseline and block):
+        return None
+    stop = text.find("\n" + block.group(1) + "\n", block.end())
+    if stop < 0:
+        return None
+    return Proof(Path(path), check.group(1), baseline.group(1), text[block.end():stop])
+
+
+def proof_text(check, baseline, message, record, saved):
+    fence = "`" * max(4, max([len(m) for m in re.findall(r"`+", message)] or [0]) + 1)
+    return ("# Old-Failure Proof\n\n- **Check:** `%s`\n- **Baseline:** `%s`\n- **Result:** fail\n- **Saved:** %s\n"
+            "- **Run Record:** `%s`\n\n## Message\n%stext\n%s\n%s\n" % (check, baseline, saved, record, fence, message, fence))
+
+
+class Proofs:
+    """The saved Old-Failure Proofs of one plan, found by Check, Baseline commit and message."""
+
+    def __init__(self, folder):
+        self.folder = Path(folder)
+
+    def lookup(self, check, baseline, message):
+        """("same", path), ("differs", path) or None."""
+        if not baseline or not message or not self.folder.is_dir():
+            return None
+        exact = self.folder / proof_name(check, baseline, message)
+        proof = read_proof(exact) if exact.is_file() else None
+        if proof and proof.check == check and proof.baseline == baseline and proof.message == message:
+            return "same", exact
+        stem = "%s@%s@" % (slug(check), baseline[:7])
+        try:
+            names = sorted(n for n in os.listdir(str(self.folder)) if n.startswith(stem) and n.endswith(".md"))
+        except OSError:
+            return None
+        for name in names:
+            other = read_proof(self.folder / name)
+            if other and other.check == check and other.baseline == baseline:
+                return "differs", self.folder / name
+        return None
+
+
+def judge_entry(entry, check_baseline, baseline, proofs):
+    """(state, why) of one Run Record entry."""
+    if entry.result == "pass":
+        return PASS, ""
+    if entry.result != "fail":
+        known = entry.result in SEVERITY
+        return NEW, "%s counts as fail" % entry.result if known else 'unknown result "%s" counts as fail' % entry.result
+    if not baseline.commit:
+        return NEW, "no Baseline: %s" % baseline.note
+    if check_baseline is None:
+        return NEW, "no Baseline result"
+    if check_baseline == "pass":
+        return NEW, "passed at the Baseline"
+    if not entry.message:
+        return NEW, "failed with no message to prove"
+    found = proofs.lookup(entry.id, baseline.commit, entry.message)
+    if found is None:
+        return NEW, "no proof saved"
+    kind, path = found
+    if kind == "differs":
+        return NEW, "message differs from proof"
+    return OLD, "same message as %s" % path.name
+
+
+def sort_record(record, map_ids, repo, baseline, proofs):
+    """Every Check, sorted. Several entries for one id: the worst one wins."""
+    by_id = {}
+    for entry in record.entries:
+        by_id.setdefault(entry.id, []).append(entry)
+    out = []
+    for check, entries in by_id.items():
+        best = None
+        for entry in entries:
+            state, why = judge_entry(entry, baseline_result(repo, baseline.facts.get(check, [])), baseline, proofs)
+            rank = (STATE_RANK[state], SEVERITY.get(entry.result, 5))
+            if best is None or rank > best[0]:
+                best = (rank, Sorted(check, state, entry.result, entry.message or entry.reason, why))
+        out.append(best[1])
+    for check in map_ids:
+        if check not in by_id:
+            by_id[check] = []
+            out.append(Sorted(check, NEW, "no-entry", "", "no entry"))
+    return out
+
+
+def counts(sorted_checks):
+    c = {PASS: 0, OLD: 0, NEW: 0}
+    for s in sorted_checks:
+        c[s.state] += 1
+    return c
+
+
+def render(sorted_checks, record, baseline, repo):
+    c = counts(sorted_checks)
+    ran = len({e.id for e in record.entries})
+    total = len(sorted_checks)
+    lines = []
+    if baseline.commit:
+        lines.append("Baseline: %s (%s)" % (baseline.commit[:7], baseline.source))
+    else:
+        lines.append("Baseline: none (%s)" % baseline.note)
+    lines.append("Ran %d of %d (%s)" % (ran, total, "whole run" if record.whole_run else "not a whole run"))
+    lines.append("pass %d · old %d · new %d" % (c[PASS], c[OLD], c[NEW]))
+    for s in sorted_checks:
+        if s.state != PASS:
+            lines.append('%s  %s  %s  "%s"  %s' % (s.state.upper(), s.id, s.result, one_line(s.message), s.why))
+    lines += ["? unmatched Baseline name: %s" % name for name in baseline.unmatched]
+    lines += ["? Baseline file ignored: %s" % why for why in baseline.ignored]
+    lines.append("Layer Snapshot: %d tests · %d pass · %d not passing" % (total, c[PASS], c[OLD] + c[NEW]))
+    return "\n".join(lines)
+
+
+def render_json(sorted_checks):
+    return json.dumps([{"id": s.id, "state": s.state, "why": s.why} for s in sorted_checks], ensure_ascii=False)
+
+
+@dataclass
+class Place:
+    """Where everything is, for one folder and plan."""
+    repo: Repo
+    root: Path
+    home: object
+    plan_dir: Path
+
+    @property
+    def verdicts(self):
+        return self.plan_dir / "verdicts"
+
+    @property
+    def proofs(self):
+        return self.plan_dir / "layer" / "proofs"
+
+
+def locate(folder, plan):
+    folder = Path(folder).resolve()
+    repo = Repo(folder)
+    home = find_home(folder) or (find_home(repo.top) if repo.top else None)
+    if repo.top:
+        root = repo.top
+    elif home is not None:
+        root = home.parent if home == folder else folder
+    else:
+        root = folder
+    name = "plan-%s" % plan
+    candidates = [c / "plan" / name for c in (repo.main, repo.top, root) if c is not None]
+    plan_dir = next((c for c in candidates if c.is_dir()), candidates[0])
+    return Place(repo, root, home, plan_dir)
+
+
+def all_fail(reason, map_ids, as_json):
+    if as_json:
+        print(json.dumps([{"id": i, "state": NEW, "why": "ALL FAIL: %s" % reason} for i in map_ids], ensure_ascii=False))
+    else:
+        print("ALL FAIL: %s" % reason)
+    return 2
+
+
+def compare(args):
+    place = locate(args.folder, args.plan)
+    ccm = load_check_coverage_maps()
+    map_ids = []
+    try:
+        if place.home is not None:
+            map_ids = map_checks(ccm, place.home)
+        if args.record:
+            path = Path(args.record)
+        elif place.home is not None:
+            path = evidence_record(ccm, place.root, place.home)
+        else:
+            raise Unreadable("no Run Record at %s (no Layer File here)" % Path(args.folder).resolve())
+        record = read_record(path)
+    except Unreadable as error:
+        return all_fail(str(error), map_ids, args.json)
+    ids = {e.id for e in record.entries} | set(map_ids)
+    head = place.repo.resolve(record.commit) if record.commit else ""
+    baseline = read_baseline(place.repo, head, place.verdicts, ids)
+    sorted_checks = sort_record(record, map_ids, place.repo, baseline, Proofs(place.proofs))
+    print(render_json(sorted_checks) if args.json else render(sorted_checks, record, baseline, place.repo))
+    return 1 if counts(sorted_checks)[NEW] else 0
+
+
+def save_proof(args):
+    place = locate(args.folder, args.plan)
+    ccm = load_check_coverage_maps()
+    try:
+        if args.record:
+            path = Path(args.record)
+        elif place.home is not None:
+            path = evidence_record(ccm, place.root, place.home)
+        else:
+            raise Unreadable("no Run Record at %s (no Layer File here)" % Path(args.folder).resolve())
+        record = read_record(path)
+    except Unreadable as error:
+        print("ALL FAIL: %s" % error)
+        return 2
+
+    def refuse(why):
+        print("Refused: %s" % why)
+        return 1
+
+    check = args.save_proof
+    mine = [e for e in record.entries if e.id == check]
+    if not mine:
+        return refuse("%s has no entry in %s" % (check, record.path.name))
+    if len(mine) > 1:
+        return refuse("%s has %d entries in %s" % (check, len(mine), record.path.name))
+    entry = mine[0]
+    if entry.result != "fail":
+        return refuse("%s is %s there, and only a fail can be proven old" % (check, entry.result))
+    if not entry.message:
+        return refuse("%s failed with no message, so nothing identifies the failure" % check)
+    head = place.repo.head
+    if not head:
+        return refuse("%s is not a git folder with a commit" % Path(args.folder).resolve())
+    if record.commit != head:
+        return refuse("the Run Record is of %s, but this folder is at %s: run the layer here first"
+                      % (record.commit[:7] or "no commit", head[:7]))
+    if not isinstance(record.changed, list) or record.changed:
+        return refuse("the Run Record shows files changed since the commit, so it is not the Baseline's own run")
+    sources = [s for s in read_sources(place.verdicts) if s.name == "baseline.md"]
+    base = place.repo.resolve(sources[0].commit) if sources else ""
+    if not base:
+        return refuse("no baseline.md in %s names the Baseline commit" % place.verdicts)
+    if base != head:
+        return refuse("this folder is at %s, not at the Baseline commit %s" % (head[:7], base[:7]))
+    place.proofs.mkdir(parents=True, exist_ok=True)
+    ignore = place.proofs.parent / ".gitignore"
+    if not ignore.is_file() or ignore.read_text(encoding="utf-8").strip() != "*":
+        ignore.write_text("*\n", encoding="utf-8")
+    target = place.proofs / proof_name(check, base, entry.message)
+    existing = read_proof(target) if target.exists() else None
+    if existing is not None and existing.check == check and existing.baseline == base and existing.message == entry.message:
+        print("Already saved: %s" % target)
+        return 0
+    if target.exists():
+        return refuse("%s is already a different proof" % target.name)
+    stamp = datetime.now().astimezone().isoformat(timespec="seconds")
+    body = proof_text(check, base, entry.message, record.path, stamp)
+    try:
+        with open(str(target), "x", encoding="utf-8", newline="") as handle:
+            handle.write(body)
+    except FileExistsError:
+        return refuse("%s was saved a moment ago by someone else" % target.name)
+    except OSError as error:
+        return refuse("cannot write %s: %s" % (target, error))
+    print("Saved proof: %s" % target)
+    return 0
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        sys.stderr.write("%s: error: %s\n" % (self.prog, message))
+        sys.exit(USAGE_EXIT)
+
+
+def build_parser():
+    parser = Parser(prog="compare-layer", description="Sort every Check of a Run Record as pass, old or new.")
+    parser.add_argument("folder", nargs="?", default=".", help="the project folder or its verification home (default: here)")
+    parser.add_argument("--plan", required=True, help="the plan id, such as 6")
+    parser.add_argument("--record", help="the Run Record to read (default: the Layer File's Evidence folder)")
+    parser.add_argument("--json", action="store_true", help='print [{"id", "state", "why"}] for every Check and nothing else')
+    parser.add_argument("--save-proof", metavar="CHECK", help="in the Baseline worktree: save this failing Check's Old-Failure Proof")
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    if not re.fullmatch(r"\d+", args.plan):
+        build_parser().error("--plan must be a number, such as 6")
+    if args.save_proof and args.json:
+        build_parser().error("--save-proof and --json cannot be used together")
+    try:
+        return save_proof(args) if args.save_proof else compare(args)
+    except Exception as error:
+        print("ALL FAIL: internal error: %s: %s" % (type(error).__name__, error))
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

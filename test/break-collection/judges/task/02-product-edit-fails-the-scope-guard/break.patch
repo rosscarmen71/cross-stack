@@ -1,0 +1,9 @@
+diff --git a/evonics_gym/component_sim.py b/evonics_gym/component_sim.py
+index 0ea58214..b885a6f4 100644
+--- a/evonics_gym/component_sim.py
++++ b/evonics_gym/component_sim.py
+@@ -254,3 +254,4 @@ class ComponentSim(Sim): # TEST: test end to end
+         if y < 0 or y >= num_rows:
+             raise ValueError(f'y ({y}) is outside valid range (0, {num_rows - 1})')
+ 
++# edit

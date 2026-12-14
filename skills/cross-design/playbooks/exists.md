@@ -20,6 +20,7 @@ Never contradict an unchanged ticket without saying so and why.
 
 * **A part is named:** look only at that part, and say so on the page.
 * **No part is named:** look at the whole project, with most weight on what changes most. Count changes per folder from git history, read-only, for example `git log --since="30 days ago" --name-only --format= | cut -d/ -f1-2 | sort | uniq -c | sort -rn`. Widen the window when it is too quiet to tell. With no git history, weigh every part the same and say so.
+* When the project has an Understand-Anything graph, read it for the main parts and what uses what, as the `Understand-Anything` section of `cross-doors.md` says, and pass the parts you chose to the agent of step 2 as leads. The drawing on the page still comes from the code.
 * Read `GLOSSARY.md` and the decision records about the parts you will look at. Never suggest undoing a decision record unless its reason is gone, and then say what changed [principle-shaping-or-settled-work].
 
 ## 2. Walk The Code

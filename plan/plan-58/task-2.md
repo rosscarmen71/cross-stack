@@ -1,6 +1,6 @@
 # Sub-plan: One run per Shared Job
 
-**plan-id:** 58  ·  **task-id:** 58.2  ·  **Date:** 2026-12-13  ·  **Status:** approved
+**plan-id:** 58  ·  **task-id:** 58.2  ·  **Date:** 2026-12-13  ·  **Status:** in progress
 
 **depends-on:** none
 

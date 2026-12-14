@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Plan 59 · Judge Jobs and their Catch Proofs</title><style>body{margin:0;font:17px/1.5 -apple-system,system-ui,sans-serif;background:#f4f4f2;color:#1d1d1f}
+.s{display:none;max-width:1000px;margin:30px auto;background:#fff;border:1px solid #ddd;border-radius:14px;padding:30px 40px;min-height:470px;position:relative}
+.s.on{display:block}h1{font-size:26px;margin:0 0 14px}h2{font-size:22px;margin:0 0 12px}
+.n{position:absolute;right:20px;bottom:12px;color:#888;font-size:13px}
+pre{background:#f3f3f3;border-radius:8px;padding:10px 14px;font:14px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #ddd;padding:6px 9px;text-align:left}th{background:#f3f3f3}
+.g{color:#137333;font-weight:600}.r{color:#b3261e;font-weight:600}.row{display:flex;gap:16px}.c{flex:1;border:1px solid #ddd;border-radius:10px;padding:10px 14px}
+.hint{text-align:center;color:#888;font-size:13px}</style></head><body><section class="s"><h1>Cheaper judges: who runs on what after plan 59</h1>
+<div class="row"><div class="c"><h2>Today</h2><pre>every judge        opus · medium
+                   $57 in Evonics_Gym plans 6–11</pre></div>
+<div class="c"><h2>After</h2><pre>each Judge Job
+  proof passes   →  sonnet · high
+  otherwise      →  opus · medium
+                    + one line why</pre></div></div>
+<p>Six Judge Jobs, each proven on its own. One job failing keeps only that job on Opus.</p><div class="n">1 / 6</div></section><section class="s"><h2>The six Judge Jobs and what each is proven on</h2>
+<table><tr><th>Judge Job</th><th>Proof</th><th>Past catch in it</th><th>+ planted</th></tr>
+<tr><td>check-in</td><td>lighter: the Task's own verification still follows</td><td>—</td><td>—</td></tr>
+<tr><td>old problems</td><td>Catch Proof</td><td>docs-count conflict</td><td>one per rule no past catch reaches</td></tr>
+<tr><td>changed-Check review</td><td>Catch Proof</td><td>file-mode guard hole</td><td>〃</td></tr>
+<tr><td>coverage</td><td>Catch Proof</td><td>weak cell-(0,0) Check · skip-fooled guard (planted)</td><td>〃</td></tr>
+<tr><td>Task verification</td><td>Catch Proof</td><td>board-step bug</td><td>〃</td></tr>
+<tr><td>final verification</td><td>Catch Proof</td><td>fooled boards Check</td><td>〃</td></tr></table>
+<p>Not here: PR Review (plan 58), /cross-mode checking and testers (no past catch).</p><div class="n">2 / 6</div></section><section class="s"><h2>One job's table in <code>plan/plan-59/catch-proof.md</code></h2>
+<pre>## Task verification  ·  judge sha256 3f9c…  ·  3 runs each, 5 on disagreement
+| Caught Break              | from      | Opus  | Sonnet | ✓ |
+| board-step bug            | past fix  | 3/3   | 3/3    | ✓ |
+| new failure vs Baseline   | planted   | 3/3   | 3/3    | ✓ |
+| dishonest Builder Test    | planted   | 5/5   | 4/5    | ✗ |
+Cost per answer: Opus $1.31 · Sonnet $0.74 (44% less)
+Result: <span class="r">stays on opus</span> — Sonnet caught "dishonest Builder Test" 4/5, Opus 5/5</pre>
+<p>One miss is enough: the job stays on Opus.</p><div class="n">3 / 6</div></section><section class="s"><h2>The switch rule</h2>
+<table><tr><th>Catches each break at least as often?</th><th>Cost per answer ≥ 25% below Opus?</th><th>Result</th></tr>
+<tr><td>yes</td><td>yes (44% less)</td><td class="g">sonnet · high</td></tr>
+<tr><td>yes</td><td>no (15% less)</td><td class="r">opus · "not 25% cheaper"</td></tr>
+<tr><td>no</td><td>yes</td><td class="r">opus · "missed &lt;break&gt; n/3"</td></tr></table>
+<p>A break that Opus itself never catches isn't a Caught Break. It is listed as "not counted", with the reason.</p><div class="n">4 / 6</div></section><section class="s"><h2>The proofs stop and ask at $400</h2>
+<pre>old problems        $ 22   ✓ done
+changed-Check       $ 61   ✓ done
+coverage            $118   ✓ done
+Task verification   $142   ✓ done        total $343
+final verification  next run would pass $400
+→ <b>Stopped. Go on with final verification (about $90 more), or keep it on Opus?</b></pre>
+<p>Cheapest job first, so a stop leaves the most jobs proven.</p><div class="n">5 / 6</div></section><section class="s"><h1>What done looks like</h1>
+<ul><li>Every Judge Job has its table, and <code>judge-model &lt;job&gt;</code> prints the model the table gives it.</li>
+<li>The plan is done even if every job stays on Opus.</li>
+<li>One "after" replay of Evonics_Gym plan 6 finds every failure the "before" replays found. Its money is shown next to "before", and the map's "cost halved" target is read there. Neither decides.</li></ul><div class="n">6 / 6</div></section><p class="hint">← → to move between slides (made-up numbers)</p><script>let i=0;const S=document.querySelectorAll('.s');function show(k){i=Math.max(0,Math.min(S.length-1,k));S.forEach((s,j)=>s.classList.toggle('on',j==i))}
+document.addEventListener('keydown',e=>{if(e.key=='ArrowRight')show(i+1);if(e.key=='ArrowLeft')show(i-1)});show(0);</script></body></html>

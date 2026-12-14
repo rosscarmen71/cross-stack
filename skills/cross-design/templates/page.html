@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="2">
-<title>{{title}} · /cross-design</title>
+<title>/cross-design</title>
 <style>
   :root { --ink:#1f2328; --soft:#59636e; --line:#d0d7de; --bg:#f6f8fa; --accent:#0969da; --mark:#bc4c00; --good:#1a7f37; --bad:#cf222e; }
   * { box-sizing:border-box; }
@@ -96,6 +96,7 @@
   </section>
 </main>
 <script>
+  document.title = document.querySelector('h1').textContent + ' · /cross-design';
   const KEY = 'cross-design:' + location.pathname;
   const saved = JSON.parse(sessionStorage.getItem(KEY) || '{}');
   if (saved.y) window.scrollTo(0, saved.y);

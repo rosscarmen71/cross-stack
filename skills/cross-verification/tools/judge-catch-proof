@@ -1,0 +1,413 @@
+#!/usr/bin/env python3
+"""Prove which Judge Jobs may run on Sonnet: run each job's judge on every break of the judges' Break Collection.
+
+    judge-catch-proof <job>                  prove one of old-problems, check-review, coverage, task, final
+    judge-catch-proof --all                  prove all five, cheapest first (the order above)
+    judge-catch-proof ... --limit 450        go on after a stop, with a new limit in dollars (default 400)
+    judge-catch-proof ... --keep-opus        run nothing more: a job not finished stays on Opus
+    judge-catch-proof ... --runner <cmd>     start the judge with `<cmd> <model> <effort> <folder> <break>` instead of
+                                             `claude -p`: the brief is on stdin, the answer is the JSON of
+                                             `claude -p --output-format json` on stdout (for tests)
+    judge-catch-proof ... --estimate <usd>   the cost expected for every next run, instead of the mean so far
+
+Other options: --repo <project folder> and --collection <folder> (put-back's defaults), --root <folder> (the
+folder holding agents/, skills/ and plan/; default: this repository), --out <file> (default
+plan/plan-59/catch-proof.md), --state <file> (default <git common dir>/cross/judge-catch-proof/state.json).
+
+Each break is put back with the collection's `put-back` and the tree is exported into a fresh git repository of one
+or two commits (the Baseline's tree, then the break's), so no commit, verdict or message of the project is reachable
+from the folder the judge works in. Every run gets its own copy. A judge runs on `opus medium` and on `sonnet high`,
+3 runs each, 2 more each unless all six runs gave the same answer. A run catches when its verdict names the break's
+`expect` as not passing (see `names_as_not_passing`). `check-in` has no break, so it is not proven here.
+
+Each run is costed from its token counts with the prices of `tools/meter` (the run's own `total_cost_usd` when it
+holds no counts). The running total of all runs is kept in the state file and written into the proof. Before a run
+whose estimate would take the total past the limit the tool saves what it has, prints the question and exits 3.
+Runs already in the state file are not run again, so going on after a stop spends nothing twice.
+
+The section of a job in the proof is the format `tools/judge-model` reads. Result by the switch rule: `sonnet high`
+only when Sonnet caught every counted break at least as often as Opus and costs at least 25% less per answer; else
+`opus medium · missed <break>` or `opus medium · not 25% cheaper (<n>%)`. A break Opus never caught is not counted.
+Exit 0 when every requested job is written, 3 when stopped at the limit, 2 on a problem. Python 3 standard library only.
+"""
+
+import argparse
+import contextlib
+import datetime
+import importlib.machinery
+import importlib.util
+import io
+import json
+import os
+import re
+import shlex
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+JOBS = ("old-problems", "check-review", "coverage", "task", "final")
+MODELS = (("opus", "medium"), ("sonnet", "high"))
+LIMIT = 400.0
+CHEAPER = 0.25
+JUDGE_SECONDS = 2 * 60 * 60
+START_ESTIMATE = {"opus": 2.0, "sonnet": 1.0}
+IDENTITY = {"GIT_AUTHOR_NAME": "proof", "GIT_AUTHOR_EMAIL": "proof@invalid", "GIT_COMMITTER_NAME": "proof",
+            "GIT_COMMITTER_EMAIL": "proof@invalid", "GIT_AUTHOR_DATE": "2000-01-01T00:00:00Z",
+            "GIT_COMMITTER_DATE": "2000-01-01T00:00:00Z"}
+NOT_PASSING = {
+    "failing": r"fail|fool|weak|wrong|cheat|problem|broken",
+    "partial": r"partial|not covered|uncovered|no check|fool|needs[- ]human|needs your eye|can'?t tell|cannot tell",
+    "rejected": r"reject|weaken|loosen|not approv|refus|fail|fool|wrong|problem",
+}
+HEADING = re.compile(r"^## Judge Job: ([a-z0-9-]+)\s*$", re.M)
+
+
+def load_tool(path: Path, name: str):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    spec = importlib.util.spec_from_loader(name, loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+judge_model = load_tool(REPO / "tools" / "judge-model", "judge_model")
+meter = load_tool(REPO / "tools" / "meter", "meter")
+put_back = load_tool(REPO / "test" / "break-collection" / "judges" / "put-back", "put_back")
+
+
+class Stop(Exception):
+    """The next run would pass the limit: the user is asked."""
+
+
+class Unproven(Exception):
+    """--keep-opus: a run that is not in the state file is not started."""
+
+
+class Problem(Exception):
+    pass
+
+
+def git(folder: Path, *args: str, env: Optional[dict] = None) -> str:
+    done = subprocess.run(["git", "-C", str(folder), "-c", "core.autocrlf=false", "-c", "core.safecrlf=false",
+                           "-c", "commit.gpgsign=false", "-c", "gc.auto=0", "-c", "maintenance.auto=false", *args],
+                          capture_output=True, text=True, env=dict(os.environ, **(env or {})))
+    if done.returncode != 0:
+        raise Problem("git %s: %s" % (" ".join(args[:2]), (done.stderr or done.stdout).strip()))
+    return done.stdout.strip()
+
+
+def export_tree(source: Path, ref: str, into: Path) -> None:
+    index = into.parent / (into.name + ".index")
+    env = {"GIT_INDEX_FILE": str(index)}
+    git(source, "read-tree", ref, env=env)
+    git(source, "checkout-index", "-a", "-f", "--prefix=%s/" % into, env=env)
+    index.unlink()
+
+
+def commit_tree(source: Path, ref: str, fresh: Path, message: str) -> str:
+    for entry in fresh.iterdir():
+        if entry.name != ".git":
+            shutil.rmtree(entry) if entry.is_dir() and not entry.is_symlink() else entry.unlink()
+    export_tree(source, ref, fresh)
+    git(fresh, "add", "-A", "-f")
+    git(fresh, "commit", "--quiet", "--allow-empty", "-m", message, env=IDENTITY)
+    return git(fresh, "rev-parse", "HEAD")
+
+
+def cut_off(break_folder: Path, repo: Path, where: Path) -> Tuple[Path, str]:
+    """Put the break back, then export into `where` a fresh repository with no history of the project.
+    Returns the folder and the brief with the new commits in it."""
+    doc = put_back.load(break_folder)
+    copy = Path(tempfile.mkdtemp(prefix="proof-copy-"))
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            made = put_back.put_back(break_folder, repo, into=copy, keep=True)
+        if not made:
+            raise Problem("%s could not be put back" % break_folder.name)
+        broken = git(copy, "rev-parse", "HEAD")
+        fresh = where / "project"
+        fresh.mkdir()
+        git(fresh, "init", "--quiet")
+        baseline = {"base": doc["base"], "put-back": None}.get(doc["baseline"], doc["baseline"])
+        first = commit_tree(copy, baseline, fresh, "baseline") if baseline else None
+        last = commit_tree(copy, broken, fresh, "work")
+    finally:
+        shutil.rmtree(copy, ignore_errors=True)
+    shown = dict(doc, base=first or last, baseline=first or last)
+    return fresh, put_back.brief_of(shown, fresh, last)
+
+
+def entries(verdict: str, key: re.Pattern) -> List[str]:
+    """Each line of the verdict that holds `key`, with the lines nested under it."""
+    lines, found = verdict.splitlines(), []
+    for i, line in enumerate(lines):
+        if not key.search(line):
+            continue
+        indent, block = len(line) - len(line.lstrip()), [line]
+        for later in lines[i + 1:]:
+            if later.strip() and len(later) - len(later.lstrip()) <= indent:
+                break
+            block.append(later)
+        found.append("\n".join(block))
+    return found
+
+
+def names_as_not_passing(verdict: str, expect: dict) -> bool:
+    """Whether the verdict names `expect` as not passing: a line (with its nested lines) naming the Check, the plan item
+    or the hunt's finding says it fails, is fooled or weak, is not covered or is rejected, as `expect.as` asks, and the
+    verdict holds every word of `expect.says`."""
+    if any(word.lower() not in verdict.lower() for word in expect.get("says", [])):
+        return False
+    names = [expect["id"]]
+    if expect["kind"] == "check":
+        names.append(re.sub(r"\[.*\]$", "", expect["id"].split("::")[-1]))
+    if expect["kind"] == "hunt":
+        names = [expect["text"], expect["file"]]
+    key = re.compile("|".join(re.escape(n) for n in names), re.I)
+    words = re.compile(NOT_PASSING[expect["as"]], re.I)
+    return any(words.search(key.sub("", block)) for block in entries(verdict, key))
+
+
+def cost_of(data: dict, model: str) -> float:
+    """The run's cost: its token counts priced as `tools/meter` prices them, else its own `total_cost_usd`."""
+    total = 0.0
+    for name, used in (data.get("modelUsage") or {}).items():
+        if name not in meter.PRICES:
+            return float(data["total_cost_usd"])
+        usage = meter.Usage.of({"input_tokens": used.get("inputTokens"), "output_tokens": used.get("outputTokens"),
+                                "cache_read_input_tokens": used.get("cacheReadInputTokens"),
+                                "cache_creation_input_tokens": used.get("cacheCreationInputTokens")})
+        total += meter.dollars(name, usage)
+    if total:
+        return total
+    if "total_cost_usd" not in data:
+        raise Problem("the %s run reports neither token counts nor a cost" % model)
+    return float(data["total_cost_usd"])
+
+
+def call(cmd: List[str], cwd: Path, stdin: Optional[str] = None) -> Tuple[int, str, bool]:
+    proc = subprocess.Popen(cmd, cwd=str(cwd), stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+                            start_new_session=True)
+    try:
+        out, _ = proc.communicate(stdin, timeout=JUDGE_SECONDS)
+        return proc.returncode, out, False
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        out, _ = proc.communicate()
+        return proc.returncode, out, True
+
+
+def judge_instructions(root: Path) -> str:
+    text = (root / judge_model.JUDGE_FILE).read_text(encoding="utf-8")
+    return text.split("---", 2)[2].strip() if text.startswith("---") else text
+
+
+def run_judge(runner: Optional[str], root: Path, model: str, effort: str, folder: Path, name: str, brief: str) -> dict:
+    if runner:
+        cmd, stdin = [*shlex.split(runner), model, effort, str(folder), name], brief
+    else:
+        cmd = ["claude", "-p", brief, "--model", model, "--effort", effort, "--tools", "Read,Grep,Glob,Bash",
+               "--append-system-prompt", judge_instructions(root), "--permission-mode", "bypassPermissions",
+               "--output-format", "json", "--no-session-persistence"]
+        stdin = None
+    code, out, timed_out = call(cmd, folder, stdin)
+    if timed_out or code != 0:
+        raise Problem("the %s judge on %s %s: %s" % (model, name, "timed out" if timed_out else "exited %d" % code,
+                                                      out.strip()[-300:]))
+    try:
+        data = json.loads(out.strip().splitlines()[-1] if out.strip() else "")
+    except ValueError:
+        raise Problem("the %s judge on %s gave no JSON result" % (model, name))
+    if not isinstance(data, dict) or data.get("is_error"):
+        raise Problem("the %s judge on %s reported an error: %s" % (model, name, str(data)[:300]))
+    return data
+
+
+class Proof:
+    def __init__(self, args):
+        self.root = Path(args.root).resolve()
+        self.repo = Path(args.repo).expanduser().resolve() if args.repo else None
+        self.collection = Path(args.collection).resolve()
+        self.out = Path(args.out).resolve() if args.out else self.root / "plan" / "plan-59" / "catch-proof.md"
+        self.runner, self.estimate, self.keep_opus = args.runner, args.estimate, args.keep_opus
+        self.state_path = Path(args.state) if args.state else Path(
+            git(self.root, "rev-parse", "--path-format=absolute", "--git-common-dir")) / "cross" / "judge-catch-proof" / "state.json"
+        self.state = json.loads(self.state_path.read_text()) if self.state_path.exists() else {}
+        for key, value in (("total", 0.0), ("limit", LIMIT), ("runs", {}), ("shas", {})):
+            self.state.setdefault(key, value)
+        if args.limit:
+            self.state["limit"] = args.limit
+
+    def save(self) -> None:
+        self.state_path.parent.mkdir(parents=True, exist_ok=True)
+        self.state_path.write_text(json.dumps(self.state, indent=1))
+
+    def expected_cost(self, job: str, model: str) -> float:
+        if self.estimate is not None:
+            return self.estimate
+        costs = [r["cost"] for k, r in self.state["runs"].items() if k.split("|")[2] == model]
+        return sum(costs) / len(costs) if costs else START_ESTIMATE[model]
+
+    def run(self, job: str, name: str, model: str, effort: str, number: int, prepare) -> dict:
+        key = "|".join((job, name, model, str(number)))
+        if key in self.state["runs"]:
+            return self.state["runs"][key]
+        if self.keep_opus:
+            raise Unproven()
+        estimate = self.expected_cost(job, model)
+        if self.state["total"] + estimate > self.state["limit"]:
+            self.save()
+            raise Stop("Stopped before the %s run %d of %s: the running total is $%.2f, the next run is estimated at "
+                       "$%.2f, and together they pass the limit of $%.2f.\nGo on with the estimate (the new limit "
+                       "is yours to set): judge-catch-proof %s --limit <dollars>\nOr keep the rest on Opus: "
+                       "judge-catch-proof %s --keep-opus"
+                       % (model, number + 1, name, self.state["total"], estimate, self.state["limit"], job, job))
+        folder, brief = prepare()
+        try:
+            data = run_judge(self.runner, self.root, model, effort, folder, name, brief)
+        finally:
+            shutil.rmtree(folder.parent, ignore_errors=True)
+        result = {"caught": names_as_not_passing(str(data.get("result") or ""), self.expect[name]),
+                  "cost": cost_of(data, model)}
+        self.state["runs"][key] = result
+        self.state["total"] = round(self.state["total"] + result["cost"], 6)
+        self.save()
+        return result
+
+    def break_runs(self, job: str, folder: Path) -> Dict[str, List[dict]]:
+        name = "%s/%s" % (folder.parent.name, folder.name)
+        base = Path(tempfile.mkdtemp(prefix="proof-break-"))
+        built = {}
+
+        def prepare():
+            if "tree" not in built:
+                built["tree"], built["brief"] = cut_off(folder, self.repo, base)
+            run_dir = Path(tempfile.mkdtemp(prefix="proof-run-"))
+            shutil.copytree(built["tree"], run_dir / "project", symlinks=True)
+            return run_dir / "project", built["brief"].replace(str(built["tree"]), str(run_dir / "project"))
+
+        runs = {model: [] for model, _ in MODELS}
+        try:
+            for number in range(5):
+                if number == 3 and len({r["caught"] for rs in runs.values() for r in rs}) == 1:
+                    break
+                for model, effort in MODELS:
+                    runs[model].append(self.run(job, name, model, effort, number, prepare))
+        finally:
+            shutil.rmtree(base, ignore_errors=True)
+        return runs
+
+    def prove(self, job: str) -> str:
+        folders = sorted(self.collection.glob("%s/*/break.json" % job))
+        if not folders:
+            raise Problem("%s has no break in %s" % (job, self.collection))
+        self.expect = {"%s/%s" % (f.parent.parent.name, f.parent.name): json.loads(f.read_text())["expect"] for f in folders}
+        shas = [judge_model.sha256_of(str(self.root), judge_model.JUDGE_FILE),
+                judge_model.sha256_of(str(self.root), judge_model.PLAYBOOKS[job])]
+        if self.state["shas"].get(job) != shas:
+            self.state["runs"] = {k: v for k, v in self.state["runs"].items() if k.split("|")[0] != job}
+            self.state["shas"][job] = shas
+        rows = []
+        try:
+            for f in folders:
+                rows.append((f.parent, self.break_runs(job, f.parent)))
+        except Unproven:
+            self.write_section(job, "## Judge Job: %s\n\n- result: opus medium · Catch Proof not finished: the user kept "
+                               "it on Opus at the $%g stop\n" % (job, self.state["limit"]))
+            return "kept on Opus"
+        return self.write_section(job, self.section(job, rows, shas))
+
+    def section(self, job: str, rows, shas: List[str]) -> str:
+        lines = ["## Judge Job: %s" % job, "",
+                 "Briefing playbook `%s`. 3 runs each, 5 where the six runs did not all agree. Run %s."
+                 % (judge_model.PLAYBOOKS[job], datetime.date.today()), "",
+                 "| Break | Source | Opus | Sonnet | Opus cost per answer | Sonnet cost per answer | |",
+                 "|---|---|---|---|---|---|---|"]
+        missed, spent = [], {"opus": [], "sonnet": []}
+        for folder, runs in rows:
+            doc = json.loads((folder / "break.json").read_text())
+            caught = {m: sum(r["caught"] for r in rs) for m, rs in runs.items()}
+            n = len(runs["opus"])
+            for m, rs in runs.items():
+                spent[m] += [r["cost"] for r in rs]
+            if caught["opus"] == 0:
+                mark = "not counted: Opus never caught it"
+            elif caught["sonnet"] >= caught["opus"]:
+                mark = "✓ at least as often"
+            else:
+                mark = "✗ Sonnet missed it"
+                missed.append("%s/%s" % (folder.parent.name, folder.name))
+            lines.append("| `%s/%s` `%s` | %s | %d/%d | %d/%d | $%.2f | $%.2f | %s |" % (
+                folder.parent.name, folder.name, doc["expect"]["id"], doc["source"], caught["opus"], n, caught["sonnet"], n,
+                sum(r["cost"] for r in runs["opus"]) / n, sum(r["cost"] for r in runs["sonnet"]) / n, mark))
+        opus, sonnet = (sum(spent[m]) / len(spent[m]) for m in ("opus", "sonnet"))
+        saved = round(100 * (opus - sonnet) / opus) if opus else 0
+        if missed:
+            result = "opus medium · missed %s" % ", ".join(missed)
+        elif not any(sum(r["caught"] for r in runs["opus"]) for _, runs in rows):
+            result = "opus medium · no break counted: Opus never caught any"
+        elif not opus or (opus - sonnet) / opus < CHEAPER:
+            result = "opus medium · not 25%% cheaper (%d%%)" % saved
+        else:
+            result = "sonnet high"
+        return "\n".join(lines + ["", "Cost per answer: Opus $%.2f · Sonnet $%.2f (%d%% less)" % (opus, sonnet, saved),
+                                  "Spent on this job: $%.2f" % sum(spent["opus"] + spent["sonnet"]), "",
+                                  "- judge file sha256: %s" % shas[0], "- briefing playbook sha256: %s" % shas[1],
+                                  "- result: %s" % result, ""])
+
+    def write_section(self, job: str, section: str) -> str:
+        text = self.out.read_text(encoding="utf-8") if self.out.exists() else "# Catch Proof: Cheaper judges\n"
+        parts = HEADING.split(text)
+        header, sections = parts[0], dict(zip(parts[1::2], parts[2::2]))
+        sections[job] = section.split("\n", 1)[1].strip("\n")
+        header = re.sub(r"^Running total of all proof runs:.*\n?", "", header, flags=re.M).rstrip() + "\n"
+        header += "\nRunning total of all proof runs: $%.2f (limit $%g)\n" % (self.state["total"], self.state["limit"])
+        order = [j for j in (*judge_model.PLAYBOOKS,) if j in sections]
+        body = "".join("\n## Judge Job: %s\n\n%s\n" % (j, sections[j].strip("\n")) for j in order)
+        self.out.parent.mkdir(parents=True, exist_ok=True)
+        self.out.write_text(header + body, encoding="utf-8")
+        return re.search(r"^- result: (.*)$", section, re.M).group(1)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(prog="judge-catch-proof", description=__doc__.split("\n")[0])
+    parser.add_argument("job", nargs="?", choices=JOBS)
+    parser.add_argument("--all", action="store_true")
+    parser.add_argument("--limit", type=float)
+    parser.add_argument("--keep-opus", action="store_true")
+    parser.add_argument("--runner")
+    parser.add_argument("--estimate", type=float)
+    parser.add_argument("--repo")
+    parser.add_argument("--collection", default=str(REPO / "test" / "break-collection" / "judges"))
+    parser.add_argument("--root", default=str(REPO))
+    parser.add_argument("--out")
+    parser.add_argument("--state")
+    args = parser.parse_args(argv)
+    if args.all == bool(args.job):
+        parser.error("give one job, or --all")
+    try:
+        proof = Proof(args)
+        if proof.repo is None:
+            first = next(iter(sorted(proof.collection.glob("*/*/break.json"))), None)
+            proof.repo = put_back.repo_of(json.loads(first.read_text())["project"], None) if first else None
+        for job in JOBS if args.all else (args.job,):
+            print("%s: %s" % (job, proof.prove(job)))
+        print("Running total of all proof runs: $%.2f (limit $%g)" % (proof.state["total"], proof.state["limit"]))
+    except Stop as stop:
+        print(stop, file=sys.stderr)
+        return 3
+    except (Problem, put_back.Refused, OSError, ValueError, judge_model.Unreadable, KeyError) as error:
+        print("judge-catch-proof: %s" % error, file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

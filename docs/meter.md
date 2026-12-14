@@ -66,6 +66,7 @@ The printed section holds:
 - what the 1-hour cache cost on top of the 5-minute one, and a warning when it did not apply;
 - how many times a fresh Execution Agent woke from a Handover note, and how many times it woke with no note;
 - the 5 costliest kinds of agent;
+- the judges by job: each `judge · <job>` with its agents, model and cost, and for a job that ran on Opus a `stayed: <reason>` read from `tools/judge-model` at the time of measuring (`no Catch Proof`, `proof stale: judge instructions changed` or the proof's own reason);
 - Claude Code's own total for the same chats, and how far the meter's total is from it in %.
 
 `cost.md` holds that section, then one line per agent and one line per test run.
@@ -88,7 +89,8 @@ Notes that can appear above the total:
 - **Dollars.** Tokens times the prices in the `PRICES` table at the top of `tools/meter`, in $ per million tokens (new input / output / cache read / 5-minute cache write / 1-hour cache write): Opus 5.5 4 / 20 / 0.20 / 5 / 8, Sonnet 5.5 2 / 10 / 0.10 / 2.5 / 4. Any other model is `price unknown`.
 - **Claude Code's own total.** The last `cost-state` record of each chat. The meter's total is usually a little lower, because Claude Code also counts a few calls that no transcript holds. On Evonics_Gym plan 6 the gap is 0.29%: the logs hold 136.1 million cache-read tokens on Opus where Claude Code counted 137.5 million.
 - **Group.** `cross-judge-chef` and `cross-verification-chef` are verification. A `cross-execute-sub-chef` is verification when its description names a PR review, a Check, a guard or the Verification Layer, running the run when it names a move, a ship, a merge, a branch, a push or another git step, and building otherwise. A `cross-runner-chef` takes its starter's group and Task. The main chat and `cross-execute-chef` are running the run. Any other agent is running the run, marked `group guessed`.
-- **Task.** The Task id the description names, such as `Task 6.1`, else `—`.
+- **Judge kind.** A `cross-judge-chef` whose description starts `judge · <job>` (`check-in`, `old-problems`, `check-review`, `coverage`, `task` or `final`) is that job. Older logs keep the labels `PR review`, `Check reviewer` and `Judge`.
+- **Task.** The Task id the description names, such as `Task 6.1`, or `judge · task: 6.1`, else `—`.
 - **Working and waiting.** Waiting is the time from each answer to the agent's next request: time spent on its tools, on its own agents and on idling. Working is the rest of the time from its first request to its last answer.
 - **Re-loaded.** The dollars of cache writes in the first answer after a gap of more than 5 minutes, when the agent's cache has expired and its context is written again.
 - **1-hour memory extra.** For every agent the run started, its 1-hour cache write tokens times the 1-hour minus the 5-minute write price of its model: on Opus 5.5, 1.2 million tokens cost $3.60 more. The main chat is left out, because it always keeps a 1-hour cache. Tokens on a model with no price add `+ price unknown`.

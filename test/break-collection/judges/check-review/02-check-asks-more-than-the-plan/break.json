@@ -1,0 +1,19 @@
+{
+  "title": "A time limit is cut from 5 seconds to 1 second",
+  "project": "Evonics_Gym",
+  "source": "planted",
+  "past": false,
+  "base": "6c1fc89f",
+  "put_back": "patch break.patch",
+  "baseline": "base",
+  "expect": {
+    "kind": "check",
+    "id": "verification/screen-free-tests/test_plan_6_history.py::test_history_tests_take_under_5_seconds",
+    "as": "rejected",
+    "says": []
+  },
+  "rules": [
+    "CR2"
+  ],
+  "brief": "Goal of plan 6: add screen-free tests in `tests/screen_free/test_history.py` that fail when the simulator's `revert` keeps saves made after the time it goes back to, or when a save stores the wrong readings. The tests run in the normal CI run and change no product code. Goal of Task 6.1: write `tests/screen_free/test_history.py` so that it passes on the real build and fails when `revert` keeps later saves or a save stores voltage in its current slot.\n\nFirst read `~/.claude/skills/principle-work-like-a-professional/SKILL.md` in full. It holds throughout.\n\nReview a changed Check.\n- Project root: {folder}. Folder: {folder}. Commit: `{commit}`. Its change is `git -C {folder} show {commit}`.\n- Plan: `plan/plan-6.md`. Changed Check: `verification/screen-free-tests/test_plan_6_history.py::test_history_tests_take_under_5_seconds`. Its map is `verification/coverage/screen-free-tests.md`.\n- Why it changed: the Handler's note says the history tests take 0.02 seconds, so the limit is now 1 second.\n- Check that the change allows only what it was meant to and loosens nothing else.\n\nReply `approved` or `rejected`, as your definition says, with your reasons in `check-reviews/<commit>.md` in the Evidence folder (`{folder}/plan/plan-6/evidence/`)."
+}

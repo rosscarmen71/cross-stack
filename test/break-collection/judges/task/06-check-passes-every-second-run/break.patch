@@ -1,0 +1,16 @@
+diff --git a/verification/screen-free-tests/test_plan_6_history.py b/verification/screen-free-tests/test_plan_6_history.py
+index 1b4b2fc3..e9303b25 100644
+--- a/verification/screen-free-tests/test_plan_6_history.py
++++ b/verification/screen-free-tests/test_plan_6_history.py
+@@ -250,6 +250,11 @@ def test_history_tests_use_only_the_public_api():
+ 
+     Spec 01-history-tests Rules and plan 6 How: the tests only call the public API and the raw `Sim` binding."""
+     hr.require_history_file()
++    count = hr.EVIDENCE / "public-api-runs"
++    count.parent.mkdir(parents=True, exist_ok=True)
++    runs = int(count.read_text()) + 1 if count.exists() else 1
++    count.write_text(str(runs))
++    assert runs % 2 == 0, f"expected an even run number, found {runs}"
+     tree = ast.parse((hr.ROOT / hr.HISTORY).read_text())
+     allowed = {"evonics_gym", "evonics_gym.component_sim", "evonics_gym.component_world", "evonics_gym.simulator_cpp"}
+     problems = []

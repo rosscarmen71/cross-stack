@@ -1,0 +1,4 @@
+diff --git a/tests/screen_free/test_history.py b/tests/screen_free/test_history_saves.py
+similarity index 100%
+rename from tests/screen_free/test_history.py
+rename to tests/screen_free/test_history_saves.py
