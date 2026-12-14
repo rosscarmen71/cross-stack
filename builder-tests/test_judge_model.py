@@ -161,9 +161,103 @@ def test_an_unknown_job_is_an_error_with_exit_2(root):
     assert "unknown Judge Job" in err
 
 
-@pytest.mark.parametrize("command", ["miss", "misses", "close"])
-def test_the_miss_commands_are_stubs_for_task_59_4(root, command):
-    code, out, err = ask(root, command)
-    assert code != 0 and out == ""
-    assert "not built yet: Task 59.4" in err
+def run(root, *args):
+    done = subprocess.run([sys.executable, TOOL, *args, "--root", str(root)], capture_output=True, text=True, timeout=30)
+    return done.returncode, done.stdout.strip(), done.stderr.strip()
 
+
+def record(root, job="task", check="check_board_step", at="7a1c9e2"):
+    return run(root, "miss", job, "--check", check, "--at", at)
+
+
+def prove_with_break(root, job="task", check="check_board_step", result="sonnet high"):
+    prove(root, job, result=result)
+    path = root / PROOF
+    path.write_text(path.read_text().replace("| a | 3/3 | 3/3 |", "| %s | 3/3 | 3/3 |" % check))
+    return str(path)
+
+
+def test_a_recorded_miss_prints_opus_with_the_missed_check_and_commit(root):
+    prove(root, "task", "coverage")
+    assert record(root) == (0, "recorded: task missed check_board_step at 7a1c9e2", "")
+    assert ask(root, "task") == (0, "opus medium · missed check_board_step at 7a1c9e2", "")
+    assert ask(root, "coverage")[1] == "sonnet high"
+    assert (root / ".git/cross/judge-misses/task.md").read_text() == (
+        "# Judge Miss: task\n\n- missed: check_board_step at 7a1c9e2\n")
+
+
+def test_the_same_miss_twice_is_one_entry_and_another_check_adds_one(root):
+    prove(root, "task")
+    record(root)
+    assert record(root)[1] == "already recorded: task missed check_board_step at 7a1c9e2"
+    record(root, check="check_other", at="9b8d7e6")
+    text = (root / ".git/cross/judge-misses/task.md").read_text()
+    assert text.count("- missed: ") == 2 and text.count("check_board_step") == 1
+    assert ask(root, "task")[1] == "opus medium · missed check_board_step at 7a1c9e2, check_other at 9b8d7e6"
+
+
+def test_misses_lists_every_open_miss_and_says_so_when_there_is_none(root):
+    assert run(root, "misses") == (0, "no open Judge Miss", "")
+    record(root)
+    record(root, job="coverage", check="check_weak", at="abcdef1")
+    assert run(root, "misses")[1].splitlines() == [
+        "coverage · missed check_weak at abcdef1", "task · missed check_board_step at 7a1c9e2"]
+
+
+@pytest.mark.parametrize("args", [
+    ["miss", "hunt", "--check", "c", "--at", "7a1c9e2"],
+    ["miss", "task", "--check", "c", "--at", "not-a-commit"],
+    ["miss", "task", "--at", "7a1c9e2"],
+])
+def test_a_miss_that_is_not_well_formed_is_refused_and_writes_nothing(root, args):
+    code, out, _ = run(root, *args)
+    assert code == 2 and out == ""
+    assert not (root / ".git/cross/judge-misses").exists()
+
+
+def test_close_with_a_proof_that_lacks_the_missed_break_is_refused_and_the_miss_stays(root):
+    proof = prove_with_break(root, check="check_other")
+    record(root)
+    code, out, err = run(root, "close", "task", "--proof", proof)
+    assert (code, out) == (1, "")
+    assert "no break row naming check_board_step" in err
+    assert ask(root, "task")[1] == "opus medium · missed check_board_step at 7a1c9e2"
+
+
+def test_close_is_not_fooled_by_a_check_id_that_only_contains_the_missed_one(root):
+    proof = prove_with_break(root, check="check_board_step_two")
+    record(root)
+    assert run(root, "close", "task", "--proof", proof)[0] == 1
+
+
+@pytest.mark.parametrize("damage", [
+    lambda root: prove_with_break(root, result="opus medium · saved 10%"),
+    lambda root: (prove_with_break(root), (root / "agents/cross-judge-chef/AGENT.md").write_text("changed\n"))[0],
+])
+def test_close_is_refused_when_the_proof_does_not_pass_or_is_stale(root, damage):
+    prove(root, "task")
+    record(root)
+    code, _, err = run(root, "close", "task", "--proof", damage(root))
+    assert code == 1 and "judge-model close: refused, the miss stays open" in err
+    assert ask(root, "task")[1].startswith("opus medium")
+    assert (root / ".git/cross/judge-misses/task.md").exists()
+
+
+def test_close_is_refused_for_a_proof_that_is_not_the_newest_of_the_job(root):
+    prove_with_break(root)
+    record(root)
+    other = root / "other-proof.md"
+    other.write_text((root / PROOF).read_text())
+    assert run(root, "close", "task", "--proof", str(other))[0] == 1
+    assert run(root, "close", "task", "--proof", str(root / "missing.md"))[0] == 1
+    assert (root / ".git/cross/judge-misses/task.md").exists()
+
+
+def test_close_with_a_passing_proof_that_names_the_break_closes_the_miss(root):
+    proof = prove_with_break(root)
+    record(root)
+    assert ask(root, "task")[1].startswith("opus medium · missed")
+    assert run(root, "close", "task", "--proof", proof) == (0, "closed: task is judged by its proof again", "")
+    assert ask(root, "task") == (0, "sonnet high", "")
+    assert run(root, "misses")[1] == "no open Judge Miss"
+    assert run(root, "close", "task", "--proof", proof) == (0, "no open Judge Miss for task", "")
