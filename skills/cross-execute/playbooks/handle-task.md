@@ -31,7 +31,7 @@ For the Execution Agent. Spawn one fresh Execution Sub-agent (`cross-execute-sub
 * the plan branch, and the name of its own branch: `cross/plan-<id>-task-<n>`;
 * the Builder Tests place and its command, from the `**Builder tests:**` and `**Run builder tests:**` lines of the Layer File or the plan's Coverage Map;
 * one line `Known mistake, guard pending: <kind of mistake>` for each open guard PR of the run;
-* the Run Settings it needs: judge model, judge requirements, `Mode`, `fix attempts`, and the model for Verification Handlers.
+* the Run Settings it needs: `Model: judges` (per Judge Job unless the user changed it), judge requirements, `Mode`, `fix attempts`, and the model for Verification Handlers.
 
 Before you spawn it, write its file list (`SKILL.md` step 3.2, "File lists").
 
@@ -91,7 +91,7 @@ For each Actionable Item in the to-do list, from the first to the last, run the 
       Your report also gives a `**Picture:**`: a small diagram of where it is stuck, with the part, what was expected and what happens. (`principle-never-block-on-the-human`)
 
    **Review a changed Check** (`principle-maker-never-has-the-last-word`). Nothing relies on a Verification Handler's commit until a fresh reviewer approves it. A reply of `done, wording only` or `already covered` starts no reviewer.
-   1. Start a fresh `cross-judge-chef` with the commit, your worktree, the paths to the plan and the Sub-plan, and "review a changed Check". Wait for its reply. Never open the reasons.
+   1. Start a fresh `cross-judge-chef` with the commit, your worktree, the paths to the plan and the Sub-plan, and "review a changed Check", on the model and effort `python3 <skill-dir>/../../tools/judge-model check-review` prints (a `Model: judges` the user changed wins), described `judge · check-review: <commit>`. Wait for its reply. Never open the reasons.
    2. **`approved`:** go on.
    3. **`rejected`:** undo the commit with `git revert`. A reviewer that replies with anything other than `approved` or `rejected` counts as `rejected`. Start a fresh Verification Handler with the same brief plus the path to the reasons, `check-reviews/<commit>.md` in the Evidence folder, and review its change the same way. Each rejected redo adds a line to the Tried List of the verification point it belongs to.
    4. **A reviewer that cannot run** is started again once, fresh. If it still cannot run, stop and report `needs-human`. The change is never relied on unreviewed.

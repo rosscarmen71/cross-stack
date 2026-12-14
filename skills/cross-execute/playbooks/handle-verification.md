@@ -14,7 +14,7 @@ Apply `principle-incremental-verification`.
 1. **Name what to verify.**
    * Inside a Task: the current commit of the Task's branch, in its worktree.
    * A `verification` entry run by `judge`: the current tip of the plan branch, in its worktree `<project root>/.cross-worktrees/cross-plan-<id>`.
-2. **Spawn a fresh judge** (`cross-judge-chef`), on the judge model in the Run Settings. Use a new judge for every run.
+2. **Spawn a fresh judge** (`cross-judge-chef`) for the Judge Job that step 3's kind of verification names (`check-in`, `task` or `final`). Run `python3 <skill-dir>/../../tools/judge-model <job>` and pass the model and effort it prints to the spawn, unless the user changed `Model: judges` in the Run Settings, which wins for the run. Give the spawn the description `judge · <job>: <task id or entry id>`. Use a new judge for every run.
 3. **Brief it with facts and paths only**, never an explanation, reasoning or opinion of your own:
    * the goal of the plan;
    * the project root, the folder to run in, and the branch and commit to verify;
