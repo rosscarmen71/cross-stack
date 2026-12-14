@@ -203,6 +203,7 @@ STEPS, for the Execution Agent:
    * An `only you` record about an old problem: start a fresh judge for that Check only, on the Plan Branch's tip, as `./playbooks/old-problems.md`, "Can't run, needed", says.
    * The user fixed it themselves: start a fresh judge for the entry (`handle-verification.md`).
    * A Check is wrong: start a fresh Verification Handler (`cross-verification-chef`) with the user's answer, the Check named in the verdict and the plan paths. It changes only that Check. Have its change reviewed by a fresh `cross-judge-chef` before the judge runs, as `./playbooks/handle-verification.md` step 5 says (`principle-maker-never-has-the-last-word`). Then start a fresh judge for the entry.
+   * An answer to an `overtaken Checks` record: for each Check, start a fresh Verification Handler (`cross-verification-chef`) with the record, the answer, the Check, the plan and the commit. The record stands in for a What Changes From Before line (`../cross-verification/SKILL.md` step 5.6, `../cross-verification/playbooks/one-set.md` rule 3). It deletes the Check on `remove`, changes it to demand today's approved state on `re-anchor`, and only records the answer on `keep red`, each with a Coverage Map history row that reads `by answer <record>`, with `<record>` as `plan <id> Q<k>`. A re-anchored Check then goes to a fresh `cross-judge-chef` for a Check Review that names the record as the answer (`AGENT.md`, "Reviewing a changed Check", step 6): undo it with a fresh Handler if it is rejected. (`principle-maker-never-has-the-last-word`) Never carry out an answer the record does not hold.
    * An old bug's fix PR closed without merging, or a fix the user said no to: its record is the `your choice` question of `./playbooks/old-problems.md`, "Old bug, needed". Act on the answer as "Guidance for the work" says.
    * A PR closed without merging: its record asks the question of `playbooks/pr-events.md`, "A PR Closed Without Merging". "Drop it" is "Drop the entry" below, "build it differently" is "Guidance for the work" on a new branch `cross/plan-<id>-task-<n>-v<m>`, and "drop the plan" is "Drop the plan" below, with plan 31's questions from `../cross-plan/plans-that-wait.md`.
    * Drop the entry: mark it `skipped`, and every entry that waits for it, directly or through others, `skipped` as well.
@@ -231,6 +232,17 @@ To add a file, write it to `plan/plan-<id>/file-scopes/<worktree folder>.txt` un
 When a builder repairs a design, add one line about the repair to the brief of every later Task that depends on it, and a dated line to `road map evolution`.
 When a clash with older behavior has no way to keep both (`older behavior`), the plan is not finished until the user answers: the ship entry waits for that answer, and so does the final verification, as the next rule says.
 **The final verification waits for the PR's questions.** Whenever a `needs-human` record goes into the ship entry's `waits-for`, put its `Q<k>` in the final verification's `waits-for` too, unless the final verification is already `running` or `done`. A `news` record goes into no `waits-for`.
+
+**Overtaken Checks.** When a verdict names an `overtaken Check` (`./playbooks/old-problems.md`, "An overtaken Check"), write one non-blocking `needs-human` record of kind `overtaken Checks` for the whole run, the first time a verdict names one. It lists every Overtaken Check the run found, each with its plan, its commit and three answers: re-anchor, remove, keep red. A Check a later verdict finds is added to it. Never make one record per Check. The record goes into no `waits-for` and marks no entry `needs-human`, so the plan does not wait. Each Check stays Not checked until answered, and with no answer nothing is re-anchored or removed. It has this form, and its `Answer` line holds one answer for each Check:
+
+```md
+### Q<k> · overtaken Checks
+- **The Checks:** <one line each: the Check · plan <id> · commit <short id> · what it demanded and what the commit made true instead>
+- **Your answer for each:** re-anchor it to today's approved state · remove it · keep it red
+- **What it needs from the user:** one answer for each Check. Nothing waits for it.
+- **Recommendation:** <for each Check, the pick a top professional would make, and why>
+- **Answer:** <added once the user answers: their answer for each Check, word for word>
+```
 
 A `## Needs human` record has this form:
 

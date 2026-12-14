@@ -13,7 +13,10 @@ One question decides what happens to it: **does the plan need that part?** A par
 | The project already had a bug (`old bug`) | Fixed now, without asking, in its own entry and its own PR, before the Tasks that need it | Not fixed. One ticket, and the user is told when it is made |
 | The Check itself is bad (`bad Check`) | Repaired by a Verification Handler and confirmed by a Check Review, with no limit. No message | One repair and one redo. If neither is approved: a ticket, and Not checked |
 | Something outside stops the Check (`can't run`) | The user is asked right away (`only you`). The plan waits; the rest keeps building | Not checked. When only the user can sort it out, they are told right away what they could do |
+| A finished plan's approved change made the Check wrong (`overtaken Check`) | One question for the whole run, which the plan does not wait for. The Check is Not checked until answered | The same |
 | Still not passing at the end | The plan isn't finished. No Plan PR | It doesn't hold the plan up. The Plan PR says first what wasn't checked, and why |
+
+An `overtaken Check` is proven another way, on the commit that changed what the Check demands and not only on the Baseline commit (`agents/cross-judge-chef/AGENT.md`, `## Old problems`, step 9). A failing old Check without that proof keeps one of the three other kinds.
 
 ## Steps
 
@@ -52,7 +55,7 @@ An old problem found at a Task's own verification, at a verification point insid
 
 ### What Happens To Each
 
-**Never switched off.** No Check is deleted, skipped, marked as expected to fail, loosened or left out of a run to get a build through. A Check changes only through a repair that a Check Review approved, and the builder never repairs one. (`principle-never-weaken-a-check`)
+**Never switched off.** No Check is deleted, skipped, marked as expected to fail, loosened or left out of a run to get a build through. A Check changes only through a repair that a Check Review approved, and the builder never repairs one. The one exception is the user's answer to the question of "An overtaken Check": it may re-anchor or remove that Check, and nothing else may. (`principle-never-weaken-a-check`)
 
 #### Old bug, needed: fixed now, without asking, apart from the Tasks
 
@@ -80,7 +83,15 @@ The same entry, but no other entry waits for it except the final verification. I
 
 #### A Check of something the project no longer has
 
-When the judge says `cannot be repaired: <what is gone>` and the plan's What Changes From Before does not list that removal, no repair is tried, because a repair must demand the same thing. If the part is needed, write a `needs-human` record of kind `dead end` at once, with the judge's proof, and put it in the ship entry's `waits-for`, and in the final verification's (`../SKILL.md` step 3.2, "The final verification waits for the PR's questions"); the log says `asked Q<k> · open`. If not, it gets one ticket `Bad test: …` for the cause, listing every Check it breaks, and is Not checked. (`principle-never-weaken-a-check`)
+When the judge proves an `overtaken Check` instead, this does not apply: see below. When the judge says `cannot be repaired: <what is gone>` and the plan's What Changes From Before does not list that removal, no repair is tried, because a repair must demand the same thing. If the part is needed, write a `needs-human` record of kind `dead end` at once, with the judge's proof, and put it in the ship entry's `waits-for`, and in the final verification's (`../SKILL.md` step 3.2, "The final verification waits for the PR's questions"); the log says `asked Q<k> · open`. If not, it gets one ticket `Bad test: …` for the cause, listing every Check it breaks, and is Not checked. (`principle-never-weaken-a-check`)
+
+#### An overtaken Check: one question, the plan doesn't wait
+
+1. **Only with the judge's proof.** The Check passes on the parent of the commit and fails on the commit, and the commit is inside a finished (`done`) plan's approved scope. The verdict names the Check, the plan and the commit. Without that proof the Check is an old bug, a bad Check or can't run, as above.
+2. **Never twice.** The judge reads the Coverage Map history first. A Check with a `by answer <record>` row is not asked about again: its log line says `answered Q<k>`, and it is listed as Not checked.
+3. **One question per run.** Write one `needs-human` record of kind `overtaken Checks` (`SKILL.md`, "Overtaken Checks"), listing every Overtaken Check the run found, each with its plan, its commit and three answers: re-anchor, remove, keep red. Put it in no `waits-for`. The log lines say `needed: no`, `asked Q<k> · not checked`. (`principle-never-block-on-the-human`)
+4. **No answer, no change.** Until the user answers, no Check is re-anchored or removed. Each stays red and is listed as Not checked, and a later run asks again.
+5. **An answer is carried out** by a Verification Handler, as `SKILL.md` step 4 says. The log line says `answered`.
 
 #### Can't run, needed: asked right away
 
@@ -105,6 +116,7 @@ It is listed as Not checked, and the plan does not wait. When only the user can 
 
 The user hears right away, through the records under `## Needs human` in the queue file, which the main agent shows as soon as `tools/run-questions` prints them, while everything else keeps building (`SKILL.md` step 1.4). (`principle-never-block-on-the-human`)
 
+* A `needs-human` record of kind `overtaken Checks` ("An overtaken Check") asks for an answer for each Check and stops nothing.
 * A `needs-human` record of kind `only you` ("Can't run, needed"), `dead end` ("Bad Check, needed" and "A Check of something the project no longer has") or `your choice` (a refused fix) waits for an answer.
 * A `news` record needs no answer and stops nothing. Write one as soon as an old bug's fix PR is open, as soon as a ticket is made or found already open, and for a Check the plan doesn't need that only the user can get running.
 * A repaired Check gets no record: only the Check was bad.
@@ -145,7 +157,7 @@ In the log, a `news` record about a ticket leaves the ticket in the last-but-one
    Not checked: <what it checks, in plain words> · <why> · <the ticket link, or what you could do>
    ```
 
-   For an old bug without a remote, the ticket link is the local file `plan/plan-<id>/tickets/O<n>.md`. These lines, in the order of `old-problems.md`, are the first lines of the Plan PR's `## Bad news` (`./shipping.md`), the first thing after the goal in the run's report (`SKILL.md` step 4.4), followed there by every line of `old-problems.md`, and, when a Task's own verification passed with one, lines of that Task PR's `## Bad news`, after any `Major change made without you:` line.
+   For an old bug without a remote, the ticket link is the local file `plan/plan-<id>/tickets/O<n>.md`, and for an overtaken Check it is `answer Q<k>`. These lines, in the order of `old-problems.md`, are the first lines of the Plan PR's `## Bad news` (`./shipping.md`), the first thing after the goal in the run's report (`SKILL.md` step 4.4), followed there by every line of `old-problems.md`, and, when a Task's own verification passed with one, lines of that Task PR's `## Bad news`, after any `Major change made without you:` line.
 4. **An old bug fixed:** one line in the Plan PR's `## The tour`, after the Tasks: `Fixed on the way: <the bug, in plain words>, because <the Task> needed it · <PR link>`.
 5. **Tickets:** one line each in the Plan PR's `## Not included`: `Old <bug | test problem>, not fixed because the plan doesn't need it: <ticket link>`.
 6. **Only the Check was bad: no message.** Each repaired Check is one line in the Plan PR's `## Checked together`: `Repaired: <what it checks, in plain words>. It was unreliable because <why>; a second agent confirmed it still checks the same thing.`
