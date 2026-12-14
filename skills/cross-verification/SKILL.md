@@ -147,6 +147,7 @@ For each Check, in to-do order:
 5. Record it. In a one-set project, its row in its Area's Coverage Map (Check, what it requires today, run command, Evidence location, labels) and one history row at the bottom of that map for each change, as `./playbooks/one-set.md` says: `added`, `reused`, `changed` or `repaired`. Never edit an old history row. In a project filed by plan, record it in the Coverage Map: item, Check, run command, Evidence location, status (`new`, `guard`, `existing-cited`, `altered` or `removed`).
    In a one-set project, a `final verification` item you give no Check goes in its Area's `## Not tested` table: what was approved, why no Check covers it in plain words, and its labels. Whenever you name or change Areas, or what one uses, update the Layer File's `## Areas` table: each Area, what it is in one plain line, and the Areas it uses.
 6. For a removal, delete the Check. In a one-set project, also delete its row and add a `removed` history row with the plan and its What Changes From Before line, keeping every old history row. In a project filed by plan, mark it `removed` in the map with the `final verification` item that made it obsolete.
+   The user's answer to an Overtaken Check question (`remove`) stands in for the What Changes From Before line: the `removed` row's `Why` begins `by answer <record>`, then names the plan and the commit that overtook the Check. A `re-anchor` answer is a change (`./playbooks/one-set.md` rule 3). A `keep red` answer changes no Check: add a `reused` row, with `Why` as `by answer <record>: kept red`, the plan and the commit. No other change stands on an answer.
 
 ## 6. Prove Red And Judge
 
@@ -180,7 +181,7 @@ Return a summary with exactly these parts and nothing else:
 3. The Checks added, altered and removed, each with its `final verification` item.
 4. The red-first result, one line per Check: name · `existing`, `guard` or `new` · `pass` or `fail`.
 5. Any judge dispute still open, with the judge's reason. A Fooling Trick still `FOOLED` gets its file and `python3 <its file> --at <commit>`. Every point dismissed in step 6.4, with its reason.
-6. In a one-set project, every Missed Impact: an old Check the plan would change or make wrong with no line of What Changes From Before, left as it is, for the user to decide. The plan is not finished until the user answers.
+6. In a one-set project, every Missed Impact: an old Check the plan would change or make wrong with no line of What Changes From Before, left as it is, for the user to decide. The plan is not finished until the user answers. An Overtaken Check of a finished plan is not a Missed Impact: it has its own question and the plan does not wait.
 7. Every `needs-human` Check, one per item marked 🟡, each with the path to its picture and to its demo, for the user to judge (`principle-prefer-visual-verification`).
 
 ## Its Job PR
