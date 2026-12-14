@@ -86,7 +86,7 @@ Comment on a pull request, or submit a review, and the build acts on it by itsel
 
 ### When you close the Move PR, or merge it
 
-In a project whose tests were filed by plan, the first build opens a Move PR that moves them into one set while the plan is built on top of it. Merge it with any button. Comment on it, such as asking a removed test back, and the build changes it and shows you before and after, while the plan's pull requests wait as drafts.
+In a project whose tests were filed by plan, the first build opens a Move PR that moves them into one set while the plan is built on top of it. If other plans are built at the same time on the same computer, they wait for that one Move PR and build on it, and you are not asked which of them owns it. Merge it with any button. Comment on it, such as asking a removed test back, and the build changes it and shows you before and after, while the plan's pull requests wait as drafts.
 
 If you close it without merging, nothing is deleted and you are asked: "You closed the Move PR. Change the move, keep the old way for this project, or pause plan 5?" If you do not answer, you are asked again at the next `/cross-execute`. After you merge it, you may be asked once whether to update files in your folder that git ignores and that name the old test paths.
 

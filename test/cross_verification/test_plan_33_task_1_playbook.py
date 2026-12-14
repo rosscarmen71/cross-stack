@@ -152,11 +152,11 @@ class MovePlaybook(Plan33Check):
                                       r"--plan", r"(existing|its) Area('s)? (Coverage )?maps?"], "One late plan")
 
     def test_while_the_pr_waits_section(self):
-        """The How: plans built meanwhile file the old way and say in their PRs to merge the move first; before the
-        merge the move catches up with main, moves any new plan folder, counts again and runs check-move against the
-        new base."""
+        """The How: plans built meanwhile are built on top of the move and say in their PRs to merge the move first;
+        before the merge the move catches up with main, moves any new plan folder, counts again and runs check-move
+        against the new base."""
         body = self.part("While the PR waits")
-        self.assertContainsAll(body, [r"old way", r"merge the move first", r"catch(es)? up with main",
+        self.assertContainsAll(body, [r"built on top of the move", r"merge the move first", r"catch(es)? up with main",
                                       r"plan_<n>/", r"count(s|ed)? again", r"check-move", r"new base"],
                                "While the PR waits")
 
