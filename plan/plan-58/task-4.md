@@ -1,6 +1,6 @@
 # Sub-plan: Scripted jobs on Sonnet
 
-**plan-id:** 58  ·  **task-id:** 58.4  ·  **Date:** 2026-12-13  ·  **Status:** approved
+**plan-id:** 58  ·  **task-id:** 58.4  ·  **Date:** 2026-12-13  ·  **Status:** in progress
 
 **depends-on:** 58.3
 

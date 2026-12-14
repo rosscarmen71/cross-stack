@@ -1,6 +1,6 @@
 # Sub-plan: Overtaken Checks get one question
 
-**plan-id:** 58  ·  **task-id:** 58.3  ·  **Date:** 2026-12-13  ·  **Status:** approved
+**plan-id:** 58  ·  **task-id:** 58.3  ·  **Date:** 2026-12-13  ·  **Status:** in progress
 
 **depends-on:** 58.1, 58.2
 
