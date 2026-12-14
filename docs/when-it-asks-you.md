@@ -36,6 +36,7 @@ The run stops for you only in the situations below. Entries that do not wait for
 | You closed an old bug's fix pull request that the plan needs: what do you want instead? | always |
 | Only you can get a test the plan needs running, such as by signing in again | always; the rest keeps building |
 | A test the plan needs can't be repaired, such as one of something the project no longer has | always |
+| Old tests that a finished plan's approved change made wrong | never: one question per run lists them all, and nothing waits for it |
 | You closed a pull request without merging it: drop the Task or build it differently, or, for the Plan PR, change something, keep it for later, or drop the plan | always; nothing is deleted until you answer |
 
 ### You are told, not asked
@@ -51,6 +52,20 @@ Some things you hear about right away, numbered with the questions, need no answ
 A test that was only unreliable itself is repaired by a separate agent and confirmed by another. You are never asked or told about it: the Plan PR lists it under `## Checked together`.
 
 One case is reported but not asked: an agent that cannot run at all is retried once with a fresh agent. If that fails too, its entry is marked `failed`, everything that waits for it is `skipped`, and the final report says so.
+
+### One question about tests a finished plan made wrong
+
+A test can fail only because a plan you already approved and finished changed what it checks, such as a test of README text that a plan later rewrote. A judge has to prove that: the test passes just before that plan's change and fails on it. A test that fails for any other reason, such as a leftover file, is an old bug and gets its ticket as before.
+
+You are asked once per run, in one question that lists every such test with the plan and the change behind it. The plan does not wait. Each test is listed as not checked until you answer. For each test you say one of:
+
+| Your answer | What happens |
+|---|---|
+| Re-anchor it | A separate agent changes it to check today's approved state, and another agent confirms it is at least as strict. A broken README link turns the README test red |
+| Remove it | It is deleted, and the test's history says you asked for it, with the plan and the change |
+| Keep it red | Nothing changes. Your answer is recorded |
+
+With no answer, nothing is changed or removed, and the next run asks again. A test you have answered about is never asked about again.
 
 ### What you are shown
 
@@ -86,7 +101,7 @@ Comment on a pull request, or submit a review, and the build acts on it by itsel
 
 ### When you close the Move PR, or merge it
 
-In a project whose tests were filed by plan, the first build opens a Move PR that moves them into one set while the plan is built on top of it. Merge it with any button. Comment on it, such as asking a removed test back, and the build changes it and shows you before and after, while the plan's pull requests wait as drafts.
+In a project whose tests were filed by plan, the first build opens a Move PR that moves them into one set while the plan is built on top of it. If other plans are built at the same time on the same computer, they wait for that one Move PR and build on it, and you are not asked which of them owns it. Merge it with any button. Comment on it, such as asking a removed test back, and the build changes it and shows you before and after, while the plan's pull requests wait as drafts.
 
 If you close it without merging, nothing is deleted and you are asked: "You closed the Move PR. Change the move, keep the old way for this project, or pause plan 5?" If you do not answer, you are asked again at the next `/cross-execute`. After you merge it, you may be asked once whether to update files in your folder that git ignores and that name the old test paths.
 
