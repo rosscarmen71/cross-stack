@@ -308,3 +308,17 @@ def test_a_job_whose_every_break_is_not_counted_proves_nothing(tmp_path, capsys)
     world.set(both([False] * 5, [False] * 5), cost={"opus": 1.31, "sonnet": 0.74})
     world.run(capsys=capsys)
     assert world.model() == "opus medium · no break counted: Opus never caught any"
+
+
+def test_a_proof_replaces_only_the_section_of_its_job_in_a_file_of_not_run_sections(tmp_path, capsys):
+    world = World(tmp_path, ["a"])
+    world.out.parent.mkdir(parents=True)
+    world.out.write_text("# Catch Proof\n\nRunning total of all proof runs: $0.00 (limit $400)\n" + "".join(
+        "\n## Judge Job: %s\n\n- result: opus medium · Catch Proof not run\n" % job for job in judge_model.PLAYBOOKS))
+    world.set(both([True] * 5, [True] * 5), cost={"opus": 1.31, "sonnet": 0.74})
+    world.run(capsys=capsys)
+    assert world.model("task") == "sonnet high"
+    assert world.model("final") == "opus medium · Catch Proof not run"
+    text = world.section()
+    assert text.count("Running total of all proof runs") == 1 and text.count("## Judge Job:") == 6
+    assert text.index("## Judge Job: coverage") < text.index("## Judge Job: task") < text.index("## Judge Job: final")
