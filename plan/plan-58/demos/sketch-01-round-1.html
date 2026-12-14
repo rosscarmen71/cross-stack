@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plan 58 · Round 1</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 20px;color:#1d1d1f;background:#fafafa}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 8px;border-top:1px solid #ddd;padding-top:18px}
+.sub{color:#666;margin:0 0 18px}
+.row{display:flex;gap:14px;flex-wrap:wrap}.card{flex:1;min-width:300px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:#555}
+.today h3{color:#b3261e}.after h3{color:#137333}
+.rec{outline:3px solid #137333;outline-offset:2px}
+pre{background:#f3f3f3;border-radius:6px;padding:8px 10px;font:12.5px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:6px 0}
+.q{background:#fff8e1;border:1px solid #f1d27a;border-radius:10px;padding:10px 14px;margin:10px 0}
+.q b{color:#7a5a00}.r{color:#137333;font-weight:600}
+.map{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.pill{border-radius:999px;padding:4px 10px;font-size:13px;border:1px solid #ccc;background:#fff}
+.pill.done{background:#e6f4ea;border-color:#9bd3ae}.pill.guess{background:#fff8e1;border-color:#f1d27a}
+</style></head><body>
+<h1>Plan 58 · Tidying, shared work and stale Checks · Round 1</h1>
+<p class="sub">Four fixes, one running example: Evonics_Gym, plans 6 and 7 started at the same time. Green outline = my recommendation. Answer by number, e.g. "Q3a yes, Q4b no because…".</p>
+
+<div class="map">
+<span class="pill done">decided: all 4 parts are in this plan</span>
+<span class="pill done">decided: done = its own fixes seen working, no lost catch</span>
+<span class="pill done">decided: minutes shown on the plan 6 "after" replay, decide nothing</span>
+<span class="pill done">decided: judges stay on Opus</span>
+<span class="pill guess">my guess: two plans (cross-stack + Evonics_Gym), Q2</span>
+</div>
+
+<h2>Q1 · The title</h2>
+<div class="q"><b>Q1</b> Keep the title <i>"Tidying, shared work and stale Checks"</i>? <span class="r">➡ yes</span></div>
+
+<h2>Q2 · Two plans, one for each repo</h2>
+<div class="row">
+<div class="card rec"><h3>A · two plans (recommended)</h3>
+<pre>cross-stack  plan 58   claims for shared jobs
+                       the stale-Check question
+                       scripted jobs on Sonnet
+Evonics_Gym  plan 13   visual Checks fetch only changed pages
+                       (waits for Evonics plan 12, which
+                        changes the same layer files)</pre>
+The map already said: split off an Evonics part if Evonics files must change. The visual Checks live only in Evonics (<code>verification/helpers/plan_1/visual.py</code>), so they must.</div>
+<div class="card"><h3>B · one plan</h3><pre>cross-stack plan 58 also edits Evonics_Gym</pre>Breaks the map's rule "each plan in the repo it changes".</div>
+</div>
+<div class="q"><b>Q2</b> Two plans as in A, both written in this chat? <span class="r">➡ yes</span></div>
+
+<h2>Q3 · Shared work: plans 6 and 7 start at the same time</h2>
+<div class="row">
+<div class="card today"><h3>Today</h3>
+<pre>10:00  plan 6 starts moving old Checks   (66 min)
+10:01  plan 7 starts moving old Checks   ← same job
+10:01  plan 11 starts moving old Checks  ← thrown away after 50 min
+       plans 8, 9, 10: stop and ask you "who owns the Move?"
+       plan 6 waited 179 min for your answer
+       old-problem tickets: 8 causes → 16 tickets (2 each)</pre></div>
+<div class="card after rec"><h3>After</h3>
+<pre>10:00  plan 6 starts moving old Checks
+10:01  plan 7: "Move owned by plan 6, waiting for it"
+       … plan 6's Move is proven …
+11:06  plan 7 builds on it
+       you are never asked who owns it
+       8 causes → 8 tickets</pre></div>
+</div>
+<div class="q"><b>Q3a</b> Plan 7 waits without asking you, and you see the wait only as one line in its progress? <span class="r">➡ yes</span></div>
+<div class="q"><b>Q3b</b> Which jobs count as shared, done by one run only?
+<pre>A  moving old Checks + old-problem tickets            (what the critique saw)
+B  A + fixing the same old bug (two plans both find a
+   leftover PNG and both open a fix PR for it)          ← recommended
+C  B + any other job that touches the whole project</pre>
+<span class="r">➡ B</span>. C is vague: I can't name another such job today.</div>
+<div class="q"><b>Q3c</b> If plan 6 crashes mid-Move, plan 7 takes the job over by itself after a while, and tells you in one line? <span class="r">➡ yes</span></div>
+<div class="q"><b>Q3d</b> Runs on two different computers are out of scope (runs are only on this Mac today)? <span class="r">➡ yes</span></div>
+
+<h2>Q4 · Stale Checks: plan 5 rewrote the README, an old Check still wants the old text</h2>
+<div class="row">
+<div class="card today"><h3>Today</h3>
+<pre>Check readme_and_gitignore_diff   ✗ red, every run, forever
+  → a ticket, "Not checked"
+  → re-proven red twice in every plan
+7 such Checks ≈ 62 s of a 190 s run, guarding nothing
+A broken README link? Hidden inside the already-red Check.
+Nothing else catches it.</pre></div>
+<div class="card after rec"><h3>After · the one question you get</h3>
+<pre>3 old Checks are red because a finished plan changed
+what they test:
+
+ readme_and_gitignore_diff  plan 5 (a1b2c3) rewrote README
+     ○ re-anchor to today's README   ○ remove   ○ keep red
+ only_allowed_changes       every plan since 4 changed files
+     ○ re-anchor   ○ remove   ○ keep red
+ …
+
+Real old bugs (leftover PNG, stale GIF) are not on this
+list: they keep their tickets.</pre></div>
+</div>
+<div class="q"><b>Q4a</b> One question per run that lists every stale Check, each with its own answer (not 7 separate questions)? <span class="r">➡ yes</span></div>
+<div class="q"><b>Q4b</b> The plan does not stop for your answer: the stale Checks stay "Not checked" until you answer, and an answered Check is never asked about again? <span class="r">➡ yes</span></div>
+<div class="q"><b>Q4c</b> A re-anchored Check must be at least as strict about today as it was about the old state. Example: the re-anchored README guard turns red on a broken README link. Is that the bar? <span class="r">➡ yes</span></div>
+<div class="q"><b>Q4d</b> Should Evonics_Gym's 7 stale Checks actually be cleared as part of this work (you answer the question once, during the Evonics plan's build), so the ~62 s saving and the README-link catch are real by the end? <span class="r">➡ yes</span>. Otherwise they wait for whatever plan runs next there.</div>
+
+<h2>Q5 · Visual Checks (Evonics plan 13)</h2>
+<div class="row">
+<div class="card today"><h3>Today · every layer run</h3>
+<pre>39 docs pages → GitHub renders each   ~45 s, in a row
+Chrome starts 47 times, 44 pictures   nobody reads them
+GitHub slow or rate-limited           all 9 Checks red
+                                      (one run took 797 s)</pre></div>
+<div class="card after rec"><h3>After</h3>
+<pre>While building, docs unchanged     0 GitHub calls, a few s
+While building, 2 pages changed     2 GitHub calls
+GitHub down while building          "couldn't check", build goes on
+Final check before the PR           all 39 pages fresh from GitHub
+GitHub down at the final check      PR waits, you get one line
+Pictures                            only in the final check,
+                                    or when a Check fails</pre></div>
+</div>
+<div class="q"><b>Q5a</b> Losing the screenshots from everyday runs is fine (they come back in the final check and on any failure)? <span class="r">➡ yes</span></div>
+<div class="q"><b>Q5b</b> Done when: a layer run with no docs change spends under 10 s on the visual Checks and makes 0 GitHub calls? <span class="r">➡ yes</span> (today ~54 s; my guess at a fair bar, measured on the Evonics run record)</div>
+<div class="q"><b>Q5c</b> GitHub down at the final check: the PR waits and retries by itself, telling you once, rather than asking you what to do? <span class="r">➡ yes</span></div>
+
+<h2>Q6 · Scripted jobs on Sonnet</h2>
+<div class="row"><div class="card rec"><h3>Who runs on what, after</h3>
+<pre>Sonnet  moving old Checks + check-move     (exact answer: check-move passes)
+Sonnet  git-only steps (merge, branch)     (exact answer: git state)
+Sonnet  PR description rule checks         (exact answer: the rule list)
+Opus    judges, builders, the Execution Agent, Verification Handlers
+        writing or repairing Checks         (unchanged)</pre>
+Opus costs twice Sonnet per token. These three were about $43 in plans 6–11.</div></div>
+<div class="q"><b>Q6a</b> Exactly these three jobs move to Sonnet, nothing else? <span class="r">➡ yes</span></div>
+<div class="q"><b>Q6b</b> Done when the meter on the "after" replay shows those three jobs on Sonnet, every other role unchanged, and each Sonnet job's result passed its exact check? <span class="r">➡ yes</span></div>
+
+<h2>Q7 · What must never happen</h2>
+<div class="q"><b>Q7</b> These count as failing the plan:
+<pre>✗ two runs both do the Move, or open two tickets/PRs for one cause
+✗ a run asks you who owns a shared job
+✗ a red Check re-anchored or removed without your answer
+✗ a real old bug offered as "stale"
+✗ a GitHub renderer change reaching the PR unseen
+✗ any bug today's layer catches no longer caught (planted breaks prove it)</pre>
+Anything to add? <span class="r">➡ yes, this list as is</span></div>
+</body></html>

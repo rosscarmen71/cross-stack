@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Plan 58 · Shared work</title><style>body{margin:0;font:16px/1.5 -apple-system,system-ui,sans-serif;background:#111;color:#1d1d1f}
+.s{display:none;box-sizing:border-box;width:min(1100px,96vw);min-height:86vh;margin:3vh auto;background:#fff;border-radius:14px;padding:28px 36px;position:relative}
+.s.on{display:block}h1{font-size:24px;margin:0 0 14px}.n{position:absolute;right:20px;bottom:12px;color:#888;font-size:13px}
+.row{display:flex;gap:16px;flex-wrap:wrap}.c{flex:1;min-width:300px;border:1px solid #ddd;border-radius:10px;padding:12px 14px}
+.c h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}.bad h3{color:#b3261e}.good h3{color:#137333}
+pre{background:#f3f3f3;border-radius:6px;padding:10px 12px;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f6f6f6}
+.ok{color:#137333;font-weight:600}.no{color:#b3261e;font-weight:600}.tip{color:#666;font-size:13px}</style></head><body><section class="s"><h1>Shared work: one run does it, the others wait</h1><div class='row'><div class='c bad'><h3>Today</h3><pre>3 plan runs on Evonics_Gym, started within 70 s
+plan 6   Move old Checks   66 min
+plan 7   Move old Checks   same job, again
+plan 11  Move old Checks   thrown away after 50 min
+plans 8-10  stop: "who owns the Move?"
+8 old-problem causes → 16 tickets</pre></div><div class='c good'><h3>After</h3><pre>plan 6   claims the Move, does it
+plan 7   Move owned by plan 6, waiting
+plan 11  Move owned by plan 6, waiting
+         (nobody asks you anything)
+8 causes → 8 tickets
+one old bug → fixed once</pre></div></div><p class='tip'>Slides: 1 summary · 2 the wait line · 3 tickets and fix PRs · 4 a crashed owner · 5 what done looks like</p><div class="n">1 / 5 · ← →</div></section><section class="s"><h1>What you see in plan 7's progress</h1><pre>10:01  Move owned by plan 6 (since 10:00), waiting for it to be proven
+11:06  plan 6's Move is proven → building plan 7 on top of it</pre><p>That line is the only trace. No question, no message that needs an answer. Plan 7 then builds on plan 6's Move exactly as it would on its own.</p><div class="n">2 / 5 · ← →</div></section><section class="s"><h1>Old-problem tickets and old-bug fixes</h1><div class='row'><div class='c bad'><h3>Today</h3><pre>plan 6 reads open tickets at 08:00   (none)
+plan 7 reads open tickets at 08:05   (none)
+plan 6 creates "Old bug: leftover PNG"  10:10
+plan 7 creates "Old bug: leftover PNG"  10:12  ← duplicate
+both open a fix PR for the same PNG</pre></div><div class='c good'><h3>After</h3><pre>plan 6 holds the tickets claim → reads, creates, lets go
+plan 7 waits a moment → reads → finds plan 6's ticket
+       → links it "(already open)"
+plan 7 needs the PNG fixed → takes in plan 6's fix commit
+       and re-proves it on its own branch (fixed once)</pre></div></div><div class="n">3 / 5 · ← →</div></section><section class="s"><h1>A run crashes while it owns the Move</h1><pre>10:00  plan 6 claims the Move
+10:20  plan 6's run stops (crash, closed laptop)
+  …    plan 7 waits
+       claim is stale (owner gone) → plan 7 takes the Move over
+       you see one line: "plan 6's Move claim was stale; plan 7 took it over"</pre><p>A live but slow owner is never taken over.</p><div class="n">4 / 5 · ← →</div></section><section class="s"><h1>What done looks like</h1><table><tr><th>Moment</th><th>Done when</th></tr><tr><td>Two runs start a Move at the same moment</td><td>Exactly one moves; the other shows the wait line and builds on it</td></tr><tr><td>Any run</td><td>Never asks who owns a shared job</td></tr><tr><td>Two runs find the same old cause</td><td>One ticket; the fix written once</td></tr><tr><td>Owner gone</td><td>Another run takes over and says so in one line</td></tr><tr><td>Runs on two computers</td><td>Out of scope</td></tr></table><div class="n">5 / 5 · ← →</div></section><script>let i=0;const S=[...document.querySelectorAll('.s')];function g(k){i=Math.max(0,Math.min(S.length-1,k));S.forEach((s,j)=>s.classList.toggle('on',j===i))}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')g(i+1);if(e.key==='ArrowLeft')g(i-1)});document.addEventListener('click',e=>{g(e.clientX>innerWidth/2?i+1:i-1)});g(0);</script></body></html>
