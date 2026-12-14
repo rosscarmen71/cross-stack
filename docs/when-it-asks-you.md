@@ -67,6 +67,10 @@ You are asked once per run, in one question that lists every such test with the 
 
 With no answer, nothing is changed or removed, and the next run asks again. A test you have answered about is never asked about again.
 
+### When you tell it a judge missed something
+
+A cheaper judge sometimes passes something that was broken. If you see one, say so in the chat, naming which judge and what it missed, such as "the Task verification missed the board step". You are not asked anything back. The run records the miss, which puts that judge's job back on Opus for every run on this computer until a new proof that includes the miss passes, opens one ticket, and adds the missed state to the judges' tests in the Plan PR. A miss the run finds itself, when a later check fails something an earlier cheaper judge passed, is handled the same way.
+
 ### What you are shown
 
 ```md

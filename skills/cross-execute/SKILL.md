@@ -212,6 +212,7 @@ STEPS, for the Execution Agent:
 5. **Handle a problem.** A problem is a verdict failure marked `problem`, or a report that says the work cannot go on.
    * A problem never adds a Queue Entry. The entry that met it stays `running` while it is fixed, always with the same steps (`playbooks/bug-fix.md`).
    * Inside a `task` or `plan` entry, the Execution Sub-agent handles it itself (see `handle-task.md`) and only reports the outcome.
+   * Whoever fixes it, read each failed verdict for a Judge Miss first (`playbooks/handle-verification.md`, "A Judge Miss"), before the next judge starts.
    * In a `verification` entry run by `judge`, follow the fix loop in `handle-verification.md`.
    * When a builder reports a Dead End or proof that it cannot be done, or a verdict says a Check contradicts the plan, the entry becomes `needs-human` (step 4).
    * An agent that cannot run at all (it crashes, or its branch cannot be created) is retried once with a fresh agent. If that fails too, the entry is `failed`, and every entry that waits for it is `skipped`.
