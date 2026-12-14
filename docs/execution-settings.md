@@ -7,7 +7,7 @@ The plan says what to build. How a run behaves is chosen when it starts and belo
 |---|---|---|
 | Parallel entries | 2 | How many Tasks run at once. You are always asked. |
 | Mode | `Hands-on` | `Hands-on`: you merge each Task's pull request. `Hands-off`: each is merged for you. Only you merge the Plan PR, in both modes. |
-| Models | `opus`, effort `medium` | One setting per kind of agent. |
+| Models | `opus`, effort `medium` | One setting per kind of agent. The judges are the exception: each of the six Judge Jobs (check-in, old problems, changed-Check review, coverage, Task verification, final verification) runs on the model `tools/judge-model <job>` prints, `sonnet` at effort `high` only while that job's Catch Proof passes, else `opus`. If you set `Model: judges` yourself, every judge of the run uses it. |
 
 | | `hands-off` | `hands-on` |
 |---|---|---|

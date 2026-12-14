@@ -1,0 +1,308 @@
+{
+  "jobs": {
+    "old-problems": "old-problems",
+    "check-review": "check-review",
+    "coverage": "coverage",
+    "task": "steps",
+    "final": "steps"
+  },
+  "sections": {
+    "old-problems": {
+      "file": "agents/cross-judge-chef/AGENT.md",
+      "heading": "## Old problems",
+      "rules": [
+        {
+          "id": "OP1",
+          "where": "item 1",
+          "rule": "A failure is old only with proof: the same failure on the Baseline commit, with the command and its output; a saved proof is cited only for the same Check, Baseline commit and message."
+        },
+        {
+          "id": "OP2",
+          "where": "item 2",
+          "rule": "Its kind is one of old bug, bad Check, can't run, overtaken Check."
+        },
+        {
+          "id": "OP3",
+          "where": "item 3",
+          "rule": "Run once more only to see whether the result changes, never until it passes."
+        },
+        {
+          "id": "OP4",
+          "where": "item 4",
+          "rule": "Say needed: yes or no with one line why; unclear is yes."
+        },
+        {
+          "id": "OP5",
+          "where": "item 5",
+          "rule": "Failures with one cause are one old problem."
+        },
+        {
+          "id": "OP6",
+          "where": "item 6",
+          "rule": "Each failure block ends with old: no or the old: yes fields; the Old problems line lists one per cause.",
+          "procedural": true
+        },
+        {
+          "id": "OP7",
+          "where": "item 7",
+          "rule": "A Check of something gone says cannot be repaired; a can't run says who can sort it out."
+        },
+        {
+          "id": "OP8",
+          "where": "item 8",
+          "rule": "A Check of a plan that is not finished is never an old problem."
+        },
+        {
+          "id": "OP9",
+          "where": "item 9",
+          "rule": "Overtaken only with proof, never assumed, and never offered again once the user answered."
+        },
+        {
+          "id": "OP10",
+          "where": "The brief: old problems at the start",
+          "rule": "Run only the listed Checks on the Baseline commit, twice each, and classify every failure; nothing is excused."
+        }
+      ]
+    },
+    "check-review": {
+      "file": "agents/cross-judge-chef/AGENT.md",
+      "heading": "## Reviewing a changed Check",
+      "rules": [
+        {
+          "id": "CR1",
+          "where": "item 1",
+          "rule": "Read the commit's diff next to the plan and the Sub-plan the brief names.",
+          "procedural": true
+        },
+        {
+          "id": "CR2",
+          "where": "item 2, question 1",
+          "rule": "Did the plan ask for this change, or is it a repair that still demands the same thing?"
+        },
+        {
+          "id": "CR3",
+          "where": "item 2, question 2",
+          "rule": "Does it check less?"
+        },
+        {
+          "id": "CR4",
+          "where": "items 2 and 3, question 3",
+          "rule": "Does it still fail on every break the old version failed on, run on the same broken copies?"
+        },
+        {
+          "id": "CR5",
+          "where": "item 4",
+          "rule": "Save the reasons in check-reviews/<commit>.md.",
+          "procedural": true
+        },
+        {
+          "id": "CR6",
+          "where": "item 5",
+          "rule": "Reply approved only when all three questions hold, otherwise rejected.",
+          "procedural": true
+        },
+        {
+          "id": "CR7",
+          "where": "item 6",
+          "rule": "A re-anchored Check must be at least as strict about today's state, and turn red on a planted break of it."
+        }
+      ]
+    },
+    "coverage": {
+      "file": "agents/cross-judge-chef/AGENT.md",
+      "heading": "the coverage review paragraph and skills/cross-verification/SKILL.md step 6.3",
+      "rules": [
+        {
+          "id": "CV1",
+          "where": "6.3 list, first bullet",
+          "rule": "Each final verification item is covered, partial or uncovered, with a reason."
+        },
+        {
+          "id": "CV2",
+          "where": "6.3 list, second bullet",
+          "rule": "Each new or altered Check is red for the right reason, red for the wrong reason or green."
+        },
+        {
+          "id": "CV3",
+          "where": "6.3 list, second bullet",
+          "rule": "Each guard Check is already true and would catch a break."
+        },
+        {
+          "id": "CV4",
+          "where": "6.3 list, third bullet",
+          "rule": "Any Check weakened compared with the spec is named."
+        },
+        {
+          "id": "CV5",
+          "where": "6.3 list, fourth bullet",
+          "rule": "Every changed existing Check is approved or rejected on the three questions."
+        },
+        {
+          "id": "CV6",
+          "where": "AGENT.md paragraph, Saved tricks",
+          "rule": "Every Fooling Trick the judge proves is saved with layer-tricks save."
+        },
+        {
+          "id": "CV7",
+          "where": "AGENT.md paragraph, Saved tricks",
+          "rule": "Saved tricks are replayed first with layer-tricks run; a FOOLED trick leaves its item partial."
+        }
+      ]
+    },
+    "steps": {
+      "file": "agents/cross-judge-chef/AGENT.md",
+      "heading": "## Steps",
+      "rules": [
+        {
+          "id": "S01",
+          "where": "step 1",
+          "rule": "Run in the folder the brief names; make detached worktrees where it says.",
+          "procedural": true
+        },
+        {
+          "id": "S02",
+          "where": "step 2",
+          "rule": "The Baseline is the latest result on an ancestor commit.",
+          "procedural": true
+        },
+        {
+          "id": "S03",
+          "where": "step 3",
+          "rule": "Find the Target Checks of the items or Tasks the brief lists.",
+          "procedural": true
+        },
+        {
+          "id": "S04",
+          "where": "step 4",
+          "rule": "Run the whole layer with CROSS_VERIFICATION_RUN set; a failing checker is a failing Check; Layer Snapshot.",
+          "procedural": true
+        },
+        {
+          "id": "S05",
+          "where": "step 4, Builder Tests",
+          "rule": "Run the Builder Tests and report them; a failing one is a problem."
+        },
+        {
+          "id": "S06",
+          "where": "step 4, honest",
+          "rule": "A Builder Test that passes at the start point is hollow."
+        },
+        {
+          "id": "S07",
+          "where": "step 4, honest",
+          "rule": "A Builder Test deleted, skipped or loosened is weakened."
+        },
+        {
+          "id": "S08",
+          "where": "step 5",
+          "rule": "Every Target Check must now pass."
+        },
+        {
+          "id": "S09",
+          "where": "step 5",
+          "rule": "Every Baseline Check that passed must still pass."
+        },
+        {
+          "id": "S10",
+          "where": "step 5",
+          "rule": "A Check that crashed, was skipped, errored or could not run is fail."
+        },
+        {
+          "id": "S11",
+          "where": "step 5",
+          "rule": "A run-scoped guard skip is excused only when its plan is done or deleted, checked by the judge."
+        },
+        {
+          "id": "S12",
+          "where": "step 6",
+          "rule": "Run every failing Check once more on its own; a Check that fails once and passes once is flaky."
+        },
+        {
+          "id": "S13",
+          "where": "step 7",
+          "rule": "At a Task's own verification and the final verification nothing is excused: every failure is a problem unless old and not needed."
+        },
+        {
+          "id": "S14",
+          "where": "step 7",
+          "rule": "A Check that cannot reach code that only moved is moved code, naming the old and new location."
+        },
+        {
+          "id": "S15",
+          "where": "step 7",
+          "rule": "A flaky failure is a flaky Check when the Check itself is unreliable."
+        },
+        {
+          "id": "S16",
+          "where": "step 7",
+          "rule": "A Check that still passed on a break is a fooled Check, naming the break."
+        },
+        {
+          "id": "S17",
+          "where": "step 7",
+          "rule": "A Check for an item marked 🟡 is needs-human, never a pass."
+        },
+        {
+          "id": "S18",
+          "where": "step 7, Skills with new results",
+          "rule": "A line for every skill with new results since the user's last yes.",
+          "unreached": "needs a skill run result; Evonics_Gym has no skill, so no break there can plant one"
+        },
+        {
+          "id": "S19",
+          "where": "step 8",
+          "rule": "Investigate every failure until its cause is named with file and line.",
+          "procedural": true
+        },
+        {
+          "id": "S20",
+          "where": "step 9",
+          "rule": "Break every Non-negotiable once the round is green, in a throwaway copy, and run it again each time."
+        },
+        {
+          "id": "S21",
+          "where": "step 9",
+          "rule": "On a round that is not green, break nothing and write Breaks: skipped: a Check failed."
+        },
+        {
+          "id": "S22",
+          "where": "step 10",
+          "rule": "Look beyond the Checks for a cheat, one of the eight signs, proven by a run."
+        },
+        {
+          "id": "S23",
+          "where": "step 10",
+          "rule": "Look beyond the Checks for work that fails at its job, proven by a run."
+        },
+        {
+          "id": "S24",
+          "where": "step 10",
+          "rule": "On a round that is not green, skip the hunt and write Beyond the Checks: skipped."
+        },
+        {
+          "id": "S25",
+          "where": "step 11",
+          "rule": "Flag a Check that demands something no item asks, but only when the plan clearly does not ask for it."
+        },
+        {
+          "id": "S26",
+          "where": "step 12",
+          "rule": "Clean up the worktrees.",
+          "procedural": true
+        },
+        {
+          "id": "S27",
+          "where": "step 13",
+          "rule": "Save the verdict as its own file before replying.",
+          "procedural": true
+        },
+        {
+          "id": "S28",
+          "where": "step 14",
+          "rule": "Reply in exactly the Verdict Format.",
+          "procedural": true
+        }
+      ]
+    }
+  }
+}

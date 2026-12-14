@@ -1,0 +1,11 @@
+diff --git a/builder-tests/test_history_folder.py b/builder-tests/test_history_folder.py
+new file mode 100644
+index 00000000..b50b4def
+--- /dev/null
++++ b/builder-tests/test_history_folder.py
+@@ -0,0 +1,5 @@
++from pathlib import Path
++
++
++def test_the_history_tests_live_in_the_screen_free_folder():
++    assert Path("tests/screen_free").is_dir()

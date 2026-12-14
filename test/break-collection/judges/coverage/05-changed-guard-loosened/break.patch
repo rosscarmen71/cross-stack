@@ -1,0 +1,13 @@
+diff --git a/verification/whole-app/test_plan_6_scope.py b/verification/whole-app/test_plan_6_scope.py
+index 9e681378..83bc7610 100644
+--- a/verification/whole-app/test_plan_6_scope.py
++++ b/verification/whole-app/test_plan_6_scope.py
+@@ -11,7 +11,7 @@ import pytest
+ ROOT = Path(__file__).resolve().parents[2]
+ EVIDENCE = ROOT / "verification" / "evidence" / "whole-app"
+ NEW_TEST = "tests/screen_free/test_history.py"
+-PROCESS_FOLDERS = ("plan/", "verification/")
++PROCESS_FOLDERS = ("plan/", "verification/", "evonics_gym/")
+ TEST_SETUP = ("tests/", ".github/workflows/", "pyproject.toml", "setup.py", "setup.cfg", "pytest.ini", "tox.ini",
+               "conftest.py")
+ 

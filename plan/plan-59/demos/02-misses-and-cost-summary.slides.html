@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Plan 59 · Misses, stale proofs and the cost summary</title><style>body{margin:0;font:17px/1.5 -apple-system,system-ui,sans-serif;background:#f4f4f2;color:#1d1d1f}
+.s{display:none;max-width:1000px;margin:30px auto;background:#fff;border:1px solid #ddd;border-radius:14px;padding:30px 40px;min-height:470px;position:relative}
+.s.on{display:block}h1{font-size:26px;margin:0 0 14px}h2{font-size:22px;margin:0 0 12px}
+.n{position:absolute;right:20px;bottom:12px;color:#888;font-size:13px}
+pre{background:#f3f3f3;border-radius:8px;padding:10px 14px;font:14px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #ddd;padding:6px 9px;text-align:left}th{background:#f3f3f3}
+.g{color:#137333;font-weight:600}.r{color:#b3261e;font-weight:600}.row{display:flex;gap:16px}.c{flex:1;border:1px solid #ddd;border-radius:10px;padding:10px 14px}
+.hint{text-align:center;color:#888;font-size:13px}</style></head><body><section class="s"><h1>A Sonnet judge never stays on trust</h1>
+<pre>proof passes ──► sonnet
+   │
+   ├─ judge's instructions change ──► opus until proven again
+   └─ a miss is found             ──► opus, the miss becomes a Caught Break</pre><div class="n">1 / 6</div></section><section class="s"><h2>What you see in every run's cost summary</h2>
+<pre>Run cost (plan 61)
+judge · check-in            sonnet  $0.38
+judge · Task verification   sonnet  $0.71
+judge · coverage            sonnet  $0.64
+judge · final verification  opus    $1.40   stayed: missed "fooled boards Check" 2/3
+judge · old problems        opus    $0.52   stayed: proof stale (judge instructions changed)</pre><div class="n">2 / 6</div></section><section class="s"><h2>A miss turns up later</h2>
+<div class="row"><div class="c"><h2>Week 3</h2><pre>Task 61.2 verification (sonnet)
+Result: pass at 7a1c…</pre></div>
+<div class="c"><h2>Week 4</h2><pre>final verification finds check_board_step
+failing, and it also fails at 7a1c…
+→ "Task verification missed it"</pre></div></div>
+<pre>Task verification ──► opus right away, for every run on this computer
+missed break ──► added to the Break Collection
+sonnet again only after a new proof that includes it passes</pre><div class="n">3 / 6</div></section><section class="s"><h2>A stale proof</h2>
+<pre>catch-proof.md   Task verification · judge sha256 3f9c…  ✓ sonnet
+agents/cross-judge-chef/AGENT.md changes  →  sha256 a71e…
+judge-model task  →  opus · medium · "proof stale: judge instructions changed"</pre>
+<p>No one has to remember to re-prove anything: a stale proof falls back to Opus by itself.</p><div class="n">4 / 6</div></section><section class="s"><h2>The "after plan 59" replay (shown only)</h2>
+<table><tr><th></th><th>before (middle of 3)</th><th>after plan 59</th></tr>
+<tr><td>failures not found</td><td>—</td><td class="g">0</td></tr>
+<tr><td>judges on sonnet</td><td>0</td><td>4 of 6 jobs</td></tr>
+<tr><td>verification money</td><td>$118</td><td>$51 (map target: half → met)</td></tr></table>
+<p>"Failures not found = 0" decides. The money is only shown, and a missed target leads to a new grill on the map.</p><div class="n">5 / 6</div></section><section class="s"><h1>What done looks like</h1>
+<ul><li>A changed judge file sends every proven job back to Opus.</li>
+<li>A planted miss sends its job back to Opus in the same run.</li>
+<li>The cost summary names each judge's job and model, and why any job stayed on Opus.</li></ul><div class="n">6 / 6</div></section><p class="hint">← → to move between slides (made-up numbers)</p><script>let i=0;const S=document.querySelectorAll('.s');function show(k){i=Math.max(0,Math.min(S.length-1,k));S.forEach((s,j)=>s.classList.toggle('on',j==i))}
+document.addEventListener('keydown',e=>{if(e.key=='ArrowRight')show(i+1);if(e.key=='ArrowLeft')show(i-1)});show(0);</script></body></html>

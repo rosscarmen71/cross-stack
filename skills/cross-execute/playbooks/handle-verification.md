@@ -14,7 +14,7 @@ Apply `principle-incremental-verification`.
 1. **Name what to verify.**
    * Inside a Task: the current commit of the Task's branch, in its worktree.
    * A `verification` entry run by `judge`: the current tip of the plan branch, in its worktree `<project root>/.cross-worktrees/cross-plan-<id>`.
-2. **Spawn a fresh judge** (`cross-judge-chef`), on the judge model in the Run Settings. Use a new judge for every run.
+2. **Spawn a fresh judge** (`cross-judge-chef`) for the Judge Job that step 3's kind of verification names (`check-in`, `task` or `final`). Run `python3 <skill-dir>/../../tools/judge-model <job>` and pass the model and effort it prints to the spawn, unless the user changed `Model: judges` in the Run Settings, which wins for the run. Give the spawn the description `judge · <job>: <task id or entry id>`. Use a new judge for every run.
 3. **Brief it with facts and paths only**, never an explanation, reasoning or opinion of your own:
    * the goal of the plan;
    * the project root, the folder to run in, and the branch and commit to verify;
@@ -72,6 +72,18 @@ Every verdict a judge gives is its own file, `plan/plan-<id>/verdicts/<name>-<n>
 
 * **The last verdict** of an entry is its `<name>-<n>.md` with the highest `<n>`. Wherever the run reads "the last verdict", it means that file.
 * **A missing file.** For the Execution Agent. For every verdict you receive, in a judge's reply or in an agent's report, check that a file of its name holds it. Only when none does, save it yourself as the next `<n>` of its name, and add `<date> · a judge left no file for <name>: saved as <name>-<n>.md` to `road map evolution`. The verdict in an Execution Sub-agent's report has the name of its `with` verification entry.
+
+## A Judge Miss
+
+For the Execution Agent, for every verdict it receives, in a judge's reply or in an agent's report, that fails a Check in a Task's part of the layer, before it starts the next judge.
+
+1. **Find the earlier pass.** Look in `plan/plan-<id>/verdicts/` for an earlier verdict of that Task that passed the Check: the Task's own verification, or a check-review or coverage verdict that approved the Check. It counts only if its judge ran on Sonnet, which you know from the spawn. Its commit is X, the commit of its `**Verified:**` line.
+2. **Re-run that Check at X**, alone, in a throwaway worktree at X. A Check that does not exist at X, because it was added after X, is never a miss. A Check that passes at X is not a miss: the code changed later. A Check that fails at X is a Judge Miss.
+3. **Record it** before any other judge starts: `python3 <skill-dir>/../../tools/judge-model miss <job> --check <Check id> --at <X>`, with the Judge Job of that earlier verdict (`task`, `check-review` or `coverage`). From then on `judge-model <job>` prints `opus medium · missed <Check> at <X>` for every run on this computer, so the next judge of that job runs on Opus.
+4. **Open one `judge miss` ticket** per job and Check, with `gh issue create --label "judge miss"` (create the label first when it is missing), or the file `plan/plan-<id>/tickets/J<n>.md` without a remote or `gh`. The title is `Judge miss: <job> passed <Check> at <X>`. Its body names the earlier verdict file, the later verdict file and the output of the re-run. When an open `judge miss` ticket already names that job and Check, make none.
+5. **Add the missed state to the Break Collection.** The run's PR adds a break for it to `test/break-collection/judges/<job>/`, as a fresh Verification Handler (`cross-verification-chef`) writes it on the Plan Branch: base commit X and the Check as `expect`.
+
+A miss the user reports (`docs/when-it-asks-you.md`) is recorded the same way, from step 3, with no re-run: `<job>` is the job they name, `<Check id>` the Check or `final verification` item they say it missed, and X the commit of that job's last verdict.
 
 ## Steps, For A Verification Entry Run By A Judge
 

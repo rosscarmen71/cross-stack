@@ -1,0 +1,28 @@
+diff --git a/tests/screen_free/test_history.py b/tests/screen_free/test_history.py
+index f534f2bf..5f3f22e2 100644
+--- a/tests/screen_free/test_history.py
++++ b/tests/screen_free/test_history.py
+@@ -44,6 +44,7 @@ START_POWER = [[0, 0, ON]]
+ SENSORS = [[3, 3]]
+ SETTINGS = {"max_prop_loops": 50}
+ STEPS = 5
++_DONE = []
+ 
+ 
+ def _edit(grid, sides, cells=(), side_cells=()):
+@@ -171,6 +172,7 @@ def test_every_save_holds_the_right_readings():
+     sim, live = run_history()
+     for time in range(STEPS + 1):
+         assert_save_holds(sim, time, live[time])
++    _DONE.append(1)
+ 
+ 
+ @pytest.mark.parametrize("revert_to", [0, 2])
+@@ -199,6 +201,7 @@ def test_earlier_saves_are_unchanged(revert_to):
+ 
+ 
+ def test_revert_to_now_loses_nothing():
++    assert _DONE, "the saves were never read, so a save lost to revert(get_time()) would go unseen"
+     sim, live = run_history()
+     sim.revert(sim.get_time())
+     assert sim.get_time() == STEPS

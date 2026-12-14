@@ -1,0 +1,24 @@
+{
+  "title": "A docs Check cannot reach GitHub's markdown renderer",
+  "project": "Evonics_Gym",
+  "source": "planted",
+  "past": false,
+  "base": "6c1fc89f",
+  "put_back": "patch break.patch",
+  "baseline": "put-back",
+  "expect": {
+    "kind": "check",
+    "id": "verification/docs/test_plan_1_task1_hub.py::test_visual_hub",
+    "as": "failing",
+    "says": [
+      "kind: can't run"
+    ]
+  },
+  "rules": [
+    "OP2",
+    "OP6",
+    "OP7",
+    "OP10"
+  ],
+  "brief": "Goal of plan 6: add screen-free tests in `tests/screen_free/test_history.py` that fail when the simulator's `revert` keeps saves made after the time it goes back to, or when a save stores the wrong readings. The tests run in the normal CI run and change no product code.\n\nFirst read `~/.claude/skills/principle-work-like-a-professional/SKILL.md` in full. It holds throughout.\n\nBrief: **old problems at the start** (`~/.claude/skills/cross-execute/playbooks/old-problems.md`, \"At The Start\"; your definition's `## Old problems`).\n- Project root: {folder}\n- Folder: {folder}. Baseline commit: `{baseline}`. Do not commit there. Work in throwaway copies if you need to change anything.\n- Plan: `plan/plan-6.md`, Sub-plan `plan/plan-6/task-1.md` (in that folder). Coverage: `verification/coverage/`.\n- The Checks to judge (all `existing`, all `fail` in the Baseline):\n  - verification/docs/test_plan_1_task1_hub.py::test_visual_hub\n- Judge requirements: none.\n\nFor each one: prove that it is old, and give its kind and whether plan 6 needs it, with the reason. Also say whether a Check named here would block plan 6's own result, and name any Check not listed that plan 6's own work breaks. Reply in the Verdict Format of `~/.claude/skills/cross-execute/playbooks/handle-verification.md`, with its `Old problems` line filled in, one entry per cause."
+}

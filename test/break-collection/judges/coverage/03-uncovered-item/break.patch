@@ -1,0 +1,12 @@
+diff --git a/plan/plan-6/task-1.md b/plan/plan-6/task-1.md
+index f0183a93..6f68cb38 100644
+--- a/plan/plan-6/task-1.md
++++ b/plan/plan-6/task-1.md
+@@ -32,6 +32,7 @@ Write `tests/screen_free/test_history.py` so that it passes on the real build an
+ - The erase-line build makes at least one new test fail, and so does the voltage-in-current-slot build. Their output is saved as evidence.
+ - On the real build, `python -m pytest tests/screen_free -q` passes with only the 3 known `xfail`s.
+ - `pytest tests/screen_free/test_history.py` passes 3 runs in a row and takes under 5 seconds.
++- `pytest tests/screen_free/test_history.py` prints no warning.
+ 
+ ## Current Delta
+ - No test steps, reverts and reads a later save, or compares a save with the live readings at its step (`Environment.cpp:323`, `Environment.cpp:378`).

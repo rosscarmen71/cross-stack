@@ -25,7 +25,7 @@ An `overtaken Check` is proven another way, on the commit that changed what the 
 `SKILL.md` step 2.5, after `baseline.md` is saved and before the queue is made.
 
 1. **Pick the Checks.** Take every Check whose `Kind` is `existing` and whose `Result` is `fail` in `baseline.md`. Leave out `guard` and `new` Checks, and every Check of a plan that is not finished yet (its plan label in the Coverage Map, or its folder `test/plan_<n>/`, and that plan's status). With none left, start no judge and write no `old-problems.md`.
-2. **Start a fresh judge** (`cross-judge-chef`), on the judge model in the Run Settings, briefed `old problems at the start`, with the goal, the project root, the Baseline commit, the plan paths, the Coverage Map and the list of Checks. (`principle-fix-root-causes`)
+2. **Start a fresh judge** (`cross-judge-chef`), on the model and effort `python3 <skill-dir>/../../tools/judge-model old-problems` prints (a `Model: judges` the user changed wins), described `judge · old-problems`, briefed `old problems at the start`, with the goal, the project root, the Baseline commit, the plan paths, the Coverage Map and the list of Checks. (`principle-fix-root-causes`)
 3. **Check its verdict's file**, `plan/plan-<id>/verdicts/old-problems-start-<n>.md`, which the judge writes, as `./handle-verification.md`, "Verdict Files", says.
 4. **Write the log**, one line per old problem in its `Old problems` line, as "The Log" says, before you write the queue file. A failure the judge marked `old: no` at the start is a Check that also fails on the Baseline commit for a reason it could not prove: treat it as `needed: yes`.
 5. **Act on each** as "What Happens To Each" says.
@@ -97,7 +97,7 @@ When the judge proves an `overtaken Check` instead, this does not apply: see bel
 
 Write a `needs-human` record of kind `only you` ("Telling The User"), saying what stops the Check, what only the user can do, such as "sign in to Google Calendar in the test browser", and that the plan waits for it. Put it in the ship entry's `waits-for`, in the final verification's (`../SKILL.md` step 3.2, "The final verification waits for the PR's questions"), and in the `waits-for` of every `task` entry that needs that part. Everything else keeps building. When nobody can sort it out now, such as an outside service that is down, the same record asks whether to wait or what to do instead. In the log its last two fields are `asked Q<k> · open`. (`principle-never-block-on-the-human`)
 
-After the answer, start a fresh judge for that Check only, on the Plan Branch's tip. If it passes, the log says `answered`. If it still can't run, write a new `only you` record.
+After the answer, start a fresh judge for that Check only, on the Plan Branch's tip, started as step 2 of "At The Start" starts one. If it passes, the log says `answered`. If it still can't run, write a new `only you` record.
 
 #### Can't run, not needed: Not checked
 

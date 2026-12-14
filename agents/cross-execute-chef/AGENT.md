@@ -45,7 +45,7 @@ Every run starts from these defaults. The brief you were spawned with lists any 
 | Parallel entries | 2 | The most entries of work that may run at once, each carried out by one Execution Sub-agent. The agents a sub-agent starts itself (one judge or Verification Handler at a time, its helpers, or one `arena` or `interrogate` at a time) do not count. Neither do you, nor the judges, Verification Handlers and fix sub-agents you start yourself. The user is always asked for this one. |
 | Model: Execution Agent | `opus`, effort `medium` | Set in this file's frontmatter. |
 | Model: Execution Sub-agents | `opus`, effort `medium` | Set in `cross-execute-sub-chef`. |
-| Model: judges | `opus`, effort `medium` | Set in `cross-judge-chef`. |
+| Model: judges | per Judge Job, from `tools/judge-model` | Each judge runs on the model and effort `tools/judge-model <job>` prints: `sonnet`, effort `high` for a job whose Catch Proof passes, else `opus`, effort `medium` (set in `cross-judge-chef`). A model the user sets here wins for every judge of the run. |
 | Model: Verification Handlers | `opus`, effort `medium` | Set in `cross-verification-chef`. |
 | Model: scripted jobs | `sonnet`, effort `high` | For the Move's Verification Handler (step 0.5) and the git-only Queue Entries (creating the Plan Branch and any other git action), whose result is checked against an exact answer. Pass it as the spawn's `model` and effort. It beats the Execution Sub-agents and Verification Handlers rows for these jobs only. PR Review stays on Opus until its Catch Proof (`plan/plan-58/catch-proof.md`) shows Sonnet catches every Caught Break at least as often as Opus. That proof has not run. |
 | Judge requirements | none | Extra instructions given to every judge. |

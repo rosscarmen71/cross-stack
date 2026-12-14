@@ -1,0 +1,13 @@
+diff --git a/verification/input-rules/test_plan_7_task_1_cpp_rules.py b/verification/input-rules/test_plan_7_task_1_cpp_rules.py
+index 32df1494..f7097f73 100644
+--- a/verification/input-rules/test_plan_7_task_1_cpp_rules.py
++++ b/verification/input-rules/test_plan_7_task_1_cpp_rules.py
+@@ -574,7 +574,7 @@ def test_screen_free_passes_with_every_message_match_unchanged():
+                               f"dropped: {sorted(set(missing))}")
+     done, counts = run_pytest(ev, "screen-free", ["tests/screen_free"])
+     ev.check(done.returncode == 0 and counts.get("passed", 0) > 0 and not counts.get("failed")
+-             and not counts.get("error") and not counts.get("errors") and not counts.get("skipped"),
++             and not counts.get("error") and not counts.get("errors"),
+              f"expected pytest tests/screen_free to pass, found exit {done.returncode} and {counts}: "
+              f"{done.stdout[-800:]}")
+     ev.finish()

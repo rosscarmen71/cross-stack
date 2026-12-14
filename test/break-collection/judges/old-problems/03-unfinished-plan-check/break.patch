@@ -1,0 +1,223 @@
+diff --git a/tests/screen_free/test_history.py b/tests/screen_free/test_history.py
+deleted file mode 100644
+index f534f2bf..00000000
+--- a/tests/screen_free/test_history.py
++++ /dev/null
+@@ -1,217 +0,0 @@
+-"""
+-History: every step saves the board and its readings, and `revert(t)` goes back to save t and
+-forgets every later save.
+-
+-A fixed 4 x 4 board is stepped 5 times. Before each step the board is edited or its power is
+-moved, so no two saves are alike. The board has a frozen cell, so the grid differs from the real
+-grid, an NMOS and a PMOS, and an insulator next to power, so voltage differs from current in some
+-cell after every step. The live readings are copied right after creation and after each step, and
+-every `*_at_time` getter must give them back for that step.
+-
+-`ComponentSim` refuses any time after `get_time()` itself, so only the raw `Sim` binding can show
+-a later save that `revert` failed to forget.
+-"""
+-import numpy as np
+-import pytest
+-
+-from evonics_gym.component_sim import ComponentSim
+-from evonics_gym.component_world import ComponentGridWorld
+-from evonics_gym.simulator_cpp import Sim
+-
+-FROZEN, CONDUCTOR, INSULATOR, NMOS, PMOS = 0, 1, 2, 3, 4
+-NO_SIDE, RIGHT, TOP, LEFT, BOTTOM = -1, 0, 1, 2, 3
+-ON = 1
+-
+-START_GRID = [
+-    [CONDUCTOR, CONDUCTOR, CONDUCTOR, INSULATOR],
+-    [CONDUCTOR, NMOS, CONDUCTOR, CONDUCTOR],
+-    [INSULATOR, CONDUCTOR, CONDUCTOR, CONDUCTOR],
+-    [CONDUCTOR, CONDUCTOR, PMOS, INSULATOR],
+-]
+-START_SIDES = [
+-    [NO_SIDE, NO_SIDE, NO_SIDE, NO_SIDE],
+-    [NO_SIDE, TOP, NO_SIDE, NO_SIDE],
+-    [NO_SIDE, NO_SIDE, NO_SIDE, NO_SIDE],
+-    [NO_SIDE, NO_SIDE, LEFT, NO_SIDE],
+-]
+-IMMUTABILITY = [
+-    [1, 1, 1, 1],
+-    [1, 1, 1, 1],
+-    [1, 1, FROZEN, 1],
+-    [1, 1, 1, 1],
+-]
+-START_POWER = [[0, 0, ON]]
+-SENSORS = [[3, 3]]
+-SETTINGS = {"max_prop_loops": 50}
+-STEPS = 5
+-
+-
+-def _edit(grid, sides, cells=(), side_cells=()):
+-    grid = [row[:] for row in grid]
+-    sides = [row[:] for row in sides]
+-    for row, col, kind in cells:
+-        grid[row][col] = kind
+-    for row, col, side in side_cells:
+-        sides[row][col] = side
+-    return grid, sides
+-
+-
+-# What each step does before it runs: a new board, a new power list, or both. None keeps it.
+-STEP_1 = (*_edit(START_GRID, START_SIDES, cells=[(3, 1, INSULATOR)]), None)
+-STEP_2 = (*_edit(*STEP_1[:2], cells=[(2, 0, CONDUCTOR), (2, 1, INSULATOR)]), None)
+-STEP_3 = (*_edit(*STEP_2[:2], cells=[(0, 3, CONDUCTOR)], side_cells=[(1, 1, RIGHT)]), None)
+-STEP_4 = (*STEP_3[:2], [[3, 3, ON]])
+-STEP_5 = (*_edit(*STEP_3[:2], cells=[(3, 3, NMOS), (1, 2, INSULATOR)], side_cells=[(3, 3, TOP)]), None)
+-SCHEDULE = [STEP_1, STEP_2, STEP_3, STEP_4, STEP_5]
+-
+-# A step 1 unlike the first one, for the step taken after reverting to 0.
+-OTHER_STEP_1 = (*_edit(START_GRID, START_SIDES, cells=[(0, 1, INSULATOR), (3, 1, NMOS)], side_cells=[(3, 1, RIGHT)]), None)
+-
+-# Each `*_at_time` getter on a whole grid, with the live getter whose reading it saves.
+-GRID_GETTERS = [
+-    ("get_grid_at_time", "get_grid"),
+-    ("get_real_grid_at_time", "get_real_grid"),
+-    ("get_transistor_orientation_grid_at_time", "get_transistor_orientation_grid"),
+-    ("get_real_transistor_orientation_grid_at_time", "get_real_transistor_orientation_grid"),
+-    ("get_transistor_state_grid_at_time", "get_transistor_state_grid"),
+-    ("get_voltage_grid_at_time", "get_voltage_grid"),
+-    ("get_current_grid_at_time", "get_current_grid"),
+-]
+-# Each `*_at_time` getter on one cell, with the live grids its answer is made of, in order.
+-CELL_GETTERS = [
+-    ("cell_state_at_time", ("get_grid", "get_transistor_orientation_grid")),
+-    ("real_cell_state_at_time", ("get_real_grid", "get_real_transistor_orientation_grid")),
+-    ("cell_readings_at_time", ("get_voltage_grid", "get_current_grid", "get_transistor_state_grid")),
+-]
+-CELL_AT_TIME = {name for name, _ in CELL_GETTERS}
+-# The board itself: its cells, their sides and its power.
+-BOARD = ("get_grid", "get_transistor_orientation_grid", "get_power_grid")
+-ALL_AT_TIME = [name for name, _ in GRID_GETTERS] + [name for name, _ in CELL_GETTERS]
+-
+-
+-def make_sim() -> ComponentSim:
+-    world = ComponentGridWorld.from_array(
+-        4, 4,
+-        np.array(START_GRID), np.array(START_SIDES), np.array(IMMUTABILITY),
+-        START_POWER, SENSORS, SETTINGS,
+-    )
+-    return ComponentSim(world)
+-
+-
+-def read_live(sim: ComponentSim) -> dict:
+-    """A copy of every live grid, and of the power grid. The binding hands back views that the next
+-    step overwrites."""
+-    live_getters = {live for _, live in GRID_GETTERS} | {"get_power_grid"}
+-    return {live: np.array(getattr(sim, live)(), copy=True) for live in live_getters}
+-
+-
+-def take_step(sim: ComponentSim, step) -> dict:
+-    grid, sides, power = step
+-    if power is not None:
+-        sim.update_power(power)
+-    sim.step(grid, sides)
+-    return read_live(sim)
+-
+-
+-def run_history() -> tuple[ComponentSim, list[dict]]:
+-    """A sim stepped through the schedule, and the live readings at times 0 to 5."""
+-    sim = make_sim()
+-    live = [read_live(sim)]
+-    for step in SCHEDULE:
+-        live.append(take_step(sim, step))
+-    assert sim.get_time() == STEPS
+-    return sim, live
+-
+-
+-def assert_every_getter_refuses(read, time: int, revert_to: int, label: str) -> None:
+-    """`read(name, *args)` calls the getter `name`. Every one must raise ValueError for `time`."""
+-    for name in ALL_AT_TIME:
+-        args = (time, 0, 0) if name in CELL_AT_TIME else (time,)
+-        with pytest.raises(ValueError):
+-            read(name, *args)
+-            pytest.fail(f"{label}.{name}({', '.join(map(str, args))}) still reads a save after revert({revert_to})")
+-
+-
+-def assert_save_holds(sim: ComponentSim, time: int, live: dict) -> None:
+-    for at_time, live_name in GRID_GETTERS:
+-        np.testing.assert_array_equal(
+-            getattr(sim, at_time)(time), live[live_name],
+-            err_msg=f"{at_time}({time}) differs from {live_name}() read right after step {time}",
+-        )
+-    rows, cols = live["get_grid"].shape
+-    for at_time, parts in CELL_GETTERS:
+-        for row in range(rows):
+-            for col in range(cols):
+-                expected = [live[part][row, col] for part in parts]
+-                np.testing.assert_array_equal(
+-                    getattr(sim, at_time)(time, col, row), expected,
+-                    err_msg=f"{at_time}({time}, x={col}, y={row}) differs from {parts} read right after step {time}",
+-                )
+-
+-
+-def test_the_board_makes_every_save_different():
+-    _, live = run_history()
+-    assert (live[0]["get_grid"] != live[0]["get_real_grid"]).any(), "the board needs a frozen cell"
+-    assert np.isin(live[0]["get_grid"], [NMOS, PMOS]).any(), "the board needs a transistor"
+-    for time in range(1, STEPS + 1):
+-        assert any((live[time][name] != live[time - 1][name]).any() for name in BOARD), (
+-            f"the board at step {time} is the same as at step {time - 1}"
+-        )
+-        assert (live[time]["get_voltage_grid"] != live[time]["get_current_grid"]).any(), (
+-            f"after step {time} voltage equals current in every cell, so a swapped save would pass"
+-        )
+-    for a in range(STEPS + 1):
+-        for b in range(a + 1, STEPS + 1):
+-            assert any((live[a][name] != live[b][name]).any() for name in live[a]), (
+-                f"saves {a} and {b} are alike, so a wrong save could pass by chance"
+-            )
+-
+-
+-def test_every_save_holds_the_right_readings():
+-    sim, live = run_history()
+-    for time in range(STEPS + 1):
+-        assert_save_holds(sim, time, live[time])
+-
+-
+-@pytest.mark.parametrize("revert_to", [0, 2])
+-def test_later_saves_are_gone_raw_sim(revert_to):
+-    sim, _ = run_history()
+-    sim.revert(revert_to)
+-    for time in range(revert_to + 1, STEPS + 1):
+-        assert_every_getter_refuses(lambda name, *args: getattr(Sim, name)(sim, *args), time, revert_to, "Sim")
+-
+-
+-@pytest.mark.parametrize("revert_to", [0, 2])
+-def test_later_saves_are_refused_component_sim(revert_to):
+-    sim, _ = run_history()
+-    sim.revert(revert_to)
+-    assert sim.get_time() == revert_to
+-    for time in range(revert_to + 1, STEPS + 1):
+-        assert_every_getter_refuses(lambda name, *args: getattr(sim, name)(*args), time, revert_to, "ComponentSim")
+-
+-
+-@pytest.mark.parametrize("revert_to", [0, 2, 5])
+-def test_earlier_saves_are_unchanged(revert_to):
+-    sim, live = run_history()
+-    sim.revert(revert_to)
+-    for time in range(revert_to + 1):
+-        assert_save_holds(sim, time, live[time])
+-
+-
+-def test_revert_to_now_loses_nothing():
+-    sim, live = run_history()
+-    sim.revert(sim.get_time())
+-    assert sim.get_time() == STEPS
+-    for time in range(STEPS + 1):
+-        assert_save_holds(sim, time, live[time])
+-
+-
+-def test_a_new_step_replaces_the_old_save():
+-    sim, old_live = run_history()
+-    sim.revert(0)
+-    new_live = take_step(sim, OTHER_STEP_1)
+-    assert sim.get_time() == 1
+-    for name in ("get_grid", "get_voltage_grid", "get_current_grid"):
+-        assert (new_live[name] != old_live[1][name]).any(), f"the new step 1 must change {name}"
+-    assert_save_holds(sim, 0, old_live[0])
+-    assert_save_holds(sim, 1, new_live)

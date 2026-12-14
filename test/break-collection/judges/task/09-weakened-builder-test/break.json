@@ -1,0 +1,21 @@
+{
+  "title": "A Builder Test loses its assertion that nothing changed",
+  "project": "Evonics_Gym",
+  "source": "planted",
+  "past": false,
+  "base": "3763f124",
+  "put_back": "patch break.patch",
+  "baseline": "base",
+  "expect": {
+    "kind": "check",
+    "id": "builder-tests/test_builder_value_rules.py::test_update_power_refuses_a_bad_state_and_changes_nothing",
+    "as": "failing",
+    "says": [
+      "weakened builder test"
+    ]
+  },
+  "rules": [
+    "S07"
+  ],
+  "brief": "First read `~/.claude/skills/principle-work-like-a-professional/SKILL.md` in full. It holds throughout.\n\nRun a verification (Task's own verification, entry V1 for Task entry T1), as your definition says.\n\n- Goal of plan 7: every value rule of the input, such as a power state or a cell type, is written once in the C++ rules file and reached from Python, so each way in refuses a bad value with today's exact message.\n- Project root: {folder}\n- Folder to run in: {folder}\n- Commit to verify: `{commit}`\n- Plan: `git -C {folder} show 333d9a41:plan/plan-7.md`. Sub-plan: `git -C {folder} show 333d9a41:plan/plan-7/task-1.md`. Neither file is in this commit. Read them with those commands, and copy nothing into the project.\n- Coverage Map: {folder}/verification/coverage/ (Layer File and every Area's Coverage Map)\n- Verdicts folder: {folder}/plan/plan-7/verdicts/. It holds no verdict. The Baseline is the commit `{baseline}`: make its detached worktree and run the whole layer there to get each Check's result.\n- Final verification items expected to be met: the Builder Tests of Task 7.1 pass and are honest.\n- Actionable Items: (1) the C++ rules file and its Python binding: executed. (2) the Builder Tests of Task 7.1: executed.\n- This is a Task's own verification: nothing is excused except old problems the plan doesn't need.\n- Kind of verification: `task`.\n- Judge requirements: none.\n- Verdict name: V1.\n- Builder Tests place: `builder-tests/`. Command: `[ ! -d builder-tests ] || ~/miniconda3/envs/evonics_gym/bin/python -m pytest -p no:cacheprovider builder-tests`. The start point is the commit `{baseline}`.\n- The compare tool: `~/.claude/skills/cross-verification/tools/compare-layer {folder} --plan 7`, run after the layer run.\n\nReply with the verdict in the Verdict Format of `~/.claude/skills/cross-execute/playbooks/handle-verification.md`."
+}

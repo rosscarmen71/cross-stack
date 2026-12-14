@@ -1,0 +1,12 @@
+diff --git a/verification/screen-free-tests/test_plan_6_history.py b/verification/screen-free-tests/test_plan_6_history.py
+index 1b4b2fc3..aaac03c6 100644
+--- a/verification/screen-free-tests/test_plan_6_history.py
++++ b/verification/screen-free-tests/test_plan_6_history.py
+@@ -144,6 +144,7 @@ def test_history_tests_take_under_5_seconds():
+     (hr.EVIDENCE / "three-runs" / "seconds.json").write_text(json.dumps(totals) + "\n")
+     assert all(cases for _, cases in runs), "expected each run to report its tests' times, found none"
+     assert max(totals) < 5.0, f"expected the history tests to take under 5 seconds in each run, found {totals}"
++    assert min(totals) > 0.5, f"expected the history tests to take over half a second in each run, found {totals}"
+ 
+ 
+ @pytest.mark.plan

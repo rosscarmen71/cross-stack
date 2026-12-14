@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plan 59 · Round 1</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 20px;color:#1d1d1f;background:#fafafa}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 8px;border-top:1px solid #ddd;padding-top:18px}
+.sub{color:#666;margin:0 0 18px}
+.row{display:flex;gap:14px;flex-wrap:wrap}.card{flex:1;min-width:250px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:#555}
+.rec{outline:3px solid #137333;outline-offset:2px}
+pre{background:#f3f3f3;border-radius:6px;padding:8px 10px;font:12.5px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:6px 0}
+.q{background:#fff8e1;border:1px solid #f1d27a;border-radius:10px;padding:10px 14px;margin:10px 0}
+.q b{color:#7a5a00}.r{color:#137333;font-weight:600}
+.map{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.pill{border-radius:999px;padding:4px 10px;font-size:13px;border:1px solid #ccc;background:#fff}
+.pill.done{background:#e6f4ea;border-color:#9bd3ae}.pill.guess{background:#fff8e1;border-color:#f1d27a}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}td,th{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f3f3f3}
+tr.yes td:last-child{color:#137333;font-weight:600}tr.no td:last-child{color:#b3261e;font-weight:600}
+</style></head><body>
+<h1>Plan 59 · Cheaper judges · Round 1</h1>
+<p class="sub">Here is what we're deciding: today every judge runs on Opus, and a judge on Sonnet would cost half as much per token. The question is which judges may switch, and what has to be true before they do. The recommended option has a green outline. Answer by number, for example "Q2 yes, Q4 B because…".</p>
+
+<div class="map">
+<span class="pill done">decided (map): a judge changes model only after its Catch Proof passes</span>
+<span class="pill done">decided (map): Catch Proof = every Caught Break, 3 runs each (5 on disagreement), Sonnet catches each at least as often</span>
+<span class="pill done">decided (map): proven again whenever its model or instructions change</span>
+<span class="pill done">decided (plan 58): PR Review gets its own Catch Proof there, not here</span>
+<span class="pill done">decided (map): the "halve the cost" target is checked on this plan's after-replay, and decides nothing</span>
+<span class="pill guess">my pick: Sonnet runs at effort "high" (your model rule)</span>
+</div>
+
+<h2>The story so far: what judges cost in Evonics_Gym plans 6–11</h2>
+<pre>43 judges, all on Opus = $57 · 46% of all spending on verification
+
+Reviewing Checks (coverage + changed Check)   $22.42  ███████████
+Task verification                             $14.42  ███████
+PR Review          (moves in plan 58)         $10.47  █████
+Final verification                            $ 8.05  ████
+Old problems at the start                     $ 1.86  █
+
+On Sonnet, the same work costs about half: roughly $23 saved across those 6 plans (a guess).</pre>
+
+<h2>Q1 · The title</h2>
+<div class="q"><b>Q1</b> Keep the title <i>"Cheaper judges"</i>? <span class="r">➡ yes</span></div>
+
+<h2>Q2 · Which judge jobs are tried on Sonnet?</h2>
+<p>Each job is a different moment when you'd be relying on the judge. Here is the story for each: what a missed bug would look like, and the real past catch it is tested on.</p>
+<table>
+<tr><th>Judge job</th><th>If a Sonnet judge got it wrong…</th><th>Past catch it's tested on</th><th>Try it?</th></tr>
+<tr class="yes"><td>Check-in in the middle of a Task</td><td>Nothing reaches you: the Task's own verification still runs on Opus afterwards. The map says this only needs the lighter proof ("the full run before the PR is unchanged").</td><td>none needed</td><td>yes</td></tr>
+<tr class="yes"><td>Old problems at the start</td><td>A new failure gets called "old" and is ignored</td><td>1 · the docs-count conflict</td><td>yes</td></tr>
+<tr class="yes"><td>Reviewing a changed Check</td><td>A weakened Check gets approved</td><td>6 · the file-mode guard hole</td><td>yes</td></tr>
+<tr class="yes"><td>Coverage judge (are the Checks enough?)</td><td>A weak Check counts as "covered"</td><td>4 · the cell-(0,0) Check · 5 · the skip-fooled guard (planted)</td><td>yes</td></tr>
+<tr class="yes"><td>Task verification (last check before a Task PR)</td><td>A broken Task gets merged into the plan</td><td>2 · the board-step bug</td><td>yes</td></tr>
+<tr class="yes"><td>Final verification (last check before the plan's PR)</td><td>A bug reaches your PR</td><td>3 · the fooled boards Check (Opus itself caught it only 3 times out of 6)</td><td>yes</td></tr>
+<tr class="no"><td>Checking a /cross-mode job, and tester runs</td><td>The same, but in /cross-mode</td><td>no past catch recorded</td><td>no, leave for later</td></tr>
+</table>
+<div class="q"><b>Q2</b> Try each of the 6 "yes" jobs on its own, each with its own Catch Proof, so that one job failing keeps only that job on Opus? Leave /cross-mode checking and testers out. And <b>why</b> do you want the judges cheaper: is it the money, or is it your usage limits running out? <span class="r">➡ yes, each job on its own</span></div>
+
+<h2>Q3 · Should Sonnet be allowed if it isn't really cheaper?</h2>
+<p>At effort "high", Sonnet may think longer than Opus does at "medium". Cheaper per token doesn't guarantee cheaper per answer.</p>
+<div class="row">
+<div class="card"><h3>A · any saving</h3><pre>Opus  $1.30 per answer
+Sonnet $1.20 per answer  → switch</pre></div>
+<div class="card rec"><h3>B · at least 25% cheaper (recommended)</h3><pre>Opus  $1.30
+Sonnet $0.90 (31% less)  → switch
+Sonnet $1.10 (15% less)  → stays on Opus</pre>A small saving isn't worth the risk of a weaker judge. The 25% is my guess.</div>
+<div class="card"><h3>C · don't measure it</h3><pre>catches as often → switch</pre></div>
+</div>
+<div class="q"><b>Q3</b> A job switches only if it catches as often <b>and</b> its average cost per answer in the proof runs is at least 25% below Opus's? <span class="r">➡ B</span></div>
+
+<h2>Q4 · What if every proof fails?</h2>
+<pre>Final verification   Opus caught 3/3 · Sonnet 2/3   → stays on Opus, with its table
+Task verification    Opus 3/3 · Sonnet 3/3          → Sonnet
+...</pre>
+<div class="q"><b>Q4</b> The plan counts as done once every job has its proof table and its model is set from that table, even if <b>every</b> job stays on Opus? (Your earlier rule: "a missed map target never fails a plan".) <span class="r">➡ yes</span></div>
+
+<h2>Q5 · A miss that turns up later</h2>
+<pre>Week 3: Task verification on Sonnet says "pass"
+Week 4: you find a bug that Task should have caught
+        → ?</pre>
+<div class="row">
+<div class="card rec"><h3>A · back to Opus (recommended)</h3>That job goes back to Opus right away. The bug is added as a Caught Break. Sonnet only comes back if it passes a new proof that includes that bug.</div>
+<div class="card"><h3>B · add it, re-prove</h3>That job stays on Sonnet while the proof runs again with the new bug in it.</div>
+</div>
+<div class="q"><b>Q5</b> A? <span class="r">➡ A</span></div>
+
+<h2>Q6 · The proofs cost real money: how much is OK?</h2>
+<p>Every Caught Break is judged 3 times on Opus and 3 times on Sonnet. My rough guess: 6 jobs × about 10–20 breaks × 6 runs × about $1 ≈ <b>$300–$700</b>, and several hours. This is <b>separate from</b> the after-replay of plan 6 ($60–$130 each). Plan 54's 3 "before" replays ($180–$400) still have to be finished before any after-replay.</p>
+<div class="row">
+<div class="card rec"><h3>A · stop and ask at $400 (recommended)</h3>The proofs run cheapest job first. At $400 everything stops and you choose: continue, or keep the rest on Opus.</div>
+<div class="card"><h3>B · no limit</h3>All 6 proofs run to the end.</div>
+<div class="card"><h3>C · only the 2 most expensive</h3>Only Reviewing Checks and Task verification are proven (63% of the judges' spending). The others stay on Opus.</div>
+</div>
+<div class="q"><b>Q6</b> A, with $400 as the line? <span class="r">➡ A</span></div>
+
+<h2>Q7 · What you see afterwards</h2>
+<pre>Run cost (plan 61)
+judge · Task verification   sonnet   $0.71
+judge · Final verification  opus     $1.40   (stayed: proof 2/3)</pre>
+<div class="q"><b>Q7</b> Every run's cost summary shows which model each judge ran on, plus one line saying why a job stayed on Opus? <span class="r">➡ yes</span></div>
+</body></html>
