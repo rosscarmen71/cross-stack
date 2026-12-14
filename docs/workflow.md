@@ -93,7 +93,7 @@ Three rules explain most of what you will see:
 - **A Task merges only after a Judge has passed it** with everything merged so far taken in. So the Plan Branch only ever holds verified work.
 - **A stuck Task does not stop the others.** Everything that does not wait for it keeps running, and you get one message listing every open question once nothing else can move. See [when it stops and asks you](when-it-asks-you.md).
 
-**In a project whose Checks are still filed by plan,** the first build opens one extra pull request before any Task: the Move PR, which moves those Checks into one set and holds nothing else. The plan is built on top of it while it waits, and every pull request of the plan starts with "Merge the move first". Only you merge it. If only a half-built plan's own branch holds such Checks, they move in that branch's first commit instead, with no extra pull request, and the Plan PR shows the move first.
+**In a project whose Checks are still filed by plan,** the first build opens one extra pull request before any Task: the Move PR, which moves those Checks into one set and holds nothing else. The plan is built on top of it while it waits, and every pull request of the plan starts with "Merge the move first". Only you merge it. When two plans start at once on one computer, one run makes the Move PR and the other writes one line, "move-checks owned by plan 6 (since …), waiting for it to be proven", and builds on it. The same goes for making an old-problem ticket and fixing one old bug: one run does it, and you are never asked who owns it. If only a half-built plan's own branch holds such Checks, they move in that branch's first commit instead, with no extra pull request, and the Plan PR shows the move first.
 
 ## Part 3: approve and merge
 
