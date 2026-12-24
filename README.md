@@ -213,7 +213,7 @@ ln -sf "$PWD/rules/cross-doors.md" ~/.claude/rules/cross-doors.md
 
 A big cross skill, such as `/cross-plan` or `/cross-map`, opens only when you type it, name it in words, or say yes to Claude's offer, or as a step of another big skill you already opened. Claude offers one only when its one job clearly fits your request, in a single question that ends with "(yes/no)". For an everyday job it just does the job.
 
-**Understand-Anything (optional).** [Understand-Anything](https://github.com/Egonex-AI/Understand-Anything) (MIT) builds a graph of a project that `how`, `blast-radius`, `/cross-design` and `/cross-critique` read first when it exists. Install it as a Claude Code plugin by typing these in Claude Code:
+**Understand-Anything (required).** [Understand-Anything](https://github.com/Egonex-AI/Understand-Anything) (MIT) is a dependency of this stack. It builds a graph of a project that `how`, `blast-radius`, `/cross-design` and `/cross-critique` read first when it exists. Install it once on your computer as a Claude Code plugin by typing these in Claude Code:
 
 ```
 /plugin marketplace add Egonex-AI/Understand-Anything

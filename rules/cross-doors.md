@@ -48,7 +48,7 @@ Reference only: `improve-codebase-architecture`. No skill or agent uses it; the 
 
 ## Understand-Anything
 
-[Understand-Anything](https://github.com/Egonex-AI/Understand-Anything) is a plugin installed next to this stack, not part of it. Its `/understand` builds a **graph** of a project: its files, what uses what, its layers and main flows, in `.ua/knowledge-graph.json`, or `.understand-anything/knowledge-graph.json` in older projects.
+[Understand-Anything](https://github.com/Egonex-AI/Understand-Anything) is a plugin this stack requires. It is installed once on the computer, outside the repo, not copied into it. Its `/understand` builds a **graph** of a project: its files, what uses what, its layers and main flows, in `.ua/knowledge-graph.json`, or `.understand-anything/knowledge-graph.json` in older projects.
 
 - **Building a graph.** `/understand`, `/understand-domain`, `/understand-knowledge` and `/understand-figma` start many agents and can cost a lot. One runs only when the user types it, names it, or says yes to an offer. Offer `/understand` only when the user wants to understand a whole project that has no graph, and say what it costs. No door runs one as a step, and a helper agent never runs or offers one.
 - **Using a graph.** `/understand-chat`, `/understand-explain`, `/understand-diff`, `/understand-onboard` and `/understand-dashboard` only read the graph. Use them as everyday tools.
