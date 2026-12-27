@@ -8,10 +8,11 @@ to each HTML page. On a page the learner highlights a sentence, or clicks a
 block, or asks a general question. Each comment starts a headless `claude -p`
 in the workspace at once, in the background, and its answer (text, drawn
 visuals, sources) appears in the comment's thread while the learner reads on.
+The learner can add an answer, or chosen parts of it, into the lesson page.
 
-Threads are kept in `<workspace>/comments/`, one JSON file per page, so they
-are still there on the next visit and the teacher can read what confused the
-learner.
+Threads are kept in `<workspace>/comments/`, one JSON file per page, with
+which parts were added into the lesson, so both are still there on the next
+visit and the teacher can read what confused the learner.
 
 If lesson-server.py already serves this workspace on the port, it prints the
 same URL and exits. If anything else holds the port, it uses the next free
@@ -55,6 +56,8 @@ How to answer:
 - The learner learns by seeing. Give every idea in your answer its own visual, drawn for this exact point, directly under the sentence it shows. Draw a change or a process as several frames side by side, or animate it. Draw an analogy beside the real thing it stands for. Plot a relationship between numbers as a graph. Leave the visual out only when there is nothing to picture, such as "where is that link?".
 - When they ask for a visual, the visual is the answer and the text is its caption.
 - Wrap every measurement, the number with its unit, in `<span class="m">`. Wrap every formula in `<span class="f">`. Give an important formula its own block: `<div class="formula"><div class="eq">...</div><dl><dt>symbol</dt><dd>what it is, with its unit</dd></dl></div>`. When a claim rests on a formula, show the formula.
+- Wrap the whole passage that talks about one formula, the sentences that lead into it, the formula and the sentences that explain it, in `<div class="about-formula">`. Its text gets a faint purple under-highlight, so the learner sees where the talk about that formula starts and ends.
+- Make each top-level part of your reply (a paragraph, a figure with its caption, a formula passage) able to stand on its own, because the learner may add single parts of it into the lesson.
 - Never trust your memory for a fact. Check it in the sources in `RESOURCES.md` or on the web, and link the source with `<a href>`. Only link a URL you opened in this run. When they ask for something to read or watch, find it.
 - Use the course's glossary words the way the course uses them.
 - Change no files.
@@ -278,6 +281,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 threads[:] = [t for t in threads if t["id"] != data.get("thread")]
                 store.save(page)
             return self.send_json({"ok": True})
+        if path == API + "merge":
+            # Which parts of one answer the learner moved into the lesson itself.
+            with store.lock:
+                thread = store.find(page, data.get("thread"))
+                try:
+                    message = thread["messages"][int(data.get("message"))]
+                    parts = sorted({int(part) for part in data.get("parts") or [] if int(part) >= 0})
+                except (TypeError, ValueError, IndexError, KeyError):
+                    return self.send_json({"error": "bad request"}, 400)
+                if message.get("role") != "teacher":
+                    return self.send_json({"error": "bad request"}, 400)
+                if parts:
+                    message["merged"] = parts
+                else:
+                    message.pop("merged", None)
+                store.save(page)
+                return self.send_json({"thread": thread})
         if path != API + "ask":
             return self.send_json({"error": "not found"}, 404)
         text = str(data.get("text") or "").strip()
