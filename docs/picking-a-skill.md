@@ -33,7 +33,7 @@ The other doors do one job each. Type one when you already know you want that jo
 `/cross-execute` writes the Checks Task by Task, each Task's just before it, and its builders write Builder Tests of their own.
 
 A door opens when you type it, name it in words, or say yes to Claude's offer, or as a step of a door you already opened, such as a plan ticket on a map you started, which follows `/cross-plan` with you. Claude offers one only when its one job clearly fits ([`rules/cross-doors.md`](../rules/cross-doors.md)).
-`/why`, `/correct`, `/reflect`, `/recall`, `/bro`, `/ketchup` and `/teach` start only when you type them.
+`/why`, `/correct`, `/reflect`, `/recall`, `/bro`, `/ketchup` and `/cross-teach` start only when you type them.
 `/how`, `/swarm`, `/arena`, `/interrogate`, `/architect`, `/no-comments`, `/blast-radius`, `/show-me-your-work` and `/figure-it-out` start when you type them or when a step of a skill names them, never on Claude's own.
 `/cross-research` can also be started by another skill, with a `Caller:` line.
 When you type a research skill, its report comes back as the key points in chat and the whole report as a Report Page, a drawn page that opens by itself. Another skill gets the text only.
