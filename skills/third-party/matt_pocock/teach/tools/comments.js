@@ -2,7 +2,9 @@
    lesson-server.py adds this script to every HTML page it serves. The learner
    highlights a sentence, clicks the + beside a block, or asks a general
    question. Each comment becomes a thread in the side panel, and its answer
-   arrives there while the learner reads on. */
+   arrives there while the learner reads on. An answer, or chosen parts of it,
+   can be added into the lesson itself. The script also shows a glossary
+   word's definition when the pointer rests on it. */
 (() => {
   if (window.__teachComments) return;
   window.__teachComments = true;
@@ -23,8 +25,8 @@
   .tc-ui, .tc-ui * { box-sizing: border-box; }
   .tc-ui { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2328; }
   .tc-ui button { font: inherit; cursor: pointer; }
-  @media (min-width: 1100px) { html.tc-open body { margin-right: 410px; } }
-  #tc-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 410px; max-width: 100vw; z-index: 9000;
+  @media (min-width: 1100px) { html.tc-open body { margin-right: var(--tc-w, 410px); } }
+  #tc-panel { position: fixed; top: 0; right: 0; bottom: 0; width: var(--tc-w, 410px); max-width: 100vw; z-index: 9000;
     background: #f6f5f1; border-left: 1px solid #d9d5ca; display: none; flex-direction: column; }
   html.tc-open #tc-panel { display: flex; }
   #tc-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #d9d5ca; background: #fff; }
@@ -84,6 +86,29 @@
   mark.tc-mark { background: #fde68a; color: inherit; cursor: pointer; border-radius: 2px; padding: 0; }
   mark.tc-mark.tc-live, .tc-blockmark.tc-live { background: #fbbf24; }
   .tc-blockmark { box-shadow: -4px 0 0 #f5c842; cursor: pointer; }
+  #tc-grip { position: absolute; left: -4px; top: 0; bottom: 0; width: 9px; cursor: col-resize; z-index: 1; }
+  #tc-grip::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 3px; background: transparent; transition: background .15s; }
+  #tc-grip:hover::after, html.tc-dragging #tc-grip::after { background: #1d4f91; }
+  html.tc-dragging, html.tc-dragging * { user-select: none !important; cursor: col-resize !important; }
+  .tc-note { font-size: 13px; color: #5b6470; background: #fdf6dc; border-radius: 7px; padding: 5px 9px; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+  .tc-note span { flex: 1 1 auto; }
+  .tc-mergerow { border-top: 1px dashed #d9d5ca; padding-top: 7px; margin: 8px 0; }
+  .tc-pickhint { font-size: 13px; color: #5b6470; flex: 1; }
+  .tc-picking > * { cursor: pointer; outline: 2px dashed #c9c4b6; outline-offset: 3px; border-radius: 4px; opacity: .6; }
+  .tc-picking > *:hover { outline-color: #1d4f91; opacity: .85; }
+  .tc-picking > .tc-picked { outline: 2px solid #1d4f91; background: #e8eef8; opacity: 1; }
+  .tc-picking figure { cursor: pointer; }
+  .tc-merged { margin: 1.2rem 0; padding: .7rem 1rem .8rem; border-left: 4px solid #f5c842; background: #fffdf2; border-radius: 0 .5rem .5rem 0; }
+  .tc-merged.tc-live { box-shadow: 0 0 0 3px #f5c84277; }
+  .tc-merged figure svg { display: block; width: 100%; height: auto; max-width: 34rem; margin: 0 auto; }
+  .tc-merged-bar { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 12.5px; color: #5b6470; margin-bottom: .3rem; }
+  .tc-merged-bar span { flex: 1 1 12rem; font-style: italic; }
+  .tc-term { text-decoration: underline dotted #7d8794; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: help; }
+  #tc-tip { position: absolute; z-index: 9200; display: none; max-width: 300px; background: #1f2328; color: #fff; border-radius: 8px;
+    padding: 8px 11px; font-size: 13.5px; line-height: 1.4; box-shadow: 0 4px 14px #0004; pointer-events: none; }
+  #tc-tip b { display: block; color: #fde68a; margin-bottom: 2px; }
+  :where(.about-formula) { text-decoration: underline #dcc3ec; text-decoration-thickness: .55em; text-underline-offset: -.3em; text-decoration-skip-ink: none; }
+  :where(.about-formula) :where(.formula) { display: inline-block; width: 100%; box-sizing: border-box; }
   @media print { .tc-ui { display: none !important; } html.tc-open body { margin-right: 0; } }
   `;
   document.head.appendChild(el('style')).textContent = css;
@@ -91,7 +116,7 @@
   /* ---------- the page's text, as one string over its text nodes ---------- */
   function textNodes() {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.parentElement && n.parentElement.closest('script, style, .tc-ui'))
+      acceptNode: (n) => (n.parentElement && n.parentElement.closest('script, style, .tc-ui, .tc-skip'))
         ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
     });
     const nodes = [];
@@ -102,7 +127,7 @@
     const start = node && (node.nodeType === 1 ? node : node.parentElement);
     return start ? start.closest(BLOCKS) : null;
   };
-  const blocks = () => Array.from(root.querySelectorAll(BLOCKS));
+  const blocks = () => Array.from(root.querySelectorAll(BLOCKS)).filter((b) => !b.closest('.tc-skip'));
   function headingBefore(node) {
     let found = '';
     for (const h of root.querySelectorAll('h1, h2, h3')) {
@@ -182,8 +207,110 @@
   }
   const anchorOf = (id) => root.querySelector(`[data-tc="${id}"]`);
   function remark() {
+    root.querySelectorAll('.tc-merged').forEach((n) => n.remove());
     clearMarks();
     threads.forEach(markThread);
+    renderMerged();
+  }
+
+  /* ---------- vocabulary: a glossary word shows its definition ---------- */
+  const glossary = new Map();
+  let termPattern = null;
+  async function loadGlossary() {
+    const reply = await fetch('/reference/glossary.html');
+    if (!reply.ok) return;
+    const doc = new DOMParser().parseFromString(await reply.text(), 'text/html');
+    const add = (name, meaning) => {
+      meaning = squash(meaning);
+      if (!meaning) return;
+      for (const one of squash(name.replace(/\([^)]*\)/g, '')).split(/\s*,\s*/)) {
+        if (/^[A-Za-z][A-Za-z' -]{2,}$/.test(one)) glossary.set(one.toLowerCase(), { term: one, meaning });
+      }
+    };
+    for (const dt of doc.querySelectorAll('dt')) {
+      const dd = dt.nextElementSibling;
+      if (dd && dd.localName === 'dd' && !dt.closest('.formula')) add(dt.textContent, dd.textContent);
+    }
+    for (const tr of doc.querySelectorAll('tr')) {
+      const cells = tr.querySelectorAll('td');
+      if (cells.length > 1) add((cells[0].querySelector('strong, b, dfn') || cells[0]).textContent, cells[1].textContent);
+    }
+    const names = Array.from(glossary.keys()).sort((a, b) => b.length - a.length)
+      .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'));
+    if (names.length) termPattern = new RegExp('\\b(' + names.join('|') + ')(e?s)?\\b', 'gi');
+  }
+  function lookup(text) {
+    const key = squash(text).toLowerCase();
+    return glossary.get(key) || glossary.get(key.replace(/es$/, '')) || glossary.get(key.replace(/s$/, ''));
+  }
+  function decorateTerms(container, lesson) {
+    if (!termPattern) return;
+    const skip = 'script, style, svg, a, code, h1, .tc-term, .tc-merged-bar, [data-def]' + (lesson ? ', .tc-ui, .tc-skip' : '');
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement && n.parentElement.closest(skip)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const found = Array.from(node.data.matchAll(termPattern));
+      for (const match of found.reverse()) {
+        const piece = node.splitText(match.index);
+        piece.splitText(match[0].length);
+        const span = el('span', 'tc-term');
+        piece.parentNode.insertBefore(span, piece);
+        span.appendChild(piece);
+      }
+    }
+  }
+
+  /* ---------- answers the learner added into the lesson ---------- */
+  function mergeTarget(thread) {
+    const anchor = anchorOf(thread.id);
+    if (!anchor) return null;
+    let block = anchor.matches(BLOCKS) ? anchor : anchor.closest(BLOCKS) || anchor;
+    for (;;) {
+      const outer = block.parentElement && block.parentElement.closest('ul, ol, table, figure, blockquote, .formula');
+      if (!outer || outer === root || !root.contains(outer)) break;
+      block = outer;
+    }
+    return block;
+  }
+  function renderMerged() {
+    root.querySelectorAll('.tc-merged').forEach((n) => n.remove());
+    const last = new Map();
+    for (const thread of threads) {
+      thread.messages.forEach((message, index) => {
+        if (message.role !== 'teacher' || !(message.merged || []).length) return;
+        const pieces = Array.from(safeAnswer(message.html || '').children);
+        const box = el('aside', 'tc-merged tc-skip');
+        box.dataset.tcm = thread.id;
+        const asked = thread.messages.slice(0, index).filter((m) => m.role === 'learner').pop();
+        const bar = el('div', 'tc-ui tc-merged-bar');
+        const show = el('button', 'tc-link', 'Show the question'); show.type = 'button';
+        show.onclick = () => focusCard(thread.id);
+        const back = el('button', 'tc-link', 'Move back to questions'); back.type = 'button';
+        back.onclick = () => merge(thread.id, index, []);
+        bar.append(el('span', null, 'From your question: “' + ((asked && asked.text) || '').slice(0, 90) + '”'), show, back);
+        box.append(bar);
+        for (const i of message.merged) if (pieces[i]) box.append(pieces[i]);
+        decorateTerms(box, false);
+        const target = mergeTarget(thread);
+        if (target) { (last.get(target) || target).after(box); last.set(target, box); } else root.append(box);
+      });
+    }
+  }
+  async function merge(id, index, parts) {
+    const data = await post('merge', { thread: id, message: index, parts });
+    if (!data.thread) return;
+    threads = threads.map((t) => (t.id === id ? data.thread : t));
+    remark();
+    render();
+    const box = parts.length && root.querySelector(`.tc-merged[data-tcm="${id}"]`);
+    if (box) {
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      box.classList.add('tc-live');
+      setTimeout(() => box.classList.remove('tc-live'), 1800);
+    }
   }
 
   /* ---------- answers: only safe HTML goes into the page ---------- */
@@ -237,13 +364,48 @@
   const close = el('button', 'tc-x', '×'); close.title = 'Hide questions';
   head.append(title, askAny, close);
   const list = el('div'); list.id = 'tc-list';
-  panel.append(head, list);
+  const grip = el('div'); grip.id = 'tc-grip'; grip.title = 'Drag to make this wider or narrower';
+  panel.append(grip, head, list);
   const fab = el('button', 'tc-ui'); fab.id = 'tc-fab';
   const selBtn = el('button', 'tc-ui', 'Ask about this'); selBtn.id = 'tc-sel';
   const plus = el('button', 'tc-ui', '+'); plus.id = 'tc-plus'; plus.title = 'Ask about this part';
   const toast = el('button', 'tc-ui'); toast.id = 'tc-toast';
   const zoom = el('div', 'tc-ui'); zoom.id = 'tc-zoom';
-  document.body.append(panel, fab, selBtn, plus, toast, zoom);
+  const tip = el('div', 'tc-ui'); tip.id = 'tc-tip';
+  document.body.append(panel, fab, selBtn, plus, toast, zoom, tip);
+
+  const setWidth = (px) => {
+    const width = Math.round(Math.max(300, Math.min(px, innerWidth * 0.75)));
+    document.documentElement.style.setProperty('--tc-w', width + 'px');
+    return width;
+  };
+  try { const kept = Number(localStorage.getItem('tc-width')); if (kept) setWidth(kept); } catch (e) { /* private mode */ }
+  grip.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    document.documentElement.classList.add('tc-dragging');
+    let width = 0;
+    const move = (ev) => { width = setWidth(innerWidth - ev.clientX); };
+    const stop = () => {
+      grip.removeEventListener('pointermove', move);
+      document.documentElement.classList.remove('tc-dragging');
+      if (width) { try { localStorage.setItem('tc-width', String(width)); } catch (err) { /* private mode */ } }
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', stop, { once: true });
+    grip.addEventListener('pointercancel', stop, { once: true });
+  });
+
+  document.addEventListener('mouseover', (e) => {
+    const word = e.target.closest ? e.target.closest('.tc-term, [data-def], dfn, b, strong, a[href*="glossary"]') : null;
+    const entry = word && (word.dataset.def ? { term: squash(word.textContent), meaning: word.dataset.def } : lookup(word.textContent));
+    if (!entry) { tip.style.display = 'none'; return; }
+    tip.replaceChildren(el('b', null, entry.term), el('span', null, entry.meaning));
+    tip.style.display = 'block';
+    const box = word.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(box.left + scrollX, scrollX + innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = box.bottom + scrollY + 6 + 'px';
+  });
 
   let threads = [];
   let draft = null;
@@ -329,9 +491,29 @@
   function buildCard(thread, typed) {
     const card = el('article', 'tc-card');
     card.append(quoteButton(thread));
-    for (const message of thread.messages) {
-      card.append(message.role === 'learner' ? el('div', 'tc-me', message.text) : safeAnswer(message.html || ''));
-    }
+    thread.messages.forEach((message, index) => {
+      if (message.role === 'learner') { card.append(el('div', 'tc-me', message.text)); return; }
+      const box = safeAnswer(message.html || '');
+      const merged = new Set(message.merged || []);
+      const pieces = Array.from(box.children);
+      pieces.forEach((piece, i) => { if (merged.has(i)) piece.remove(); else piece.dataset.piece = i; });
+      decorateTerms(box, false);
+      card.append(box);
+      if (merged.size) {
+        const note = el('div', 'tc-note');
+        const show = el('button', 'tc-link', 'Show it'); show.type = 'button';
+        show.onclick = () => {
+          const there = root.querySelector(`.tc-merged[data-tcm="${thread.id}"]`);
+          if (there) there.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+        const back = el('button', 'tc-link', 'Move back here'); back.type = 'button';
+        back.onclick = () => merge(thread.id, index, []);
+        note.append(el('span', null, merged.size >= pieces.length ? 'This answer is in the lesson.'
+          : `${merged.size} part${merged.size > 1 ? 's' : ''} of this answer ${merged.size > 1 ? 'are' : 'is'} in the lesson.`), show, back);
+        card.append(note);
+      }
+      if (thread.status !== 'working' && pieces.length > merged.size) card.append(mergeRow(thread, index, box));
+    });
     if (thread.status === 'working') {
       const line = el('div', 'tc-working');
       line.append(el('span', 'tc-spin'), el('span', null, (thread.progress || 'Working') + '… keep reading, the answer will appear here.'));
@@ -361,12 +543,44 @@
     return card;
   }
 
+  function mergeRow(thread, index, box) {
+    const row = el('div', 'tc-row tc-mergerow');
+    const already = thread.messages[index].merged || [];
+    const whole = el('button', 'tc-btn', already.length ? 'Add the rest to the lesson' : 'Add to lesson'); whole.type = 'button';
+    const some = el('button', 'tc-btn', 'Add part of it…'); some.type = 'button';
+    const hint = el('span', 'tc-pickhint', 'Click each part you want in the lesson.');
+    const cancel = el('button', 'tc-link', 'Cancel'); cancel.type = 'button';
+    const addPicked = el('button', 'tc-btn tc-main', 'Add selected'); addPicked.type = 'button';
+    const numbers = (nodes) => Array.from(nodes).map((n) => Number(n.dataset.piece));
+    const picking = (on) => {
+      box.classList.toggle('tc-picking', on);
+      box.querySelectorAll(':scope > .tc-picked').forEach((n) => n.classList.remove('tc-picked'));
+      addPicked.disabled = true;
+      row.replaceChildren(...(on ? [hint, cancel, addPicked] : box.children.length > 1 ? [whole, some] : [whole]));
+    };
+    whole.onclick = () => merge(thread.id, index, already.concat(numbers(box.children)));
+    some.onclick = () => picking(true);
+    cancel.onclick = () => picking(false);
+    addPicked.onclick = () => merge(thread.id, index, already.concat(numbers(box.querySelectorAll(':scope > .tc-picked'))));
+    box.addEventListener('click', (e) => {
+      if (!box.classList.contains('tc-picking')) return;
+      const piece = Array.from(box.children).find((child) => child.contains(e.target));
+      if (!piece) return;
+      e.preventDefault();
+      e.stopPropagation();
+      piece.classList.toggle('tc-picked');
+      addPicked.disabled = !box.querySelector(':scope > .tc-picked');
+    }, true);
+    picking(false);
+    return row;
+  }
+
   function render() {
     const top = (t) => { const a = anchorOf(t.id); return a ? a.getBoundingClientRect().top + scrollY : Infinity; };
     const ordered = threads.map((t) => [top(t), t]).sort((x, y) => x[0] - y[0] || (x[1].created < y[1].created ? -1 : 1)).map((x) => x[1]);
     for (const [id, card] of cards) if (!threads.some((t) => t.id === id)) { card.node.remove(); cards.delete(id); }
     for (const thread of ordered) {
-      const sig = [thread.status, thread.progress, thread.messages.length].join('|');
+      const sig = [thread.status, thread.progress, thread.messages.map((m) => (m.merged || []).join('.')).join(',')].join('|');
       const had = cards.get(thread.id);
       if (!had || had.sig !== sig) {
         const typedBox = had && had.node.querySelector('textarea');
@@ -420,7 +634,7 @@
   let hovered = null, hideTimer = 0;
   root.addEventListener('mousemove', (e) => {
     const block = e.target.closest ? e.target.closest(BLOCKS) : null;
-    if (!block || block.closest('.tc-ui') || block === hovered) return;
+    if (!block || block.closest('.tc-ui, .tc-skip') || block === hovered) return;
     hovered = block;
     clearTimeout(hideTimer);
     const box = block.getBoundingClientRect();
@@ -489,5 +703,5 @@
 
   let startOpen = true;
   try { startOpen = localStorage.getItem('tc-open') !== '0'; } catch (e) { /* private mode */ }
-  refresh().then(() => { setOpen(startOpen && (threads.length > 0 || innerWidth >= 1100)); poll(); }).catch(() => setOpen(false));
+  loadGlossary().catch(() => {}).then(() => { decorateTerms(root, true); return refresh(); }).then(() => { setOpen(startOpen && (threads.length > 0 || innerWidth >= 1100)); poll(); }).catch(() => setOpen(false));
 })();
