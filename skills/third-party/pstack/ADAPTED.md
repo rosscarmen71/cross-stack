@@ -19,7 +19,6 @@ Every skill and agent below that is not a principle also has one added line, und
 | `recall` | `skills/recall` | `skills/recall` | only the user | 0.15.36 (`05b49176`) | Reads related commits and PRs itself and never starts `why`. Reads only the current project's chats unless the user names another. |
 | `bro` | `skills/bro` | `skills/bro` | only the user | 0.15.36 (`05b49176`) |  |
 | `ketchup` | `skills/ketchup` | `skills/ketchup` | only the user | 0.15.36 (`05b49176`) |  |
-| `teach` | `skills/teach` | `skills/teach` | only the user | 0.15.36 (`05b49176`) | 🟡 Uncertain: may change when `/cross-teach` is built. Reads related commits and PRs itself and never starts `why`. |
 | `architect` | `skills/architect` | `skills/architect` | the user or a step | 0.15.36 (`05b49176`) | Always uses several designers on different models unless the change is really small. |
 | `arena` | `skills/arena` | `skills/arena` | the user or a step | 0.15.36 (`05b49176`) |  |
 | `interrogate` | `skills/interrogate` | `skills/interrogate` | the user or a step | 0.15.36 (`05b49176`) |  |
