@@ -3,7 +3,8 @@
    highlights a sentence, clicks the + beside a block, or asks a general
    question. Each comment becomes a thread in the side panel, and its answer
    arrives there while the learner reads on. An answer, or chosen parts of it,
-   can be added into the lesson itself. The script also shows a glossary
+   can be added into the lesson itself, where it takes comments like the rest
+   of the lesson and can be closed and opened again. The script also shows a glossary
    word's definition when the pointer rests on it. */
 (() => {
   if (window.__teachComments) return;
@@ -107,16 +108,34 @@
   #tc-tip { position: absolute; z-index: 9200; display: none; max-width: 300px; background: #1f2328; color: #fff; border-radius: 8px;
     padding: 8px 11px; font-size: 13.5px; line-height: 1.4; box-shadow: 0 4px 14px #0004; pointer-events: none; }
   #tc-tip b { display: block; color: #fde68a; margin-bottom: 2px; }
-  :where(.about-formula) { text-decoration: underline #dcc3ec; text-decoration-thickness: .55em; text-underline-offset: -.3em; text-decoration-skip-ink: none; }
-  :where(.about-formula) :where(.formula) { display: inline-block; width: 100%; box-sizing: border-box; }
+  .about-formula { display: block; background: #eddff7 !important; text-decoration: none !important; border-radius: .5rem; padding: .5rem .9rem; margin: 1rem 0; }
+  .about-formula > :first-child { margin-top: .3rem; }
+  .about-formula > :last-child { margin-bottom: .3rem; }
+  .about-formula .formula { display: block; width: auto; background: transparent !important; border: 1.5px solid #c7a6e0; text-decoration: none !important; }
+  .about-formula mark.tc-mark { background: #fde68a; }
+  .tc-answer .about-formula { padding: .3rem .6rem; }
+  .tc-merged.tc-shut > :not(.tc-merged-bar) { display: none; }
+  .tc-merged.tc-shut { padding-bottom: .7rem; }
+  .tc-merged.tc-shut .tc-merged-bar { margin-bottom: 0; }
+  .tc-fold { border: 1px solid #c9c4b6; background: #fff; border-radius: 6px; padding: 1px 8px; font-size: 12.5px; color: #1f2328; }
+  .tc-fold:hover { background: #f0eee7; }
+  .tc-merged .tc-merged { margin-left: 0; }
   @media print { .tc-ui { display: none !important; } html.tc-open body { margin-right: 0; } }
   `;
   document.head.appendChild(el('style')).textContent = css;
 
   /* ---------- the page's text, as one string over its text nodes ---------- */
-  function textNodes() {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.parentElement && n.parentElement.closest('script, style, .tc-ui, .tc-skip'))
+  /* A scope is the lesson itself, or one answer the learner added into it.
+     Each has its own text and its own blocks, so adding or removing an answer
+     never shifts a highlight anywhere else. */
+  const scopeOf = (node) => {
+    const start = node && (node.nodeType === 1 ? node : node.parentElement);
+    return (start && start.closest('.tc-merged')) || root;
+  };
+  const scopeFor = (thread) => (thread.within ? root.querySelector(`.tc-merged[data-key="${thread.within}"]`) : root);
+  function textNodes(scope = root) {
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (!n.parentElement || n.parentElement.closest('script, style, .tc-ui, .tc-skip') || scopeOf(n) !== scope)
         ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
     });
     const nodes = [];
@@ -127,7 +146,8 @@
     const start = node && (node.nodeType === 1 ? node : node.parentElement);
     return start ? start.closest(BLOCKS) : null;
   };
-  const blocks = () => Array.from(root.querySelectorAll(BLOCKS)).filter((b) => !b.closest('.tc-skip'));
+  const blocks = (scope = root) => Array.from(scope.querySelectorAll(BLOCKS))
+    .filter((b) => !b.closest('.tc-ui, .tc-skip') && scopeOf(b) === scope);
   function headingBefore(node) {
     let found = '';
     for (const h of root.querySelectorAll('h1, h2, h3')) {
@@ -141,8 +161,9 @@
     if (!sel.rangeCount || sel.isCollapsed) return null;
     const range = sel.getRangeAt(0);
     if (!root.contains(range.commonAncestorContainer)) return null;
+    const scope = scopeOf(range.startContainer);
     let pos = 0, start = -1, raw = '';
-    for (const n of textNodes()) {
+    for (const n of textNodes(scope)) {
       if (range.intersectsNode(n)) {
         const a = n === range.startContainer ? range.startOffset : 0;
         const b = n === range.endContainer ? range.endOffset : n.data.length;
@@ -154,11 +175,12 @@
     const lead = raw.length - raw.trimStart().length;
     raw = raw.trim();
     const block = blockOf(range.startContainer);
-    return { quote: squash(raw), start: start + lead, length: raw.length,
+    return { quote: squash(raw), start: start + lead, length: raw.length, within: scope === root ? '' : scope.dataset.key,
       context: block ? squash(block.textContent).slice(0, 1500) : '', heading: headingBefore(block || root) };
   }
   function blockDraft(block) {
-    return { quote: '', block: blocks().indexOf(block), context: squash(block.textContent).slice(0, 1500) || '(a figure)',
+    const scope = scopeOf(block);
+    return { quote: '', block: blocks(scope).indexOf(block), within: scope === root ? '' : scope.dataset.key, context: squash(block.textContent).slice(0, 1500) || '(a figure)',
       heading: headingBefore(block) };
   }
 
@@ -172,9 +194,9 @@
     }
     for (const b of root.querySelectorAll('.tc-blockmark')) { b.classList.remove('tc-blockmark', 'tc-live'); delete b.dataset.tc; }
   }
-  function markThread(thread) {
+  function markThread(thread, scope) {
     if (thread.quote && thread.start != null) {
-      const nodes = textNodes();
+      const nodes = textNodes(scope);
       const full = nodes.map((n) => n.data).join('');
       let start = thread.start, length = thread.length || thread.quote.length;
       if (squash(full.slice(start, start + length)) !== thread.quote) {
@@ -198,7 +220,7 @@
         mark.appendChild(piece);
       }
     } else if (thread.block != null && thread.block >= 0) {
-      const all = blocks();
+      const all = blocks(scope);
       const head = (thread.context || '').slice(0, 40);
       let block = all[thread.block];
       if (!block || !squash(block.textContent).startsWith(head)) block = all.find((b) => head && squash(b.textContent).startsWith(head));
@@ -209,8 +231,7 @@
   function remark() {
     root.querySelectorAll('.tc-merged').forEach((n) => n.remove());
     clearMarks();
-    threads.forEach(markThread);
-    renderMerged();
+    place('', root);
   }
 
   /* ---------- vocabulary: a glossary word shows its definition ---------- */
@@ -270,32 +291,54 @@
     let block = anchor.matches(BLOCKS) ? anchor : anchor.closest(BLOCKS) || anchor;
     for (;;) {
       const outer = block.parentElement && block.parentElement.closest('ul, ol, table, figure, blockquote, .formula');
-      if (!outer || outer === root || !root.contains(outer)) break;
+      if (!outer || outer === root || !root.contains(outer) || scopeOf(outer) !== scopeOf(anchor)) break;
       block = outer;
     }
     return block;
   }
-  function renderMerged() {
-    root.querySelectorAll('.tc-merged').forEach((n) => n.remove());
+  const SHUT = 'tc-shut:' + PAGE;
+  const shut = new Set();
+  try { for (const key of JSON.parse(localStorage.getItem(SHUT) || '[]')) shut.add(key); } catch (e) { /* private mode */ }
+  function setShut(box, on) {
+    box.classList.toggle('tc-shut', on);
+    const fold = box.querySelector(':scope > .tc-merged-bar .tc-fold');
+    fold.textContent = on ? '▸ Open' : '▾ Close';
+    fold.setAttribute('aria-expanded', String(!on));
+    if (on) shut.add(box.dataset.key); else shut.delete(box.dataset.key);
+    try { localStorage.setItem(SHUT, JSON.stringify(Array.from(shut))); } catch (e) { /* private mode */ }
+  }
+  const openAround = (node) => {
+    for (let box = node.closest('.tc-shut'); box; box = box.parentElement.closest('.tc-shut')) setShut(box, false);
+  };
+  /* Mark the scope's threads, put their added answers beneath them, then do
+     the same inside each added answer. */
+  function place(key, scope) {
+    const mine = threads.filter((t) => (t.within || '') === key);
+    for (const thread of mine) markThread(thread, scope);
     const last = new Map();
-    for (const thread of threads) {
+    for (const thread of mine) {
       thread.messages.forEach((message, index) => {
         if (message.role !== 'teacher' || !(message.merged || []).length) return;
         const pieces = Array.from(safeAnswer(message.html || '').children);
-        const box = el('aside', 'tc-merged tc-skip');
+        const box = el('aside', 'tc-merged');
         box.dataset.tcm = thread.id;
+        box.dataset.key = thread.id + ':' + index;
         const asked = thread.messages.slice(0, index).filter((m) => m.role === 'learner').pop();
         const bar = el('div', 'tc-ui tc-merged-bar');
+        const fold = el('button', 'tc-fold'); fold.type = 'button'; fold.title = 'Close or open this added part';
+        fold.onclick = () => setShut(box, !box.classList.contains('tc-shut'));
         const show = el('button', 'tc-link', 'Show the question'); show.type = 'button';
         show.onclick = () => focusCard(thread.id);
         const back = el('button', 'tc-link', 'Move back to questions'); back.type = 'button';
         back.onclick = () => merge(thread.id, index, []);
-        bar.append(el('span', null, 'From your question: “' + ((asked && asked.text) || '').slice(0, 90) + '”'), show, back);
+        bar.append(fold, el('span', null, 'From your question: “' + ((asked && asked.text) || '').slice(0, 90) + '”'), show, back);
         box.append(bar);
         for (const i of message.merged) if (pieces[i]) box.append(pieces[i]);
         decorateTerms(box, false);
         const target = mergeTarget(thread);
-        if (target) { (last.get(target) || target).after(box); last.set(target, box); } else root.append(box);
+        if (target) { (last.get(target) || target).after(box); last.set(target, box); } else scope.append(box);
+        setShut(box, shut.has(box.dataset.key));
+        place(box.dataset.key, box);
       });
     }
   }
@@ -305,8 +348,10 @@
     threads = threads.map((t) => (t.id === id ? data.thread : t));
     remark();
     render();
-    const box = parts.length && root.querySelector(`.tc-merged[data-tcm="${id}"]`);
+    const box = parts.length && root.querySelector(`.tc-merged[data-key="${id}:${index}"]`);
     if (box) {
+      setShut(box, false);
+      openAround(box);
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
       box.classList.add('tc-live');
       setTimeout(() => box.classList.remove('tc-live'), 1800);
@@ -474,6 +519,7 @@
   function flashAnchor(id) {
     const marks = root.querySelectorAll(`[data-tc="${id}"]`);
     if (!marks.length) return;
+    openAround(marks[0]);
     marks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
     marks.forEach((m) => m.classList.add('tc-live'));
     setTimeout(() => marks.forEach((m) => m.classList.remove('tc-live')), 1600);
@@ -504,7 +550,7 @@
         const show = el('button', 'tc-link', 'Show it'); show.type = 'button';
         show.onclick = () => {
           const there = root.querySelector(`.tc-merged[data-tcm="${thread.id}"]`);
-          if (there) there.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (there) { openAround(there); there.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         };
         const back = el('button', 'tc-link', 'Move back here'); back.type = 'button';
         back.onclick = () => merge(thread.id, index, []);

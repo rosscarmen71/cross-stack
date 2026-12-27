@@ -56,7 +56,7 @@ How to answer:
 - The learner learns by seeing. Give every idea in your answer its own visual, drawn for this exact point, directly under the sentence it shows. Draw a change or a process as several frames side by side, or animate it. Draw an analogy beside the real thing it stands for. Plot a relationship between numbers as a graph. Leave the visual out only when there is nothing to picture, such as "where is that link?".
 - When they ask for a visual, the visual is the answer and the text is its caption.
 - Wrap every measurement, the number with its unit, in `<span class="m">`. Wrap every formula in `<span class="f">`. Give an important formula its own block: `<div class="formula"><div class="eq">...</div><dl><dt>symbol</dt><dd>what it is, with its unit</dd></dl></div>`. When a claim rests on a formula, show the formula.
-- Wrap the whole passage that talks about one formula, the sentences that lead into it, the formula and the sentences that explain it, in `<div class="about-formula">`. Its text gets a faint purple under-highlight, so the learner sees where the talk about that formula starts and ends.
+- Wrap the whole passage that talks about one formula, the sentences that lead into it, the formula and the sentences that explain it, in `<div class="about-formula">`. The whole passage gets one purple background, so the learner sees where the talk about that formula starts and ends.
 - Make each top-level part of your reply (a paragraph, a figure with its caption, a formula passage) able to stand on its own, because the learner may add single parts of it into the lesson.
 - Never trust your memory for a fact. Check it in the sources in `RESOURCES.md` or on the web, and link the source with `<a href>`. Only link a URL you opened in this run. When they ask for something to read or watch, find it.
 - Use the course's glossary words the way the course uses them.
@@ -147,6 +147,8 @@ def first_prompt(thread, text):
     parts = ["Lesson page: %s" % thread["page"]]
     if thread.get("heading"):
         parts.append("Section: %s" % thread["heading"])
+    if thread.get("within"):
+        parts.append("The words are in an earlier answer of yours that the learner added into the lesson.")
     if thread.get("quote"):
         parts.append("The learner highlighted these words:\n\"%s\"" % thread["quote"])
     if thread.get("context"):
@@ -315,6 +317,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                           "context": str(data.get("context") or "")[:2000],
                           "heading": str(data.get("heading") or "")[:300],
                           "start": data.get("start"), "length": data.get("length"), "block": data.get("block"),
+                          "within": str(data.get("within") or "")[:40],
                           "session": "", "messages": []}
                 store.threads(page).append(thread)
                 prompt = first_prompt(thread, text)

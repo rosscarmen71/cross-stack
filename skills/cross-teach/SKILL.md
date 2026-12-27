@@ -1,5 +1,5 @@
 ---
-name: teach
+name: cross-teach
 description: Teach the user a new skill or concept, within this workspace.
 disable-model-invocation: true
 argument-hint: "What would you like to learn about?"
@@ -11,7 +11,7 @@ The user has asked you to teach them something. This is a stateful request - the
 
 ## Teaching Workspace
 
-Treat the current directory as a teaching workspace. Workspace paths (`./lessons/` and the rest) resolve from the directory `/teach` was run in; only the `*-FORMAT.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
+Treat the current directory as a teaching workspace. Workspace paths (`./lessons/` and the rest) resolve from the directory `/cross-teach` was run in; only the `*-FORMAT.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
 
 - `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](./MISSION-FORMAT.md).
 - `./reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.
@@ -82,7 +82,7 @@ The user asks their questions on the lesson page itself. Served by [tools/lesson
 - **Open every lesson through the server.** From the workspace, run `python3 <this skill's folder>/tools/lesson-server.py . --open lessons/<file>.html` in the background. It prints the page's address, and reuses a server that already serves this workspace. A lesson opened as a bare file takes no comments.
 - **Give the user that command**, with full paths, so they can reopen the course later without you.
 - **Lessons need nothing extra.** The server adds the comments to each page. The lesson's reminder to ask followup questions should tell the user to highlight and ask.
-- **The user can add an answer into the lesson.** Under each answer, "Add to lesson" moves the whole answer, and "Add part of it" moves only the parts they pick, out of the side panel and into the page beneath the passage they asked about. The choice is kept with the thread, as `merged` in `./comments/`, and the server shows it on every later visit. It is not written into the lesson file. Treat merged parts as part of the lesson: don't teach them again, and leave them where they are.
+- **The user can add an answer into the lesson.** Under each answer, "Add to lesson" moves the whole answer, and "Add part of it" moves only the parts they pick, out of the side panel and into the page beneath the passage they asked about. The choice is kept with the thread, as `merged` in `./comments/`, and the server shows it on every later visit. It is not written into the lesson file. An added part takes comments like the rest of the lesson, and the user can close it and open it again. Treat merged parts as part of the lesson: don't teach them again, and leave them where they are.
 - **Read `./comments/` at the start of every session.** A comment marks a place where the lesson did not land. Use the threads to judge the zone of proximal development, to write learning records, and to improve the lesson: when a visual in an answer cleared something up, move it into the lesson beneath the sentence it explains.
 
 ## Vocabulary
@@ -99,7 +99,7 @@ Formulas and measurements must stand out from the prose at a glance.
 
 - **Measurements.** Highlight every measurement, the number together with its unit (`1.12 eV`, `2 nm`, `100 °C`), in one colour kept for measurements.
 - **Formulas.** Highlight every formula and equation in a second colour kept for formulas. Give each important formula its own line, and beneath it name every symbol, with its unit.
-- **The talk about a formula.** Wrap the whole passage that talks about one formula, the sentences that lead into it, the formula itself and the sentences that explain it, in `class="about-formula"`. Its text gets a faint purple under-highlight, the way a highlighter marks a passage, so the user sees where the talk about that formula starts and ends.
+- **The talk about a formula.** Wrap the whole passage that talks about one formula, the sentences that lead into it, the formula itself and the sentences that explain it, in `class="about-formula"`. The lesson server gives the whole passage one purple background, so the user sees where the talk about that formula starts and ends.
 - **Surface the formula.** When a claim rests on a formula, show the formula. Never leave it hidden inside a widget or behind words like "rises sharply". Pair it with a graph where one helps.
 
 The highlight styles live in the shared stylesheet, are the same in every lesson and reference document, and are used for nothing else.
