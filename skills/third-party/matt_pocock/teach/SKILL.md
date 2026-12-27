@@ -19,6 +19,7 @@ Treat the current directory as a teaching workspace. Workspace paths (`./lessons
 - `./learning-records/*.md`: A directory of learning records, which capture what the user has learned. These are loosely equivalent to architectural decision records in software development - they capture non-obvious lessons and key insights that may need to be revised later, or drive future sessions. These should be used to calculate the zone of proximal development. They are titled `0001-<dash-case-name>.md`, where the number increments each time. Use the format in [LEARNING-RECORD-FORMAT.md](./LEARNING-RECORD-FORMAT.md).
 - `./lessons/*.html`: A directory of lessons. A **lesson** is a single, self-contained HTML output that teaches one tightly-scoped thing tied to the mission. This is the primary unit of teaching in this workspace.
 - `./assets/*`: Reusable **components** shared across lessons. See [Assets](#assets).
+- `./comments/*.json`: The questions the user asked on each lesson page, with the answers they got. See [Comments](#comments).
 - `NOTES.md`: A scratchpad for you to jot down user preferences, or working notes.
 
 ## Philosophy
@@ -54,7 +55,7 @@ A lesson should be **beautiful**, with clean, readable typography and layout, si
 
 The lesson should be short, and completable very quickly. Learners' working memory is very small, and we need to stay within it. But each lesson should give the user a single tangible win that they can build on. It should be directly tied to the mission, and should be in the user's zone of proximal development.
 
-If possible, open the lesson file for the user by running a CLI command.
+Open the lesson for the user through the lesson server, never as a bare file, so that they can comment on it. See [Comments](#comments).
 
 Each lesson should link via HTML anchors to other lessons and reference documents.
 
@@ -73,6 +74,15 @@ The user learns by seeing. A sentence they have to picture for themselves does n
 - **The test.** Cover the text. The visuals alone, in order, should still tell the lesson's story. A paragraph that introduces an idea with no visual beneath it is unfinished.
 
 This holds for every section of a lesson, not only the first, and for reference documents too. Build visuals from components in `./assets/` where a later lesson could reuse them.
+
+## Comments
+
+The user asks their questions on the lesson page itself. Served by [tools/lesson-server.py](./tools/lesson-server.py), every lesson and reference document takes comments: the user highlights any words, presses the + beside any part, or asks a general question. Each comment starts a teacher in the background at once, and its answer (text, visuals, sources) arrives in the comment's thread while the user keeps reading.
+
+- **Open every lesson through the server.** From the workspace, run `python3 <this skill's folder>/tools/lesson-server.py . --open lessons/<file>.html` in the background. It prints the page's address, and reuses a server that already serves this workspace. A lesson opened as a bare file takes no comments.
+- **Give the user that command**, with full paths, so they can reopen the course later without you.
+- **Lessons need nothing extra.** The server adds the comments to each page. The lesson's reminder to ask followup questions should tell the user to highlight and ask.
+- **Read `./comments/` at the start of every session.** A comment marks a place where the lesson did not land. Use the threads to judge the zone of proximal development, to write learning records, and to improve the lesson: when a visual in an answer cleared something up, move it into the lesson beneath the sentence it explains.
 
 ## Formulas, Units and Measurements
 
