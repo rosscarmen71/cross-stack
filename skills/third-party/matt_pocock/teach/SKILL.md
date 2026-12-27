@@ -62,6 +62,28 @@ Each lesson should recommend a primary source for the user to read or watch. Thi
 
 Each lesson should contain a reminder to ask followup questions to the agent. The agent is their teacher, and can assist with anything that's unclear.
 
+## Visuals
+
+The user learns by seeing. A sentence they have to picture for themselves does not land. Every idea a lesson introduces gets its own visual, placed directly beneath the sentence it depicts.
+
+- **One idea, one visual.** A sentence that describes a thing, a change, a comparison or an analogy is an idea. "Bring a second atom close and each rung splits in two" earns a picture of exactly that. "The rungs sit so close that they blur into a solid stripe" earns another. One figure that sums up a whole section is an extra, never a substitute.
+- **Show a change as a sequence.** When the idea is a process or a before-and-after, draw several frames side by side, or animate it, so the user watches it happen.
+- **Draw the analogy.** If the text says "like a car in a full car park", draw the car park beside the real thing it stands for.
+- **Graph the quantities.** When the idea is a relationship between numbers, plot it.
+- **The test.** Cover the text. The visuals alone, in order, should still tell the lesson's story. A paragraph that introduces an idea with no visual beneath it is unfinished.
+
+This holds for every section of a lesson, not only the first, and for reference documents too. Build visuals from components in `./assets/` where a later lesson could reuse them.
+
+## Formulas, Units and Measurements
+
+Formulas and measurements must stand out from the prose at a glance.
+
+- **Measurements.** Highlight every measurement, the number together with its unit (`1.12 eV`, `2 nm`, `100 °C`), in one colour kept for measurements.
+- **Formulas.** Highlight every formula and equation in a second colour kept for formulas. Give each important formula its own line, and beneath it name every symbol, with its unit.
+- **Surface the formula.** When a claim rests on a formula, show the formula. Never leave it hidden inside a widget or behind words like "rises sharply". Pair it with a graph where one helps.
+
+The two highlight styles live in the shared stylesheet, are the same in every lesson and reference document, and are used for nothing else.
+
 ## Assets
 
 Lessons are built from reusable **components**, stored in `./assets/`: stylesheets, quiz widgets, simulators, diagram helpers, and anything else a second lesson could reuse.
