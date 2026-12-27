@@ -120,7 +120,6 @@ Each is pstack 0.15.36's text, changed only where it named something Cursor-only
 | `recall` | part | Loads what you worked on before, from this project's chats and its commits and PRs. | only you |
 | `bro` | part | Restates the last message in plain words. | only you |
 | `ketchup` | part | Catches you up on what changed and what waits on you. | only you |
-| `teach` | part | Teaches a piece of work. | only you |
 | `unslop` | part | Clean prose. | any agent, when it fits |
 | `technical-writing` | part | Docs and PR text. | any agent, when it fits |
 | `benchmark-checklist` | part | Trustworthy benchmark numbers. | any agent, when it fits |
@@ -137,6 +136,7 @@ Each is pstack 0.15.36's text, changed only where it named something Cursor-only
 | Skill | Kind | What it does | From |
 |---|---|---|---|
 | [`improve-codebase-architecture`](../skills/third-party/matt_pocock/improve-codebase-architecture/SKILL.md) | reference only | Kept for you to look at when a design decision is hard. No skill or agent uses it. | Matt Pocock, in [`third-party/matt_pocock`](../skills/third-party/matt_pocock) |
+| [`teach`](../skills/third-party/matt_pocock/teach/SKILL.md) | part | Teaches you a skill or concept over many sessions, in the folder you run it from: a mission, short HTML lessons, reference sheets and learning records. Only you start it. | Matt Pocock, with one added line, in [`third-party/matt_pocock`](../skills/third-party/matt_pocock) |
 
 Used only to test this repo: `verify-cross-skills`, in `.claude/skills/`. It is never installed, so it has no kind.
 
