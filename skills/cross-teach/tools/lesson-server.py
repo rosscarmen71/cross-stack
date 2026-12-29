@@ -20,6 +20,7 @@ one. Python 3 standard library only. Needs the `claude` command.
 """
 
 import argparse
+import base64
 import http.server
 import json
 import mimetypes
@@ -43,6 +44,9 @@ PORT_TRIES = 20
 TOOL_DIR = Path(os.path.realpath(__file__)).parent
 TOOL_NAME = "lesson-server"
 API = "/__teach__/"
+NOTE_LIMIT = 200000
+PICTURE_LIMIT = 20 * 1024 * 1024
+PICTURES = (("png", (b"\x89PNG\r\n\x1a\n",)), ("jpg", (b"\xff\xd8\xff",)), ("gif", (b"GIF87a", b"GIF89a")), ("webp", (b"RIFF",)))
 SCRIPT_TAG = '<script src="/__teach__/comments.js" defer></script>'
 ANSWER_TOOLS = ["Read", "Glob", "Grep", "WebSearch", "WebFetch"]
 ANSWER_TIMEOUT = 15 * 60
@@ -80,13 +84,14 @@ def now():
 
 
 class Store:
-    """Threads for every page, in memory and in <workspace>/comments/."""
+    """Threads and the learner's own notes for every page, in memory and in <workspace>/comments/."""
 
     def __init__(self, workspace):
         self.workspace = workspace
         self.folder = workspace / "comments"
         self.lock = threading.RLock()
         self.pages = {}
+        self.page_notes = {}
 
     def _file(self, page):
         return self.folder / (re.sub(r"[^A-Za-z0-9._-]+", "__", page) + ".json")
@@ -94,19 +99,26 @@ class Store:
     def threads(self, page):
         with self.lock:
             if page not in self.pages:
-                threads = []
+                threads, notes = [], []
                 path = self._file(page)
                 if path.is_file():
                     try:
-                        threads = json.loads(path.read_text("utf-8")).get("threads", [])
+                        kept = json.loads(path.read_text("utf-8"))
+                        threads, notes = kept.get("threads", []), kept.get("notes", [])
                     except (ValueError, OSError):
-                        threads = []
+                        threads, notes = [], []
+                self.page_notes[page] = notes
                 for thread in threads:
                     if thread.get("status") == "working":
                         thread["status"] = "error"
                         thread["progress"] = "This stopped before it finished. Ask again."
                 self.pages[page] = threads
             return self.pages[page]
+
+    def notes(self, page):
+        with self.lock:
+            self.threads(page)
+            return self.page_notes[page]
 
     def find(self, page, thread_id):
         for thread in self.threads(page):
@@ -119,7 +131,7 @@ class Store:
             self.folder.mkdir(exist_ok=True)
             path = self._file(page)
             temp = path.with_suffix(".tmp")
-            temp.write_text(json.dumps({"page": page, "threads": self.pages[page]}, indent=1), "utf-8")
+            temp.write_text(json.dumps({"page": page, "threads": self.pages[page], "notes": self.page_notes[page]}, indent=1), "utf-8")
             temp.replace(path)
 
 
@@ -244,7 +256,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == API + "threads":
             page = (query.get("page") or [""])[0]
             with self.server.store.lock:
-                return self.send_json({"threads": self.server.store.threads(page)})
+                return self.send_json({"threads": self.server.store.threads(page), "notes": self.server.store.notes(page)})
         if path.startswith(API):
             return self.send_json({"error": "not found"}, 404)
         page = path.lstrip("/")
@@ -269,6 +281,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send_json({"error": "forbidden"}, 403)
         try:
             length = int(self.headers.get("Content-Length") or 0)
+            if length > PICTURE_LIMIT * 2:
+                return self.send_json({"error": "too large"}, 413)
             data = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
         except ValueError:
             return self.send_json({"error": "bad request"}, 400)
@@ -289,6 +303,41 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     threads[:] = [t for t in threads if t["id"] != data.get("thread")]
                 store.save(page)
             return self.send_json({"ok": True, "thread": thread if kept else None})
+        if path == API + "note":
+            # A note the learner wrote into the lesson themselves: add it or change it.
+            with store.lock:
+                notes = store.notes(page)
+                note = next((n for n in notes if n["id"] == data.get("id")), None)
+                if note is None:
+                    note = {"id": uuid.uuid4().hex[:12], "created": now(),
+                            "within": str(data.get("within") or "")[:40], "block": data.get("block"),
+                            "context": str(data.get("context") or "")[:300]}
+                    notes.append(note)
+                note["html"] = str(data.get("html") or "")[:NOTE_LIMIT]
+                store.save(page)
+                return self.send_json({"note": note})
+        if path == API + "note-delete":
+            with store.lock:
+                notes = store.notes(page)
+                notes[:] = [n for n in notes if n["id"] != data.get("id")]
+                store.save(page)
+            return self.send_json({"ok": True})
+        if path == API + "image":
+            # A picture for a note. Only real pictures are kept, named by this server.
+            try:
+                picture = base64.b64decode(str(data.get("data") or ""), validate=True)
+            except ValueError:
+                return self.send_json({"error": "bad request"}, 400)
+            kind = next((ext for ext, starts in PICTURES if any(picture.startswith(start) for start in starts)), None)
+            if kind == "webp" and picture[8:12] != b"WEBP":
+                kind = None
+            if kind is None or len(picture) > PICTURE_LIMIT:
+                return self.send_json({"error": "That file is not a PNG, JPEG, GIF or WebP picture under 20 MB."}, 400)
+            folder = store.folder / "images"
+            folder.mkdir(parents=True, exist_ok=True)
+            name = "%s.%s" % (uuid.uuid4().hex[:16], kind)
+            (folder / name).write_bytes(picture)
+            return self.send_json({"url": "/comments/images/" + name})
         if path == API + "merge":
             # Which parts of one answer the learner moved into the lesson itself.
             with store.lock:

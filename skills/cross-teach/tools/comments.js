@@ -4,7 +4,8 @@
    question. Each comment becomes a thread in the side panel, and its answer
    arrives there while the learner reads on. An answer, or chosen parts of it,
    can be added into the lesson itself, where it takes comments like the rest
-   of the lesson and can be closed and opened again. The script also shows a glossary
+   of the lesson and can be closed and opened again. The learner can also
+   write their own notes into the lesson, with pictures. The script also shows a glossary
    word's definition when the pointer rests on it. */
 (() => {
   if (window.__teachComments) return;
@@ -122,6 +123,18 @@
   .tc-fold { border: 1px solid #c9c4b6; background: #fff; border-radius: 6px; padding: 1px 8px; font-size: 12.5px; color: #1f2328; }
   .tc-fold:hover { background: #f0eee7; }
   .tc-merged .tc-merged { margin-left: 0; }
+  #tc-pen { position: absolute; z-index: 8999; display: none; width: 24px; height: 24px; border-radius: 50%; border: 1px solid #c9c4b6; background: #fff; color: #5b6470; font-size: 13px; line-height: 20px; padding: 0; text-align: center; }
+  #tc-pen:hover { background: #2f7d4f; border-color: #2f7d4f; color: #fff; }
+  .tc-mynote { margin: 1.2rem 0; padding: .6rem 1rem .8rem; border-left: 4px solid #2f7d4f; background: #f3faf5; border-radius: 0 .5rem .5rem 0; }
+  .tc-mynote-bar { display: flex; gap: 4px 12px; align-items: center; font-size: 12.5px; color: #5b6470; margin-bottom: .3rem; }
+  .tc-mynote-bar span { flex: 1; font-style: italic; }
+  .tc-mynote-edit { min-height: 1.6em; outline: none; overflow-wrap: anywhere; }
+  .tc-mynote-edit:focus { box-shadow: 0 0 0 2px #2f7d4f55; border-radius: 4px; }
+  .tc-mynote-edit:empty::before { content: "Write your own note here. Paste or drop a picture, or press Add picture."; color: #8a929c; }
+  .tc-mynote-edit img { max-width: 100%; height: auto; display: block; margin: .5rem 0; border-radius: 6px; cursor: pointer; }
+  .tc-mynote-edit img.tc-picked { outline: 3px solid #2f7d4f; }
+  #tc-imgx { position: absolute; z-index: 9000; display: none; border: 0; border-radius: 7px; padding: 5px 10px; background: #9b2c2c; color: #fff; font-weight: 600; font-size: 13px; box-shadow: 0 3px 10px #0004; }
+  @media print { .tc-mynote-edit:empty::before { content: ""; } }
   @media print { .tc-ui { display: none !important; } html.tc-open body { margin-right: 0; } }
   `;
   document.head.appendChild(el('style')).textContent = css;
@@ -288,16 +301,17 @@
   }
 
   /* ---------- answers the learner added into the lesson ---------- */
-  function mergeTarget(thread) {
-    const anchor = anchorOf(thread.id);
-    if (!anchor) return null;
-    let block = anchor.matches(BLOCKS) ? anchor : anchor.closest(BLOCKS) || anchor;
+  function outerBlock(block) {
     for (;;) {
       const outer = block.parentElement && block.parentElement.closest('ul, ol, table, figure, blockquote, .formula');
-      if (!outer || outer === root || !root.contains(outer) || scopeOf(outer) !== scopeOf(anchor)) break;
+      if (!outer || outer === root || !root.contains(outer) || scopeOf(outer) !== scopeOf(block)) break;
       block = outer;
     }
     return block;
+  }
+  function mergeTarget(thread) {
+    const anchor = anchorOf(thread.id);
+    return anchor ? outerBlock(anchor.matches(BLOCKS) ? anchor : anchor.closest(BLOCKS) || anchor) : null;
   }
   const SHUT = 'tc-shut:' + PAGE;
   const shut = new Set();
@@ -344,6 +358,133 @@
         place(box.dataset.key, box);
       });
     }
+    for (const note of notes) {
+      if ((note.within || '') !== key || (note.local && root.querySelector(`.tc-mynote[data-local="${note.local}"]`))) continue;
+      const all = blocks(scope);
+      const head = (note.context || '').slice(0, 40);
+      let block = all[note.block];
+      if (!block || !squash(block.textContent).startsWith(head)) block = all.find((b) => head && squash(b.textContent).startsWith(head));
+      const box = noteBox(note);
+      const target = block && outerBlock(block);
+      if (target) { (last.get(target) || target).after(box); last.set(target, box); } else scope.append(box);
+    }
+  }
+
+  /* ---------- the learner's own notes: text and pictures they put in the lesson ---------- */
+  let notes = [];
+  let notesLoaded = false;
+  let placed = false;
+  const saving = new Map();
+  const queue = new WeakMap();
+  function saveNote(note, soon) {
+    clearTimeout(saving.get(note));
+    // One save at a time for a note, so a new note is never stored twice.
+    const send = () => {
+      const next = (queue.get(note) || Promise.resolve()).then(async () => {
+        if (!notes.includes(note)) return;
+        const kept = (await post('note', { id: note.id, within: note.within, block: note.block, context: note.context, html: note.html })).note;
+        if (kept) note.id = kept.id;
+      }).catch(() => {});
+      queue.set(note, next);
+    };
+    if (soon) saving.set(note, setTimeout(send, 500)); else send();
+  }
+  async function dropNote(note, box) {
+    clearTimeout(saving.get(note));
+    notes = notes.filter((n) => n !== note);
+    box.remove();
+    imgX.style.display = 'none';
+    await queue.get(note);
+    if (note.id) await post('note-delete', { id: note.id });
+  }
+  async function addPictures(note, edit, files, range) {
+    for (const file of files) {
+      if (!/^image\//.test(file.type)) continue;
+      const data = await new Promise((done) => {
+        const reader = new FileReader();
+        reader.onload = () => done(String(reader.result).split(',')[1] || '');
+        reader.readAsDataURL(file);
+      });
+      const reply = await post('image', { data });
+      if (!reply.url) { alert(reply.error || 'That picture could not be added.'); continue; }
+      const img = el('img'); img.src = reply.url; img.alt = file.name || '';
+      if (range && edit.contains(range.commonAncestorContainer)) { range.collapse(false); range.insertNode(img); range.setStartAfter(img); }
+      else edit.append(img);
+    }
+    note.html = edit.innerHTML;
+    saveNote(note);
+  }
+  let seq = 0;
+  function noteBox(note) {
+    note.local = note.local || 'n' + (++seq);
+    const box = el('aside', 'tc-mynote tc-skip');
+    box.dataset.local = note.local;
+    const bar = el('div', 'tc-ui tc-mynote-bar');
+    const pick = el('input'); pick.type = 'file'; pick.accept = 'image/png,image/jpeg,image/gif,image/webp'; pick.multiple = true; pick.hidden = true;
+    const add = el('button', 'tc-link', 'Add picture'); add.type = 'button';
+    const remove = el('button', 'tc-link', 'Remove note'); remove.type = 'button';
+    bar.append(el('span', null, 'Your note'), add, remove, pick);
+    const edit = el('div', 'tc-mynote-edit');
+    edit.contentEditable = 'true';
+    edit.append(...Array.from(safeAnswer(note.html || '', true).childNodes));
+    const caret = () => { const sel = getSelection(); return sel.rangeCount && edit.contains(sel.anchorNode) ? sel.getRangeAt(0) : null; };
+    let at = null, picking = false;
+    add.onmousedown = () => { at = caret(); picking = true; };
+    add.onclick = () => pick.click();
+    pick.onchange = async () => { await addPictures(note, edit, Array.from(pick.files), at); pick.value = ''; picking = false; };
+    pick.addEventListener('cancel', () => { picking = false; });
+    remove.onclick = () => dropNote(note, box);
+    edit.addEventListener('input', () => { note.html = edit.innerHTML; saveNote(note, true); });
+    edit.addEventListener('blur', () => {
+      note.html = edit.innerHTML;
+      setTimeout(() => {
+        if (picking || box.contains(document.activeElement) || !box.isConnected) return;
+        if (!squash(edit.textContent) && !edit.querySelector('img')) dropNote(note, box);
+        else saveNote(note);
+      }, 250);
+    });
+    edit.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const files = Array.from(e.clipboardData.files || []);
+      if (files.length) addPictures(note, edit, files, caret());
+      else document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+    });
+    edit.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+    edit.addEventListener('drop', (e) => {
+      const files = Array.from(e.dataTransfer.files || []);
+      if (!files.length) return;
+      e.preventDefault();
+      addPictures(note, edit, files, null);
+    });
+    edit.addEventListener('click', (e) => {
+      edit.querySelectorAll('img.tc-picked').forEach((i) => i.classList.remove('tc-picked'));
+      imgX.style.display = 'none';
+      if (e.target.localName !== 'img') return;
+      e.target.classList.add('tc-picked');
+      const r = e.target.getBoundingClientRect();
+      imgX.style.display = 'block';
+      imgX.style.left = r.left + scrollX + 8 + 'px';
+      imgX.style.top = r.top + scrollY + 8 + 'px';
+      imgX.onclick = () => {
+        e.target.remove();
+        imgX.style.display = 'none';
+        note.html = edit.innerHTML;
+        saveNote(note);
+      };
+    });
+    box.append(bar, edit);
+    return box;
+  }
+  function writeNote(block) {
+    const scope = scopeOf(block);
+    const note = { within: scope === root ? '' : scope.dataset.key, block: blocks(scope).indexOf(block),
+      context: squash(block.textContent).slice(0, 80), html: '' };
+    notes.push(note);
+    const box = noteBox(note);
+    let after = outerBlock(block);
+    while (after.nextElementSibling && after.nextElementSibling.matches('.tc-merged, .tc-mynote')) after = after.nextElementSibling;
+    after.after(box);
+    box.querySelector('.tc-mynote-edit').focus();
   }
   async function merge(id, index, parts) {
     const data = await post('merge', { thread: id, message: index, parts });
@@ -367,13 +508,20 @@
     'lineargradient radialgradient stop title desc animate animatetransform animatemotion set clippath pattern use mpath textpath').split(' '));
   const DROP = new Set('script style iframe object embed foreignobject link meta form input button textarea select img image video audio base'.split(' '));
   let answerCount = 0;
-  function safeAnswer(html) {
+  function safeAnswer(html, own) {
     const doc = new DOMParser().parseFromString('<body>' + html, 'text/html');
     const prefix = 'tc' + (++answerCount) + '-';
     for (const node of Array.from(doc.body.querySelectorAll('*'))) {
       const name = node.localName.toLowerCase();
+      if (own && name === 'img') {
+        // In the learner's own note: only a picture this server stored.
+        const src = node.getAttribute('src') || '';
+        if (!/^\/comments\/images\/[\w.-]+$/.test(src)) { node.remove(); continue; }
+        for (const attr of Array.from(node.attributes)) if (attr.name !== 'src' && attr.name !== 'alt') node.removeAttribute(attr.name);
+        continue;
+      }
       if (DROP.has(name)) { node.remove(); continue; }
-      if (!KEEP.has(name)) { node.replaceWith(...node.childNodes); continue; }
+      if (!KEEP.has(name) && !(own && name === 'u')) { node.replaceWith(...node.childNodes); continue; }
       if (/^(animate|set)/.test(name) && /href/i.test(node.getAttribute('attributeName') || '')) { node.remove(); continue; }
       for (const attr of Array.from(node.attributes)) {
         const key = attr.name.toLowerCase(), value = attr.value.trim();
@@ -417,10 +565,12 @@
   const fab = el('button', 'tc-ui'); fab.id = 'tc-fab';
   const selBtn = el('button', 'tc-ui', 'Ask about this'); selBtn.id = 'tc-sel';
   const plus = el('button', 'tc-ui', '+'); plus.id = 'tc-plus'; plus.title = 'Ask about this part';
+  const pen = el('button', 'tc-ui', '✎'); pen.id = 'tc-pen'; pen.title = 'Write your own note under this part';
+  const imgX = el('button', 'tc-ui', 'Remove picture'); imgX.id = 'tc-imgx';
   const toast = el('button', 'tc-ui'); toast.id = 'tc-toast';
   const zoom = el('div', 'tc-ui'); zoom.id = 'tc-zoom';
   const tip = el('div', 'tc-ui'); tip.id = 'tc-tip';
-  document.body.append(panel, fab, selBtn, plus, toast, zoom, tip);
+  document.body.append(panel, fab, selBtn, plus, pen, imgX, toast, zoom, tip);
 
   const setWidth = (px) => {
     const width = Math.round(Math.max(300, Math.min(px, innerWidth * 0.75)));
@@ -700,10 +850,16 @@
     clearTimeout(hideTimer);
     const box = block.getBoundingClientRect();
     plus.style.display = 'block';
-    plus.style.left = Math.max(4, box.left + scrollX - 32) + 'px';
+    plus.style.left = Math.max(32, box.left + scrollX - 32) + 'px';
     plus.style.top = box.top + scrollY + 2 + 'px';
+    pen.style.display = 'block';
+    pen.style.left = Math.max(4, box.left + scrollX - 60) + 'px';
+    pen.style.top = plus.style.top;
   });
-  const hidePlus = () => { hideTimer = setTimeout(() => { plus.style.display = 'none'; hovered = null; }, 700); };
+  const hidePlus = () => { hideTimer = setTimeout(() => { plus.style.display = 'none'; pen.style.display = 'none'; hovered = null; }, 700); };
+  pen.onmouseenter = () => clearTimeout(hideTimer);
+  pen.onmouseleave = hidePlus;
+  pen.onclick = () => { if (hovered) writeNote(hovered); };
   root.addEventListener('mouseleave', hidePlus);
   plus.onmouseenter = () => clearTimeout(hideTimer);
   plus.onmouseleave = hidePlus;
@@ -736,11 +892,13 @@
   let timer = 0;
   async function refresh() {
     const reply = await fetch(API + 'threads?page=' + encodeURIComponent(PAGE));
-    const next = (await reply.json()).threads || [];
+    const data = await reply.json();
+    const next = data.threads || [];
+    if (!notesLoaded) { notes = data.notes || []; notesLoaded = true; }
     const before = new Map(threads.map((t) => [t.id, t.status]));
     const changedSet = next.length !== threads.length || next.some((t) => !before.has(t.id));
     threads = next;
-    if (changedSet) remark();
+    if (changedSet || !placed) { remark(); placed = true; }
     render();
     for (const thread of threads) {
       if (before.get(thread.id) === 'working' && thread.status === 'done') {
