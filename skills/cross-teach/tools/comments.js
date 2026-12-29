@@ -88,8 +88,6 @@
   mark.tc-mark { background: #fde68a; color: inherit; cursor: pointer; border-radius: 2px; padding: 0; }
   mark.tc-mark.tc-live, .tc-blockmark.tc-live { background: #fbbf24; }
   .tc-blockmark { box-shadow: -4px 0 0 #f5c842; cursor: pointer; }
-  mark.tc-mark.tc-quiet { background: none; cursor: inherit; }
-  .tc-blockmark.tc-quiet { box-shadow: none; cursor: inherit; }
   #tc-grip { position: absolute; left: -4px; top: 0; bottom: 0; width: 9px; cursor: col-resize; z-index: 1; }
   #tc-grip::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 3px; background: transparent; transition: background .15s; }
   #tc-grip:hover::after, html.tc-dragging #tc-grip::after { background: #1d4f91; }
@@ -106,7 +104,7 @@
   .tc-merged.tc-live { box-shadow: 0 0 0 3px #f5c84277; }
   .tc-merged figure svg { display: block; width: 100%; height: auto; max-width: 34rem; margin: 0 auto; }
   .tc-merged-bar { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 12.5px; color: #5b6470; margin-bottom: .3rem; }
-  .tc-merged-bar span { flex: 1 1 12rem; font-style: italic; }
+  .tc-merged-bar span { flex: 1 1 12rem; font-style: italic; white-space: pre-wrap; overflow-wrap: anywhere; }
   .tc-term { text-decoration: underline dotted #7d8794; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: help; }
   #tc-tip { position: absolute; z-index: 9200; display: none; max-width: 300px; background: #1f2328; color: #fff; border-radius: 8px;
     padding: 8px 11px; font-size: 13.5px; line-height: 1.4; box-shadow: 0 4px 14px #0004; pointer-events: none; }
@@ -207,7 +205,7 @@
       m.remove();
       parent.normalize();
     }
-    for (const b of root.querySelectorAll('.tc-blockmark')) { b.classList.remove('tc-blockmark', 'tc-live', 'tc-quiet'); delete b.dataset.tc; }
+    for (const b of root.querySelectorAll('.tc-blockmark')) { b.classList.remove('tc-blockmark', 'tc-live'); delete b.dataset.tc; }
   }
   function markThread(thread, scope) {
     if (thread.quote && thread.start != null) {
@@ -231,7 +229,6 @@
         piece.splitText(b - a);
         const mark = el('mark', 'tc-mark');
         mark.dataset.tc = thread.id;
-        if (thread.hidden) mark.classList.add('tc-quiet');
         piece.parentNode.insertBefore(mark, piece);
         mark.appendChild(piece);
       }
@@ -240,7 +237,7 @@
       const head = (thread.context || '').slice(0, 40);
       let block = all[thread.block];
       if (!block || !squash(block.textContent).startsWith(head)) block = all.find((b) => head && squash(b.textContent).startsWith(head));
-      if (block) { block.classList.add('tc-blockmark'); block.dataset.tc = thread.id; if (thread.hidden) block.classList.add('tc-quiet'); }
+      if (block) { block.classList.add('tc-blockmark'); block.dataset.tc = thread.id; }
     }
   }
   const anchorOf = (id) => root.querySelector(`[data-tc="${id}"]`);
@@ -348,7 +345,7 @@
         show.onclick = () => focusCard(thread.id);
         const back = el('button', 'tc-link', 'Move back to questions'); back.type = 'button';
         back.onclick = () => merge(thread.id, index, []);
-        bar.append(fold, el('span', null, 'From your question: “' + ((asked && asked.text) || '').slice(0, 90) + '”'), ...(thread.hidden ? [back] : [show, back]));
+        bar.append(fold, el('span', null, 'From your question: “' + ((asked && asked.text) || '') + '”'), ...(thread.hidden ? [back] : [show, back]));
         box.append(bar);
         for (const i of message.merged) if (pieces[i]) box.append(pieces[i]);
         decorateTerms(box, false);
@@ -867,7 +864,15 @@
 
   root.addEventListener('click', (e) => {
     const mark = e.target.closest ? e.target.closest('[data-tc]') : null;
-    if (mark && getSelection().isCollapsed && cards.has(mark.dataset.tc)) focusCard(mark.dataset.tc);
+    if (!mark || !getSelection().isCollapsed) return;
+    if (cards.has(mark.dataset.tc)) return focusCard(mark.dataset.tc);
+    // Its question was removed: show the part of the answer that stayed in the lesson.
+    const added = root.querySelector(`.tc-merged[data-tcm="${mark.dataset.tc}"]`);
+    if (!added) return;
+    openAround(added);
+    added.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    added.classList.add('tc-live');
+    setTimeout(() => added.classList.remove('tc-live'), 1800);
   });
   askAny.onclick = () => openComposer({ quote: '', context: '', heading: '' });
   close.onclick = () => setOpen(false);
