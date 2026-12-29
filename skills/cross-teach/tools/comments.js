@@ -87,6 +87,8 @@
   mark.tc-mark { background: #fde68a; color: inherit; cursor: pointer; border-radius: 2px; padding: 0; }
   mark.tc-mark.tc-live, .tc-blockmark.tc-live { background: #fbbf24; }
   .tc-blockmark { box-shadow: -4px 0 0 #f5c842; cursor: pointer; }
+  mark.tc-mark.tc-quiet { background: none; cursor: inherit; }
+  .tc-blockmark.tc-quiet { box-shadow: none; cursor: inherit; }
   #tc-grip { position: absolute; left: -4px; top: 0; bottom: 0; width: 9px; cursor: col-resize; z-index: 1; }
   #tc-grip::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 3px; background: transparent; transition: background .15s; }
   #tc-grip:hover::after, html.tc-dragging #tc-grip::after { background: #1d4f91; }
@@ -192,7 +194,7 @@
       m.remove();
       parent.normalize();
     }
-    for (const b of root.querySelectorAll('.tc-blockmark')) { b.classList.remove('tc-blockmark', 'tc-live'); delete b.dataset.tc; }
+    for (const b of root.querySelectorAll('.tc-blockmark')) { b.classList.remove('tc-blockmark', 'tc-live', 'tc-quiet'); delete b.dataset.tc; }
   }
   function markThread(thread, scope) {
     if (thread.quote && thread.start != null) {
@@ -216,6 +218,7 @@
         piece.splitText(b - a);
         const mark = el('mark', 'tc-mark');
         mark.dataset.tc = thread.id;
+        if (thread.hidden) mark.classList.add('tc-quiet');
         piece.parentNode.insertBefore(mark, piece);
         mark.appendChild(piece);
       }
@@ -224,7 +227,7 @@
       const head = (thread.context || '').slice(0, 40);
       let block = all[thread.block];
       if (!block || !squash(block.textContent).startsWith(head)) block = all.find((b) => head && squash(b.textContent).startsWith(head));
-      if (block) { block.classList.add('tc-blockmark'); block.dataset.tc = thread.id; }
+      if (block) { block.classList.add('tc-blockmark'); block.dataset.tc = thread.id; if (thread.hidden) block.classList.add('tc-quiet'); }
     }
   }
   const anchorOf = (id) => root.querySelector(`[data-tc="${id}"]`);
@@ -331,7 +334,7 @@
         show.onclick = () => focusCard(thread.id);
         const back = el('button', 'tc-link', 'Move back to questions'); back.type = 'button';
         back.onclick = () => merge(thread.id, index, []);
-        bar.append(fold, el('span', null, 'From your question: “' + ((asked && asked.text) || '').slice(0, 90) + '”'), show, back);
+        bar.append(fold, el('span', null, 'From your question: “' + ((asked && asked.text) || '').slice(0, 90) + '”'), ...(thread.hidden ? [back] : [show, back]));
         box.append(bar);
         for (const i of message.merged) if (pieces[i]) box.append(pieces[i]);
         decorateTerms(box, false);
@@ -466,9 +469,10 @@
   };
   function paintFab() {
     const working = threads.filter((t) => t.status === 'working').length;
-    fab.textContent = unseen.size ? `Answer ready (${unseen.size})` : working ? `Answering ${working}…` : threads.length ? `Questions (${threads.length})` : 'Ask a question';
+    const count = threads.filter((t) => !t.hidden).length;
+    fab.textContent = unseen.size ? `Answer ready (${unseen.size})` : working ? `Answering ${working}…` : count ? `Questions (${count})` : 'Ask a question';
     fab.classList.toggle('tc-pulse', unseen.size > 0);
-    title.textContent = threads.length ? `Questions (${threads.length})` : 'Questions';
+    title.textContent = count ? `Questions (${count})` : 'Questions';
   }
 
   async function post(path, body) {
@@ -579,8 +583,8 @@
     const foot = el('div', 'tc-foot');
     const remove = el('button', 'tc-link', 'Remove'); remove.type = 'button';
     remove.onclick = async () => {
-      await post('delete', { thread: thread.id });
-      threads = threads.filter((t) => t.id !== thread.id);
+      const kept = (await post('delete', { thread: thread.id })).thread;
+      threads = kept ? threads.map((t) => (t.id === thread.id ? kept : t)) : threads.filter((t) => t.id !== thread.id);
       remark(); render();
     };
     foot.append(remove);
@@ -623,8 +627,11 @@
 
   function render() {
     const top = (t) => { const a = anchorOf(t.id); return a ? a.getBoundingClientRect().top + scrollY : Infinity; };
-    const ordered = threads.map((t) => [top(t), t]).sort((x, y) => x[0] - y[0] || (x[1].created < y[1].created ? -1 : 1)).map((x) => x[1]);
-    for (const [id, card] of cards) if (!threads.some((t) => t.id === id)) { card.node.remove(); cards.delete(id); }
+    const typing = list.contains(document.activeElement) && document.activeElement.localName === 'textarea' ? document.activeElement : null;
+    const typingIn = typing && (composer && composer.contains(typing) ? 'composer' : (Array.from(cards).find(([, c]) => c.node.contains(typing)) || [])[0]);
+    const caret = typing && [typing.selectionStart, typing.selectionEnd];
+    const ordered = threads.filter((t) => !t.hidden).map((t) => [top(t), t]).sort((x, y) => x[0] - y[0] || (x[1].created < y[1].created ? -1 : 1)).map((x) => x[1]);
+    for (const [id, card] of cards) if (!ordered.some((t) => t.id === id)) { card.node.remove(); cards.delete(id); }
     for (const thread of ordered) {
       const sig = [thread.status, thread.progress, thread.messages.map((m) => (m.merged || []).join('.')).join(',')].join('|');
       const had = cards.get(thread.id);
@@ -636,11 +643,19 @@
       }
     }
     let hint = list.querySelector('.tc-hint');
-    if (!threads.length && !composer) {
+    if (!ordered.length && !composer) {
       if (!hint) list.append(el('div', 'tc-hint', 'Highlight any words in the lesson, or press the + beside a part, and ask. The answer is worked out here while you keep reading.'));
     } else if (hint) hint.remove();
-    for (const thread of ordered) list.append(cards.get(thread.id).node);
-    if (composer) list.prepend(composer);
+    // Move a card only when the order changed: moving one takes the cursor out of its box.
+    const want = (composer ? [composer] : []).concat(ordered.map((t) => cards.get(t.id).node));
+    const have = Array.from(list.children).filter((n) => !n.classList.contains('tc-hint'));
+    if (want.length !== have.length || want.some((n, i) => n !== have[i])) list.append(...want);
+    const box = typingIn && (typingIn === 'composer' ? composer : (cards.get(typingIn) || {}).node);
+    const again = box && box.querySelector('textarea');
+    if (again && document.activeElement !== again) {
+      again.focus({ preventScroll: true });
+      again.setSelectionRange(caret[0], caret[1]);
+    }
     paintFab();
   }
 
@@ -696,7 +711,7 @@
 
   root.addEventListener('click', (e) => {
     const mark = e.target.closest ? e.target.closest('[data-tc]') : null;
-    if (mark && getSelection().isCollapsed) focusCard(mark.dataset.tc);
+    if (mark && getSelection().isCollapsed && cards.has(mark.dataset.tc)) focusCard(mark.dataset.tc);
   });
   askAny.onclick = () => openComposer({ quote: '', context: '', heading: '' });
   close.onclick = () => setOpen(false);
