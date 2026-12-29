@@ -280,9 +280,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == API + "delete":
             with store.lock:
                 threads = store.threads(page)
-                threads[:] = [t for t in threads if t["id"] != data.get("thread")]
+                thread = store.find(page, data.get("thread"))
+                kept = thread is not None and any(m.get("merged") for m in thread["messages"])
+                if kept:
+                    # Parts of it are in the lesson: they stay, only the question leaves the panel.
+                    thread["hidden"] = True
+                else:
+                    threads[:] = [t for t in threads if t["id"] != data.get("thread")]
                 store.save(page)
-            return self.send_json({"ok": True})
+            return self.send_json({"ok": True, "thread": thread if kept else None})
         if path == API + "merge":
             # Which parts of one answer the learner moved into the lesson itself.
             with store.lock:
@@ -294,6 +300,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     return self.send_json({"error": "bad request"}, 400)
                 if message.get("role") != "teacher":
                     return self.send_json({"error": "bad request"}, 400)
+                thread.pop("hidden", None)
                 if parts:
                     message["merged"] = parts
                 else:
