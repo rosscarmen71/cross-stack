@@ -237,10 +237,11 @@
       const head = (thread.context || '').slice(0, 40);
       let block = all[thread.block];
       if (!block || !squash(block.textContent).startsWith(head)) block = all.find((b) => head && squash(b.textContent).startsWith(head));
-      if (block) { block.classList.add('tc-blockmark'); block.dataset.tc = thread.id; }
+      // One part can carry several questions, so its ids are kept as a list.
+      if (block) { block.classList.add('tc-blockmark'); block.dataset.tc = ((block.dataset.tc || '') + ' ' + thread.id).trim(); }
     }
   }
-  const anchorOf = (id) => root.querySelector(`[data-tc="${id}"]`);
+  const anchorOf = (id) => root.querySelector(`[data-tc~="${id}"]`);
   function remark() {
     root.querySelectorAll('.tc-merged').forEach((n) => n.remove());
     clearMarks();
@@ -668,7 +669,7 @@
     return b;
   }
   function flashAnchor(id) {
-    const marks = root.querySelectorAll(`[data-tc="${id}"]`);
+    const marks = root.querySelectorAll(`[data-tc~="${id}"]`);
     if (!marks.length) return;
     openAround(marks[0]);
     marks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -865,9 +866,11 @@
   root.addEventListener('click', (e) => {
     const mark = e.target.closest ? e.target.closest('[data-tc]') : null;
     if (!mark || !getSelection().isCollapsed) return;
-    if (cards.has(mark.dataset.tc)) return focusCard(mark.dataset.tc);
+    const ids = mark.dataset.tc.split(' ');
+    const open = ids.find((id) => cards.has(id));
+    if (open) return focusCard(open);
     // Its question was removed: show the part of the answer that stayed in the lesson.
-    const added = root.querySelector(`.tc-merged[data-tcm="${mark.dataset.tc}"]`);
+    const added = ids.map((id) => root.querySelector(`.tc-merged[data-tcm="${id}"]`)).find(Boolean);
     if (!added) return;
     openAround(added);
     added.scrollIntoView({ behavior: 'smooth', block: 'center' });
