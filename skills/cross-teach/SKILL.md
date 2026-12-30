@@ -78,6 +78,33 @@ The user learns by seeing. A sentence they have to picture for themselves does n
 
 This holds for every section of a lesson, not only the first, and for reference documents too. Build visuals from components in `./assets/` where a later lesson could reuse them.
 
+### How a finished lesson looks
+
+Build every lesson, on any topic, out of these parts. They are what "a visual for every sentence" looks like on the page.
+
+- **A sentence beside its own picture is the basic unit.** Write the body of a section as a run of pairs, not as paragraphs: one sentence, or two or three sentences so tightly related that one picture shows them all, with a small picture beside it.
+
+  ```html
+  <div class="sv"><p>The first pair takes the best place, tight around the nucleus.</p><figure><svg viewBox="0 0 300 150">...</svg></figure></div>
+  ```
+
+  When in doubt whether two sentences share one picture, give each its own.
+- **A passage that has to flow gets a strip.** When sentences must be read together as one paragraph, keep the paragraph, and put a strip directly beneath it with one small picture for each sentence, each captioned with its sentence in a few words.
+
+  ```html
+  <figure class="sv-strip"><div><svg>...</svg><p><b>1.</b> Now and then one dives through the middle.</p></div><div>...</div><figcaption>The passage above, one picture for each sentence.</figcaption></figure>
+  ```
+
+  The opening paragraph of the lesson gets a strip too, so the lesson starts in pictures.
+- **A larger figure pulls each run together.** After a run of pairs, add one full-width figure, such as the whole drawing or the graph of the numbers just named. It comes on top of the small pictures, never in place of them.
+- **Instructions get pictures too.** Steps the user is to follow, for an exercise or something to play with, are followed by a strip that shows what to look for in each step.
+- **Let the user play where one thing changes another.** When an idea is about how one quantity or choice changes a result, add something they can drag or switch and watch.
+- **Say what a picture is.** In the caption, say when a picture is a sketch and when it shows real or worked-out numbers.
+- **Any picture that shows the sentence counts.** A diagram, a graph, a timeline, a before-and-after, a worked example drawn out, a marked-up line of code or text, a map, a scale with the numbers placed on it. Pick whatever shows what this sentence says, in this topic.
+- **Count before you show the lesson.** Nearly every sentence that explains something has its own picture. A section with ten such sentences has about ten small pictures and one or two larger ones. A paragraph with no picture beside it or strip beneath it is rare, and is never one that explains an idea. As a yardstick, a lesson of nine sections that the user called just right had about 90 sentence-and-picture pairs, 5 strips, 25 larger figures and 6 things to play with, and 7 paragraphs standing alone.
+
+Put the styles for `.sv` (sentence left, picture about 300px wide on the right, stacked on a narrow screen) and `.sv-strip` (a grid of small captioned pictures) in the shared stylesheet in `./assets/`, and reuse them in every lesson.
+
 ## Comments
 
 The user asks their questions on the lesson page itself. Served by [tools/lesson-server.py](./tools/lesson-server.py), every lesson and reference document takes comments: the user highlights any words, presses the + beside any part, or asks a general question. Each comment starts a teacher in the background at once, and its answer (text, visuals, sources) arrives in the comment's thread while the user keeps reading.
