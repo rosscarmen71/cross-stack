@@ -68,10 +68,13 @@ Each lesson should contain a reminder to ask followup questions to the agent. Th
 The user learns by seeing. A sentence they have to picture for themselves does not land. Every idea a lesson introduces gets its own visual, placed directly beneath the sentence it depicts.
 
 - **One idea, one visual.** A sentence that describes a thing, a change, a comparison or an analogy is an idea. "Bring a second atom close and each rung splits in two" earns a picture of exactly that. "The rungs sit so close that they blur into a solid stripe" earns another. One figure that sums up a whole section is an extra, never a substitute.
+- **Go sentence by sentence, inside paragraphs too.** Before you show a lesson, read every sentence and every pair of sentences, including the ones in the middle of a paragraph, and ask: could a picture show what this means, or show the thing it talks about? If it could in any way, it gets a visual directly beneath it. Split the paragraph there so the visual sits under its own sentence, not at the end of the paragraph.
+- **Do not wait for later sentences.** A sentence gets its visual even when the next sentences go on to say more about the same thing. They get their own visuals too.
+- **Repeating is fine.** Visuals may look alike or repeat part of an earlier one. A slightly repetitive visual under a sentence is better than a sentence with none, because it shows the user exactly what that sentence refers to.
 - **Show a change as a sequence.** When the idea is a process or a before-and-after, draw several frames side by side, or animate it, so the user watches it happen.
 - **Draw the analogy.** If the text says "like a car in a full car park", draw the car park beside the real thing it stands for.
 - **Graph the quantities.** When the idea is a relationship between numbers, plot it.
-- **The test.** Cover the text. The visuals alone, in order, should still tell the lesson's story. A paragraph that introduces an idea with no visual beneath it is unfinished.
+- **The test.** Cover the text. The visuals alone, in order, should still tell the lesson's story. A sentence that could be pictured and has no visual beneath it leaves the lesson unfinished.
 
 This holds for every section of a lesson, not only the first, and for reference documents too. Build visuals from components in `./assets/` where a later lesson could reuse them.
 
