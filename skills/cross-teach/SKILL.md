@@ -78,6 +78,33 @@ The user learns by seeing. A sentence they have to picture for themselves does n
 
 This holds for every section of a lesson, not only the first, and for reference documents too. Build visuals from components in `./assets/` where a later lesson could reuse them.
 
+### How a finished lesson looks
+
+Build every lesson, on any topic, out of these parts. They are what "a visual for every sentence" looks like on the page.
+
+- **A sentence beside its own picture is the basic unit.** Write the body of a section as a run of pairs, not as paragraphs: one sentence, or two or three sentences so tightly related that one picture shows them all, with a small picture beside it.
+
+  ```html
+  <div class="sv"><p>The first pair takes the best place, tight around the nucleus.</p><figure><svg viewBox="0 0 300 150">...</svg></figure></div>
+  ```
+
+  When in doubt whether two sentences share one picture, give each its own.
+- **A passage that has to flow gets a strip.** When sentences must be read together as one paragraph, keep the paragraph, and put a strip directly beneath it with one small picture for each sentence, each captioned with its sentence in a few words.
+
+  ```html
+  <figure class="sv-strip"><div><svg>...</svg><p><b>1.</b> Now and then one dives through the middle.</p></div><div>...</div><figcaption>The passage above, one picture for each sentence.</figcaption></figure>
+  ```
+
+  The opening paragraph of the lesson gets a strip too, so the lesson starts in pictures.
+- **A larger figure pulls each run together.** After a run of pairs, add one full-width figure, such as the whole drawing or the graph of the numbers just named. It comes on top of the small pictures, never in place of them.
+- **Instructions get pictures too.** Steps the user is to follow, for an exercise or something to play with, are followed by a strip that shows what to look for in each step.
+- **Let the user play where one thing changes another.** When an idea is about how one quantity or choice changes a result, add something they can drag or switch and watch.
+- **Say what a picture is.** In the caption, say when a picture is a sketch and when it shows real or worked-out numbers.
+- **Any picture that shows the sentence counts.** A diagram, a graph, a timeline, a before-and-after, a worked example drawn out, a marked-up line of code or text, a map, a scale with the numbers placed on it. Pick whatever shows what this sentence says, in this topic.
+- **Count before you show the lesson.** Nearly every sentence that explains something has its own picture. A section with ten such sentences has about ten small pictures and one or two larger ones. A paragraph with no picture beside it or strip beneath it is rare, and is never one that explains an idea. As a yardstick, a lesson of nine sections that the user called just right had about 90 sentence-and-picture pairs, 5 strips, 25 larger figures and 6 things to play with, and 7 paragraphs standing alone.
+
+Put the styles for `.sv` (sentence left, picture about 300px wide on the right, stacked on a narrow screen) and `.sv-strip` (a grid of small captioned pictures) in the shared stylesheet in `./assets/`, and reuse them in every lesson.
+
 ## Comments
 
 The user asks their questions on the lesson page itself. Served by [tools/lesson-server.py](./tools/lesson-server.py), every lesson and reference document takes comments: the user highlights any words, presses the + beside any part, or asks a general question. Each comment starts a teacher in the background at once, and its answer (text, visuals, sources) arrives in the comment's thread while the user keeps reading.
@@ -85,6 +112,7 @@ The user asks their questions on the lesson page itself. Served by [tools/lesson
 - **Open every lesson through the server.** From the workspace, run `python3 <this skill's folder>/tools/lesson-server.py . --open lessons/<file>.html` in the background. It prints the page's address, and reuses a server that already serves this workspace. A lesson opened as a bare file takes no comments.
 - **Give the user that command**, with full paths, so they can reopen the course later without you.
 - **Lessons need nothing extra.** The server adds the comments to each page. The lesson's reminder to ask followup questions should tell the user to highlight and ask.
+- **"I'm confused by this" is answered with questions first.** When the user presses that button, the background teacher interviews them in the thread, one question at a time with answers they can press, the way the user's `grill_me` skill says, until it knows exactly what they are missing. Only then does it write the answer. "Just answer now" skips the rest of the questions.
 - **The user can add an answer into the lesson.** Under each answer, "Add to lesson" moves the whole answer, and "Add part of it" moves only the parts they pick, out of the side panel and into the page beneath the passage they asked about. The choice is kept with the thread, as `merged` in `./comments/`, and the server shows it on every later visit. It is not written into the lesson file. An added part takes comments like the rest of the lesson, and the user can close it and open it again. When the user removes a question, the parts they added stay in the lesson, and the thread stays in `./comments/` marked `hidden`. Treat merged parts as part of the lesson: don't teach them again, and leave them where they are.
 - **The user can write their own notes into the lesson.** The pencil beside any part adds a note under it, with their own text and pictures, which they can change and remove. Notes are kept as `notes` in `./comments/`, and their pictures in `./comments/images/`. They are not written into the lesson file. Leave them as the user wrote them.
 - **Read `./comments/` at the start of every session.** A comment marks a place where the lesson did not land. Use the threads to judge the zone of proximal development, to write learning records, and to improve the lesson: when a visual in an answer cleared something up, move it into the lesson beneath the sentence it explains.

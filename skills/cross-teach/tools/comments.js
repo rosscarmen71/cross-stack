@@ -59,6 +59,7 @@
   .tc-answer .formula { margin: 9px 0; padding: 8px 10px; }
   .tc-answer .formula .eq { font-size: 18px; }
   .tc-answer .formula dl { font-size: 13px; }
+  .tc-answer.tc-asking { background: #eef6f0; border-left: 3px solid #2f7d4f; border-radius: 0 8px 8px 0; padding: 4px 10px; }
   .tc-working { display: flex; align-items: center; gap: 8px; color: #5b6470; font-size: 13.5px; margin: 8px 0 2px; }
   .tc-spin { width: 14px; height: 14px; border: 2px solid #c9c4b6; border-top-color: #1d4f91; border-radius: 50%; flex: none; animation: tc-spin .8s linear infinite; }
   @keyframes tc-spin { to { transform: rotate(360deg); } }
@@ -688,10 +689,22 @@
 
   function buildCard(thread, typed) {
     const card = el('article', 'tc-card');
+    let choices = null;
     card.append(quoteButton(thread));
     thread.messages.forEach((message, index) => {
       if (message.role === 'learner') { card.append(el('div', 'tc-me', message.text)); return; }
       const box = safeAnswer(message.html || '');
+      if (message.ask) {
+        // The teacher is asking what exactly is unclear: its choices become buttons under the reply box.
+        const last = index === thread.messages.length - 1;
+        const picks = Array.from(box.querySelectorAll('ul.choices li')).map((li) => squash(li.textContent)).filter(Boolean);
+        box.querySelectorAll('ul.choices').forEach((n) => n.remove());
+        if (last) choices = picks;
+        box.classList.add('tc-asking');
+        decorateTerms(box, false);
+        card.append(box);
+        return;
+      }
       const merged = new Set(message.merged || []);
       const pieces = Array.from(box.children);
       pieces.forEach((piece, i) => { if (merged.has(i)) piece.remove(); else piece.dataset.piece = i; });
@@ -722,8 +735,10 @@
       again.onclick = () => ask({ thread: thread.id, retry: true });
       card.append(again);
     } else {
-      const form = askForm('Reply, or ask for a visual…', ['Show me a visual', 'Explain it more simply', 'Give me an example'],
-        (text) => ask({ thread: thread.id, text }));
+      const form = choices
+        ? askForm('Answer in your own words, or press one…', choices.concat(['Just answer now']), (text) => ask({ thread: thread.id, text }))
+        : askForm('Reply, or ask for a visual…', ['Show me a visual', 'Explain it more simply', 'Give me an example'],
+          (text) => ask({ thread: thread.id, text }));
       form.box.rows = 1;
       form.box.value = typed || '';
       card.append(form);
@@ -807,6 +822,7 @@
     paintFab();
   }
 
+  const CONFUSED = 'I’m confused by this';
   function openComposer(next) {
     draft = next;
     if (composer) composer.remove();
@@ -815,8 +831,8 @@
     const anchored = draft.quote || draft.block != null;
     const cancel = () => { composer.remove(); composer = null; draft = null; render(); };
     const form = askForm(anchored ? 'What is confusing here? Or ask for a visual…' : 'Ask anything about this lesson…',
-      anchored ? ['I’m confused by this', 'Show me a visual of this'] : [],
-      async (text) => { const body = { ...draft, text }; cancel(); await ask(body); }, cancel);
+      anchored ? [CONFUSED, 'Show me a visual of this'] : [],
+      async (text) => { const body = { ...draft, text, grill: text === CONFUSED }; cancel(); await ask(body); }, cancel);
     composer.append(form);
     setOpen(true);
     render();
@@ -914,7 +930,8 @@
         if (card) card.node.classList.add('tc-new');
         if (!document.documentElement.classList.contains('tc-open')) unseen.add(thread.id);
         const asked = thread.messages.filter((m) => m.role === 'learner').pop();
-        toast.textContent = 'Answer ready: ' + ((asked && asked.text) || '').slice(0, 60);
+        const wants = (thread.messages[thread.messages.length - 1] || {}).ask;
+        toast.textContent = wants ? 'The teacher has a question for you' : 'Answer ready: ' + ((asked && asked.text) || '').slice(0, 60);
         toast.dataset.id = thread.id;
         toast.style.display = 'block';
         setTimeout(() => { if (toast.dataset.id === thread.id) toast.style.display = 'none'; }, 9000);

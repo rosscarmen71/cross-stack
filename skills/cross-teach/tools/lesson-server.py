@@ -74,6 +74,32 @@ Your whole reply is one HTML fragment that goes straight into the comment thread
 """
 
 
+GRILL_SKILL = Path.home() / ".claude" / "skills" / "grill_me" / "SKILL.md"
+GRILL_FALLBACK = """Ask one question at a time and wait for the answer. Look up what you can instead of asking. Push back on vague answers and ask follow-ups until the answer is concrete."""
+GRILL = """The learner pressed "I'm confused by this". Do not explain yet. First interview them, the way the grill_me skill below says, until you know exactly what they do not understand and what they want the answer to explain. Here the thing being grilled is not a plan: it is the learner's understanding of this passage.
+
+<grill_me>
+%s
+</grill_me>
+
+How that works in this thread:
+- Read the lesson page, and the learner's earlier comments in `./comments/` and any `./learning-records/`, before you ask anything. Never ask what those already tell you.
+- Each reply of yours is either one question or the final answer, never both.
+- A question starts with a line that says only QUESTION. After it comes a short HTML fragment: the one question, in everyday words, about one thing. Where it helps, quote the exact word or step you are asking about, or show a small picture and ask which part loses them. Then give two to four likely answers they can press, as `<ul class="choices"><li>...</li></ul>`, each a few words written as the learner would say it. They can also type their own.
+- Narrow it down: which word, which step, which picture, what they expected instead, what they already know. When an answer is vague, ask again more sharply.
+- Stop as soon as you could say in one sentence exactly what they are missing. That is usually after two to four questions. If they ask you to just answer, answer.
+- The final answer has no QUESTION line. It is the normal reply described in your instructions, aimed exactly at what the interview found, and it opens with one sentence that says what you understood their confusion to be."""
+
+
+def grill_rules():
+    try:
+        text = GRILL_SKILL.read_text("utf-8")
+        text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S).strip()
+    except OSError:
+        text = ""
+    return GRILL % (text or GRILL_FALLBACK)
+
+
 def log(message):
     sys.stderr.write("[lesson-server] %s\n" % message)
     sys.stderr.flush()
@@ -212,7 +238,14 @@ def answer(store, claude, page, thread_id, prompt):
         if store.find(page, thread_id) is None:
             return
         if result is not None and not result.get("is_error") and (result.get("result") or "").strip():
-            thread["messages"].append({"role": "teacher", "html": clean_answer(result["result"]), "at": now()})
+            reply = clean_answer(result["result"])
+            question = re.match(r"\AQUESTION\b[:.]?\s*", reply) if thread.get("grill") else None
+            message = {"role": "teacher", "html": reply[question.end():] if question else reply, "at": now()}
+            if question:
+                message["ask"] = True
+            else:
+                thread.pop("grill", None)
+            thread["messages"].append(message)
             thread["status"], thread["progress"] = "done", ""
         else:
             detail = failure or str((result or {}).get("result") or "No answer came back.")
@@ -377,8 +410,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                           "session": "", "messages": []}
                 store.threads(page).append(thread)
                 prompt = first_prompt(thread, text)
+                if data.get("grill"):
+                    thread["grill"] = True
+                    prompt += "\n\n" + grill_rules()
             elif thread.get("status") == "working":
                 return self.send_json({"error": "still answering"}, 409)
+            elif thread.get("session") and thread.get("grill"):
+                prompt = ("The learner answers your question:\n%s\n\nIf you now know exactly what they are missing, give the "
+                          "final answer. If not, reply with the line QUESTION and your next single question, with choices." % text)
             elif thread.get("session"):
                 prompt = "The learner replies in the same thread:\n%s" % text
             else:
